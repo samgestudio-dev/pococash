@@ -70,8 +70,8 @@ window.DM_SCENARIOS = (function () {
   /* ================= New users & log in (drafted from app/screens-auth.js, app/screens-home.js, app/screens-more.js) ================= */
   /* notes used on more than one step of this part */
   var NEW = {
-    splash: dev('演示打开时不经过启动页（只有 ?page=splash 才显示）。启动页：Logo 的碗像分期进度环一样从 12 点顺时针一格一格填满，第一格是绿色（约 2.4 秒，CS.Splash），P1 读完且 Logo 出来后进入首页；演示里 P1 固定 1.2 秒。正式 App 在 P1 读完后离开（先处理强制更新 / 维护）。',
-      'The demo does not open on the splash (only ?page=splash shows it). The splash: the logo’s bowl fills like an instalment progress ring, clockwise from 12 o’clock one quarter at a time, the lime one first (about 2.4 s, CS.Splash); it moves to Home once P1 has loaded and the logo is in; in the demo P1 takes a fixed 1.2 s. The real app leaves once P1 has loaded (force update / maintenance first).'),
+    splash: dev('演示打开时不经过启动页（只有 ?page=splash 才显示）。启动页：Logo 分 4 期出现：绿色 1/4、下一个 1/4、1/2、最后 p 的竖线（像分期进度环，约 2.3 秒，CS.Splash），P1 读完且 Logo 出来后进入首页；演示里 P1 固定 1.2 秒。正式 App 在 P1 读完后离开（先处理强制更新 / 维护）。',
+      'The demo does not open on the splash (only ?page=splash shows it). The splash: the logo comes in four instalments: the lime quarter, the next quarter, the half, then the p’s stem (like an instalment progress ring, about 2.3 s, CS.Splash); it moves to Home once P1 has loaded and the logo is in; in the demo P1 takes a fixed 1.2 s. The real app leaves once P1 has loaded (force update / maintenance first).'),
     sending: dev('演示：发送页固定 1.6 秒后进入输入验证码；正式 App 在 A1 返回后进入，发送失败时显示 A1 的错误（还没设计）。',
       'Demo: the sending page moves on after a fixed 1.6 s; the real app moves on when A1 returns, and shows its error if sending fails (not designed yet).'),
     otpMock: dev('演示：服务器校验验证码（A2：WRONG_CODE { triesLeft } / LOCKED { retryIn }）由 Tune → Verification code → Wrong first 或输入 000000 来模拟；第 5 次错误后锁定。',
