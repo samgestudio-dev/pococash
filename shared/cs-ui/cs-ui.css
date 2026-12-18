@@ -48,6 +48,8 @@ img { display: block; }
 .cs-btn--brand { background: var(--bg-brand); color: var(--content-on-brand); }
 .cs-btn--secondary { background: var(--bg-inverse-primary); color: var(--content-inverse-primary); }   /* PocoCash (owner 2026-12-18): other buttons are Ink with Paper text (Paper with Ink text in Dark) */
 .cs-btn--tertiary { background: transparent; color: var(--content-primary); }
+/* Ink on Lime reads lighter than Paper on Ink, so the Lime CTAs' labels are Bold (owner 2026-12-18: Medium was too thin on Lime) */
+.cs-btn.cs-btn--primary, .cs-btn.cs-btn--brand, .cs-btn.cs-btn--onbrand, .cs-pill.cs-pill--brand { font-weight: var(--font-weight-bold); }
 .cs-btn[disabled] { background: var(--bg-state-disabled); color: var(--content-state-disabled); cursor: default; }
 .cs-btn--tertiary[disabled] { background: transparent; }
 

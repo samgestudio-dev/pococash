@@ -12,6 +12,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-18 · PocoCash
 
+- Buttons: the Lime CTAs' labels (Button primary / brand / on brand, Pill brand) are Bold (700), not Medium — Ink on Lime read too thin; Ink and other buttons keep Medium.
 - Splash, still loading: the floor's fade sits on the band's original top line and never goes above it; it grows one tile downward as the floor tips (`CS.Splash`).
 - Splash, still loading: the floor tips back inside the band's own area — its bright edge stays at the band's top, and only a short fade above it grows into the dark. No clipping window (the source of the white line), no edge that dips and then shoots up, no dark overlay fixed on the screen (`CS.Splash`).
 - Splash: the floor's far edge has its dark fade all through the tilt (a gradient that rides the edge on the floor), not only once the floor has tipped (`CS.Splash`).
