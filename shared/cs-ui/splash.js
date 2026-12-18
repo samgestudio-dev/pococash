@@ -108,6 +108,7 @@
     S.win = mk('div', { class: 'cs-splash__win' }, S.mover, 'top:' + (-loop) + 'px;height:' + (plH + loop) + 'px;transform:translateY(' + S.reveal + 'px)');
     S.floorEl = mk('div', { class: 'cs-splash__floor' }, S.win, 'top:0;height:' + (plH + loop) + 'px;transform:translateY(' + (-S.reveal) + 'px);background-image:url("' + url + '");background-size:' +
       10 * TILE + 'px ' + 6 * TILE + 'px;background-position:' + (x0 - plL) + 'px ' + (y0 - plTop + loop) + 'px');
+    S.edge = mk('div', { class: 'cs-splash__edge' }, S.win, 'height:' + 2 * TILE + 'px;opacity:0');   // the far edge fades into the dark as it rises (owner 2026-12-18)
     S.fade = mk('div', { class: 'cs-splash__fade' }, stage, 'opacity:0');
     S.loop = loop;
     return S;
@@ -153,6 +154,7 @@
     play(S, S.plane, [{ transform: 'rotateX(0deg)' }, { transform: 'rotateX(' + TILT + 'deg)' }], tip);
     play(S, S.win, [{ transform: 'translateY(' + S.reveal + 'px)' }, { transform: 'translateY(0)' }], tip);   // the floor's far edge rises with the tilt
     play(S, S.floorEl, [{ transform: 'translateY(' + (-S.reveal) + 'px)' }, { transform: 'translateY(0)' }], tip);
+    play(S, S.edge, [{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
     play(S, S.fade, [{ opacity: 0 }, { opacity: 1 }], { duration: 700 });
     play(S, S.mover, [{ transform: 'translateY(0)' }, { transform: 'translateY(' + S.loop + 'px)' }], { duration: 4200, delay: 900, iterations: Infinity, easing: 'linear', fill: 'none' });
   }
