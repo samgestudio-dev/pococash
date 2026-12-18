@@ -14,6 +14,8 @@
   header { padding: 32px 32px 8px; max-width: 1400px; margin: 0 auto; }
   header h1 { font-size: 24px; } header p { color: var(--ui); margin-top: 4px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 32px 24px; padding: 24px 32px 64px; max-width: 1400px; margin: 0 auto; }
+  .sec { grid-column: 1 / -1; font-size: 13px; letter-spacing: .06em; color: var(--ui); margin: 8px 0 -16px; }
+  body.only .sec { display: none; }
   .card h2 { font-size: 17px; margin: 14px 0 2px; } .card p { color: var(--ui); font-size: 13.5px; }
   .card .row { display: flex; gap: 8px; margin-top: 10px; }
   .card button, .card a { font: inherit; font-size: 13px; border: 1px solid #d9dad2; background: #fff; border-radius: 999px; padding: 5px 12px; cursor: pointer; color: var(--ink); text-decoration: none; }
@@ -30,6 +32,7 @@
   .tile path { fill: var(--paper); transform-box: view-box; }
   .tile path.lime, .tile path.glow { fill: var(--lime); }
   .tile path.glow { opacity: 0; }
+  .tile path.cm { fill: var(--lime); }
 
   /* one option full screen (?only=a): what a phone sees */
   body.only { background: var(--ink); }
@@ -42,7 +45,7 @@
 </head>
 <body>
 <header>
-  <h1>Splash 动画 · 底部图案的 4 种动法</h1>
+  <h1>Splash 动画 · 让底部图案流动起来</h1>
   <p>图案就是品牌 VI 里的四分之一圆环（Truchet 拼砖）：每块砖两段弧，转 90° 就换一条路线，任意拼法都能接上。点画面重播，"全屏"在手机上看真实大小。</p>
 </header>
 <main class="grid" id="grid"></main>
@@ -77,7 +80,7 @@
       var a = el('path', { d: P_TL, class: v.la ? 'lime' : '' }, svg), b = el('path', { d: P_BR, class: v.lb ? 'lime' : '' }, svg);
       var ga = el('path', { d: P_TL, class: 'glow' }, svg), gb = el('path', { d: P_BR, class: 'glow' }, svg);
       a.style.transformOrigin = ga.style.transformOrigin = '0px 0px'; b.style.transformOrigin = gb.style.transformOrigin = '128px 128px';
-      var t = { r: r, c: c, o: v.o, rot: v.o * 90, el: d, a: a, b: b, ga: ga, gb: gb };
+      var t = { r: r, c: c, o: v.o, rot: v.o * 90, el: d, svg: svg, a: a, b: b, ga: ga, gb: gb };
       d.style.transform = 'rotate(' + t.rot + 'deg)';
       tiles.push(t);
     }
@@ -112,11 +115,11 @@
     var at = {}, pieces = [];
     tiles.forEach(function (t) {
       var tl = t.o === 0 ? ['T', 'L'] : ['T', 'R'], br = t.o === 0 ? ['B', 'R'] : ['B', 'L'];
-      [[tl, t.ga], [br, t.gb]].forEach(function (p) {
+      [[tl, t.ga, t.ca], [br, t.gb, t.cb]].forEach(function (p) {
         var keys = p[0].map(function (e) {
           return e === 'T' ? 'h' + t.r + ',' + t.c : e === 'B' ? 'h' + (t.r + 1) + ',' + t.c : e === 'L' ? 'v' + t.r + ',' + t.c : 'v' + t.r + ',' + (t.c + 1);
         });
-        var piece = { g: p[1], k: keys }; pieces.push(piece);
+        var piece = { g: p[1], k: keys, o: t.o, cm: p[2] }; pieces.push(piece);
         keys.forEach(function (k) { (at[k] = at[k] || []).push(piece); });
       });
     });
@@ -129,9 +132,12 @@
         var k = start.k[0] === prevK ? start.k[1] : start.k[0], nb = (at[k] || []).filter(function (q) { return q !== start; })[0];
         if (!nb || nb === p0) break; prevK = k; start = nb;
       }
-      var line = [], cur = start, inK = null;
+      // start from the end just reached, coming in through its open side (on a loop: any side)
+      var line = [], cur = start, inK = prevK === null ? start.k[0] : (start.k[0] === prevK ? start.k[1] : start.k[0]);
       while (cur && !seen.has(cur)) {
         seen.add(cur); line.push(cur);
+        // angle-forward (the ring's 0° end first) when entering at k[0] on an unturned tile, at k[1] on a turned one
+        var entry = inK; cur.fwd = cur.o === 0 ? entry === cur.k[0] : entry === cur.k[1];
         var outK = cur.k[0] === inK ? cur.k[1] : cur.k[0], nx = (at[outK] || []).filter(function (q) { return q !== cur; })[0];
         inK = outK; cur = nx;
       }
@@ -186,7 +192,88 @@
     stop.t = setTimeout(flip, 600);
   }
 
+  // comets: a lime wedge round each ring's corner, clipped to the ring; turning it moves it along the ring (transform only)
+  var uid = 0, TAIL = [[0, 26, 1], [26, 48, .7], [48, 72, .4], [72, 100, .15]];   // [from°, to°, opacity] behind the head
+  function sector(cx, cy, a1, a2) {
+    function p(a) { a = a * Math.PI / 180; return (cx + 104 * Math.cos(a)).toFixed(2) + ' ' + (cy + 104 * Math.sin(a)).toFixed(2); }
+    return 'M' + cx + ' ' + cy + ' L' + p(a1) + ' A104 104 0 0 1 ' + p(a2) + ' Z';
+  }
+  function addComets(S) {
+    S.tiles.forEach(function (t) {
+      [['ca', 0, 0, 0, P_TL], ['cb', 128, 128, 180, P_BR]].forEach(function (q) {
+        var id = 'cp' + (++uid), cp = el('clipPath', { id: id }, t.svg); el('path', { d: q[4] }, cp);
+        var g = el('g', { 'clip-path': 'url(#' + id + ')' }, t.svg), base = q[3];
+        var f = el('g', {}, g), r = el('g', {}, g);
+        TAIL.forEach(function (s) {   // forward: head at 0°, tail behind it; reverse: head at 90°, tail after it
+          el('path', { d: sector(q[1], q[2], base - s[1], base - s[0]), class: 'cm', 'fill-opacity': s[2] }, f);
+          el('path', { d: sector(q[1], q[2], base + 90 + s[0], base + 90 + s[1]), class: 'cm', 'fill-opacity': s[2] }, r);
+        });
+        [f, r].forEach(function (x) { x.style.transformBox = 'view-box'; x.style.transformOrigin = q[1] + 'px ' + q[2] + 'px'; });
+        t[q[0]] = { f: f, r: r };
+      });
+    });
+  }
+  function shoot(line, back, step) {   // a comet down one joined-up line at a steady speed
+    var seq = back ? line.slice().reverse() : line, d = step * 190 / 90;
+    seq.forEach(function (p, k) {
+      var fwd = back ? !p.fwd : p.fwd, g = fwd ? p.cm.f : p.cm.r;
+      g.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(' + (fwd ? 190 : -190) + 'deg)' }], { duration: d, delay: k * step, easing: 'linear' });
+    });
+  }
+  function streams(S, stop, every, step) {
+    var lines = chains(S.tiles), pool = [];
+    lines.forEach(function (l) { for (var i = 0; i < Math.min(l.length, 12); i++) pool.push(l); });   // longer lines get more comets
+    (function go() {
+      if (stop.v) return;
+      shoot(pool[Math.floor(Math.random() * pool.length)], Math.random() < .5, step);
+      stop.t = setTimeout(go, every * (.6 + Math.random() * .8));
+    })();
+  }
+  function plain(S) { S.tiles.forEach(function (t) { t.a.classList.remove('lime'); t.b.classList.remove('lime'); }); }
+
+  // E · light stream: lime comets run along the joined-up lines, nonstop, at a steady speed
+  function lightStream(S, stop) { plain(S); addComets(S); logoIn(S, 100); streams(S, stop, 170, 150); }
+
+  // F · liquid level: lime liquid fills the rings from the bottom and sloshes; the level can be the load progress
+  function liquid(S, stop) {
+    plain(S);
+    var cols = S.tiles.reduce(function (m, t) { return Math.max(m, t.c + 1); }, 0), W = cols * T, H = ROWS * T, svg = '';
+    S.tiles.forEach(function (t) { svg += '<g transform="translate(' + t.c * 128 + ' ' + t.r * 128 + ') rotate(' + t.o * 90 + ' 64 64)"><path d="' + P_TL + '"/><path d="' + P_BR + '"/></g>'; });
+    var url = 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + cols * 128 + ' ' + H * 2 + '">' + svg + '</svg>') + '")';
+    var box = el('div', { class: 'liquid' }, S.band);
+    box.style.cssText = 'position:absolute;left:0;top:0;width:' + W + 'px;height:' + H + 'px;-webkit-mask:' + url + ' 0 0/' + W + 'px ' + H + 'px no-repeat;mask:' + url + ' 0 0/' + W + 'px ' + H + 'px no-repeat';
+    var level = el('div', {}, box); level.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%';
+    function wave(op, amp, len, dur, dir) {   // a hard-edged sine top, two lengths wide, sliding one length forever
+      var d = 'M0 ' + amp, n = Math.ceil(W / len) + 1;
+      for (var i = 0; i < n * 2; i++) d += ' Q' + (i * len + len / 4) + ' ' + (i % 2 ? amp * 2 : 0) + ' ' + (i * len + len / 2) + ' ' + amp + ' T' + (i * len + len) + ' ' + amp;
+      var w = el('svg', { viewBox: '0 0 ' + n * len * 2 + ' ' + (H + amp * 2), width: n * len * 2, height: H + amp * 2 }, level);
+      w.style.cssText = 'position:absolute;left:0;top:' + -amp + 'px;opacity:' + op;
+      el('path', { d: d + ' V' + (H + amp * 2) + ' H0 Z', fill: 'var(--lime)' }, w);
+      w.animate([{ transform: 'translateX(' + (dir < 0 ? 0 : -n * len) + 'px)' }, { transform: 'translateX(' + (dir < 0 ? -n * len : 0) + 'px)' }], { duration: dur, iterations: Infinity, easing: 'linear' });
+    }
+    wave(.45, 10, 150, 2600, 1); wave(1, 8, 110, 1700, -1);
+    logoIn(S, 100);
+    // MOCK(delay): the level stands for loading; in the app it follows real progress, then the splash leaves
+    level.animate([{ transform: 'translateY(' + H + 'px)' }, { transform: 'translateY(' + H * .62 + 'px)', offset: .35 }, { transform: 'translateY(' + H * .5 + 'px)', offset: .6 }, { transform: 'translateY(' + H * .14 + 'px)' }],
+      { duration: 3200, easing: 'cubic-bezier(.3,0,.2,1)', fill: 'both' });
+  }
+
+  // G · river: the whole band drifts sideways while comets stream through it
+  function river(S, stop) {
+    plain(S); addComets(S); logoIn(S, 100);
+    S.wrap.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(' + -10 * T + 'px)' }], { duration: 9000, iterations: Infinity, easing: 'linear' });
+    streams(S, stop, 120, 130);
+  }
+
   var OPTIONS = [
+    { heading: '流动感（新）' },
+    { id: 'e', name: 'E · 光流', run: lightStream, cols: COLS,
+      text: '绿光顺着连成一条条的圆环线不停地跑，匀速、锐利的头、短尾巴，像资金在管道里流动。只用旋转（transform），很省。' },
+    { id: 'f', name: 'F · 液位', run: liquid, cols: COLS,
+      text: '绿色液体从下往上灌进圆环、表面在晃，边缘是硬的、不模糊。液位可以就是加载进度：加载完正好灌满。' },
+    { id: 'g', name: 'G · 河流', run: river, cols: 16,
+      text: '整条图案向左流，光流同时在里面跑，整个画面都在动。最有"流动性"，也最抢眼。' },
+    { heading: '上一轮' },
     { id: 'a', name: 'A · 翻转波', run: flipWave, cols: COLS,
       text: '一道波从角落扫过，每块砖转 90°，线条整片改道又接上。最"Truchet"，辨识度最高；适合品牌感强的启动。' },
     { id: 'b', name: 'B · 绿色电流', run: current, cols: COLS,
@@ -200,6 +287,7 @@
   var only = new URLSearchParams(location.search).get('only'), grid = document.getElementById('grid');
   if (only) document.body.classList.add('only');
   OPTIONS.forEach(function (o) {
+    if (o.heading) { var hd = el('h3', { class: 'sec' }, grid); hd.textContent = o.heading; return; }
     var card = el('div', { class: 'card' + (o.id === only ? ' on' : '') }, grid);
     var frame = el('div', { class: 'frame', title: '点一下重播' }, card);
     el('h2', {}, card).textContent = o.name;
