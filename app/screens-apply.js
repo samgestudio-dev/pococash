@@ -193,18 +193,27 @@
     return h(CS.Page, { bg: 'dark', theme: 'dark', still: true, bodyStyle: { height: '100%' } },
       h(CS.CameraView, { mode: 'id', side: side, onShoot: shot, onClose: APP.back }));
   };
+  /* ID in use (owner 2026-12-18): three ways out, as rows (icon · title · sub · chevron) — no footer buttons, no art */
   APP.sheets['id-inuse'] = APP.sheet(function () {
     return { header: { title: 'This ID is already in use' },
-      footer: { buttons: [{ label: 'Log in', onClick: function () { APP.close(); APP.go('login'); } }, { label: 'Contact us', variant: 'secondary', onClick: function () { APP.close(); APP.go('contact'); } }] },
-      body: h(CS.Stack, { pad: true, gap: 600, style: { padding: 'var(--space-300) var(--cs-page-x) var(--space-600)' } },
-        h(T, { t: 'paragraph-medium', style: { color: 'var(--content-secondary)' } }, 'This ID is linked to another PocoCash account. Log in with that number, or contact us if you no longer have it.'),
-        h(CS.Button, { label: 'Use a different ID', variant: 'tertiary', onClick: function () { put(Object.assign({ idType: null }, NO_PHOTOS)); APP.close(); } })) };
+      body: h('div', { style: { paddingBottom: 'var(--space-600)' } },
+        pad(h(T, { t: 'paragraph-medium', style: { color: 'var(--content-secondary)' } }, 'It’s linked to another PocoCash account.'), { padding: 'var(--space-300) var(--cs-page-x) var(--space-300)' }),
+        h(CS.ListRow, { icon: 'user', title: 'Log in to that account', sub: 'Use the number you signed up with', divider: true,
+          onClick: function () { APP.close(); APP.go('login'); } }),
+        /* no access to that number: Change phone number (old number → selfie → new number), then Log in with the new number */
+        h(CS.ListRow, { icon: 'smartphone', title: 'I can’t access that number', sub: 'Change it with a selfie', divider: true,
+          onClick: function () { APP.close(); APP.go('phone-old', { from: 'login' }); } }),
+        h(CS.ListRow, { icon: 'id-card', title: 'Use a different ID', sub: 'Pick another government ID',
+          onClick: function () { put(Object.assign({ idType: null }, NO_PHOTOS)); APP.close(); } })) };
   });
+  /* ID failed (owner 2026-12-18): one button — the reason, three tips (icon rows, not tappable), Retake photos; no "Enter details myself", no art */
+  var RETAKE_TIPS = [['id-card', 'Keep all four corners in view'], ['sun', 'Avoid glare and shadows'], ['eye', 'Make sure the text is sharp']];
   APP.sheets['id-failed'] = APP.sheet(function () {
     return { header: { title: 'We couldn’t verify your ID' },
-      footer: { buttons: [{ label: 'Retake photos', onClick: function () { put(NO_PHOTOS); APP.close(); } },
-        { label: 'Enter details myself', variant: 'secondary', onClick: function () { put({ idNo: '', gender: null, dob: null, address: '', city: null }); APP.close(); APP.go('kyc-details', { manual: true }); } }] },
-      body: pad(h(T, { t: 'paragraph-medium', style: { color: 'var(--content-secondary)' } }, 'The photo may be blurry or cut off. ' + (isPassport(K().idType) ? 'Retake the photo page' : 'Retake both sides') + ', or enter your details yourself.'), { padding: 'var(--space-300) var(--cs-page-x) var(--space-600)' }) };
+      footer: { buttons: [{ label: 'Retake photos', onClick: function () { put(NO_PHOTOS); APP.close(); } }] },
+      body: h(CS.Stack, { pad: true, gap: 600, style: { padding: 'var(--space-300) var(--cs-page-x) var(--space-600)' } },
+        h(T, { t: 'paragraph-medium', style: { color: 'var(--content-secondary)' } }, 'The photo may be blurry or cut off. ' + (isPassport(K().idType) ? 'Retake the photo page' : 'Retake both sides') + ' with these in mind:'),
+        h('div', null, RETAKE_TIPS.map(function (x) { return h(CS.ListRow, { key: x[1], icon: x[0], title: x[1], trailing: 'none' }); }))) };
   });
   APP.screens['kyc-details'] = function Details(p) {
     var manual = !!p.params.manual, E = useErrs(), k = K();

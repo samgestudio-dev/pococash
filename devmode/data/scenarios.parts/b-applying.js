@@ -116,20 +116,16 @@
       steps: [
         { id: 'added', page: 'kyc-id', state: 'Added', cost: { inputs: 0, wait: true }, notes: [APPLY.idCheck] },
         { id: 'failed', page: 'kyc-id', state: 'ID failed', cost: { inputs: 0 }, exception: 'fail', action: tap('Next', '（证件核验失败，Tune → ID check → Fails）', ' (the ID check fails: Tune → ID check → Fails)'),
-          notes: [dev('“We couldn’t verify your ID”：文字按证件类型说 “Retake both sides” 或 “Retake the photo page”。', '“We couldn’t verify your ID”: the text says “Retake both sides” or “Retake the photo page” for the ID type.'),
+          notes: [dev('“We couldn’t verify your ID”：文字按证件类型说 “Retake both sides” 或 “Retake the photo page”，下面三条重拍提示（图标行，不能点），只有一个按钮 “Retake photos”（负责人 2026-12-18 去掉了 “Enter details myself”）。', '“We couldn’t verify your ID”: the text says “Retake both sides” or “Retake the photo page”, then three retake tips (icon rows, not tappable) and one button, “Retake photos” (owner, 2026-12-18: “Enter details myself” removed).'),
             pain(1, '只说 “照片可能模糊或被裁掉”，没说是哪一面、哪里有问题，用户只能两面都重拍。', 'It only says the photo “may be blurry or cut off”, not which side or what is wrong, so people retake both sides.')] },
         { id: 'retake', page: 'kyc-id', state: 'Chosen', cost: { inputs: 2 }, action: tap('Retake photos'),
           notes: [dev('清掉照片，保留证件类型。', 'Clears the photos, keeps the ID type.')] },
-        { id: 'manual', page: 'kyc-details', state: 'Manual', from: 'failed', cost: { inputs: 5 }, action: tap('Enter details myself'),
-          notes: [dev('除证件类型外全部空白，说明改成 “We couldn’t read your ID. Enter your details exactly as they appear on it.”；检查规则和识别成功时一样（I6 source = manual）。',
-            'Everything but the ID type starts empty, under “We couldn’t read your ID. Enter your details exactly as they appear on it.”; the checks are the same as for read details (I6 source = manual).'),
-            ask('手动填写的信息没有证件核验支撑：这类申请是否转人工审核？要不要告诉用户审核会更久？', 'Details typed by hand have no ID check behind them: does such an application go to a person? Should the person be told it may take longer?')] },
-        { id: 'selfie', page: 'kyc-selfie', state: 'Take', cost: { inputs: 1 }, action: t('填好，点 "Next"', 'Fill it in, tap "Next"') },
         { id: 'inuse', page: 'kyc-id', state: 'ID in use', from: 'added', cost: { inputs: 0 }, exception: 'fail', action: tap('Next', '（证件已绑定别的账户，Tune → ID check → ID already in use）', ' (the ID is linked to another account: Tune → ID check → ID already in use)'),
-          notes: [dev('“This ID is already in use”：说明这个证件绑定了另一个 PocoCash 账户，请用那个号码登录，或在没有那个号码时联系我们。', '“This ID is already in use”: the ID is linked to another PocoCash account; log in with that number, or contact us if it’s gone.')] },
-        { id: 'login', page: 'login', cost: { inputs: 1 }, action: tap('Log in'),
+          notes: [dev('“This ID is already in use”：一句说明，下面三行选项（图标、标题、说明、箭头），没有底部按钮（负责人 2026-12-18）：登录那个账户 · 无法使用那个号码（去换手机号）· 用别的证件。', '“This ID is already in use”: one line, then three rows (icon, title, sub, chevron), no footer buttons (owner, 2026-12-18): log in to that account · can’t access that number (Change phone number) · use a different ID.')] },
+        { id: 'login', page: 'login', cost: { inputs: 1 }, action: tap('Log in to that account'),
           notes: [ask('"Log in" 会先让现在这个新账户退出吗？现在只是打开登录页，新账户还登录着。', 'Does "Log in" first log the new account out? Today it only opens Log in, with the new account still logged in.')] },
-        { id: 'contact', page: 'contact', from: 'inuse', cost: { inputs: 0 }, action: tap('Contact us') },
+        { id: 'nonumber', page: 'phone-old', from: 'inuse', cost: { inputs: 1 }, action: tap('I can’t access that number'),
+          notes: [dev('进入换手机号：旧号码 → 自拍核验 → 新号码和验证码，然后回到登录页并填好新号码。', 'Opens Change phone number: old number → selfie check → new number and code, then back to Log in with the new number filled in.')] },
         { id: 'other', page: 'kyc-id', state: 'Empty', from: 'inuse', cost: { inputs: 1 }, action: tap('Use a different ID'),
           notes: [dev('清掉证件类型和所有照片。', 'Clears the ID type and every photo.')] }] },
 
@@ -192,4 +188,5 @@
           notes: [ask('结果出来时怎么通知？首页说 “We’ll text you when it’s done”，要不要同时发 App 推送和 Inbox 消息？', 'How is the outcome told? Home says “We’ll text you when it’s done”; should a push and an Inbox message go out too?')] }] });
 
   unreachable.push(
+    { page: 'kyc-details', state: 'Manual', why: t('识别失败弹层去掉了 “Enter details myself”（负责人 2026-12-18），手动填写页暂时没有入口，代码保留，等以后决定。', 'The ID failed sheet lost “Enter details myself” (owner, 2026-12-18), so the manual details page has no way in for now; the code stays for a later decision.') },
     { page: 'kyc-selfie', state: 'Tips', why: t('“Tips for a good selfie” 弹层已做好，但自拍页上没有任何入口（旧布局的技巧按钮已去掉），只能用 APP.open(\'selfie-tips\') 打开。', '“Tips for a good selfie” is built, but nothing on the selfie screen opens it (the tips chip went with the old layout); only APP.open(\'selfie-tips\') shows it.') });

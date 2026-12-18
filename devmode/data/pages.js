@@ -378,8 +378,8 @@ window.DM_PAGES = (function () {
         'Next is enabled once this type\'s photos are in (passport 1, others 2).',
         'A tile tap asks where the photo comes from (sheet "Add the front side" / "Add the back side" / "Add the photo page"): Take a photo (camera icon, "Use your camera now") · Choose from gallery (image icon, "Use a photo already on your phone"; fills the tile, toast "Photo added.").',
         'Take a photo asks for the camera the first time ("Allow camera access": Open Settings / Not now); the gallery needs no camera access.',
-        'ID in use: "Log in" · "Contact us" · "Use a different ID" (clears the type and photos).',
-        'ID failed: "Retake photos" (clears the photos, keeps the type) · "Enter details myself" (Check the details, manual, empty fields). The text says "Retake the photo page" or "Retake both sides".'],
+        'ID in use (owner 2026-12-18): "It’s linked to another PocoCash account.", then three rows (icon · title · sub · chevron), no footer buttons: Log in to that account (Log in) · I can’t access that number (Change phone number, then Log in with the new number) · Use a different ID (clears the type and photos).',
+        'ID failed (owner 2026-12-18): the reason ("Retake the photo page" or "Retake both sides" … "with these in mind:"), three tips (icon rows, not tappable: four corners in view · no glare or shadows · sharp text), and one button "Retake photos" (clears the photos, keeps the type). No "Enter details myself".'],
       states: [['Empty', TUNE + 'user=new, ?page=kyc-id'], ['Chosen (two sides)', 'ID type PhilSys National ID'], ['Passport', 'ID type Passport'], ['Passport added', 'Passport + photo page'], ['Added', 'PhilSys + front + back'],
         ['ID in use', TUNE + 'kyc=inuse, then Next'], ['ID failed', TUNE + 'kyc=failed, then Next'], ['Photo source', 'tap a photo tile'], ['Camera access', 'first Take a photo of the visit']],
       data: ['I1 ID types · I4 one upload per photo (side front | back | passport) · I5 POST /kyc/id/check → pass (+ OCR fields) | in_use | failed.'],
@@ -387,7 +387,7 @@ window.DM_PAGES = (function () {
       a11y: ['Tiles are buttons labelled with the side and "added" when filled.', 'Disabled Next is aria-disabled; the reason (photos missing) is readable.'],
       boundary: ['Mock: APP.wait(900) + Tune → ID check; FROM_ID sample; camAsked (asked once per visit) — replace with I4 / I5 and the OS permission state.', 'Production-ready: SelectField, UploadTile, Notice, StepBar, Sheet.'],
       accept: ['No ID type: no tiles, Next disabled.', 'Passport shows one "Photo page" tile; other types show Front side + Back side.', 'Next turns on only when the needed photos are in.', 'Changing the type empties the tiles.', 'The first tile tap shows the camera access sheet.',
-        'ID in use: each button does what it says; "Use a different ID" empties the form.', 'ID failed: Retake keeps the type and empties the tiles; Enter details myself opens the manual details.', 'Every Dev Mode state matches; Light and Dark match.'],
+        'ID in use: each row does what it says; "Use a different ID" empties the form; "I can’t access that number" opens Change phone number.', 'ID failed: one button; Retake keeps the type and empties the tiles.', 'Every Dev Mode state matches; Light and Dark match.'],
       deviation: ['Tile layout and copy are fixed; the ID type list comes from I1.'],
       questions: ['After a passing check the demo writes the sample OCR fields over the chosen type (a passport becomes "PhilSys National ID") — production must keep the chosen type.', '"Log in" in the ID in use sheet: does it log the new account out first?', 'In the demo "Not now" on camera access still counts as asked, so the next tap opens the camera without asking.'] },
     'kyc-camera': {
@@ -408,7 +408,7 @@ window.DM_PAGES = (function () {
       questions: ['No preview / retake after a shot in the demo, but API.md I4 says "Use photo". Which?', 'Manual shutter only, or auto-capture with edge detection?'] },
     'kyc-details': {
       purpose: 'Step 2, continued: check the details read from the ID, or type them in when the ID could not be read.',
-      entry: ['Your ID → Next (check passed)', 'ID failed sheet → "Enter details myself" (manual)'],
+      entry: ['Your ID → Next (check passed)', 'Manual: no way in since 2026-12-18 (the ID failed sheet lost "Enter details myself"); kept for a later decision'],
       exits: ['Next (checks pass) → Selfie, step 3', 'Back arrow → Your ID', 'Select fields → their sheets'],
       rules: [
         'Step bar "Step 2 of 4 · Your ID". Intro: "We read these from your ID. Fix anything that’s wrong." — manual: "We couldn’t read your ID. Enter your details exactly as they appear on it."',

@@ -50,6 +50,12 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **2026-12-18 · ID in use and ID failed sheets redesigned** (owner: no art; ID failed loses its second CTA; ID in use has three ways out).
+  **Figma to change**: ID in use — one line "It’s linked to another PocoCash account.", then three List rows (icon · title · sub · chevron,
+  dividers), no Bottom bar: user · Log in to that account · "Use the number you signed up with"; smartphone · I can’t access that number ·
+  "Change it with a selfie" (→ Change phone number, then Log in); id-card · Use a different ID · "Pick another government ID". ID failed —
+  the reason line, three tip rows (id-card · Keep all four corners in view; sun · Avoid glare and shadows; eye · Make sure the text is
+  sharp; no trailing), one button "Retake photos". The manual details page has no way in now (kept).
 - **2026-12-18 · Your ID (step 2): a photo can come from the gallery** (owner: "上传证件除了图片还支持相册上传"). Demo first — **Figma to draw**:
   a new sheet "Add the front side" / "Add the back side" / "Add the photo page" (Handle row + Sheet header, two List rows: camera · Take a photo ·
   "Use your camera now", divider; image · Choose from gallery · "Use a photo already on your phone"), and a new icon `image`. · Demo: `id-source`
