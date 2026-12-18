@@ -242,6 +242,22 @@ Borrow top in both themes.
   corners, the Handle row first. The scrim fades with the sheet.
 - **One shadow**: `Elevation/floating` (CSS `--elevation-floating`: 0 4 16 `shadowFloating`) — for the floating pill and toasts only.
 
+### Illustrations (PocoCash, 2026-12-18)
+
+Realistic 3D renders (`CS.Art`, `shared/cs-ui/assets/art/`), one calm object per screen, lit like the Trading 212 card ad.
+
+| Rule | What it means |
+|---|---|
+| **Coloured object** | Glossy lime (`#CDF131`) glaze with off-white details; never a plain black object. |
+| **Quiet light** | A few thin mint-cyan (`#9DF2D4`) lines on the edges, two small glints, a soft glow below. No particles, haze or big bloom. |
+| **No money, nothing corporate** | No coins, notes, wallets or piggy banks; no folders, documents or payment cards; no glass look; no marketing feel. |
+| **Light and Dark** | `<name>.webp` on a white studio background, `<name>-dark.webp` on black with the glow; both transparent, same pixel size as before. |
+
+Objects: hero-borrow gauge · hero-welcome paper plane · hero-permissions toggle switch · caught-up check badge · no-messages empty
+mailbox · no-articles magnifier · no-banks question mark · no-loans empty box · nothing-to-repay sunglasses · offline unplugged plug ·
+page-missing puzzle · error traffic cone · payments-locked padlock · scams shield · sending-code chat bubble · submitting hourglass ·
+quick-repay lightning bolt · quick-history calendar.
+
 ---
 
 ## 07 · Components
