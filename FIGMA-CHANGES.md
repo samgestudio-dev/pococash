@@ -50,6 +50,12 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **2026-12-18 · Your ID (step 2): a photo can come from the gallery** (owner: "上传证件除了图片还支持相册上传"). Demo first — **Figma to draw**:
+  a new sheet "Add the front side" / "Add the back side" / "Add the photo page" (Handle row + Sheet header, two List rows: camera · Take a photo ·
+  "Use your camera now", divider; image · Choose from gallery · "Use a photo already on your phone"), and a new icon `image`. · Demo: `id-source`
+  in app/screens-apply.js; the tiles open it; the gallery fills the tile with toast "Photo added." (MOCK: the phone's photo picker).
+- **2026-12-18 · Popups: the second button is text only** (owner). **Figma to change**: in a sheet's Bottom bar with two buttons, the second
+  is a text button (no fill, content/tertiary, 48 high), 4 under the main button, bar padding 8 at the foot. Pushed in c7bb2f8.
 - **2026-11-23 · Pay list: the sheet rises however short, and the bottom bar drags it** (owner: "是从底部栏上滑不能能拖动列表，列表不长时也
   应该能往上展开"). Behaviour only — nothing to draw in Figma. · Demo: `CS.HomeStage` new opt-ins `riseShort` (a short sheet rises as a
   long one) and `restKey` (when it changes, a risen sheet springs back to rest and its content to the top — the list ↔ calendar switch);

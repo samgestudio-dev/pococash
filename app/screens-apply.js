@@ -140,6 +140,18 @@
   // MOCK(sample): production asks the device for camera permission (and reads its state) instead of this flag
   var camAllowed = false;
   function shoot(side) { if (camAllowed) APP.go('kyc-camera', { side: side }); else APP.open('camera-access', { side: side }); }
+  /* a photo tile asks where the photo comes from (owner 2026-12-18: the gallery as well as the camera) — Take a photo (the camera, asking for
+     access first) · Choose from gallery (the phone's photo picker; no camera access needed) */
+  var SIDE = { front: 'Add the front side', back: 'Add the back side', passport: 'Add the photo page' };
+  APP.sheets['id-source'] = APP.sheet(function (p) {
+    var side = p.params.side || 'front';
+    return { header: { title: SIDE[side] }, body: h('div', { style: { paddingBottom: 'var(--space-600)' } },
+      h(CS.ListRow, { icon: 'camera', title: 'Take a photo', sub: 'Use your camera now', divider: true,
+        onClick: function () { APP.close(); setTimeout(function () { shoot(side); }, 260); } }),
+      h(CS.ListRow, { icon: 'image', title: 'Choose from gallery', sub: 'Use a photo already on your phone',
+        // MOCK(sample): no picker opens; production opens the phone's photo picker and uploads the chosen photo with I4
+        onClick: function () { var o = {}; o[side] = true; put(o); APP.close(); APP.toast('Photo added.'); } })) };
+  });
   APP.sheets['camera-access'] = APP.sheet(function (p) {
     return { header: { title: 'Allow camera access' },
       footer: { buttons: [{ label: 'Open Settings', onClick: function () { camAllowed = true; APP.close(); APP.toast('Camera allowed.'); APP.go('kyc-camera', { side: p.params.side || 'front' }); } }, { label: 'Not now', variant: 'secondary', onClick: APP.close }] },
@@ -162,9 +174,9 @@
       once.run(function () { return APP.wait(900).then(function () { var r = TU.kyc || 'pass'; if (r === 'inuse') APP.open('id-inuse'); else if (r === 'failed') APP.open('id-failed'); else { put(fromId()); APP.go('kyc-details'); } }); });
     }
     var tiles = !k.idType ? null : pass
-      ? h(CS.UploadTile, { label: 'Photo page', filled: !!k.passport, onClick: function () { shoot('passport'); } })
+      ? h(CS.UploadTile, { label: 'Photo page', filled: !!k.passport, onClick: function () { APP.open('id-source', { side: 'passport' }); } })
       : h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-300)' } },
-          h(CS.UploadTile, { label: 'Front side', filled: !!k.front, onClick: function () { shoot('front'); } }), h(CS.UploadTile, { label: 'Back side', filled: !!k.back, onClick: function () { shoot('back'); } }));
+          h(CS.UploadTile, { label: 'Front side', filled: !!k.front, onClick: function () { APP.open('id-source', { side: 'front' }); } }), h(CS.UploadTile, { label: 'Back side', filled: !!k.back, onClick: function () { APP.open('id-source', { side: 'back' }); } }));
     return h(CS.Page, { top: stepTop(h(CS.NavBar, { title: 'Verify your identity', onBack: APP.back }), 2, 'Your ID'), bottom: h(CS.BottomBar, { buttons: [{ label: 'Next', disabled: !ready || once.busy, onClick: next }] }) },
       h(CS.Stack, { gap: 700, style: { padding: 'var(--space-100) 0 var(--space-800)' } }, h(CS.Stack, { pad: true, gap: 700 }, select('idType', 'ID type'), tiles,
           h(CS.Notice, { tone: 'info', text: 'Use a valid government ID. Keep all four corners in view and the text sharp.' }))));
