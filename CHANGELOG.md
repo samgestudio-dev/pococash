@@ -12,6 +12,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-18 · PocoCash
 
+- Brand top: the circle buttons on the Ink top (Home's bell, Borrow's back / edit) are a faint white (10%, `--cs-brand-surface-ghost`) with a white icon, not solid white with an Ink icon.
 - Buttons: the Lime CTAs' labels (Button primary / brand / on brand, Pill brand) are Bold (700), not Medium — Ink on Lime read too thin; Ink and other buttons keep Medium.
 - Splash, still loading (branch `splash-band-spin`): each beat turns 1, 2 or 3 random tiles (picked at random each time), not mostly one (`CS.Splash`).
 - Splash, still loading (branch `splash-band-spin`): not the whole band — a tile here and there, picked at random, turns a quarter every ~0.45 s (sometimes two; a tile that just turned sits out a while), so it reads as busy without feeling crowded (`CS.Splash`).

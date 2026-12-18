@@ -8,6 +8,7 @@
   --cs-page-x: var(--space-600);                 /* page side margin, Figma 16 */
   --cs-status: 2rem;                            /* the Android status bar the design draws (Status bar, 32) */
   --cs-tap: 2.75rem;                            /* smallest tap target */
+  --cs-brand-surface-ghost: var(--color-whiteAlpha10);   /* a faint white fill for buttons on the Ink brand top (owner 2026-12-18) */
   --cs-dur-color: 150ms;
   --cs-sysbars: calc(var(--cs-status) + var(--space-800));   /* status bar 32 + gesture bar 24: drawn in Figma's 800 frame, not on the demo's screen (.cs-center) */
   --cs-bottombar-h: calc(var(--space-1400) + 2 * var(--space-600));   /* Bottom bar with one button, 88 (30:250) */
@@ -602,7 +603,7 @@ img { display: block; }
    (white in Light, gray850 in Dark — bgPrimary vanished on the black top; owner 2026-11-23: Light and Dark must behave the same) */
 .cs-hhead--brand { background: var(--bg-brand-surface); color: var(--content-on-brand-surface); }   /* Paper text on the Ink top (PocoCash VI) */
 .cs-hhead--brand .cs-hhead__label, .cs-hhead--brand .cs-hhead__meta, .cs-hhead--brand .cs-hhead__body { color: var(--content-on-brand-surface-secondary); }   /* the brand top's secondary text (gray300 on Ink) */
-.cs-hhead--brand .cs-hhead__icon { background: var(--bg-brand-surface-raised); color: var(--content-primary); }
+.cs-hhead--brand .cs-hhead__icon { background: var(--cs-brand-surface-ghost); color: var(--content-on-brand-surface); }   /* Home's bell, Borrow's back / edit: faint white with a white icon on the Ink top (owner 2026-12-18) */
 /* the Borrow top's slider and term chips in ink: raised rail, black fill and knob (ringed in the rail's colour), raised chips, the chosen one
    black (Dark flips; the raised surface is white in Light, gray850 in Dark) */
 .cs-hhead--brand .cs-slider__rail { background: var(--bg-brand-surface-raised); }
