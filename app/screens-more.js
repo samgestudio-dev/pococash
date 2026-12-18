@@ -232,7 +232,7 @@
     // P1 has loaded (force update / maintenance first) and the logo is in — until then the band runs as a floor (CS.Splash loading)
     R.useEffect(function () { if (hold) return; var t = setTimeout(function () { ld[1](false); }, 1200 * ((window.CS_TUNE || {}).net === 'slow' ? 3 : 1)); return function () { clearTimeout(t); }; }, []);
     R.useEffect(function () { if (rd[0] && !ld[0] && !p.params.stay) APP.home(); }, [rd[0], ld[0]]);
-    return h(CS.Page, { bg: 'primary', still: true }, h(CS.Splash, { loading: ld[0], onReady: function () { rd[1](true); }, legal: '[Company name], Inc. · SEC Reg. No. [CS0000000000]' }));
+    return h(CS.Page, { bg: 'primary', still: true }, h(CS.Splash, { loading: ld[0], onReady: function () { rd[1](true); } }));
   };
   function sysPage(art, title, body, btn, act) {
     // MOCK(delay): "Try again" waits 0.9 s; production repeats the call that failed

@@ -15,7 +15,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 - Splash: the pattern grows into the logo (the screen starts as the brand pattern, a wave turns every tile, four tiles close into the p's
   bowl, the rest clears to the band, the stem drops, the lime quarter locks in; ~2.6 s), then, if the app is still loading, the band tips
   back into a floor that runs until loading ends. New file `shared/cs-ui/splash.js` (load it after cards.js). **Breaking**: `CS.Splash`
-  props are now `legal · loading · still · onReady` (`name` and `tagline` are gone; no tagline on the splash). Page `splash` gets the
+  props are now `legal · loading · still · onReady` (`name` and `tagline` are gone; the splash shows no tagline and no small print — `legal` stays optional). Page `splash` gets the
   state "Still loading" (`params.loading`); Tune → Network → Slow / Stuck loading shows it in the flow. Studies in `explorations/splash-motion`.
 - Dev Mode: PocoCash is its own app (`devmode/app.js` id `pococash`, `scenarios: true`) with **Scenarios and Insights** the PeraSure way:
   `devmode/data/scenarios.js` — 46 scenarios in 7 groups (new users, applying, borrowing, declined, paying, loan history, account &
