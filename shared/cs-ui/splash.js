@@ -1,8 +1,8 @@
 /* @handoff reference — the splash and its motion; pattern and logo shapes come from the brand kit (shared/cs-ui/assets/brand) */
 /* PocoCash UI — Splash (owner 2026-12-18):
    1 · the logo is paid in three instalments with a short pause between (owner 2026-12-18): the lime quarter (from 12 o'clock, landing
-       with a small pop), the rest of the bowl in one clockwise sweep, then the p's stem drops in — the bowl fills like a pie-chart
-       progress, no track is drawn before. Then the wordmark rises. Under it the pattern band turns into place. ~2.1 s.
+       with a small pop), the rest of the bowl in one clockwise sweep, then the p's stem drops in as the wordmark rises (one beat) —
+       the bowl fills like a pie-chart progress, no track is drawn before. Under it the pattern band turns into place. ~1.6 s.
    2 · while the app is still loading (loading), the band tips back into a floor that runs towards you until loading ends.
    Motion is Web Animations, transform and opacity only (each quarter is uncovered by a rotating half-plane clip); the floor is one
    repeating background (the pattern's 10 × 6 period), so the loop is two composited layers. Reduced motion: the end state at once, no
@@ -128,8 +128,8 @@
     var stemAt = at, end = stemAt + SWEEP;   // beat 3: the stem; the lime quarter (the first) lands with a small pop
     list.push(play(S, S.paid[0].grp, [{ transform: 'scale(1)' }, { transform: 'scale(1.1)', offset: 0.4 }, { transform: 'scale(1)' }], { duration: 360, delay: START + SWEEP - 80, easing: 'cubic-bezier(.3,0,.2,1)' }));
     list.push(play(S, S.stem, [{ transform: 'translateY(-220px)' }, { transform: 'translateY(0)' }], { duration: SWEEP + 60, delay: stemAt, easing: OUT }));
-    list.push(play(S, S.word, [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 520, delay: end + 120, easing: 'cubic-bezier(.2,.8,.2,1)' }));
-    if (S.legal) list.push(play(S, S.legal, [{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: end + 280 }));
+    list.push(play(S, S.word, [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: SWEEP + 60, delay: stemAt, easing: OUT }));
+    if (S.legal) list.push(play(S, S.legal, [{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: stemAt + 160 }));
     S.tiles.forEach(function (t) {   // the band turns into place, rippling out from the middle while the bowl fills
       list.push(play(S, t.el, [{ transform: rot(t.rot) }, { transform: rot(t.rot + 90) }], { duration: 560, delay: 250 + t.dist * 70, easing: TURN }));
     });

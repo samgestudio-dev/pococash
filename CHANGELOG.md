@@ -12,6 +12,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-18 · PocoCash
 
+- Splash: the wordmark comes in with the p's stem (the third beat), not after it; the logo is done in ~1.6 s (`CS.Splash`).
 - Splash: 16 more px between the symbol and the wordmark (`CS.Splash`, `WORD_GAP` in splash.js).
 - Splash: the logo is three beats — the lime quarter, the rest of the ring in one clockwise sweep, then the p's stem — and the wordmark after (~2.1 s) (`CS.Splash`).
 - Splash: the logo is four equal beats — the lime quarter, the next quarter, the half, then the p's stem — and the wordmark after (~2.3 s) (`CS.Splash`).
