@@ -85,7 +85,7 @@
         h('div', null,
           h(CS.ListRow, { icon: 'message-circle', title: 'Chat with us', sub: 'Usually replies in a few minutes', onClick: function () { APP.go('chat'); } }),
           h(CS.ListRow, { icon: 'phone', title: 'Hotline', sub: 'Tap to call', value: '(02) 8000 0000', trailing: 'value', onClick: function () { APP.toast('Calling (02) 8000 0000…', { icon: 'phone' }); } }),
-          h(CS.ListRow, { icon: 'mail', title: 'Email', sub: 'Tap to copy', value: 'help@cashsaya.ph', trailing: 'value', onClick: function () { APP.toast('Email address copied.', { icon: 'copy' }); } }),
+          h(CS.ListRow, { icon: 'mail', title: 'Email', sub: 'Tap to copy', value: 'help@pococash.ph', trailing: 'value', onClick: function () { APP.toast('Email address copied.', { icon: 'copy' }); } }),
           h(CS.ListRow, { icon: 'whatsapp', title: 'WhatsApp', sub: 'Tap to open', value: '0917 000 0000', trailing: 'value', onClick: function () { APP.toast('Opening WhatsApp…', { icon: 'whatsapp' }); } }))));
   };
 })();

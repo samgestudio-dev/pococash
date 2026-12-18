@@ -41,7 +41,7 @@
   APP.close = function () { APP.set({ sheet: null }); };
   APP.toast = function (message, o) { var id = key('t'); APP.set(function (s) { return { toasts: s.toasts.concat([Object.assign({ id: id, message: message }, o)]) }; });
     setTimeout(function () { APP.set(function (s) { return { toasts: s.toasts.filter(function (t) { return t.id !== id; }) }; }); }, (o && o.ms) || 2600); };
-  APP.setTheme = function (t) { try { localStorage.setItem('cashsaya.theme', t); } catch (e) {} APP.set({ theme: t }); };
+  APP.setTheme = function (t) { try { localStorage.setItem('pococash.theme', t); } catch (e) {} APP.set({ theme: t }); };
   /* something that takes a moment (a network call): Tune → Network slows it */
   // MOCK(delay): a fixed wait standing in for a network call; production awaits the real request (Tune → Network: slow triples it)
   /* Loan history (history, a loan's record, cancel my loan → return it → cancelled) may not ship (owner, 2026-11-20): kept, but off unless
@@ -106,7 +106,7 @@
   };
 
   APP.start = function () {
-    try { var saved = localStorage.getItem('cashsaya.theme'); if (saved && !q.has('theme')) S0.theme = saved; } catch (e) {}
+    try { var saved = localStorage.getItem('pococash.theme'); if (saved && !q.has('theme')) S0.theme = saved; } catch (e) {}
     applyTheme(S0.theme);
     if (q.get('toast') === 'sent') setTimeout(function () { APP.toast('Loan request sent. We’ll update you within 2 hours.'); history.replaceState(null, '', location.pathname); }, 400);
     var root = document.getElementById('root');

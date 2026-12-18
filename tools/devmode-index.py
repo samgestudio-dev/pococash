@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the CashSaya Dev Mode index: every shared component (shared/cs-ui/*.js) and every app page (app/screens-*.js).
+"""Build the PocoCash Dev Mode index: every shared component (shared/cs-ui/*.js) and every app page (app/screens-*.js).
 
     python3 tools/devmode-index.py                  # the live repo  -> devmode/data/index.js
     python3 tools/devmode-index.py <root> <out.js>  # a snapshot (tools/devmode-snapshot.py calls this)

@@ -20,7 +20,7 @@
   }
   /* the order just sent, kept for the loan details after borrow-done reloads the app */
   // MOCK(G2): production reads the pending loan (term, account) from G2 / B2; the demo keeps the order in sessionStorage
-  var KEEP = 'cashsaya.order';
+  var KEEP = 'pococash.order';
   function sent() {
     var s = {}, o = APP.S.order || {}; try { s = JSON.parse(sessionStorage.getItem(KEEP) || 'null') || {}; } catch (e) {}
     return { term: o.term != null ? o.term : (s.term || 0), method: o.method || s.method || null };
@@ -37,7 +37,7 @@
     var to = payTo(m); if (!D.pending) return;
     D.pending.state = 'sending'; D.pending.method = to.short;
     D.history.forEach(function (x) { if (x.id === 'current') { x.state = 'disbursing'; x.method = to.long; } });
-    try { var t = JSON.parse(localStorage.getItem('cashsaya.app.tune') || '{}'); t.loan = 'sending'; localStorage.setItem('cashsaya.app.tune', JSON.stringify(t)); } catch (e) {}
+    try { var t = JSON.parse(localStorage.getItem('pococash.app.tune') || '{}'); t.loan = 'sending'; localStorage.setItem('pococash.app.tune', JSON.stringify(t)); } catch (e) {}
     try { var q = new URLSearchParams(location.search); if (q.get('loan')) { q.set('loan', 'sending'); history.replaceState(history.state, '', location.pathname + '?' + q.toString()); } } catch (e) {}
     if (window.CS_TUNE) window.CS_TUNE.loan = 'sending';
     APP.set({ loan: 'sending' });
@@ -100,7 +100,7 @@
   APP.screens['borrow-done'] = function Done(p) {
     var amt = p.params.amount || APP.S.order.amount || 10000, term = p.params.term != null ? p.params.term : (APP.S.order.term || 0), to = payTo(APP.S.order.method);
     // MOCK(tune): saves the loan state into Tune and reloads; production refreshes B2 and asks for a rating only if P1 rating.askAfterBorrow
-    function done() { APP.set({ loan: 'review' }); try { sessionStorage.setItem(KEEP, JSON.stringify({ amount: amt, term: term, method: APP.S.order.method || null })); } catch (e) {} try { var t = JSON.parse(localStorage.getItem('cashsaya.app.tune') || '{}'); t.loan = 'review'; localStorage.setItem('cashsaya.app.tune', JSON.stringify(t)); } catch (e) {} var q = new URLSearchParams(location.search); q.delete('page'); q.delete('params'); q.set('sheet', 'rating'); q.set('loan', 'review'); location.replace(location.pathname + '?' + q.toString()); }
+    function done() { APP.set({ loan: 'review' }); try { sessionStorage.setItem(KEEP, JSON.stringify({ amount: amt, term: term, method: APP.S.order.method || null })); } catch (e) {} try { var t = JSON.parse(localStorage.getItem('pococash.app.tune') || '{}'); t.loan = 'review'; localStorage.setItem('pococash.app.tune', JSON.stringify(t)); } catch (e) {} var q = new URLSearchParams(location.search); q.delete('page'); q.delete('params'); q.set('sheet', 'rating'); q.set('loan', 'review'); location.replace(location.pathname + '?' + q.toString()); }
     return h(CS.Page, { top: h(CS.NavBar, { title: 'Borrow', onBack: false }), bottom: h(CS.BottomBar, { buttons: [{ label: 'Done', onClick: done }] }) },
       h('div', { className: 'cs-center' }, h(CS.Result, { art: 'caught-up', title: 'Your loan request has been submitted', body: 'We’ll review it and send ' + P(amt) + ' to ' + to.name + ' ending in ' + to.last + '. Most requests are done within 2 hours.' })));
   };

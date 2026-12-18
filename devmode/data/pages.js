@@ -1,4 +1,4 @@
-/* CashSaya Dev Mode — the app's pages: how each one is opened in the canvas, grouped like the Figma sections.
+/* PocoCash Dev Mode — the app's pages: how each one is opened in the canvas, grouped like the Figma sections.
    q: Tune / URL settings for the app (added to BASE) · page: a screen opened by ?page= · tab: home | repay | account
    params: the page's params (?params=) · js: run in the app once it has started (opens a sheet, a state) · states: other states of the page.
    The component list, file, lines and Figma nodes of each page come from devmode/data/index.js (tools/devmode-index.py).
@@ -460,7 +460,7 @@ window.DM_PAGES = (function () {
       purpose: 'Phone change, step 1: the number the account used.',
       entry: ['Account → Change phone number', 'Manage account → Change phone number', 'Borrow · Verify sheet → "Use a different number"', 'Log in → "No longer have access to your number?" (underlined; params.from = "login", carried through the flow — owner 2026-11-20)'],
       exits: ['Next (valid) → selfie intro', 'Back arrow'],
-      rules: ['"Your previous phone number" · "Enter the number you used for your CashSaya account."', '+63 field, 10 digits starting with 9, shown "917 123 6789".', 'Next checks the format: "Enter your 10-digit mobile number, starting with 9."; the error clears on change.'],
+      rules: ['"Your previous phone number" · "Enter the number you used for your PocoCash account."', '+63 field, 10 digits starting with 9, shown "917 123 6789".', 'Next checks the format: "Enter your 10-digit mobile number, starting with 9."; the error clears on change.'],
       states: [['Default', '?page=phone-old'], ['Format error', 'delete a digit, then Next']],
       data: ['N1 POST /phone-change {oldPhone} → changeId; error NO_MATCH.'],
       edge: ['NO_MATCH: error on the field (copy to write) and a try limit.', 'Double tap on Next: one N1.'],

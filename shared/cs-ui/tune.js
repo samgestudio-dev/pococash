@@ -1,7 +1,7 @@
 /* @handoff demo-only — do not ship */
 /* CashSaya UI — Tune panel (prototype only: switches states you cannot reach by tapping). Same as the PeraSure one.
    Load in <head> after phone-fit.js, then describe the settings once:
-     CSTune.setup({ key: 'cashsaya.app.tune', settings: [
+     CSTune.setup({ key: 'pococash.app.tune', settings: [
        { key: 'fit', label: 'Screen fit', options: [['cap', 'Capped zoom'], ['1', '1:1']], def: 'cap' },
        … ], note: 'One line on what the settings do.' });
    Values: CSTune.get('fit') (also window.CS_TUNE). The link wins over saved values (?fit=1); changing a setting saves it

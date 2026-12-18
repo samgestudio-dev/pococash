@@ -12,6 +12,13 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-18 · PocoCash
 
+- Dev Mode: PocoCash is its own app (`devmode/app.js` id `pococash`, `scenarios: true`) with **Scenarios and Insights** the PeraSure way:
+  `devmode/data/scenarios.js` — 46 scenarios in 7 groups (new users, applying, borrowing, declined, paying, loan history, account &
+  help), 382 steps with cost, exceptions and notes (dev / question / pain / opportunity); every page state is in a scenario or in
+  `unreachable` (Dark states are not steps, owner). Edit `devmode/data/scenarios.parts/*.js`, then `node tools/build-scenarios.mjs`
+  (builds the file and runs `tools/check-scenarios.mjs`, copied from PeraSure).
+- Storage keys `cashsaya.*` → `pococash.*` (the two apps share samge.studio's storage); Contact us e-mail `help@pococash.ph` (placeholder).
+
 - Brand: copied from CashSaya `theme/orange` (`cf99c53`) and re-skinned to the PocoCash VI v1.0. Primitives `color/orange*` → `color/lime*`
   (OKLCH ramp anchored on Lime #CDF131 at step 300), new `color/ink` #121212 and `color/paper` #F6F7F1, grays tinted toward Paper
   (`gray50` = Paper, `gray950` = Ink, `gray975` #0a0a0a). Semantic: `backgroundBrand` / `backgroundBrandSurfaceButton` Lime with
