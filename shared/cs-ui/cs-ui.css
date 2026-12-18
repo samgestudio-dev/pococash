@@ -43,10 +43,10 @@ img { display: block; }
 /* ------------------------------------------------------------------ Button (10:42) */
 .cs-btn { display: flex; align-items: center; justify-content: center; gap: var(--space-300); width: 100%; height: var(--space-1400);
   padding: 0 var(--space-600); border-radius: var(--radius-full); transition: background-color var(--cs-dur-color), color var(--cs-dur-color); }
-.cs-btn--primary { background: var(--bg-brand); color: var(--content-on-brand); }   /* theme/orange (owner 2026-11-23): the main button is orange with white text on a white page */
-.cs-btn--onbrand { background: var(--bg-brand-surface-button); color: var(--content-on-brand-surface-button); }   /* the main button on a brand top: white on orange (Light), orange on near-black (Dark) */
+.cs-btn--primary { background: var(--bg-brand); color: var(--content-on-brand); }   /* PocoCash (owner 2026-12-18): the main CTA is Lime with Ink text */
+.cs-btn--onbrand { background: var(--bg-brand-surface-button); color: var(--content-on-brand-surface-button); }   /* the main button on the Ink brand top: Lime with Ink text (VI: lime on ink) */
 .cs-btn--brand { background: var(--bg-brand); color: var(--content-on-brand); }
-.cs-btn--secondary { background: var(--bg-secondary); color: var(--content-primary); }
+.cs-btn--secondary { background: var(--bg-inverse-primary); color: var(--content-inverse-primary); }   /* PocoCash (owner 2026-12-18): other buttons are Ink with Paper text (Paper with Ink text in Dark) */
 .cs-btn--tertiary { background: transparent; color: var(--content-primary); }
 .cs-btn[disabled] { background: var(--bg-state-disabled); color: var(--content-state-disabled); cursor: default; }
 .cs-btn--tertiary[disabled] { background: transparent; }
@@ -94,7 +94,7 @@ img { display: block; }
 /* ------------------------------------------------------------------ Toggle, Radio, Checkbox (18:131, 18:135, 18:140) */
 .cs-toggle { position: relative; flex: none; width: 3.25rem; height: var(--space-900); padding: var(--space-100); border-radius: var(--radius-full);
   background: var(--bg-tertiary); transition: background-color var(--cs-dur-color); }
-.cs-toggle.is-on { background: var(--bg-brand); }
+.cs-toggle.is-on { background: var(--bg-brand-strong); }   /* Ink in Light (a white knob on Lime is 1.3:1), Lime in Dark */
 .cs-toggle__thumb { display: block; width: var(--space-800); height: var(--space-800); border-radius: var(--radius-full); background: var(--bg-primary); }
 .cs-toggle.is-on .cs-toggle__thumb { background: var(--bg-inverse-primary); }
 .cs-radio { display: inline-grid; place-items: center; flex: none; width: var(--space-700); height: var(--space-700); border-radius: var(--radius-full);
@@ -277,7 +277,7 @@ img { display: block; }
 .cs-page--dark { background: var(--bg-always-dark); }
 .cs-page--promo { background: var(--bg-promo); }
 /* the Pay tab (owner 2026-11-21): a solid brand top (BrandHeader) and Home's sheet over it (HomeStage) */
-.cs-page--brand { background: var(--bg-brand-surface); }   /* orange in Light, warm near-black in Dark (theme/orange) */
+.cs-page--brand { background: var(--bg-brand-surface); }   /* Ink in Light, near-black in Dark (PocoCash VI: brand surfaces are Ink) */
 .cs-bhead { padding: var(--space-600) 0 var(--space-1000); color: var(--content-on-brand-surface); display: flex; flex-direction: column; gap: var(--space-600); }
 .cs-bhead .cs-hhead__content { gap: var(--space-600); }
 .cs-bhead .cs-hhead__bar { gap: var(--space-300); }
@@ -288,9 +288,9 @@ img { display: block; }
    the selected day sit on bgBrandSurfaceRaised — white on yellow, gray850 on black — so a tap shows as clearly in Dark as in Light
    (bgPrimary is gray950 in Dark: on the black top a selected day looked like Today's ring) */
 .cs-bhead .cs-circle--floating, .cs-bhead .cs-pill--white, .cs-bhead .cs-cday--selected { background: var(--bg-brand-surface-raised); }
-/* secondary text on the brand top (orange in Light): contentOnBrandSurfaceSecondary — contentSecondary is 3.3:1 on #FF7700 */
+/* secondary text on the Ink brand top: contentOnBrandSurfaceSecondary (gray300) */
 .cs-bhead .cs-mcal__wd, .cs-bhead .cs-amtsum__text { color: var(--content-on-brand-surface-secondary); }
-/* text and icons on the brand top are white (theme/orange, owner 2026-11-23); the raised day, due and overdue days keep their own colours */
+/* text and icons on the Ink brand top are Paper; the raised day, due and overdue days keep their own colours */
 .cs-bhead .cs-mcal__nav, .cs-bhead .cs-amtsum, .cs-bhead .cs-cday:not(.cs-cday--selected):not(.cs-cday--due):not(.cs-cday--overdue) { color: var(--content-on-brand-surface); }
 .cs-bhead .cs-cday--selected { color: var(--content-primary); }
 .cs-pay-sheet { padding-bottom: var(--space-800); flex: 1 0 auto; }   /* the Pay sheet's content (list or the day's payments) */   /* the BrandHeader's content has the side padding already */
@@ -598,17 +598,17 @@ img { display: block; }
 .cs-hhead__body { margin: 0; color: var(--content-inverse-secondary); }
 /* Home's brand top (161:618): bgBrandSurface, the theme's own text colours; the bell / back / edit circles on backgroundBrandSurfaceRaised
    (white in Light, gray850 in Dark — bgPrimary vanished on the black top; owner 2026-11-23: Light and Dark must behave the same) */
-.cs-hhead--brand { background: var(--bg-brand-surface); color: var(--content-on-brand-surface); }   /* theme/orange (owner 2026-11-23): white text on the orange top */
-.cs-hhead--brand .cs-hhead__label, .cs-hhead--brand .cs-hhead__meta, .cs-hhead--brand .cs-hhead__body { color: var(--content-on-brand-surface-secondary); }   /* the brand top's secondary text (white on orange in Light) */
+.cs-hhead--brand { background: var(--bg-brand-surface); color: var(--content-on-brand-surface); }   /* Paper text on the Ink top (PocoCash VI) */
+.cs-hhead--brand .cs-hhead__label, .cs-hhead--brand .cs-hhead__meta, .cs-hhead--brand .cs-hhead__body { color: var(--content-on-brand-surface-secondary); }   /* the brand top's secondary text (gray300 on Ink) */
 .cs-hhead--brand .cs-hhead__icon { background: var(--bg-brand-surface-raised); color: var(--content-primary); }
 /* the Borrow top's slider and term chips in ink: raised rail, black fill and knob (ringed in the rail's colour), raised chips, the chosen one
    black (Dark flips; the raised surface is white in Light, gray850 in Dark) */
 .cs-hhead--brand .cs-slider__rail { background: var(--bg-brand-surface-raised); }
-.cs-hhead--brand .cs-slider__fill { background: var(--bg-inverse-primary); }
-.cs-hhead--brand .cs-slider__knob { background: var(--bg-inverse-primary); box-shadow: inset 0 0 0 var(--border-width-300) var(--bg-brand-surface-raised); }
+.cs-hhead--brand .cs-slider__fill { background: var(--bg-brand); }   /* Lime on the Ink top (the inverse fill would be Ink on Ink) */
+.cs-hhead--brand .cs-slider__knob { background: var(--bg-brand); box-shadow: inset 0 0 0 var(--border-width-300) var(--bg-brand-surface-raised); }
 .cs-hhead--brand .cs-slider__ends { color: var(--content-on-brand-surface-secondary); }
 .cs-hhead--brand .cs-term { background: var(--bg-brand-surface-raised); color: var(--content-primary); }
-.cs-hhead--brand .cs-term.is-on { background: var(--bg-inverse-primary); color: var(--content-inverse-primary); }
+.cs-hhead--brand .cs-term.is-on { background: var(--bg-brand); color: var(--content-on-brand); }   /* Lime with Ink text on the Ink top */
 .cs-hhead__art { width: 100%; aspect-ratio: 360 / 200; object-fit: cover; }
 .cs-slider { display: flex; flex-direction: column; gap: var(--space-300); }
 .cs-slider__track { position: relative; height: var(--space-800); touch-action: none; }
@@ -744,10 +744,14 @@ img { display: block; }
 .cs-article__sec { display: flex; flex-direction: column; gap: inherit; }   /* the same gap as the article: every line equally apart (legal 63:5850 · help 61:5993) */
 .cs-article__sec h2 { margin: 0; }
 /* Splash (63:6274): Body 16 / 24 between the status bar and the small print, the wordmark centred in it; the small print 16 above the gesture bar (24) */
-.cs-splash { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: calc(var(--cs-status) + var(--space-600)) var(--cs-page-x) calc(var(--space-600) + var(--space-800) + env(safe-area-inset-bottom)); background: var(--bg-brand); color: var(--content-on-brand); text-align: center; }
+.cs-splash { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: calc(var(--cs-status) + var(--space-600)) var(--cs-page-x) calc(var(--space-600) + var(--space-800) + env(safe-area-inset-bottom)); background: var(--bg-brand-surface); color: var(--content-on-brand-surface); text-align: center; }   /* PocoCash VI: the splash is Ink with the stacked colour logo */
 .cs-splash__mid { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: var(--space-300); padding-bottom: var(--space-800); }
 .cs-splash__tag, .cs-splash__legal { opacity: 0.72; }
-.cs-brandhead { display: flex; flex-direction: column; gap: var(--space-100); padding: 0 var(--cs-page-x); }   /* Figma About · App (63:5588): no logo mark, left-aligned */
+.cs-splash__mid { align-items: center; }
+.cs-brandlogo { display: block; width: auto; flex: none; }
+.cs-appname { flex: 1 1 auto; display: flex; align-items: center; }   /* the lockup in a title row (32 high → 124 wide, VI minimum 120) */
+.cs-brandhead__icon { align-self: flex-start; margin-bottom: var(--space-300); }   /* the app icon above the name on About */
+.cs-brandhead { display: flex; flex-direction: column; gap: var(--space-100); padding: 0 var(--cs-page-x); }   /* Figma About · App (63:5588), left-aligned; PocoCash adds the app icon above the name */
 .cs-brandhead__sub { color: var(--content-secondary); }
 .cs-copyrows { display: flex; flex-direction: column; gap: var(--space-600); padding: var(--space-600); border: var(--border-width-100) solid var(--border-opaque); border-radius: var(--radius-400); background: var(--bg-primary); }
 .cs-copyrows__line { height: var(--border-width-100); background: var(--border-opaque); flex: none; }

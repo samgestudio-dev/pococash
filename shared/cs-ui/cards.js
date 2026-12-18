@@ -476,13 +476,13 @@
   /* Splash (63:6274): the wordmark, a line under it, the small print at the bottom · name · tagline · legal */
   CS.Splash = function Splash(p) {
     return h('div', { className: CS.cx('cs-splash', p.className), 'data-theme': 'light' },
-      h('div', { className: 'cs-splash__mid' }, h(T, { t: 'heading-xxlarge', className: 'cs-splash__name' }, p.name || 'CashSaya'), p.tagline ? h(T, { t: 'paragraph-medium', className: 'cs-splash__tag' }, p.tagline) : null),
+      h('div', { className: 'cs-splash__mid' }, p.name ? h(T, { t: 'heading-xxlarge', className: 'cs-splash__name' }, p.name) : h(CS.BrandLogo, { kind: 'stacked-color-on-ink', h: '6.5rem', className: 'cs-splash__logo' }), p.tagline ? h(T, { t: 'paragraph-medium', className: 'cs-splash__tag' }, p.tagline) : null),
       p.legal ? h(T, { t: 'paragraph-xsmall', className: 'cs-splash__legal' }, p.legal) : null);
   };
   /* BrandHead (63:5588 · App): the app's name and version, left-aligned, 4 between · name · sub */
   CS.BrandHead = function BrandHead(p) {
     return h('div', { className: CS.cx('cs-brandhead', p.className) },
-      h(T, { t: 'heading-medium' }, p.name), p.sub ? h(T, { t: 'paragraph-small', className: 'cs-brandhead__sub' }, p.sub) : null);
+      p.icon === false ? null : h(CS.BrandLogo, { kind: 'app-icon', h: 'var(--space-1600)', alt: '', className: 'cs-brandhead__icon' }), h(T, { t: 'heading-medium' }, p.name), p.sub ? h(T, { t: 'paragraph-small', className: 'cs-brandhead__sub' }, p.sub) : null);
   };
   /* CopyRow (63:5753): a number to copy · label · value (mono) · onCopy */
   CS.CopyRow = function CopyRow(p) {

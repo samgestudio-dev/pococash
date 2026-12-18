@@ -31,13 +31,13 @@
     var s = p.s, dark = s.theme === 'dark', ready = APP.useLoad('account');
     var help = { title: 'Help and support', rows: [{ icon: 'book-open', title: 'FAQs', onClick: function () { APP.go('faqs'); } },
       { icon: 'headset', title: 'Contact us', value: '8 AM – 8 PM', onClick: function () { APP.go('contact'); } },
-      { icon: 'info', title: 'About CashSaya', value: 'v1.0.0', onClick: function () { APP.go('about'); } }] };
+      { icon: 'info', title: 'About PocoCash', value: 'v1.0.0', onClick: function () { APP.go('about'); } }] };
     /* Follow us (owner 2026-11-20: Instagram, Facebook, YouTube — moved here from About) */
     var follow = h(CS.FollowUs, { onOpen: function (x) { APP.toast('This opens ' + x.label + '.'); } });
     if (s.user === 'guest') return h(CS.Page, { gradient: true, bg: 'canvas' },
       /* Body gap 16 (49:3098); "Log in" fills the width under the head (Header: head → button 16) */
       h(CS.Stack, { gap: 600, style: { padding: 'var(--space-600) 0 var(--space-800)' } },
-        h(CS.AccountHeader, { big: true, title: 'Welcome to CashSaya', sub: 'Log in to see your limit and loans.', actions: h(CS.Avatar, { size: 64 }) }),
+        h(CS.AccountHeader, { big: true, title: 'Welcome to PocoCash', sub: 'Log in to see your limit and loans.', actions: h(CS.Avatar, { size: 64 }) }),
         h('div', { className: 'cs-pad cs-stack' }, h(CS.PillButton, { label: 'Log in', variant: 'primary', size: 'large', onClick: function () { APP.go('login'); } })),
         h('div', { className: 'cs-pad' }, h(CS.GroupCard, help)),
         h('div', { className: 'cs-pad' }, follow)));

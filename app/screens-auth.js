@@ -72,7 +72,7 @@
     function done() { APP.set({ user: 'new' }); APP.home(); }
     return h(CS.Page, { top: h(CS.NavBar, { title: 'Permissions', onBack: APP.back }),
       bottom: h(CS.BottomBar, { buttons: [{ label: 'Agree and continue', disabled: !on, onClick: done }, { label: 'Not now', variant: 'tertiary', onClick: done }] },
-        h(CS.Consent, { on: on, onChange: c[1] }, 'I agree to the ', h('a', { className: 'cs-link' }, 'Privacy & Data Collection Policy'), ' and allow CashSaya to use these permissions.')) },
+        h(CS.Consent, { on: on, onChange: c[1] }, 'I agree to the ', h('a', { className: 'cs-link' }, 'Privacy & Data Collection Policy'), ' and allow PocoCash to use these permissions.')) },
       h(CS.Art, { name: 'hero-permissions', className: 'cs-hero__art' }),
       h(CS.Stack, { gap: 300, style: { padding: 'var(--space-800) 0 var(--space-300)' } }, h(CS.PageHead, { title: 'Permissions we need', sub: 'We only use them for the reasons below. You can change them anytime in your phone settings.' })),
       rows.map(function (r) { return h(CS.ListRow, { key: r[1], icon: r[0], title: r[1], sub: r[2], trailing: 'none' }); }));

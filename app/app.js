@@ -18,7 +18,7 @@
   /* the theme: Tune (system | light | dark) or the Account page's switch (kept on this phone) */
   function sysDark() { return !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); }
   APP.themeOf = function (pref) { return pref === 'dark' || (pref === 'system' && sysDark()) ? 'dark' : 'light'; };
-  function applyTheme(t) { document.documentElement.setAttribute('data-theme', t); var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === 'dark' ? '#1b1817' : '#ffffff'; }
+  function applyTheme(t) { document.documentElement.setAttribute('data-theme', t); var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === 'dark' ? '#121212' : '#ffffff'; }
 
   var S0 = {
     // MOCK(tune): the user and loan state come from B1 / B2 after login, the theme from the saved choice; Tune sets them here

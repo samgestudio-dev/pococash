@@ -145,7 +145,7 @@
   /* legal documents (Figma 63:5850): the page title follows the document */
   // MOCK(M1): legal texts and versions come from M1 (E2 / G4 for a loan's own documents)
   D.docs = {
-    terms: { title: 'Terms of Service', updated: 'Nov 1, 2026', sections: [['1. About these terms', 'These terms explain how you can use CashSaya, a lending service of [Company name], Inc. By creating an account you agree to them.'],
+    terms: { title: 'Terms of Service', updated: 'Nov 1, 2026', sections: [['1. About these terms', 'These terms explain how you can use PocoCash, a lending service of [Company name], Inc. By creating an account you agree to them.'],
       ['2. Your account', 'Keep your phone and security codes private. You are responsible for activity on your account.'], ['3. Loans', 'Each loan has its own agreement and disclosure statement. You see the full cost before you confirm.'],
       ['4. Contact', 'Questions? Reach us through Contact us in the app.']] },
     privacy: { title: 'Privacy & Data Collection Policy', updated: 'Nov 1, 2026', sections: [['1. What we collect', 'Your mobile number, the details in your application, your ID and selfie, and how you use the app.'],
@@ -163,5 +163,5 @@
     { name: 'Paolo Reyes', initial: 'P', date: 'Nov 8, 2026', stars: 5, quote: 'Paying early lowered my interest. The app reminds me before each due date.', helpful: '17 people found this helpful' },
     { name: 'Liza Cruz', initial: 'L', date: 'Oct 30, 2026', stars: 4, quote: 'Simple steps and clear terms. I knew the total before I borrowed.', helpful: '9 people found this helpful' }
   ];
-  D.legal = 'CashSaya is operated by [Company name], Inc. SEC Reg. No. [CS0000000000] · CA No. [0000]. All interest and fees are shown before you confirm a loan.';
+  D.legal = 'PocoCash is operated by [Company name], Inc. SEC Reg. No. [CS0000000000] · CA No. [0000]. All interest and fees are shown before you confirm a loan.';
 })();

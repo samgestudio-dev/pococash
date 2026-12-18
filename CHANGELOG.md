@@ -10,6 +10,20 @@ Each entry links to the commit. Page specs are in Dev Mode (https://samge.studio
 How to add an entry: one line under today's date, `area: what changed (pages · components)`, commit id at the end; mark **Breaking** when
 it applies; when a `ready` page changes, also set it to `changed` in `devmode/data/status.js`.
 
+## 2026-12-18 · PocoCash
+
+- Brand: copied from CashSaya `theme/orange` (`cf99c53`) and re-skinned to the PocoCash VI v1.0. Primitives `color/orange*` → `color/lime*`
+  (OKLCH ramp anchored on Lime #CDF131 at step 300), new `color/ink` #121212 and `color/paper` #F6F7F1, grays tinted toward Paper
+  (`gray50` = Paper, `gray950` = Ink, `gray975` #0a0a0a). Semantic: `backgroundBrand` / `backgroundBrandSurfaceButton` Lime with
+  `contentOnBrand*` Ink; `backgroundBrandSurface` Ink (near-black in Dark) with Paper text; `backgroundInversePrimary` Ink / Paper;
+  `backgroundBrandStrong` Ink in Light (progress, toggle), Lime in Dark; page gradient Paper. **Breaking** for anything that read `color/orange*`.
+- Buttons: `CS.Button` primary = Lime + Ink text; **secondary = Ink + Paper text** (was grey); onbrand = Lime + Ink on the Ink top.
+  `CS.Toggle` on = `bgBrandStrong`. HomeHeader slider fill / knob and the selected term chip on the Ink top are Lime.
+- Logo: `shared/cs-ui/assets/brand/` (logo kit v1.1 SVGs), new `CS.BrandLogo` and `CS.AppName` — the horizontal colour-on-Ink lockup in
+  the HomeHeader / BrandHeader App bar, the stacked lockup on an Ink `CS.Splash`, the app icon on `CS.BrandHead` (About). Favicons in `app/icons/`.
+- Copy: "CashSaya" → "PocoCash" in every on-screen string. The dev server serves `/pococash/`.
+- Not done: the illustrations (`shared/cs-ui/assets/art/*.webp`) still use CashSaya's yellow; Figma, Dev Mode and the hosted links still point at CashSaya.
+
 ---
 
 ## Coming next (in Figma, not in the prototype yet)

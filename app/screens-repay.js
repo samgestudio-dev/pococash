@@ -127,7 +127,7 @@
           riseShort: !on, restKey: mode,   /* the list rises however short (owner 2026-11-23); switching list ↔ calendar lowers a risen sheet */
           onPullDown: withCal && !cal ? function () { flip(true); } : on && fit === 'week' && !open ? function () { os[1](true); } : null,   /* small screens: a pull down opens the whole month */
           onPullUp: on ? function () { if (open) os[1](false); else flip(false); } : null,   /* calendar: a drag up folds the month back, then goes back to the list (owner) */
-          header: h(CS.BrandHeader, { appName: 'CashSaya', title: 'Pay', action: action }, withCal ? h(CS.Morph, { k: mode, innerClass: 'cs-stack cs-gap-600', win: [0.22, 0.1, 0.45], rise: [-6, 0],
+          header: h(CS.BrandHeader, { appName: 'PocoCash', title: 'Pay', action: action }, withCal ? h(CS.Morph, { k: mode, innerClass: 'cs-stack cs-gap-600', win: [0.22, 0.1, 0.45], rise: [-6, 0],
               panes: { list: top || emptyTop, cal: calTop } }) : top ? h('div', { className: 'cs-stack cs-gap-600' }, top) : null) },
           withCal ? h(CS.Morph, { k: mode, className: 'cs-pay-sheet', innerClass: 'cs-stack cs-gap-600', win: [0.3, 0.15, 0.6], rise: [-6, 8], panes: { list: sheet, cal: calSheet } })
             : h('div', { className: 'cs-pay-sheet cs-stack cs-gap-600' }, sheet)));
@@ -169,9 +169,9 @@
   });
 
   /* Protect yourself from scams — three pages (48:2903 · 187:15556 · 187:15623): swipe left / right or Next; the pages follow the finger (CS.Pager, owner 2026-11-20) */
-  var SCAMS = [['scams', 'We never ask you to pay by chat', 'CashSaya staff will never message you to pay into a personal account.'],
-    ['scams', 'Pay only through CashSaya', 'Use the Pay tab, or the bill payment and bank details shown there. Never pay into a personal account.'],
-    ['scams', 'Keep your codes to yourself', 'CashSaya will never ask for your one-time code or password, by chat, call or text.']];
+  var SCAMS = [['scams', 'We never ask you to pay by chat', 'PocoCash staff will never message you to pay into a personal account.'],
+    ['scams', 'Pay only through PocoCash', 'Use the Pay tab, or the bill payment and bank details shown there. Never pay into a personal account.'],
+    ['scams', 'Keep your codes to yourself', 'PocoCash will never ask for your one-time code or password, by chat, call or text.']];
   APP.sheets.scams = APP.sheet(function () {
     var st = R.useState(0), i = st[0], last = i === SCAMS.length - 1, x = SCAMS[i];
     return { header: { title: 'Protect yourself from scams' }, footer: { buttons: [{ label: last ? 'Got it' : 'Next', onClick: function () { last ? APP.close() : st[1](i + 1); } }] },
@@ -234,26 +234,26 @@
     if (kind === 'qr') {
       body = [h(CS.Section, { key: 's', title: 'Scan to pay', gap: 500 }, h(T, { t: 'paragraph-small', style: { color: 'var(--content-secondary)' } }, 'This code expires in ' + clock + '. Scan it with any bank or e-wallet app.'),
         // MOCK(H3): draw qr.payload and qr.merchant from H3 (the seed draws a fake code)
-        h(CS.QRCard, { note: 'Merchant: Payso · CashSaya', seed: Math.round(amount) }))];
+        h(CS.QRCard, { note: 'Merchant: Payso · PocoCash', seed: Math.round(amount) }))];
       // MOCK(delay): jumps to the result after 1.2 s; production saves the image and the result page polls H4
       bottom = [{ label: 'Save to gallery', variant: 'secondary', onClick: function () { APP.toast('QR code saved to your gallery.'); setTimeout(done, 1200); } }];
     } else if (kind === 'transfer' || kind === 'bill') {
       // MOCK(H3): transfer.referenceNo, biller and steps come from H3
       var no = 'PH7253351234567';
-      body = [h(CS.Section, { key: 's', title: 'Transfer details', gap: 500 }, h(CS.KVs, null, h(CS.KV, { k: 'Pay through', v: method }), h(CS.KV, { k: 'Biller', v: 'CashSaya' }),
+      body = [h(CS.Section, { key: 's', title: 'Transfer details', gap: 500 }, h(CS.KVs, null, h(CS.KV, { k: 'Pay through', v: method }), h(CS.KV, { k: 'Biller', v: 'PocoCash' }),
           h('button', { type: 'button', className: 'cs-kvbtn', onClick: function () { APP.toast('Payment number copied.'); } }, h(CS.KV, { k: 'Payment no.', v: no, type: 'total' }))),
           h(T, { t: 'paragraph-xsmall', style: { color: 'var(--content-tertiary)' } }, 'Tap the payment number to copy it.')),
         h(CS.Band, { key: 'b' }),
         h(CS.Section, { key: 'h', title: 'How to pay with ' + method, gap: 600 }, h(CS.Steps, { items: kind === 'bill'
-          ? ['Open ' + method + ' and go to Pay Bills.', 'Choose Loans, then CashSaya.', 'Enter your payment number and the amount.', 'Confirm. Your payment shows within a few minutes.']
-          : ['Log in to ' + method + ' and go to Pay bills.', 'Choose CashSaya as the biller.', 'Enter your payment number and the amount.', 'Confirm. Your payment shows within 1 business day.'] }))];
+          ? ['Open ' + method + ' and go to Pay Bills.', 'Choose Loans, then PocoCash.', 'Enter your payment number and the amount.', 'Confirm. Your payment shows within a few minutes.']
+          : ['Log in to ' + method + ' and go to Pay bills.', 'Choose PocoCash as the biller.', 'Enter your payment number and the amount.', 'Confirm. Your payment shows within 1 business day.'] }))];
       // MOCK(delay): jumps to the result after 1.2 s; production copies the number and the result page polls H4
       bottom = [{ label: 'Copy payment number', onClick: function () { APP.toast('Payment number copied.'); setTimeout(done, 1200); } }];
     } else {
       body = [h(CS.Section, { key: 'w', title: 'Pay with', pad: false, gap: 800 }, h(CS.ListRow, { icon: 'wallet', logo: CS.logoFor(method), title: method, sub: 'Change payment method', onClick: function () { APP.back(); APP.open('pay-methods', a); } }),
           h('div', { className: 'cs-pad' }, h(CS.Notice, { tone: 'warning', icon: 'triangle-alert', text: ret ? 'Pay within ' + clock + ' to cancel your loan. Once we receive ' + P2(amount) + ', there’s no interest or fees.' : 'Complete the payment within ' + clock + ' to keep this amount.' }))),
         h(CS.Band, { key: 'b' }),
-        h(CS.Section, { key: 'h', title: 'How to pay with ' + app, gap: 600 }, h(CS.Steps, { items: ['Tap Open ' + app + ' below.', 'Check the amount and the biller: CashSaya.', 'Confirm with your ' + app + ' MPIN.', 'Come back here. Your payment shows within a few minutes.'] }))];
+        h(CS.Section, { key: 'h', title: 'How to pay with ' + app, gap: 600 }, h(CS.Steps, { items: ['Tap Open ' + app + ' below.', 'Check the amount and the biller: PocoCash.', 'Confirm with your ' + app + ' MPIN.', 'Come back here. Your payment shows within a few minutes.'] }))];
       // MOCK(H3): opens H3 app.deepLink; the result page polls H4 when the user comes back
       bottom = [{ label: 'Open ' + app, onClick: done }];
     }

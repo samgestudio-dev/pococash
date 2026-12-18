@@ -12,7 +12,7 @@
     if (p.bar === 'back') return h('div', { className: 'cs-hhead__bar cs-hhead__bar--back' },
       h(CS.m.button, Object.assign({ type: 'button', className: 'cs-hhead__icon', 'aria-label': 'Back', onClick: p.onBack }, CS.press(true)), h(CS.Icon, { name: 'arrow-left' })),
       h(T, { t: 'label-large', as: 'b' }, p.title || ''), h('i', { className: 'cs-hhead__slot' }));
-    return h('div', { className: 'cs-hhead__bar' }, h(T, { t: 'heading-xsmall', as: 'b' }, p.appName || 'CashSaya'),
+    return h('div', { className: 'cs-hhead__bar' }, h(CS.AppName, { name: p.appName }),
       p.right || h(CS.m.button, Object.assign({ type: 'button', className: 'cs-hhead__icon', 'aria-label': 'Messages', onClick: p.onBell }, CS.press(true)), h(CS.Icon, { name: 'bell' })));
   }
   /* HomeHeader (Home A, Figma Home header · dashboard 161:618): type: offer | status | welcome · label · amount · meta · metaIcon · title · body · cta (button label; primary) · onCta · onMeta · onBell
@@ -24,8 +24,8 @@
      title's right, e.g. the Pay calendar's; an array for several, 8 apart) · appName (owner 2026-11-23: the title row as Home's App bar —
      the app name in Heading/XSmall instead of a page title; Figma Pay "Title row": App name + Contact us + Calendar) · children */
   CS.BrandHeader = function BrandHeader(p) {
-    return h('div', { className: CS.cx('cs-bhead', p.className) },   /* follows the theme: black on yellow in Light, white on black in Dark (owner 2026-11-21) */
-      h('div', { className: 'cs-hhead__bar' }, p.appName ? h(T, { t: 'heading-xsmall', as: 'b', style: { flex: '1 1 auto' } }, p.appName)
+    return h('div', { className: CS.cx('cs-bhead', p.className) },   /* Ink with Paper text in Light, near-black in Dark (PocoCash VI) */
+      h('div', { className: 'cs-hhead__bar' }, p.appName ? h(CS.AppName, { name: p.appName })
         : h(T, { t: 'heading-large', as: 'h1', style: { margin: 0, flex: '1 1 auto' } }, p.title), p.action || null),
       p.children ? h('div', { className: 'cs-hhead__content' }, p.children) : null);
   };
@@ -52,7 +52,7 @@
             h(T, { t: type === 'welcome' ? 'heading-large' : 'heading-small', as: 'h1', className: 'cs-hhead__title' }, p.title),
             p.body ? h(T, { t: 'paragraph-medium', as: 'p', className: 'cs-hhead__body' }, p.body) : null,
             p.cta ? h('div', { style: { height: 'var(--space-300)' } }) : null),   /* the 8 spacer only sits above a CTA (Figma: no CTA → body is last) */
-        p.cta ? h(CS.Button, { variant: 'onbrand', label: p.cta,   /* theme/orange (owner 2026-11-23): white on the orange top; orange on the Dark top */ disabled: p.ctaDisabled, onClick: p.onCta }) : null,
+        p.cta ? h(CS.Button, { variant: 'onbrand', label: p.cta,   /* Lime with Ink text on the Ink top (PocoCash VI: lime on ink) */ disabled: p.ctaDisabled, onClick: p.onCta }) : null,
         p.children));
   };
 

@@ -185,7 +185,7 @@
     return { header: { title: 'This ID is already in use' },
       footer: { buttons: [{ label: 'Log in', onClick: function () { APP.close(); APP.go('login'); } }, { label: 'Contact us', variant: 'secondary', onClick: function () { APP.close(); APP.go('contact'); } }] },
       body: h(CS.Stack, { pad: true, gap: 600, style: { padding: 'var(--space-300) var(--cs-page-x) var(--space-600)' } },
-        h(T, { t: 'paragraph-medium', style: { color: 'var(--content-secondary)' } }, 'This ID is linked to another CashSaya account. Log in with that number, or contact us if you no longer have it.'),
+        h(T, { t: 'paragraph-medium', style: { color: 'var(--content-secondary)' } }, 'This ID is linked to another PocoCash account. Log in with that number, or contact us if you no longer have it.'),
         h(CS.Button, { label: 'Use a different ID', variant: 'tertiary', onClick: function () { put(Object.assign({ idType: null }, NO_PHOTOS)); APP.close(); } })) };
   });
   APP.sheets['id-failed'] = APP.sheet(function () {
@@ -272,7 +272,7 @@
     var v = R.useState(p.params.value || '9171236789'), e = R.useState(null);
     function next() { if (!/^9\d{9}$/.test(v[0])) { e[1]('Enter your 10-digit mobile number, starting with 9.'); return; } APP.set({ oldPhone: v[0] }); APP.go('phone-selfie', { from: p.params.from }); }
     return h(CS.Page, { top: h(CS.NavBar, { title: 'Change phone number', onBack: APP.back }), bottom: h(CS.BottomBar, { buttons: [{ label: 'Next', onClick: next }] }) },
-      phoneBody('Your previous phone number', 'Enter the number you used for your CashSaya account.', 600,
+      phoneBody('Your previous phone number', 'Enter the number you used for your PocoCash account.', 600,
         pad(phoneField('Previous mobile number', v[0], function (x) { v[1](x); e[1](null); }, e[0]))));
   };
   APP.screens['phone-selfie'] = function PhoneSelfie(p) {

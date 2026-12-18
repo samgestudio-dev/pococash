@@ -126,6 +126,18 @@
   /* Logo: a bank / e-wallet's logo (Figma Icons page → Logo/*, the owner's export of Perasure-handoff 12674:6975 — no background) · name
      (its slug: gcash, maya, bdo, … — shared/cs-ui/assets/logos) — 32 (scale900, owner 2026-11-18) in the List row's icon slot, its own colours, the same in Light and
      Dark; loaded lazily (a long bank list). CS.logoFor(label) finds the logo for a method's name (or null). */
+  /* BrandLogo (PocoCash logo kit v1.1, shared/cs-ui/assets/brand — never rebuilt or retyped, VI "Usage"): kind = the file's name after
+     "pococash-" (horizontal-color-on-ink, stacked-color-on-ink, symbol-black, app-icon …) · h (CSS height; the width follows) · alt.
+     Lime only on Ink: the "color-on-ink" files go on Ink surfaces only; on white / paper / lime use the "-black" ones. */
+  CS.BrandLogo = function BrandLogo(p) {
+    return h('img', { className: CS.cx('cs-brandlogo', p.className), src: CS.asset('brand/pococash-' + (p.kind || 'horizontal-color-on-ink') + '.svg'),
+      alt: p.alt == null ? 'PocoCash' : p.alt, draggable: false, decoding: 'async', style: Object.assign({ height: p.h || 'var(--space-900)' }, p.style) });
+  };
+  /* AppName: the app's name in a title row on the Ink brand top — the PocoCash lockup (colour on Ink); any other name stays text */
+  CS.AppName = function AppName(p) {
+    return !p.name || p.name === 'PocoCash' ? h('b', { className: 'cs-appname' }, h(CS.BrandLogo, { kind: 'horizontal-color-on-ink', h: 'var(--space-900)' }))
+      : h(CS.Text, { t: 'heading-xsmall', as: 'b', style: { flex: '1 1 auto' } }, p.name);
+  };
   CS.Logo = function Logo(p) {
     return h('img', { className: CS.cx('cs-logo', p.className), src: CS.asset('logos/' + p.name + '.svg'), alt: '', 'aria-hidden': true, draggable: false, loading: 'lazy', decoding: 'async', style: p.style });
   };
@@ -163,7 +175,7 @@
   };
   var T = CS.Text;
 
-  /* Button (Figma 10:42): full width, 56 high · label · variant: primary (orange) | onbrand (on a brand top: white in Light, orange in Dark) | brand | secondary | tertiary · disabled · icon · onClick */
+  /* Button (Figma 10:42): full width, 56 high · label · variant: primary (Lime, Ink text) | onbrand (on the Ink brand top: Lime, Ink text) | brand | secondary | tertiary · disabled · icon · onClick */
   CS.Button = function Button(p) {
     return h(CS.m.button, Object.assign({ type: 'button', className: CS.cx('cs-btn', 'cs-btn--' + (p.variant || 'primary'), 'cs-t-label-large', p.className),
       disabled: !!p.disabled, onClick: p.disabled ? undefined : p.onClick, style: p.style }, p.disabled ? {} : CS.press()),

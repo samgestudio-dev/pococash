@@ -5,19 +5,19 @@
     python3 tools/dev-server.py --port 9000
 
 By cable (no Wi-Fi needed):
-  Android — USB debugging on, then `adb reverse tcp:8787 tcp:8787` on the computer; the phone opens http://localhost:8787/cashsaya/app/
+  Android — USB debugging on, then `adb reverse tcp:8787 tcp:8787` on the computer; the phone opens http://localhost:8787/pococash/app/
             (or Chrome on the computer → chrome://inspect → Port forwarding 8787 → localhost:8787).
   iPhone  — plug it in and turn on Personal Hotspot; the computer joins it over the cable and the list below shows a 172.20.10.x
             address: open that on the iPhone.
 
-Serves the repo at /cashsaya/ (the same paths as samge.studio/cashsaya/…), so the app is http://<this computer>:8787/cashsaya/app/.
+Serves the repo at /pococash/ (the same paths as samge.studio/pococash/…), so the app is http://<this computer>:8787/pococash/app/.
 Every HTML page gets a small script that checks once a second whether any file changed and reloads the page when one did.
 No caching, no build step, Python's standard library only. Stop it with Ctrl+C.
 """
 import argparse, http.server, os, socket, socketserver, threading, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PREFIX = '/cashsaya'
+PREFIX = '/pococash'
 SKIP = {'.git', 'node_modules', '__pycache__'}
 RELOAD = b"""<script>(function(){var v=null;setInterval(function(){fetch('/__version',{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){if(v===null)v=t;else if(t!==v)location.reload()}).catch(function(){})},1000)})();</script>"""
 

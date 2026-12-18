@@ -127,7 +127,7 @@
         related.length ? h(CS.Section, { title: 'Related articles', pad: false, gap: 800 }, related.map(function (y, i) { return h(CS.ListRow, { key: y.id, title: y.title, divider: i < related.length - 1, onClick: function () { APP.go('faq', { id: y.id }); } }); })) : null));
   };
   // MOCK(L5): sample thread; L5 returns the messages (poll every 3–5 s, or a socket)
-  var CHAT0 = [['in', 'Hi! I’m Ana from the CashSaya team. How can I help you today?'], ['out', 'If I pay my loan early, do the fees go down?'],
+  var CHAT0 = [['in', 'Hi! I’m Ana from the PocoCash team. How can I help you today?'], ['out', 'If I pay my loan early, do the fees go down?'],
     ['in', 'Yes. Settle early and we waive the final payment’s interest and fees. You can pay early from the Pay tab.'], ['out', 'Great, thanks!']];
   APP.screens.chat = function Chat(p) {
     // MOCK(delay): the thread is a skeleton until L5 first returns
@@ -152,9 +152,9 @@
   APP.screens.about = function About(p) {
     function row(title, doc, go) { return h(CS.ListRow, { key: title, title: title, onClick: function () { go ? APP.go(go) : APP.go('legal', { doc: doc }); } }); }
     // Figma Body: 16 top / 24 bottom, 16 between every block (bands, section heads, rows)
-    return h(CS.Page, { top: h(CS.NavBar, { title: 'About CashSaya', onBack: APP.back }) },
+    return h(CS.Page, { top: h(CS.NavBar, { title: 'About PocoCash', onBack: APP.back }) },
       h(CS.Stack, { gap: 600, style: { padding: 'var(--space-600) 0 var(--space-800)' } },
-        h(CS.BrandHead, { name: 'CashSaya', sub: 'Version 1.0.0 (100)' }),
+        h(CS.BrandHead, { name: 'PocoCash', sub: 'Version 1.0.0 (100)' }),
         h(CS.Band), h(CS.Section, { title: 'Legal', pad: false, gap: 600 }, row('Terms of Service', 'terms'), row('Privacy & Data Collection Policy', 'privacy'), row('Loan Agreement', 'agreement')),
         h(CS.Band), h(CS.Section, { title: 'Registration', pad: false, gap: 600 }, row('SEC registration', null, 'sec'), row('BIR registration', null, 'bir')),
         /* Follow us moved to the Account page (owner, 2026-11-20) */
@@ -164,9 +164,9 @@
     function copied(what) { return function () { APP.toast(what + ' copied.'); }; }
     return h(CS.Page, { top: h(CS.NavBar, { title: 'SEC registration', onBack: APP.back }), bottom: h(CS.BottomBar, { buttons: [{ label: 'Check on the SEC website', onClick: function () { APP.toast('This opens the SEC website in your browser.'); } }] }) },
       h(CS.Stack, { gap: 800, style: { padding: 'var(--space-800) 0' } },
-        h(CS.PageHead, { size: 'small', subSize: 'small', title: 'Registered lending company', sub: 'CashSaya is run by [Company name], Inc., a lending company registered with the Securities and Exchange Commission under Republic Act No. 9474.' }),
+        h(CS.PageHead, { size: 'small', subSize: 'small', title: 'Registered lending company', sub: 'PocoCash is run by [Company name], Inc., a lending company registered with the Securities and Exchange Commission under Republic Act No. 9474.' }),
         pad(h(CS.CopyRows, { rows: [{ label: 'SEC Registration No.', value: 'CS0000000000', onCopy: copied('Registration number') }, { label: 'Certificate of Authority No.', value: '0000', onCopy: copied('Certificate number') }] })),
-        h(CS.Section, { title: 'Company details', gap: 500 }, h(CS.KVs, null, h(CS.KV, { k: 'Company', v: '[Company name], Inc.' }), h(CS.KV, { k: 'Head office', v: '[Address]' }), h(CS.KV, { k: 'Product', v: 'CashSaya' }), h(CS.KV, { k: 'Licensed under', v: 'RA 9474' })))));
+        h(CS.Section, { title: 'Company details', gap: 500 }, h(CS.KVs, null, h(CS.KV, { k: 'Company', v: '[Company name], Inc.' }), h(CS.KV, { k: 'Head office', v: '[Address]' }), h(CS.KV, { k: 'Product', v: 'PocoCash' }), h(CS.KV, { k: 'Licensed under', v: 'RA 9474' })))));
   };
   APP.screens.bir = function Bir(p) {
     return h(CS.Page, { top: h(CS.NavBar, { title: 'BIR registration', onBack: APP.back }), bottom: h(CS.BottomBar, { buttons: [{ label: 'Open BIR website', onClick: function () { APP.toast('This opens the BIR website in your browser.'); } }] }) },
@@ -233,19 +233,19 @@
   };
   function sysPage(art, title, body, btn, act) {
     // MOCK(delay): "Try again" waits 0.9 s; production repeats the call that failed
-    return function (p) { return h(CS.Page, { top: h(CS.NavBar, { title: 'CashSaya', onBack: APP.S.stack.length ? APP.back : false }), bottom: h(CS.BottomBar, { buttons: [{ label: btn, onClick: act || function () { APP.wait(900).then(function () { APP.S.stack.length ? APP.back() : APP.home(); }); } }] }) },
+    return function (p) { return h(CS.Page, { top: h(CS.NavBar, { title: 'PocoCash', onBack: APP.S.stack.length ? APP.back : false }), bottom: h(CS.BottomBar, { buttons: [{ label: btn, onClick: act || function () { APP.wait(900).then(function () { APP.S.stack.length ? APP.back() : APP.home(); }); } }] }) },
       h('div', { className: 'cs-center' }, h(CS.EmptyState, { art: art, title: title, body: body }))); };   /* art 120 (Art/Error, Offline, Page missing) */
   }
   APP.screens['system-error'] = sysPage('error', 'Something went wrong', 'Check your connection and try again. If it keeps happening, contact us.', 'Try again');
   APP.screens['system-offline'] = sysPage('offline', 'You’re offline', 'Check your mobile data or Wi-Fi, then try again.', 'Try again');
-  APP.screens['system-missing'] = sysPage('page-missing', 'This page isn’t in the app yet', 'Update CashSaya to the latest version, or go back.', 'Go back', function () { APP.S.stack.length ? APP.back() : APP.home(); });
+  APP.screens['system-missing'] = sysPage('page-missing', 'This page isn’t in the app yet', 'Update PocoCash to the latest version, or go back.', 'Go back', function () { APP.S.stack.length ? APP.back() : APP.home(); });
 
   /* Rating (63:6402): asked on home after a loan request (borrow-done → ?sheet=rating) */
   function ratingSheet(title, text, yes, no) {
     return APP.sheet(function () { return { header: { title: title }, footer: { buttons: [yes, Object.assign({ variant: 'secondary' }, no)] },   /* Bottom bar Buttons=Two: Primary + Secondary */
       body: pad(h(T, { t: 'paragraph-medium', style: { color: 'var(--content-secondary)' } }, text), { padding: 'var(--space-300) var(--cs-page-x) var(--space-600)' }) }; });   /* Body pad 8 16 16 16 */
   }
-  APP.sheets.rating = ratingSheet('Enjoying CashSaya?', 'Your loan request is in. Mind telling us how it went?',
+  APP.sheets.rating = ratingSheet('Enjoying PocoCash?', 'Your loan request is in. Mind telling us how it went?',
     { label: 'Yes, I like it', onClick: function () { APP.close(); setTimeout(function () { APP.open('rating-good'); }, 260); } },
     { label: 'Not really', onClick: function () { APP.close(); setTimeout(function () { APP.open('rating-bad'); }, 260); } });
   APP.sheets['rating-good'] = ratingSheet('Rate us on Google Play?', 'It takes a few seconds and helps other borrowers find us.',

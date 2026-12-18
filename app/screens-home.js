@@ -10,7 +10,7 @@
   /* what the home top says in each account / loan state (Figma's copy, numbers from data.js) */
   function headerFor(s, o) {
     var c = D.credit, u = s.user, L = D.loan, pend = D.pending;
-    var base = { appName: 'CashSaya', onBell: function () { APP.go('inbox'); } };
+    var base = { appName: 'PocoCash', onBell: function () { APP.go('inbox'); } };
     if (u === 'guest') return Object.assign(base, { type: 'welcome', title: 'Borrow up to ' + P(D.LIMIT + D.TEMP), body: 'Get your limit in about 5 minutes. No collateral, no hidden fees.', cta: 'Log in or sign up', onCta: function () { APP.go('login'); } });
     // MOCK(tune): whether kyc-estimate shows comes from P1 features.loanEstimate
     if (u === 'new') return Object.assign(base, { type: 'welcome', title: 'See your limit in 5 minutes', body: 'Answer a few questions about you and your income. Checking won’t affect your credit.', cta: 'Check your limit', onCta: function () { APP.go((window.CS_TUNE || {}).estimate === 'on' ? 'kyc-estimate' : 'kyc-info'); } });
@@ -59,7 +59,7 @@
       h('div', { className: 'cs-stack cs-gap-800', style: { paddingTop: 'var(--space-300)' } }, D.reviews.map(function (r, i) { return h(CS.ReviewPost, Object.assign({ key: i }, r)); })));
   }
   function Why() {
-    return h(CS.Section, { title: 'Why CashSaya', gap: '0', pad: false },
+    return h(CS.Section, { title: 'Why PocoCash', gap: '0', pad: false },
       h('div', null, [['shield-check', 'Registered with the SEC', 'SEC Reg. No. [CS0000000000]'], ['lock', 'Your data stays private', 'Encrypted, and never sold'], ['receipt', 'Fees shown up front', 'You see the total before you confirm']]
         .map(function (r) { return h(CS.ListRow, { key: r[1], icon: r[0], title: r[1], sub: r[2], trailing: 'none' }); })));
   }
