@@ -12,6 +12,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-18 · PocoCash
 
+- Splash, still loading: the floor tips back inside the band's own area — its bright edge stays at the band's top, and only a short fade above it grows into the dark. No clipping window (the source of the white line), no edge that dips and then shoots up, no dark overlay fixed on the screen (`CS.Splash`).
 - Splash: the floor's far edge has its dark fade all through the tilt (a gradient that rides the edge on the floor), not only once the floor has tipped (`CS.Splash`).
 - Splash fix: when the band tipped into the floor it flashed and then suddenly got longer — the part above the band was a second piece fading in on its own, with a seam line where the two met. Now it is one floor whose far edge rises with the tilt, and its image is loaded before it takes over from the band (`CS.Splash`).
 - Splash: the wordmark comes in with the p's stem (the third beat), not after it; the logo is done in ~1.6 s (`CS.Splash`).
