@@ -1,0 +1,230 @@
+<!doctype html>
+<!-- @handoff demo-only — do not ship: splash motion exploration (owner 2026-12-18), four ways to move the quarter-ring pattern -->
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PocoCash · Splash motion</title>
+<style>
+  /* brand colours (VI): Ink, Paper, Lime — an exploration, so plain values here */
+  :root { --ink: #121212; --paper: #F6F7F1; --lime: #CDF131; --ui: #6b6b66; --tile: 64px; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--paper); color: var(--ink); font: 15px/1.45 'Nunito Sans', system-ui, sans-serif; }
+  @font-face { font-family: 'Nunito Sans'; src: url('../../assets/fonts/nunito-sans-var.woff2') format('woff2'); font-weight: 200 1000; }
+  header { padding: 32px 32px 8px; max-width: 1400px; margin: 0 auto; }
+  header h1 { font-size: 24px; } header p { color: var(--ui); margin-top: 4px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 32px 24px; padding: 24px 32px 64px; max-width: 1400px; margin: 0 auto; }
+  .card h2 { font-size: 17px; margin: 14px 0 2px; } .card p { color: var(--ui); font-size: 13.5px; }
+  .card .row { display: flex; gap: 8px; margin-top: 10px; }
+  .card button, .card a { font: inherit; font-size: 13px; border: 1px solid #d9dad2; background: #fff; border-radius: 999px; padding: 5px 12px; cursor: pointer; color: var(--ink); text-decoration: none; }
+  .frame { width: 100%; aspect-ratio: 360 / 800; border-radius: 28px; overflow: hidden; background: var(--ink); position: relative; box-shadow: 0 0 0 6px #2a2a27; cursor: pointer; }
+  .frame > .screen { position: absolute; left: 0; top: 0; width: 360px; height: 800px; transform-origin: 0 0; }
+
+  /* the splash itself: logo on ink, the pattern band at the bottom */
+  .screen { background: var(--ink); overflow: hidden; }
+  .logo { position: absolute; left: 50%; top: 36%; width: 172px; transform: translate(-50%, -50%); }
+  .band { position: absolute; left: 0; right: 0; bottom: 0; height: 34%; overflow: hidden; }
+  .tiles { position: absolute; left: 0; top: 0; }
+  .tile { position: absolute; width: var(--tile); height: var(--tile); }
+  .tile svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .tile path { fill: var(--paper); transform-box: view-box; }
+  .tile path.lime, .tile path.glow { fill: var(--lime); }
+  .tile path.glow { opacity: 0; }
+
+  /* one option full screen (?only=a): what a phone sees */
+  body.only { background: var(--ink); }
+  body.only header, body.only .grid > .card:not(.on) { display: none; }
+  body.only .grid { display: block; padding: 0; max-width: none; }
+  body.only .card h2, body.only .card p, body.only .card .row { display: none; }
+  body.only .frame { width: 100vw; height: 100vh; height: 100dvh; aspect-ratio: auto; border-radius: 0; box-shadow: none; }
+  @media (prefers-reduced-motion: reduce) { .tile path { transition: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Splash 动画 · 底部图案的 4 种动法</h1>
+  <p>图案就是品牌 VI 里的四分之一圆环（Truchet 拼砖）：每块砖两段弧，转 90° 就换一条路线，任意拼法都能接上。点画面重播，"全屏"在手机上看真实大小。</p>
+</header>
+<main class="grid" id="grid"></main>
+
+<script>
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var LOGO = '../../shared/cs-ui/assets/brand/pococash-stacked-color-on-ink.svg';
+  // the two quarter rings of one 128 tile, taken from pococash-pattern-ink.svg: one round the top-left corner, one round the bottom-right
+  var P_TL = 'M79.79 5.82 Q83.19 5.82 82.89 9.2 A83.39 83.39 0 0 1 9.2 82.89 Q5.82 83.19 5.82 79.79 L5.82 47.65 Q5.82 44.22 9.16 43.65 A44.61 44.61 0 0 0 43.65 9.16 Q44.22 5.82 47.65 5.82 Z';
+  var P_BR = 'M48.21 122.18 Q44.81 122.18 45.11 118.8 A83.39 83.39 0 0 1 118.8 45.11 Q122.18 44.81 122.18 48.21 L122.18 80.35 Q122.18 83.78 118.84 84.35 A44.61 44.61 0 0 0 84.35 118.84 Q83.78 122.18 80.35 122.18 Z';
+  // the brand pattern (6 rows × 10): 0 = TL+BR, 1 = TR+BL; lime piece: 'a' = the TL/TR one, 'b' = the BR/BL one
+  var VI = [
+    '0 0 0b 0a 0 0 1 0 0 1', '1 0a 1 1 1 1 1 0 0b 1', '1 1 1 1a 1 0 0 0a 0 1',
+    '1 1 0 0 0 0a 0 1 1b 1', '0 1ab 0 0a 0b 1 0 0 0 0', '1b 1 1a 1 0 1 0 1 1 1b'
+  ].map(function (r) { return r.split(' ').map(function (c) { return { o: +c[0], la: c.indexOf('a') > 0, lb: c.indexOf('b') > 0 }; }); });
+  var T = 64, COLS = 6, ROWS = 5, E = 'cubic-bezier(.65,0,.35,1)';
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function el(tag, attrs, parent) { var e = document.createElementNS(tag === 'div' || tag === 'img' ? 'http://www.w3.org/1999/xhtml' : NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+
+  // build a screen: logo + band of tiles (cols × rows), each tile keeps its pieces for the options to move
+  function screen(cols) {
+    var s = el('div', { class: 'screen' });
+    var logo = el('img', { class: 'logo', src: LOGO, alt: 'PocoCash' }, s);
+    var band = el('div', { class: 'band' }, s), wrap = el('div', { class: 'tiles' }, band);
+    var tiles = [];
+    for (var r = 0; r < ROWS; r++) for (var c = 0; c < cols; c++) {
+      var v = VI[r % 6][c % 10], d = el('div', { class: 'tile' }, wrap);
+      d.style.left = c * T + 'px'; d.style.top = r * T + 'px';
+      var svg = el('svg', { viewBox: '0 0 128 128' }, d);
+      var a = el('path', { d: P_TL, class: v.la ? 'lime' : '' }, svg), b = el('path', { d: P_BR, class: v.lb ? 'lime' : '' }, svg);
+      var ga = el('path', { d: P_TL, class: 'glow' }, svg), gb = el('path', { d: P_BR, class: 'glow' }, svg);
+      a.style.transformOrigin = ga.style.transformOrigin = '0px 0px'; b.style.transformOrigin = gb.style.transformOrigin = '128px 128px';
+      var t = { r: r, c: c, o: v.o, rot: v.o * 90, el: d, a: a, b: b, ga: ga, gb: gb };
+      d.style.transform = 'rotate(' + t.rot + 'deg)';
+      tiles.push(t);
+    }
+    return { s: s, logo: logo, band: band, wrap: wrap, tiles: tiles };
+  }
+
+  function logoIn(S, delay) {
+    return S.logo.animate([{ opacity: 0, transform: 'translate(-50%, -42%)' }, { opacity: 1, transform: 'translate(-50%, -50%)' }],
+      { duration: 600, delay: delay || 0, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' });
+  }
+
+  // A · flip wave: a wave crosses the band and every tile turns 90°, so the lines re-route
+  function flipWave(S, stop) {
+    logoIn(S, 100);
+    var origins = [[ROWS, -1], [ROWS, COLS], [-2, COLS / 2]], n = 0;
+    function wave() {
+      if (stop.v) return;
+      var o = origins[n++ % origins.length];
+      S.tiles.forEach(function (t) {
+        var dist = Math.hypot(t.r - o[0], t.c - o[1]), from = t.rot; t.rot += 90;
+        t.el.animate([{ transform: 'rotate(' + from + 'deg)' }, { transform: 'rotate(' + t.rot + 'deg)' }],
+          { duration: 560, delay: 300 + dist * 70, easing: E, fill: 'forwards' });
+      });
+      stop.t = setTimeout(wave, 2600);
+    }
+    wave();
+  }
+
+  // B · lime current: the tiles stay; lime runs along the joined-up lines like a current
+  function chains(tiles, cols) {
+    // each piece joins two edge midpoints; pieces that share a midpoint are neighbours on one line
+    var at = {}, pieces = [];
+    tiles.forEach(function (t) {
+      var tl = t.o === 0 ? ['T', 'L'] : ['T', 'R'], br = t.o === 0 ? ['B', 'R'] : ['B', 'L'];
+      [[tl, t.ga], [br, t.gb]].forEach(function (p) {
+        var keys = p[0].map(function (e) {
+          return e === 'T' ? 'h' + t.r + ',' + t.c : e === 'B' ? 'h' + (t.r + 1) + ',' + t.c : e === 'L' ? 'v' + t.r + ',' + t.c : 'v' + t.r + ',' + (t.c + 1);
+        });
+        var piece = { g: p[1], k: keys }; pieces.push(piece);
+        keys.forEach(function (k) { (at[k] = at[k] || []).push(piece); });
+      });
+    });
+    var seen = new Set(), out = [];
+    pieces.forEach(function (p0) {
+      if (seen.has(p0)) return;
+      // walk to one end, then collect to the other
+      var start = p0, prevK = null, guard = 0;
+      while (guard++ < 400) {
+        var k = start.k[0] === prevK ? start.k[1] : start.k[0], nb = (at[k] || []).filter(function (q) { return q !== start; })[0];
+        if (!nb || nb === p0) break; prevK = k; start = nb;
+      }
+      var line = [], cur = start, inK = null;
+      while (cur && !seen.has(cur)) {
+        seen.add(cur); line.push(cur);
+        var outK = cur.k[0] === inK ? cur.k[1] : cur.k[0], nx = (at[outK] || []).filter(function (q) { return q !== cur; })[0];
+        inK = outK; cur = nx;
+      }
+      out.push(line);
+    });
+    return out.filter(function (l) { return l.length >= 3; }).sort(function (a, b) { return b.length - a.length; });
+  }
+  function current(S, stop) {
+    logoIn(S, 100);
+    var lines = chains(S.tiles, COLS), i = 0;
+    function run() {
+      if (stop.v) return;
+      var line = lines[i++ % Math.min(lines.length, 7)], dir = Math.random() < .5;
+      var seq = dir ? line : line.slice().reverse();
+      seq.forEach(function (p, k) {
+        p.g.animate([{ opacity: 0 }, { opacity: 1, offset: .18 }, { opacity: 0 }], { duration: 1100, delay: k * 85, easing: 'linear' });
+      });
+      stop.t = setTimeout(run, 520);
+    }
+    stop.t = setTimeout(run, 500);
+  }
+
+  // C · assemble: each ring sweeps round its corner into place, row by row from the bottom, then the logo
+  function assemble(S, stop) {
+    S.tiles.forEach(function (t) {
+      [[t.a, -1], [t.b, 1]].forEach(function (p, j) {
+        var delay = (ROWS - 1 - t.r) * 110 + t.c * 35 + j * 60 + Math.random() * 80;
+        p[0].animate([{ opacity: 0, transform: 'rotate(' + (p[1] * 90) + 'deg)' }, { opacity: 1, offset: .35 }, { opacity: 1, transform: 'rotate(0deg)' }],
+          { duration: 720, delay: delay, easing: 'cubic-bezier(.2,.9,.25,1)', fill: 'both' });
+      });
+    });
+    S.tiles.forEach(function (t) {   // the lime pieces light up last
+      [[t.a, t.ga], [t.b, t.gb]].forEach(function (p) {
+        if (!p[0].classList.contains('lime')) return;
+        p[1].animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: 1350 + Math.random() * 300, fill: 'both' });
+      });
+    });
+    logoIn(S, 1250);
+  }
+
+  // D · drift: the band slides slowly and endlessly sideways; now and then one tile turns
+  function drift(S, stop) {
+    logoIn(S, 100);
+    var w = 10 * T;
+    S.wrap.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(' + -w + 'px)' }], { duration: 16000, iterations: Infinity, easing: 'linear' });
+    function flip() {
+      if (stop.v) return;
+      var t = S.tiles[Math.floor(Math.random() * S.tiles.length)], from = t.rot; t.rot += 90;
+      t.el.animate([{ transform: 'rotate(' + from + 'deg)' }, { transform: 'rotate(' + t.rot + 'deg)' }], { duration: 480, easing: E, fill: 'forwards' });
+      stop.t = setTimeout(flip, 260 + Math.random() * 380);
+    }
+    stop.t = setTimeout(flip, 600);
+  }
+
+  var OPTIONS = [
+    { id: 'a', name: 'A · 翻转波', run: flipWave, cols: COLS,
+      text: '一道波从角落扫过，每块砖转 90°，线条整片改道又接上。最"Truchet"，辨识度最高；适合品牌感强的启动。' },
+    { id: 'b', name: 'B · 绿色电流', run: current, cols: COLS,
+      text: '砖不动，绿色沿着连在一起的线条流过去，像钱在流动。最安静、最省，可一直循环当等待状态。' },
+    { id: 'c', name: 'C · 拼装入场', run: assemble, cols: COLS,
+      text: '每段圆环绕自己的角"扫"进位置，从下往上一排排拼好，绿色最后亮起，Logo 再出现。一次性入场，约 1.8 秒。' },
+    { id: 'd', name: 'D · 缓慢漂移', run: drift, cols: 16,
+      text: '整条图案向左缓慢平移、无缝循环，偶尔有一块砖自己转一下。最省电、最不抢戏。' }
+  ];
+
+  var only = new URLSearchParams(location.search).get('only'), grid = document.getElementById('grid');
+  if (only) document.body.classList.add('only');
+  OPTIONS.forEach(function (o) {
+    var card = el('div', { class: 'card' + (o.id === only ? ' on' : '') }, grid);
+    var frame = el('div', { class: 'frame', title: '点一下重播' }, card);
+    el('h2', {}, card).textContent = o.name;
+    el('p', {}, card).textContent = o.text;
+    var row = el('div', { class: 'row' }, card);
+    var replay = el('button', {}, row); replay.textContent = '重播';
+    var full = el('a', { href: '?only=' + o.id }, row); full.textContent = '全屏';
+    var stop = { v: false }, S;
+    function fit() {   // a 360-wide screen scaled into the card; full screen: real width, the screen as tall as the phone
+      if (!S) return;
+      var w = frame.clientWidth, h = frame.clientHeight;
+      if (o.id === only) { S.s.style.width = w + 'px'; S.s.style.height = h + 'px'; S.s.style.transform = 'none'; }
+      else S.s.style.transform = 'scale(' + w / 360 + ')';
+    }
+    function play() {
+      stop.v = true; clearTimeout(stop.t); stop = { v: false };
+      frame.innerHTML = ''; S = screen(o.cols); frame.appendChild(S.s); fit();
+      if (reduce) { S.logo.style.opacity = 1; return; }
+      o.run(S, stop);
+    }
+    frame.onclick = replay.onclick = play;
+    addEventListener('resize', fit);
+    play();
+  });
+})();
+</script>
+</body>
+</html>
