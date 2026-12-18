@@ -3,8 +3,8 @@
    1 · the logo is paid in three instalments with a short pause between (owner 2026-12-18): the lime quarter (from 12 o'clock, landing
        with a small pop), the rest of the bowl in one clockwise sweep, then the p's stem drops in as the wordmark rises (one beat) —
        the bowl fills like a pie-chart progress, no track is drawn before. Under it the pattern band turns into place. ~1.6 s.
-   2 · while the app is still loading (loading), the band keeps turning (owner 2026-12-18: the lower part turns, like a loading state):
-       waves of quarter turns sweep across it, left to right, one every WAVE ms, until loading ends.
+   2 · while the app is still loading (loading), the band shows it's busy (owner 2026-12-18): now and then a tile here and there, picked
+       at random, turns a quarter — never the whole band at once (owner: a full wave felt crowded) — until loading ends.
    Motion is Web Animations, transform and opacity only (each quarter is uncovered by a rotating half-plane clip; each tile turns on its
    own layer). Reduced motion: the end state at once, no waves. The pattern and the logo are artwork: plain px. */
 (function () {
@@ -24,7 +24,7 @@
     lime: 'M134.25 23.74 Q134.25 20.23 137.73 20.55 A86 86 0 0 1 213.45 96.27 Q213.77 99.75 210.26 99.75 L179.12 99.75 Q175.59 99.75 175.01 96.3 A48 48 0 0 0 137.7 58.99 Q134.25 58.41 134.25 54.88 Z'
   };
   var TILE = 56, LOGO_Y = 0.36, WORD_GAP = 16,   // WORD_GAP: extra room between the symbol and the wordmark (owner 2026-12-18)
-      BAND = 0.64, WAVE = 1400, SPREAD = 700;   // loading: a wave of quarter turns every WAVE ms, crossing the band in SPREAD ms
+      BAND = 0.64, EVERY = 450, TURN_MS = 560;   // loading: a random tile turns every EVERY ms (now and then two), each turn TURN_MS
   // the bowl's quarters in the order they are paid, clockwise from 12 o'clock, lime first (SVG angles: 0 = 3 o'clock, 90 = 6): [shape, from, to]
   var PAID = [['lime', 270, 360], ['right', 0, 90], ['left', 90, 270]], SWEEP = 300, GAP = 120, START = 350;
   // the beats: which pieces of PAID one sweep uncovers, the angles it sweeps, and its length (the long sweep takes longer, same speed feel)
@@ -110,41 +110,30 @@
     if (CS.reduce || S.still) list.forEach(function (x) { x.finish(); });
     return Promise.all(list.map(function (x) { return x.finished; }));
   }
-  // 2 · loading: waves of quarter turns sweep across the band, left to right (a little later lower down), one every WAVE ms. Each tile
-  // runs one loop of four turns (four quarters = a full turn, so the loop joins with no jump); its delay places it in the wave
+  // 2 · loading: now and then one tile (sometimes two) somewhere in the band, picked at random, turns a quarter; a tile that has just
+  // turned sits out a while, so the turns stay scattered
+  function turnOne(S, t) {
+    var from = t.cur, to = from + 90;
+    t.cur = to; t.busy = true; t.el.style.willChange = 'transform';
+    var x = t.el.animate([{ transform: rot(from) }, { transform: rot(to) }], { duration: TURN_MS, easing: TURN });
+    x.onfinish = function () { t.el.style.transform = rot(to); t.el.style.willChange = ''; x.cancel(); setTimeout(function () { t.busy = false; }, EVERY * 6); };
+  }
   function spin(S) {
     if (S.spinOn || CS.reduce || S.still) return;
     S.spinOn = true;
-    var P = 4 * WAVE, turn = 560 / P;
     S.anims = S.anims.filter(function (x) { if (S.field.contains(x.effect.target)) { x.cancel(); return false; } return true; });   // the entrance's turns hand over
-    S.tiles.forEach(function (t) {
-      var b = t.rot + 90, kf = [];   // where the entrance left it
-      t.el.style.transform = rot(b);
-      for (var i = 0; i < 4; i++) {
-        kf.push({ offset: i / 4, transform: rot(b + 90 * i), easing: TURN });
-        kf.push({ offset: i / 4 + turn, transform: rot(b + 90 * (i + 1)) });
-      }
-      kf.push({ offset: 1, transform: rot(b + 360) });
-      t.el.style.willChange = 'transform';
-      play(S, t.el, kf, { duration: P, delay: 200 + (t.x / S.W) * SPREAD + (t.y / S.bandH) * SPREAD * 0.3, iterations: Infinity, easing: 'linear', fill: 'backwards' });
-    });
+    S.tiles.forEach(function (t) { t.cur = t.rot + 90; t.el.style.transform = rot(t.cur); });
+    function tick() {
+      var free = S.tiles.filter(function (t) { return !t.busy; }), n = Math.random() < 0.25 ? 2 : 1;
+      for (var k = 0; k < n && free.length; k++) turnOne(S, free.splice(Math.floor(Math.random() * free.length), 1)[0]);
+    }
+    S.timer = setTimeout(function loop() { tick(); S.timer = setTimeout(loop, EVERY * (0.6 + Math.random() * 0.8)); }, 200);
   }
-  // loading has ended while the splash still shows: each tile finishes the quarter turn it is in and stays there
-  function unspin(S) {
-    if (!S.spinOn) return;
-    S.spinOn = false;
-    S.anims = S.anims.filter(function (x) {
-      if (!S.field.contains(x.effect.target)) return true;
-      var el = x.effect.target, m = new DOMMatrix(getComputedStyle(el).transform), a = Math.atan2(m.b, m.a) * 180 / Math.PI;
-      var to = Math.ceil((a - 0.5) / 90) * 90;   // the next quarter (tiles rest on quarters)
-      x.cancel(); el.style.transform = rot(to); el.style.willChange = '';
-      if (to - a > 0.5) el.animate([{ transform: rot(a) }, { transform: rot(to) }], { duration: (to - a) / 90 * 400, easing: OUT });
-      return false;
-    });
-  }
+  // loading has ended while the splash still shows: no new turns (one already turning finishes)
+  function unspin(S) { S.spinOn = false; clearTimeout(S.timer); }
 
   /* Splash (63:6274 · PocoCash VI: Ink, the stacked colour logo, the pattern band) · legal (small print under the logo)
-     · loading (the app is still loading: after the logo, the band keeps turning in waves until it is false) · still (the end state, no motion)
+     · loading (the app is still loading: after the logo, a random tile here and there turns now and then, until it is false) · still (the end state, no motion)
      · onReady() once the logo is in (at once with reduced motion or still) */
   CS.Splash = function Splash(p) {
     var box = R.useRef(null), sRef = R.useRef(null), last = R.useRef(p), legal = R.useRef(null);
@@ -159,7 +148,7 @@
         if (last.current.loading) spin(S);
         if (last.current.onReady) last.current.onReady();
       }, function () {});
-      return function () { alive = false; S.anims.forEach(function (x) { x.cancel(); }); Array.prototype.slice.call(el.childNodes).forEach(function (n) { if (n !== legal.current) n.remove(); }); };
+      return function () { alive = false; clearTimeout(S.timer); S.anims.forEach(function (x) { x.cancel(); }); Array.prototype.slice.call(el.childNodes).forEach(function (n) { if (n !== legal.current) n.remove(); }); };
     }, []);
     R.useEffect(function () { var S = sRef.current; if (S && S.ready) (p.loading ? spin : unspin)(S); }, [p.loading]);
     return h('div', { ref: box, className: CS.cx('cs-splash', p.className), 'data-theme': 'light' },
