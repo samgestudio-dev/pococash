@@ -229,7 +229,7 @@
   APP.screens.splash = function Splash(p) {
     var hold = (window.CS_TUNE || {}).net === 'hold' || !!p.params.loading, ld = R.useState(true), rd = R.useState(false);
     // MOCK(delay): the first call (P1) "returns" after 1.2 s (×3 on Tune → Network → Slow, never on Stuck loading); production leaves once
-    // P1 has loaded (force update / maintenance first) and the logo is in — until then the band runs as a floor (CS.Splash loading)
+    // P1 has loaded (force update / maintenance first) and the logo is in — until then the band keeps turning (CS.Splash loading)
     R.useEffect(function () { if (hold) return; var t = setTimeout(function () { ld[1](false); }, 1200 * ((window.CS_TUNE || {}).net === 'slow' ? 3 : 1)); return function () { clearTimeout(t); }; }, []);
     R.useEffect(function () { if (rd[0] && !ld[0] && !p.params.stay) APP.home(); }, [rd[0], ld[0]]);
     return h(CS.Page, { bg: 'primary', still: true }, h(CS.Splash, { loading: ld[0], onReady: function () { rd[1](true); } }));

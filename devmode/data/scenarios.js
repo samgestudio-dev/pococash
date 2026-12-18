@@ -157,7 +157,7 @@ window.DM_SCENARIOS = (function () {
             'How long can Home stay loading before it counts as a timeout? After that, the “Something went wrong” page, or a retry on Home itself? Not designed yet.')] },
         { id: 'slow', page: 'splash', state: 'Still loading', from: 'splash', cost: { inputs: 0, wait: true }, exception: 'timeout', action: t('网络慢：Logo 出来时 P1 还没读完', 'A slow network: P1 has not loaded when the logo is in'),
           notes: [dev('Logo 出来后底部图案往后倒成地面，一直往前流，直到 P1 读完再进入首页（Tune → Network → Slow / Stuck loading 可看）。',
-            'Once the logo is in, the band tips back into a floor that keeps running until P1 has loaded, then Home opens (Tune → Network → Slow / Stuck loading shows it).'),
+            'Once the logo is in, the band keeps turning in waves, left to right, until P1 has loaded, then Home opens (Tune → Network → Slow / Stuck loading shows it).'),
             ask('启动页最多等多久算超时？超时后进 “Something went wrong” 页还是断网页？现在没有设计。', 'How long can the splash wait before it counts as a timeout? After that, the “Something went wrong” page or the offline page? Not designed yet.')] },
         { id: 'offline', page: 'system-offline', from: 'splash', cost: { inputs: 0 }, exception: 'offline', action: t('打开 App 时没有网络', 'No connection when the app opens'),
           notes: [dev('演示里断网页只能用地址打开（?page=system-offline），App 不会自己进入；"Try again" 等 0.9 秒后回到上一页或首页。正式 App 重做失败的请求。',
