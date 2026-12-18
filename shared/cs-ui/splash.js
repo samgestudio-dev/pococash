@@ -1,8 +1,8 @@
 /* @handoff reference — the splash and its motion; pattern and logo shapes come from the brand kit (shared/cs-ui/assets/brand) */
 /* PocoCash UI — Splash (owner 2026-12-18):
-   1 · the logo is paid in instalments: the p's bowl shows as a faint ring (a pie-chart progress track), then fills clockwise one quarter
-       at a time from 3 o'clock with a short pause between (the gaps between the bowl's pieces are the intervals); the fourth quarter is
-       the lime one and lands with a small pop, the stem drops, the wordmark rises. Under it the pattern band turns into place. ~2.4 s.
+   1 · the logo is paid in instalments: the p's bowl fills like a pie-chart progress, clockwise from 12 o'clock one quarter at a time
+       with a short pause between (the gaps between the bowl's pieces are the intervals); the first is the lime quarter, landing with a
+       small pop; no track is drawn before. Then the stem drops and the wordmark rises. Under it the pattern band turns into place. ~2.4 s.
    2 · while the app is still loading (loading), the band tips back into a floor that runs towards you until loading ends.
    Motion is Web Animations, transform and opacity only (each quarter is uncovered by a rotating half-plane clip); the floor is one
    repeating background (the pattern's 10 × 6 period), so the loop is two composited layers. Reduced motion: the end state at once, no
@@ -24,8 +24,8 @@
     lime: 'M134.25 23.74 Q134.25 20.23 137.73 20.55 A86 86 0 0 1 213.45 96.27 Q213.77 99.75 210.26 99.75 L179.12 99.75 Q175.59 99.75 175.01 96.3 A48 48 0 0 0 137.7 58.99 Q134.25 58.41 134.25 54.88 Z'
   };
   var TILE = 56, LOGO_Y = 0.36, BAND = 0.64, STAGE = 0.5, TILT = 64;
-  // the bowl's quarters in the order they are paid, clockwise from 3 o'clock (SVG angles: 0 = 3 o'clock, 90 = 6): [shape, from, to]
-  var PAID = [['right', 0, 90], ['left', 90, 270], ['lime', 270, 360]], BEAT = 420, SWEEP = 300, START = 350;
+  // the bowl's quarters in the order they are paid, clockwise from 12 o'clock, lime first (SVG angles: 0 = 3 o'clock, 90 = 6): [shape, from, to]
+  var PAID = [['lime', 270, 360], ['right', 0, 90], ['left', 90, 270]], BEAT = 420, SWEEP = 300, START = 350;
   var TURN = 'cubic-bezier(.65,0,.35,1)', OUT = 'cubic-bezier(.2,.9,.1,1)';
 
   function mk(tag, attrs, parent, css) {
@@ -70,13 +70,11 @@
       S.tiles.push({ el: d, rot: v.o * 90 - 90, dist: Math.hypot(x + TILE / 2 - W / 2, y + TILE / 2 - g.Vy) / TILE });
     }
 
-    // the mark: the bowl as a faint track, its quarters (each uncovered by a half-plane clip turning round the bowl's centre), the stem
+    // the mark: the bowl's quarters (each uncovered by a half-plane clip turning round the bowl's centre), the stem
     var m = mk('svg', { viewBox: '0 0 256 256', class: 'cs-splash__mark', 'aria-hidden': 'true' }, box,
       'left:' + (g.Vx - 128 * g.k) + 'px;top:' + (g.Vy - 106 * g.k) + 'px;width:' + 256 * g.k + 'px;height:' + 256 * g.k + 'px');
     var n = ++uid, defs = mk('defs', {}, m);
-    S.track = mk('g', { class: 'cs-splash__track' }, m, 'opacity:0');
     S.paid = PAID.map(function (q, i) {
-      mk('path', { d: SYM[q[0]] }, S.track);
       var cp = mk('clipPath', { id: 'cs-splash-q' + n + '-' + i }, defs);
       // a half-plane through the centre covering the angles [θ − 180, θ]; at θ = from nothing of the quarter shows, at θ = to all of it
       var edge = mk('rect', { x: 128, y: -294, width: 400, height: 800 }, cp, 'transform-box:view-box;transform-origin:128px 106px;transform:rotate(' + (q[1] - 90) + 'deg)');
@@ -115,13 +113,11 @@
   function entrance(S) {
     var list = [], beat = 0, ease = 'cubic-bezier(.65,0,.35,1)';
     function edge(e, a, b, delay, fill) { list.push(play(S, e, [{ transform: rot(a - 90) }, { transform: rot(b - 90) }], { duration: SWEEP, delay: delay, easing: ease, fill: fill || 'both' })); }
-    list.push(play(S, S.track, [{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay: 100 }));
     S.paid.forEach(function (q) {   // one quarter per beat; the left half is two quarters, so two beats
       for (var a = q.from; a < q.to; a += 90) { edge(q.edge, a, a + 90, START + beat * BEAT, a === q.from ? 'both' : 'forwards'); beat++; }
     });
-    var last = START + (beat - 1) * BEAT, end = last + SWEEP;
-    list.push(play(S, S.paid[2].grp, [{ transform: 'scale(1)' }, { transform: 'scale(1.1)', offset: 0.4 }, { transform: 'scale(1)' }], { duration: 360, delay: end - 80, easing: 'cubic-bezier(.3,0,.2,1)' }));
-    list.push(play(S, S.track, [{ opacity: 1 }, { opacity: 0 }], { duration: 200, delay: end, fill: 'forwards' }));
+    var end = START + (beat - 1) * BEAT + SWEEP;   // the lime quarter (the first) lands with a small pop
+    list.push(play(S, S.paid[0].grp, [{ transform: 'scale(1)' }, { transform: 'scale(1.1)', offset: 0.4 }, { transform: 'scale(1)' }], { duration: 360, delay: START + SWEEP - 80, easing: 'cubic-bezier(.3,0,.2,1)' }));
     list.push(play(S, S.stem, [{ transform: 'translateY(-220px)' }, { transform: 'translateY(0)' }], { duration: 520, delay: end + 40, easing: OUT }));
     list.push(play(S, S.word, [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 520, delay: end + 220, easing: 'cubic-bezier(.2,.8,.2,1)' }));
     if (S.legal) list.push(play(S, S.legal, [{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: end + 380 }));

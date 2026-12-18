@@ -12,6 +12,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-18 · PocoCash
 
+- Splash: the bowl now fills from 12 o'clock with the lime quarter first (it lands with the pop) and no grey track before; `--cs-splash-track` removed (`CS.Splash`).
 - Splash, logo redesigned (owner: "分期间隔", a pie-chart progress): the p's bowl shows as a faint ring, then fills clockwise one quarter
   per beat from 3 o'clock with a pause between (the bowl's gaps are the intervals); the fourth, lime quarter lands with a small pop, then
   the stem drops and the wordmark rises (~2.4 s). The band now just turns into place (no full-screen pattern); the floor is cut before

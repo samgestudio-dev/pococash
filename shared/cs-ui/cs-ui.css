@@ -6,7 +6,6 @@
 
 :root {
   --cs-page-x: var(--space-600);                 /* page side margin, Figma 16 */
-  --cs-splash-track: var(--color-gray850);      /* the splash's faint bowl ring before it fills (no semantic token on Ink) */
   --cs-status: 2rem;                            /* the Android status bar the design draws (Status bar, 32) */
   --cs-tap: 2.75rem;                            /* smallest tap target */
   --cs-dur-color: 150ms;
@@ -752,7 +751,6 @@ img { display: block; }
 .cs-splash__tile svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .cs-splash__tile path, .cs-splash__mark path { fill: var(--content-on-brand-surface); transform-box: view-box; }
 .cs-splash__tile path.is-lime, .cs-splash__mark path.is-lime { fill: var(--bg-brand); }
-.cs-splash__mark .cs-splash__track path { fill: var(--cs-splash-track); }   /* the progress track the quarters fill */
 .cs-splash__mark, .cs-splash__word { position: absolute; z-index: 2; overflow: visible; }
 .cs-splash__word { clip-path: inset(75.3% 0 0 0); }   /* the stacked lockup cut to its wordmark */
 .cs-splash__word img { display: block; width: 100%; }
