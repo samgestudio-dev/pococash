@@ -53,7 +53,7 @@
       var v = VI[r][c];
       s += '<g transform="translate(' + c * 128 + ' ' + r * 128 + ') rotate(' + v.o * 90 + ' 64 64)"><path fill="' + (v.la ? lime : paper) + '" d="' + P_TL + '"/><path fill="' + (v.lb ? lime : paper) + '" d="' + P_BR + '"/></g>';
     }
-    return 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 768">' + s + '</svg>') + '")';
+    return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 768">' + s + '</svg>');
   }
 
   function build(box, W, H) {
@@ -99,13 +99,15 @@
     var stage = S.stage = mk('div', { class: 'cs-splash__stage' }, box, 'top:' + stTop + 'px;perspective:' + Math.round(dist) + 'px;visibility:hidden');
     S.plane = mk('div', { class: 'cs-splash__plane' }, stage, 'left:' + plL + 'px;width:' + plW + 'px;height:' + plH + 'px;transform:rotateX(0deg)');
     S.mover = mk('div', { class: 'cs-splash__layer' }, S.plane);
-    var img = period(paper, lime), size = 10 * TILE + 'px ' + 6 * TILE + 'px', loop = 6 * TILE;
-    function strip(top, height, screenTop, extra) {   // background placed in screen terms: tile (r, c) of the field sits at x0 + c·T, y0 + r·T
-      return mk('div', { class: 'cs-splash__floor' }, S.mover, 'top:' + top + 'px;height:' + height + 'px;background-image:' + img + ';background-size:' + size +
-        ';background-position:' + (x0 - plL) + 'px ' + (y0 - screenTop) + 'px' + (extra || ''));
-    }
-    strip(bandTop - plTop, H - bandTop, bandTop);   // near: exactly the band
-    S.far = strip(-loop, bandTop - plTop + loop, plTop - loop, ';opacity:0');   // far: above the band, shown as the floor tips back
+    var url = period(paper, lime), loop = 6 * TILE, pre = new Image();
+    pre.src = url; S.decoded = pre.decode ? pre.decode().catch(function () {}) : Promise.resolve();   // drawn before it takes over from the band
+    // one floor, from a loop above the plane to its foot (background placed in screen terms: tile (r, c) of the field sits at x0 + c·T,
+    // y0 + r·T); it sits in a window whose top edge starts at the band's top and rises as the plane tips back (the window moves up, the
+    // floor moves down by as much, so the pattern stays put and only the edge travels — no second piece fading in, no seam)
+    S.reveal = bandTop - plTop + loop;
+    S.win = mk('div', { class: 'cs-splash__win' }, S.mover, 'top:' + (-loop) + 'px;height:' + (plH + loop) + 'px;transform:translateY(' + S.reveal + 'px)');
+    S.floorEl = mk('div', { class: 'cs-splash__floor' }, S.win, 'top:0;height:' + (plH + loop) + 'px;transform:translateY(' + (-S.reveal) + 'px);background-image:url("' + url + '");background-size:' +
+      10 * TILE + 'px ' + 6 * TILE + 'px;background-position:' + (x0 - plL) + 'px ' + (y0 - plTop + loop) + 'px');
     S.fade = mk('div', { class: 'cs-splash__fade' }, stage, 'opacity:0');
     S.loop = loop;
     return S;
@@ -134,7 +136,7 @@
       list.push(play(S, t.el, [{ transform: rot(t.rot) }, { transform: rot(t.rot + 90) }], { duration: 560, delay: 250 + t.dist * 70, easing: TURN }));
     });
     if (CS.reduce || S.still) list.forEach(function (x) { x.finish(); });
-    return Promise.all(list.map(function (x) { return x.finished; }));
+    return Promise.all(list.map(function (x) { return x.finished; }).concat(S.decoded));
   }
   // the field has settled: the band becomes the floor's flat plane (pixel for pixel) and the field goes
   function settle(S) {
@@ -147,8 +149,10 @@
     if (S.floorOn || CS.reduce || S.still) return;
     S.floorOn = true;
     S.plane.style.willChange = S.mover.style.willChange = 'transform';
-    play(S, S.plane, [{ transform: 'rotateX(0deg)' }, { transform: 'rotateX(' + TILT + 'deg)' }], { duration: 1200, easing: 'cubic-bezier(.7,0,.15,1)' });
-    play(S, S.far, [{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 250 });
+    var tip = { duration: 1200, easing: 'cubic-bezier(.7,0,.15,1)' };
+    play(S, S.plane, [{ transform: 'rotateX(0deg)' }, { transform: 'rotateX(' + TILT + 'deg)' }], tip);
+    play(S, S.win, [{ transform: 'translateY(' + S.reveal + 'px)' }, { transform: 'translateY(0)' }], tip);   // the floor's far edge rises with the tilt
+    play(S, S.floorEl, [{ transform: 'translateY(' + (-S.reveal) + 'px)' }, { transform: 'translateY(0)' }], tip);
     play(S, S.fade, [{ opacity: 0 }, { opacity: 1 }], { duration: 700 });
     play(S, S.mover, [{ transform: 'translateY(0)' }, { transform: 'translateY(' + S.loop + 'px)' }], { duration: 4200, delay: 900, iterations: Infinity, easing: 'linear', fill: 'none' });
   }

@@ -757,6 +757,7 @@ img { display: block; }
 .cs-splash__legal { position: absolute; z-index: 2; left: var(--cs-page-x); right: var(--cs-page-x); text-align: center; color: var(--content-on-brand-surface-secondary); }
 .cs-splash__stage { position: absolute; left: 0; right: 0; bottom: 0; overflow: hidden; perspective-origin: 50% 0%; }
 .cs-splash__plane { position: absolute; bottom: 0; overflow: hidden; transform-origin: 50% 100%; }
+.cs-splash__win { position: absolute; left: 0; right: 0; overflow: hidden; }   /* the floor's window: its top edge is the floor's far edge */
 .cs-splash__floor { position: absolute; left: 0; right: 0; background-repeat: repeat; }
 .cs-splash__fade { position: absolute; z-index: 1; inset: 0; background: linear-gradient(var(--bg-brand-surface) 22%, transparent 72%); }   /* the floor's far end goes into the dark */
 .cs-brandlogo { display: block; width: auto; flex: none; }
