@@ -743,11 +743,22 @@ img { display: block; }
 .cs-pagehead__icon { display: grid; place-items: center; width: var(--space-1200); height: var(--space-1200); border-radius: var(--radius-full); background: var(--bg-positive-light); color: var(--content-positive); }
 .cs-article__sec { display: flex; flex-direction: column; gap: inherit; }   /* the same gap as the article: every line equally apart (legal 63:5850 · help 61:5993) */
 .cs-article__sec h2 { margin: 0; }
-/* Splash (63:6274): Body 16 / 24 between the status bar and the small print, the wordmark centred in it; the small print 16 above the gesture bar (24) */
-.cs-splash { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: calc(var(--cs-status) + var(--space-600)) var(--cs-page-x) calc(var(--space-600) + var(--space-800) + env(safe-area-inset-bottom)); background: var(--bg-brand-surface); color: var(--content-on-brand-surface); text-align: center; }   /* PocoCash VI: the splash is Ink with the stacked colour logo */
-.cs-splash__mid { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: var(--space-300); padding-bottom: var(--space-800); }
-.cs-splash__tag, .cs-splash__legal { opacity: 0.72; }
-.cs-splash__mid { align-items: center; }
+/* Splash (63:6274 · splash.js): Ink, the pattern grows into the stacked logo, the band stays at the bottom; the shapes are artwork (px, set in
+   splash.js); colours from the tokens (the floor's image reads the same two at build time) */
+.cs-splash { position: absolute; inset: 0; overflow: hidden; background: var(--bg-brand-surface); color: var(--content-on-brand-surface); }
+.cs-splash__layer { position: absolute; inset: 0; }
+.cs-splash__tile { position: absolute; }
+.cs-splash__tile svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.cs-splash__tile path, .cs-splash__mark path { fill: var(--content-on-brand-surface); transform-box: view-box; }
+.cs-splash__tile path.is-lime, .cs-splash__mark path.is-lime { fill: var(--bg-brand); }
+.cs-splash__mark, .cs-splash__word { position: absolute; z-index: 2; overflow: visible; }
+.cs-splash__word { clip-path: inset(75.3% 0 0 0); }   /* the stacked lockup cut to its wordmark */
+.cs-splash__word img { display: block; width: 100%; }
+.cs-splash__legal { position: absolute; z-index: 2; left: var(--cs-page-x); right: var(--cs-page-x); text-align: center; color: var(--content-on-brand-surface-secondary); }
+.cs-splash__stage { position: absolute; left: 0; right: 0; bottom: 0; overflow: hidden; perspective-origin: 50% 0%; }
+.cs-splash__plane { position: absolute; bottom: 0; transform-origin: 50% 100%; }
+.cs-splash__floor { position: absolute; left: 0; right: 0; background-repeat: repeat; }
+.cs-splash__fade { position: absolute; z-index: 1; inset: 0; background: linear-gradient(var(--bg-brand-surface) 22%, transparent 72%); }   /* the floor's far end goes into the dark */
 .cs-brandlogo { display: block; width: auto; flex: none; }
 .cs-appname { flex: 1 1 auto; display: flex; align-items: center; }   /* the lockup in a title row (32 high → 124 wide, VI minimum 120) */
 .cs-brandhead__icon { align-self: flex-start; margin-bottom: var(--space-300); }   /* the app icon above the name on About */

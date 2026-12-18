@@ -473,12 +473,7 @@
       p.actions ? h('div', { className: 'cs-accthead__actions' }, p.actions) : null);
   };
 
-  /* Splash (63:6274): the wordmark, a line under it, the small print at the bottom · name · tagline · legal */
-  CS.Splash = function Splash(p) {
-    return h('div', { className: CS.cx('cs-splash', p.className), 'data-theme': 'light' },
-      h('div', { className: 'cs-splash__mid' }, p.name ? h(T, { t: 'heading-xxlarge', className: 'cs-splash__name' }, p.name) : h(CS.BrandLogo, { kind: 'stacked-color-on-ink', h: '6.5rem', className: 'cs-splash__logo' }), p.tagline ? h(T, { t: 'paragraph-medium', className: 'cs-splash__tag' }, p.tagline) : null),
-      p.legal ? h(T, { t: 'paragraph-xsmall', className: 'cs-splash__legal' }, p.legal) : null);
-  };
+  /* Splash: shared/cs-ui/splash.js */
   /* BrandHead (63:5588 · App): the app's name and version, left-aligned, 4 between · name · sub */
   CS.BrandHead = function BrandHead(p) {
     return h('div', { className: CS.cx('cs-brandhead', p.className) },

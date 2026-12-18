@@ -227,9 +227,12 @@
 
   /* ——— System ——— */
   APP.screens.splash = function Splash(p) {
-    // MOCK(delay): production leaves once P1 has loaded (force update / maintenance first)
-    R.useEffect(function () { if (p.params.stay) return; var t = setTimeout(function () { APP.home(); }, 1800); return function () { clearTimeout(t); }; }, []);
-    return h(CS.Page, { bg: 'primary', still: true }, h(CS.Splash, { tagline: 'Cash for everyday needs', legal: '[Company name], Inc. · SEC Reg. No. [CS0000000000]' }));
+    var hold = (window.CS_TUNE || {}).net === 'hold' || !!p.params.loading, ld = R.useState(true), rd = R.useState(false);
+    // MOCK(delay): the first call (P1) "returns" after 1.2 s (×3 on Tune → Network → Slow, never on Stuck loading); production leaves once
+    // P1 has loaded (force update / maintenance first) and the logo is in — until then the band runs as a floor (CS.Splash loading)
+    R.useEffect(function () { if (hold) return; var t = setTimeout(function () { ld[1](false); }, 1200 * ((window.CS_TUNE || {}).net === 'slow' ? 3 : 1)); return function () { clearTimeout(t); }; }, []);
+    R.useEffect(function () { if (rd[0] && !ld[0] && !p.params.stay) APP.home(); }, [rd[0], ld[0]]);
+    return h(CS.Page, { bg: 'primary', still: true }, h(CS.Splash, { loading: ld[0], onReady: function () { rd[1](true); }, legal: '[Company name], Inc. · SEC Reg. No. [CS0000000000]' }));
   };
   function sysPage(art, title, body, btn, act) {
     // MOCK(delay): "Try again" waits 0.9 s; production repeats the call that failed

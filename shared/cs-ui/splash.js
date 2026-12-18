@@ -1,0 +1,165 @@
+/* @handoff reference — the splash and its motion; pattern and logo shapes come from the brand kit (shared/cs-ui/assets/brand) */
+/* PocoCash UI — Splash (owner 2026-12-18, "1 then 2" from explorations/splash-motion):
+   1 · the logo grows out of the pattern: the screen starts as the brand pattern (quarter-ring Truchet tiles); a wave turns every tile,
+       the four tiles round the logo's centre close into a ring (the p's bowl is exactly one pattern ring), everything else clears back
+       to the band at the bottom, the stem drops out of the ring and the lime quarter locks in, then the wordmark rises. ~2.6 s.
+   2 · while the app is still loading (loading), the band tips back into a floor that runs towards you until loading ends.
+   Motion is Web Animations, transform and opacity only; the floor is one repeating background (the pattern's 10 × 6 period), so the
+   loop is two composited layers. Reduced motion: the end state at once, no floor. The pattern and the logo are artwork: plain px. */
+(function () {
+  var R = window.React, CS = window.CS, h = CS.h, T = CS.Text;
+  var NS = 'http://www.w3.org/2000/svg', XH = 'http://www.w3.org/1999/xhtml', uid = 0;
+  // the two quarter rings of one 128 tile (pococash-pattern-ink.svg): one round the top-left corner, one round the bottom-right
+  var P_TL = 'M79.79 5.82 Q83.19 5.82 82.89 9.2 A83.39 83.39 0 0 1 9.2 82.89 Q5.82 83.19 5.82 79.79 L5.82 47.65 Q5.82 44.22 9.16 43.65 A44.61 44.61 0 0 0 43.65 9.16 Q44.22 5.82 47.65 5.82 Z';
+  var P_BR = 'M48.21 122.18 Q44.81 122.18 45.11 118.8 A83.39 83.39 0 0 1 118.8 45.11 Q122.18 44.81 122.18 48.21 L122.18 80.35 Q122.18 83.78 118.84 84.35 A44.61 44.61 0 0 0 84.35 118.84 Q83.78 122.18 80.35 122.18 Z';
+  // the brand pattern's period (6 rows × 10): 0 = TL+BR, 1 = turned 90°; a lime piece: 'a' = the TL one, 'b' = the BR one
+  var VI = ['0 0 0b 0a 0 0 1 0 0 1', '1 0a 1 1 1 1 1 0 0b 1', '1 1 1 1a 1 0 0 0a 0 1', '1 1 0 0 0 0a 0 1 1b 1', '0 1ab 0 0a 0b 1 0 0 0 0', '1b 1 1a 1 0 1 0 1 1 1b']
+    .map(function (r) { return r.split(' ').map(function (c) { return { o: +c[0], la: c.indexOf('a') > 0, lb: c.indexOf('b') > 0 }; }); });
+  // the symbol (pococash-symbol-*.svg, 256 box): the bowl is a ring round (128,106), outer 86 / inner 48 — the pattern's ring
+  var SYM = {
+    ring: 'M210.26 112.25 Q213.77 112.25 213.45 115.73 A86 86 0 0 1 137.73 191.45 Q134.25 191.77 134.25 188.26 L134.25 157.12 Q134.25 153.59 137.7 153.01 A48 48 0 0 0 175.01 115.7 Q175.59 112.25 179.12 112.25 Z M121.75 188.26 Q121.75 191.77 118.27 191.45 A86 86 0 0 1 118.27 20.55 Q121.75 20.23 121.75 23.74 L121.75 54.88 Q121.75 58.41 118.3 58.99 A48 48 0 0 0 118.3 153.01 Q121.75 153.59 121.75 157.12 Z',
+    stem: 'M42 28 A6 6 0 0 1 48 22 L74 22 A6 6 0 0 1 80 28 L80 217 A19 19 0 0 1 42 217 Z',
+    lime: 'M134.25 23.74 Q134.25 20.23 137.73 20.55 A86 86 0 0 1 213.45 96.27 Q213.77 99.75 210.26 99.75 L179.12 99.75 Q175.59 99.75 175.01 96.3 A48 48 0 0 0 137.7 58.99 Q134.25 58.41 134.25 54.88 Z'
+  };
+  var TILE = 56, LOGO_Y = 0.36, BAND = 0.64, STAGE = 0.5, TILT = 64;
+  var TURN = 'cubic-bezier(.65,0,.35,1)', OUT = 'cubic-bezier(.2,.9,.1,1)';
+
+  function mk(tag, attrs, parent, css) {
+    var e = document.createElementNS(tag === 'div' || tag === 'img' ? XH : NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (css) e.style.cssText = css;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function rot(d) { return 'rotate(' + d + 'deg)'; }
+  function at(r, c) { return VI[((r % 6) + 6) % 6][((c % 10) + 10) % 10]; }
+  // the stacked logo placed so its bowl is exactly one ring of a TILE tile (logo kit: symbol at scale 1.72 in a 773.14 × 570.65 box,
+  // bowl centre at 395.04, 148.11); V = the bowl's centre on screen
+  function geo(W, H) {
+    var s = (83.39 / 128 * TILE) / (86 * 1.72), w = 773.14 * s, hh = 570.65 * s, left = W / 2 - w / 2, top = H * LOGO_Y - hh / 2;
+    return { w: w, h: hh, left: left, top: top, k: 1.72 * s, Vx: left + 395.04 * s, Vy: top + 148.11 * s };
+  }
+  // one period of the pattern (10 × 6 tiles) as an image, for the floor's repeating background
+  function period(paper, lime) {
+    var s = '';
+    for (var r = 0; r < 6; r++) for (var c = 0; c < 10; c++) {
+      var v = VI[r][c];
+      s += '<g transform="translate(' + c * 128 + ' ' + r * 128 + ') rotate(' + v.o * 90 + ' 64 64)"><path fill="' + (v.la ? lime : paper) + '" d="' + P_TL + '"/><path fill="' + (v.lb ? lime : paper) + '" d="' + P_BR + '"/></g>';
+    }
+    return 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 768">' + s + '</svg>') + '")';
+  }
+
+  function build(box, W, H) {
+    var g = geo(W, H), S = { W: W, H: H, anims: [] }, cs = getComputedStyle(box);
+    var paper = cs.getPropertyValue('--content-on-brand-surface').trim() || '#f6f7f1', lime = cs.getPropertyValue('--bg-brand').trim() || '#cdf131';
+    // the grid is placed so one of its vertices is the bowl's centre
+    var c0 = Math.ceil(g.Vx / TILE), r0 = Math.ceil(g.Vy / TILE), x0 = g.Vx - c0 * TILE, y0 = g.Vy - r0 * TILE;
+    var cols = Math.ceil((W - x0) / TILE), rows = Math.ceil((H - y0) / TILE), band = Math.ceil((H * BAND - y0) / TILE), bandTop = y0 + band * TILE;
+    // the four tiles round V: their rings join into one (rotation, the piece that is part of the ring)
+    var BOWL = {}; BOWL[(r0 - 1) + ',' + (c0 - 1)] = [0, 'b']; BOWL[(r0 - 1) + ',' + c0] = [90, 'b']; BOWL[r0 + ',' + (c0 - 1)] = [90, 'a']; BOWL[r0 + ',' + c0] = [0, 'a'];
+
+    // 1 · the field: every tile on screen, a quarter turn short (the wave puts it right)
+    var field = S.field = mk('div', { class: 'cs-splash__layer' }, box);
+    S.tiles = []; S.bowl = []; S.band = band; S.V = { x: g.Vx, y: g.Vy };
+    for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) {
+      var v = at(r, c), bw = BOWL[r + ',' + c], fin = bw ? bw[0] : v.o * 90, x = x0 + c * TILE, y = y0 + r * TILE;
+      var d = mk('div', { class: 'cs-splash__tile' }, field, 'left:' + x + 'px;top:' + y + 'px;width:' + TILE + 'px;height:' + TILE + 'px;transform:' + rot(fin - 90));
+      var svg = mk('svg', { viewBox: '0 0 128 128', 'aria-hidden': 'true' }, d);
+      var a = mk('path', { d: P_TL, class: !bw && v.la ? 'is-lime' : '' }, svg, 'transform-origin:0px 0px');
+      var b = mk('path', { d: P_BR, class: !bw && v.lb ? 'is-lime' : '' }, svg, 'transform-origin:128px 128px');
+      var t = { el: d, a: a, b: b, rot: fin - 90, r: r, bowl: bw && bw[1], dist: Math.hypot(x + TILE / 2 - g.Vx, y + TILE / 2 - g.Vy) / TILE };
+      if (bw) S.bowl.push(t[bw[1]]);
+      S.tiles.push(t);
+    }
+
+    // the mark: ring (crossfades in over the four bowl pieces), stem (drops out of it), lime quarter (locks in last)
+    var m = mk('svg', { viewBox: '0 0 256 256', class: 'cs-splash__mark', 'aria-hidden': 'true' }, box,
+      'left:' + (g.Vx - 128 * g.k) + 'px;top:' + (g.Vy - 106 * g.k) + 'px;width:' + 256 * g.k + 'px;height:' + 256 * g.k + 'px');
+    S.ring = mk('path', { d: SYM.ring }, m, 'opacity:0');
+    var id = 'cs-splash-stem' + (++uid), cp = mk('clipPath', { id: id }, m); mk('rect', { x: 30, y: 22, width: 60, height: 220 }, cp);
+    S.stem = mk('path', { d: SYM.stem }, mk('g', { 'clip-path': 'url(#' + id + ')' }, m), 'transform-box:view-box;transform:translateY(-220px)');
+    S.lime = mk('path', { d: SYM.lime, class: 'is-lime' }, m, 'opacity:0;transform-box:view-box;transform-origin:128px 106px');
+    // the wordmark: the stacked logo cut to its lower part, so it sits exactly where the lockup puts it
+    S.word = mk('div', { class: 'cs-splash__word' }, box, 'left:' + g.left + 'px;top:' + g.top + 'px;width:' + g.w + 'px;height:' + g.h + 'px;opacity:0');
+    mk('img', { src: CS.asset('brand/pococash-stacked-color-on-ink.svg'), alt: 'PocoCash' }, S.word);
+    S.logoBottom = g.top + g.h;
+
+    // 2 · the floor: the band as one repeating background on a plane that can tip back (same grid, so swapping it in shows nothing)
+    var stTop = Math.round(H * STAGE), stH = H - stTop, plH = Math.round(stH * 2.3), plW = Math.round(W * 2.6), plL = -(plW - W) / 2, plTop = H - plH;
+    var stage = S.stage = mk('div', { class: 'cs-splash__stage' }, box, 'top:' + stTop + 'px;perspective:' + Math.round(stH * 1.1) + 'px;visibility:hidden');
+    S.plane = mk('div', { class: 'cs-splash__plane' }, stage, 'left:' + plL + 'px;width:' + plW + 'px;height:' + plH + 'px;transform:rotateX(0deg)');
+    S.mover = mk('div', { class: 'cs-splash__layer' }, S.plane);
+    var img = period(paper, lime), size = 10 * TILE + 'px ' + 6 * TILE + 'px', loop = 6 * TILE;
+    function strip(top, height, screenTop, extra) {   // background placed in screen terms: tile (r, c) of the field sits at x0 + c·T, y0 + r·T
+      return mk('div', { class: 'cs-splash__floor' }, S.mover, 'top:' + top + 'px;height:' + height + 'px;background-image:' + img + ';background-size:' + size +
+        ';background-position:' + (x0 - plL) + 'px ' + (y0 - screenTop) + 'px' + (extra || ''));
+    }
+    strip(bandTop - plTop, H - bandTop, bandTop);   // near: exactly the band
+    S.far = strip(-loop, bandTop - plTop + loop, plTop - loop, ';opacity:0');   // far: above the band, shown as the floor tips back
+    S.fade = mk('div', { class: 'cs-splash__fade' }, stage, 'opacity:0');
+    S.loop = loop;
+    return S;
+  }
+
+  function play(S, a, frames, o) { var x = a.animate(frames, Object.assign({ fill: 'both' }, o)); S.anims.push(x); return x; }
+  // 1 · the entrance; resolves when everything has settled
+  function entrance(S) {
+    var t0 = 350, t1 = t0 + 700, t2 = t1 + 420, list = [];
+    S.tiles.forEach(function (t) {   // the wave: every tile a quarter turn, rippling out from the bowl
+      list.push(play(S, t.el, [{ transform: rot(t.rot) }, { transform: rot(t.rot + 90) }], { duration: 560, delay: t0 + t.dist * 60, easing: TURN }));
+      if (t.r >= S.band) return;
+      [['a', -1], ['b', 1]].forEach(function (q) {   // above the band: every piece but the ring's sweeps off, rippling out
+        if (t.bowl === q[0]) return;
+        list.push(play(S, t[q[0]], [{ opacity: 1, transform: rot(0) }, { opacity: 0, transform: rot(q[1] * 90) }],
+          { duration: 420, delay: t1 + t.dist * 50, easing: 'cubic-bezier(.55,0,.8,.2)' }));
+      });
+    });
+    S.bowl.forEach(function (p) { list.push(play(S, p, [{ opacity: 1 }, { opacity: 0 }], { duration: 120, delay: t2 })); });
+    list.push(play(S, S.ring, [{ opacity: 0 }, { opacity: 1 }], { duration: 120, delay: t2 }));
+    list.push(play(S, S.stem, [{ transform: 'translateY(-220px)' }, { transform: 'translateY(0)' }], { duration: 560, delay: t2 + 80, easing: OUT }));
+    list.push(play(S, S.lime, [{ opacity: 0, transform: 'scale(1.18)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 300, delay: t2 + 480, easing: OUT }));
+    list.push(play(S, S.word, [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 520, delay: t2 + 600, easing: 'cubic-bezier(.2,.8,.2,1)' }));
+    if (S.legal) list.push(play(S, S.legal, [{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: t2 + 760 }));
+    if (CS.reduce || S.still) list.forEach(function (x) { x.finish(); });
+    return Promise.all(list.map(function (x) { return x.finished; }));
+  }
+  // the field has settled: the band becomes the floor's flat plane (pixel for pixel) and the field goes
+  function settle(S) {
+    S.stage.style.visibility = 'visible';
+    S.anims = S.anims.filter(function (x) { if (S.field.contains(x.effect.target)) { x.cancel(); return false; } return true; });
+    S.field.remove();
+  }
+  // 2 · the floor: tips back and runs towards you, for as long as loading lasts
+  function floor(S) {
+    if (S.floorOn || CS.reduce || S.still) return;
+    S.floorOn = true;
+    S.plane.style.willChange = S.mover.style.willChange = 'transform';
+    play(S, S.plane, [{ transform: 'rotateX(0deg)' }, { transform: 'rotateX(' + TILT + 'deg)' }], { duration: 1200, easing: 'cubic-bezier(.7,0,.15,1)' });
+    play(S, S.far, [{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 250 });
+    play(S, S.fade, [{ opacity: 0 }, { opacity: 1 }], { duration: 700 });
+    play(S, S.mover, [{ transform: 'translateY(0)' }, { transform: 'translateY(' + S.loop + 'px)' }], { duration: 4200, delay: 900, iterations: Infinity, easing: 'linear', fill: 'none' });
+  }
+
+  /* Splash (63:6274 · PocoCash VI: Ink, the stacked colour logo, the pattern band) · legal (small print under the logo)
+     · loading (the app is still loading: after the logo, the band tips back and runs until it is false) · still (the end state, no motion)
+     · onReady() once the logo is in (at once with reduced motion or still) */
+  CS.Splash = function Splash(p) {
+    var box = R.useRef(null), sRef = R.useRef(null), last = R.useRef(p), legal = R.useRef(null);
+    last.current = p;
+    R.useEffect(function () {
+      var el = box.current, alive = true, S = build(el, el.clientWidth, el.clientHeight);
+      S.still = !!p.still; S.legal = legal.current; sRef.current = S;
+      if (S.legal) { S.legal.style.top = Math.round(S.logoBottom + 24) + 'px'; S.legal.style.opacity = 0; }
+      entrance(S).then(function () {
+        if (!alive) return;
+        settle(S); S.ready = true;
+        if (last.current.loading) floor(S);
+        if (last.current.onReady) last.current.onReady();
+      }, function () {});
+      return function () { alive = false; S.anims.forEach(function (x) { x.cancel(); }); Array.prototype.slice.call(el.childNodes).forEach(function (n) { if (n !== legal.current) n.remove(); }); };
+    }, []);
+    R.useEffect(function () { var S = sRef.current; if (S && S.ready && p.loading) floor(S); }, [p.loading]);
+    return h('div', { ref: box, className: CS.cx('cs-splash', p.className), 'data-theme': 'light' },
+      p.legal ? h('div', { className: 'cs-splash__legal', ref: legal }, h(T, { t: 'paragraph-xsmall' }, p.legal)) : null);
+  };
+})();

@@ -195,7 +195,8 @@ window.DM_PAGES = (function () {
       { id: 'phone-new', name: '换手机号 · 新号码', en: 'Change phone · new number', page: 'phone-new', states: [
         { name: '输入', en: 'Enter' }, { name: '验证码', en: 'Code', q: 'auto=0', params: { code: true } }] }] },
     { id: 'system', name: '系统', en: 'System', pages: [
-      { id: 'splash', name: '启动页', en: 'Splash', page: 'splash', params: { stay: 1 } },
+      { id: 'splash', name: '启动页', en: 'Splash', page: 'splash', params: { stay: 1 }, states: [
+        { name: '打开', en: 'Opening' }, { name: '还在加载', en: 'Still loading', params: { stay: 1, loading: 1 } }] },
       { id: 'system-error', name: '出错了', en: 'Error', page: 'system-error' },
       { id: 'system-offline', name: '断网', en: 'Offline', page: 'system-offline' },
       { id: 'system-missing', name: '页面不存在', en: 'Page missing', page: 'system-missing' },
