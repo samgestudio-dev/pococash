@@ -1,11 +1,12 @@
 /* @handoff reference — the splash and its motion; pattern and logo shapes come from the brand kit (shared/cs-ui/assets/brand) */
-/* PocoCash UI — Splash (owner 2026-12-18, "1 then 2" from explorations/splash-motion):
-   1 · the logo grows out of the pattern: the screen starts as the brand pattern (quarter-ring Truchet tiles); a wave turns every tile,
-       the four tiles round the logo's centre close into a ring (the p's bowl is exactly one pattern ring), everything else clears back
-       to the band at the bottom, the stem drops out of the ring and the lime quarter locks in, then the wordmark rises. ~2.6 s.
+/* PocoCash UI — Splash (owner 2026-12-18):
+   1 · the logo is paid in instalments: the p's bowl shows as a faint ring (a pie-chart progress track), then fills clockwise one quarter
+       at a time from 3 o'clock with a short pause between (the gaps between the bowl's pieces are the intervals); the fourth quarter is
+       the lime one and lands with a small pop, the stem drops, the wordmark rises. Under it the pattern band turns into place. ~2.4 s.
    2 · while the app is still loading (loading), the band tips back into a floor that runs towards you until loading ends.
-   Motion is Web Animations, transform and opacity only; the floor is one repeating background (the pattern's 10 × 6 period), so the
-   loop is two composited layers. Reduced motion: the end state at once, no floor. The pattern and the logo are artwork: plain px. */
+   Motion is Web Animations, transform and opacity only (each quarter is uncovered by a rotating half-plane clip); the floor is one
+   repeating background (the pattern's 10 × 6 period), so the loop is two composited layers. Reduced motion: the end state at once, no
+   floor. The pattern and the logo are artwork: plain px. */
 (function () {
   var R = window.React, CS = window.CS, h = CS.h, T = CS.Text;
   var NS = 'http://www.w3.org/2000/svg', XH = 'http://www.w3.org/1999/xhtml', uid = 0;
@@ -17,11 +18,14 @@
     .map(function (r) { return r.split(' ').map(function (c) { return { o: +c[0], la: c.indexOf('a') > 0, lb: c.indexOf('b') > 0 }; }); });
   // the symbol (pococash-symbol-*.svg, 256 box): the bowl is a ring round (128,106), outer 86 / inner 48 — the pattern's ring
   var SYM = {
-    ring: 'M210.26 112.25 Q213.77 112.25 213.45 115.73 A86 86 0 0 1 137.73 191.45 Q134.25 191.77 134.25 188.26 L134.25 157.12 Q134.25 153.59 137.7 153.01 A48 48 0 0 0 175.01 115.7 Q175.59 112.25 179.12 112.25 Z M121.75 188.26 Q121.75 191.77 118.27 191.45 A86 86 0 0 1 118.27 20.55 Q121.75 20.23 121.75 23.74 L121.75 54.88 Q121.75 58.41 118.3 58.99 A48 48 0 0 0 118.3 153.01 Q121.75 153.59 121.75 157.12 Z',
+    right: 'M210.26 112.25 Q213.77 112.25 213.45 115.73 A86 86 0 0 1 137.73 191.45 Q134.25 191.77 134.25 188.26 L134.25 157.12 Q134.25 153.59 137.7 153.01 A48 48 0 0 0 175.01 115.7 Q175.59 112.25 179.12 112.25 Z',
+    left: 'M121.75 188.26 Q121.75 191.77 118.27 191.45 A86 86 0 0 1 118.27 20.55 Q121.75 20.23 121.75 23.74 L121.75 54.88 Q121.75 58.41 118.3 58.99 A48 48 0 0 0 118.3 153.01 Q121.75 153.59 121.75 157.12 Z',
     stem: 'M42 28 A6 6 0 0 1 48 22 L74 22 A6 6 0 0 1 80 28 L80 217 A19 19 0 0 1 42 217 Z',
     lime: 'M134.25 23.74 Q134.25 20.23 137.73 20.55 A86 86 0 0 1 213.45 96.27 Q213.77 99.75 210.26 99.75 L179.12 99.75 Q175.59 99.75 175.01 96.3 A48 48 0 0 0 137.7 58.99 Q134.25 58.41 134.25 54.88 Z'
   };
   var TILE = 56, LOGO_Y = 0.36, BAND = 0.64, STAGE = 0.5, TILT = 64;
+  // the bowl's quarters in the order they are paid, clockwise from 3 o'clock (SVG angles: 0 = 3 o'clock, 90 = 6): [shape, from, to]
+  var PAID = [['right', 0, 90], ['left', 90, 270], ['lime', 270, 360]], BEAT = 420, SWEEP = 300, START = 350;
   var TURN = 'cubic-bezier(.65,0,.35,1)', OUT = 'cubic-bezier(.2,.9,.1,1)';
 
   function mk(tag, attrs, parent, css) {
@@ -55,38 +59,43 @@
     // the grid is placed so one of its vertices is the bowl's centre
     var c0 = Math.ceil(g.Vx / TILE), r0 = Math.ceil(g.Vy / TILE), x0 = g.Vx - c0 * TILE, y0 = g.Vy - r0 * TILE;
     var cols = Math.ceil((W - x0) / TILE), rows = Math.ceil((H - y0) / TILE), band = Math.ceil((H * BAND - y0) / TILE), bandTop = y0 + band * TILE;
-    // the four tiles round V: their rings join into one (rotation, the piece that is part of the ring)
-    var BOWL = {}; BOWL[(r0 - 1) + ',' + (c0 - 1)] = [0, 'b']; BOWL[(r0 - 1) + ',' + c0] = [90, 'b']; BOWL[r0 + ',' + (c0 - 1)] = [90, 'a']; BOWL[r0 + ',' + c0] = [0, 'a'];
-
-    // 1 · the field: every tile on screen, a quarter turn short (the wave puts it right)
+    // the band: its tiles a quarter turn short (a wave puts them right)
     var field = S.field = mk('div', { class: 'cs-splash__layer' }, box);
-    S.tiles = []; S.bowl = []; S.band = band; S.V = { x: g.Vx, y: g.Vy };
-    for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) {
-      var v = at(r, c), bw = BOWL[r + ',' + c], fin = bw ? bw[0] : v.o * 90, x = x0 + c * TILE, y = y0 + r * TILE;
-      var d = mk('div', { class: 'cs-splash__tile' }, field, 'left:' + x + 'px;top:' + y + 'px;width:' + TILE + 'px;height:' + TILE + 'px;transform:' + rot(fin - 90));
+    S.tiles = []; S.V = { x: g.Vx, y: g.Vy };
+    for (var r = band; r < rows; r++) for (var c = 0; c < cols; c++) {
+      var v = at(r, c), x = x0 + c * TILE, y = y0 + r * TILE;
+      var d = mk('div', { class: 'cs-splash__tile' }, field, 'left:' + x + 'px;top:' + y + 'px;width:' + TILE + 'px;height:' + TILE + 'px;transform:' + rot(v.o * 90 - 90));
       var svg = mk('svg', { viewBox: '0 0 128 128', 'aria-hidden': 'true' }, d);
-      var a = mk('path', { d: P_TL, class: !bw && v.la ? 'is-lime' : '' }, svg, 'transform-origin:0px 0px');
-      var b = mk('path', { d: P_BR, class: !bw && v.lb ? 'is-lime' : '' }, svg, 'transform-origin:128px 128px');
-      var t = { el: d, a: a, b: b, rot: fin - 90, r: r, bowl: bw && bw[1], dist: Math.hypot(x + TILE / 2 - g.Vx, y + TILE / 2 - g.Vy) / TILE };
-      if (bw) S.bowl.push(t[bw[1]]);
-      S.tiles.push(t);
+      mk('path', { d: P_TL, class: v.la ? 'is-lime' : '' }, svg); mk('path', { d: P_BR, class: v.lb ? 'is-lime' : '' }, svg);
+      S.tiles.push({ el: d, rot: v.o * 90 - 90, dist: Math.hypot(x + TILE / 2 - W / 2, y + TILE / 2 - g.Vy) / TILE });
     }
 
-    // the mark: ring (crossfades in over the four bowl pieces), stem (drops out of it), lime quarter (locks in last)
+    // the mark: the bowl as a faint track, its quarters (each uncovered by a half-plane clip turning round the bowl's centre), the stem
     var m = mk('svg', { viewBox: '0 0 256 256', class: 'cs-splash__mark', 'aria-hidden': 'true' }, box,
       'left:' + (g.Vx - 128 * g.k) + 'px;top:' + (g.Vy - 106 * g.k) + 'px;width:' + 256 * g.k + 'px;height:' + 256 * g.k + 'px');
-    S.ring = mk('path', { d: SYM.ring }, m, 'opacity:0');
-    var id = 'cs-splash-stem' + (++uid), cp = mk('clipPath', { id: id }, m); mk('rect', { x: 30, y: 22, width: 60, height: 220 }, cp);
+    var n = ++uid, defs = mk('defs', {}, m);
+    S.track = mk('g', { class: 'cs-splash__track' }, m, 'opacity:0');
+    S.paid = PAID.map(function (q, i) {
+      mk('path', { d: SYM[q[0]] }, S.track);
+      var cp = mk('clipPath', { id: 'cs-splash-q' + n + '-' + i }, defs);
+      // a half-plane through the centre covering the angles [θ − 180, θ]; at θ = from nothing of the quarter shows, at θ = to all of it
+      var edge = mk('rect', { x: 128, y: -294, width: 400, height: 800 }, cp, 'transform-box:view-box;transform-origin:128px 106px;transform:rotate(' + (q[1] - 90) + 'deg)');
+      var grp = mk('g', { 'clip-path': 'url(#cs-splash-q' + n + '-' + i + ')' }, m, 'transform-box:view-box;transform-origin:128px 106px');
+      mk('path', { d: SYM[q[0]], class: q[0] === 'lime' ? 'is-lime' : '' }, grp);
+      return { edge: edge, grp: grp, from: q[1], to: q[2] };
+    });
+    var id = 'cs-splash-stem' + n, cp = mk('clipPath', { id: id }, defs); mk('rect', { x: 30, y: 22, width: 60, height: 220 }, cp);
     S.stem = mk('path', { d: SYM.stem }, mk('g', { 'clip-path': 'url(#' + id + ')' }, m), 'transform-box:view-box;transform:translateY(-220px)');
-    S.lime = mk('path', { d: SYM.lime, class: 'is-lime' }, m, 'opacity:0;transform-box:view-box;transform-origin:128px 106px');
     // the wordmark: the stacked logo cut to its lower part, so it sits exactly where the lockup puts it
     S.word = mk('div', { class: 'cs-splash__word' }, box, 'left:' + g.left + 'px;top:' + g.top + 'px;width:' + g.w + 'px;height:' + g.h + 'px;opacity:0');
     mk('img', { src: CS.asset('brand/pococash-stacked-color-on-ink.svg'), alt: 'PocoCash' }, S.word);
     S.logoBottom = g.top + g.h;
 
     // 2 · the floor: the band as one repeating background on a plane that can tip back (same grid, so swapping it in shows nothing)
-    var stTop = Math.round(H * STAGE), stH = H - stTop, plH = Math.round(stH * 2.3), plW = Math.round(W * 2.6), plL = -(plW - W) / 2, plTop = H - plH;
-    var stage = S.stage = mk('div', { class: 'cs-splash__stage' }, box, 'top:' + stTop + 'px;perspective:' + Math.round(stH * 1.1) + 'px;visibility:hidden');
+    // the plane is cut where, tipped back, its far edge lands 12% down the stage (inside the fade's solid Ink), so no edge shows at the horizon
+    var stTop = Math.round(H * STAGE), stH = H - stTop, dist = stH * 1.1, cs64 = Math.cos(TILT * Math.PI / 180), sn64 = Math.sin(TILT * Math.PI / 180);
+    var plH = Math.max(H - stTop, Math.floor(0.88 * stH * dist / (cs64 * dist + 0.12 * stH * sn64))), plW = Math.round(W * 2.6), plL = -(plW - W) / 2, plTop = H - plH;
+    var stage = S.stage = mk('div', { class: 'cs-splash__stage' }, box, 'top:' + stTop + 'px;perspective:' + Math.round(dist) + 'px;visibility:hidden');
     S.plane = mk('div', { class: 'cs-splash__plane' }, stage, 'left:' + plL + 'px;width:' + plW + 'px;height:' + plH + 'px;transform:rotateX(0deg)');
     S.mover = mk('div', { class: 'cs-splash__layer' }, S.plane);
     var img = period(paper, lime), size = 10 * TILE + 'px ' + 6 * TILE + 'px', loop = 6 * TILE;
@@ -104,22 +113,21 @@
   function play(S, a, frames, o) { var x = a.animate(frames, Object.assign({ fill: 'both' }, o)); S.anims.push(x); return x; }
   // 1 · the entrance; resolves when everything has settled
   function entrance(S) {
-    var t0 = 350, t1 = t0 + 700, t2 = t1 + 420, list = [];
-    S.tiles.forEach(function (t) {   // the wave: every tile a quarter turn, rippling out from the bowl
-      list.push(play(S, t.el, [{ transform: rot(t.rot) }, { transform: rot(t.rot + 90) }], { duration: 560, delay: t0 + t.dist * 60, easing: TURN }));
-      if (t.r >= S.band) return;
-      [['a', -1], ['b', 1]].forEach(function (q) {   // above the band: every piece but the ring's sweeps off, rippling out
-        if (t.bowl === q[0]) return;
-        list.push(play(S, t[q[0]], [{ opacity: 1, transform: rot(0) }, { opacity: 0, transform: rot(q[1] * 90) }],
-          { duration: 420, delay: t1 + t.dist * 50, easing: 'cubic-bezier(.55,0,.8,.2)' }));
-      });
+    var list = [], beat = 0, ease = 'cubic-bezier(.65,0,.35,1)';
+    function edge(e, a, b, delay, fill) { list.push(play(S, e, [{ transform: rot(a - 90) }, { transform: rot(b - 90) }], { duration: SWEEP, delay: delay, easing: ease, fill: fill || 'both' })); }
+    list.push(play(S, S.track, [{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay: 100 }));
+    S.paid.forEach(function (q) {   // one quarter per beat; the left half is two quarters, so two beats
+      for (var a = q.from; a < q.to; a += 90) { edge(q.edge, a, a + 90, START + beat * BEAT, a === q.from ? 'both' : 'forwards'); beat++; }
     });
-    S.bowl.forEach(function (p) { list.push(play(S, p, [{ opacity: 1 }, { opacity: 0 }], { duration: 120, delay: t2 })); });
-    list.push(play(S, S.ring, [{ opacity: 0 }, { opacity: 1 }], { duration: 120, delay: t2 }));
-    list.push(play(S, S.stem, [{ transform: 'translateY(-220px)' }, { transform: 'translateY(0)' }], { duration: 560, delay: t2 + 80, easing: OUT }));
-    list.push(play(S, S.lime, [{ opacity: 0, transform: 'scale(1.18)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 300, delay: t2 + 480, easing: OUT }));
-    list.push(play(S, S.word, [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 520, delay: t2 + 600, easing: 'cubic-bezier(.2,.8,.2,1)' }));
-    if (S.legal) list.push(play(S, S.legal, [{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: t2 + 760 }));
+    var last = START + (beat - 1) * BEAT, end = last + SWEEP;
+    list.push(play(S, S.paid[2].grp, [{ transform: 'scale(1)' }, { transform: 'scale(1.1)', offset: 0.4 }, { transform: 'scale(1)' }], { duration: 360, delay: end - 80, easing: 'cubic-bezier(.3,0,.2,1)' }));
+    list.push(play(S, S.track, [{ opacity: 1 }, { opacity: 0 }], { duration: 200, delay: end, fill: 'forwards' }));
+    list.push(play(S, S.stem, [{ transform: 'translateY(-220px)' }, { transform: 'translateY(0)' }], { duration: 520, delay: end + 40, easing: OUT }));
+    list.push(play(S, S.word, [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 520, delay: end + 220, easing: 'cubic-bezier(.2,.8,.2,1)' }));
+    if (S.legal) list.push(play(S, S.legal, [{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: end + 380 }));
+    S.tiles.forEach(function (t) {   // the band turns into place, rippling out from the middle while the bowl fills
+      list.push(play(S, t.el, [{ transform: rot(t.rot) }, { transform: rot(t.rot + 90) }], { duration: 560, delay: 250 + t.dist * 70, easing: TURN }));
+    });
     if (CS.reduce || S.still) list.forEach(function (x) { x.finish(); });
     return Promise.all(list.map(function (x) { return x.finished; }));
   }

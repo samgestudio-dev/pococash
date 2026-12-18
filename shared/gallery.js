@@ -192,7 +192,7 @@
       { name: 'WelcomeHero · Stars · LetterHeader', desc: 'The welcome hero for new users, review stars, and the A–Z letter over a bank list.', props: 'WelcomeHero: art · title · body · action — Stars: n — LetterHeader: letter',
         states: [['WelcomeHero', function () { return full(h(CS.WelcomeHero, { title: 'Borrow up to ₱50,000', body: 'Get your limit in about 5 minutes.', action: 'Get started' })); }],
           ['Stars · Letter', function () { return h('div', null, h(CS.Stars, { n: 4 }), full(h(CS.LetterHeader, { letter: 'B' }))); }]] },
-      { name: 'Splash · BrandHead', desc: 'The opening screen (63:6274): the pattern grows into the logo, then the band runs as a floor while the app loads; the app header on About (63:5588).', props: 'Splash: legal · loading · still · onReady — BrandHead: name · sub',
+      { name: 'Splash · BrandHead', desc: 'The opening screen (63:6274): the logo's bowl fills like an instalment progress ring (a quarter per beat, lime last), then the band runs as a floor while the app loads; the app header on About (63:5588).', props: 'Splash: legal · loading · still · onReady — BrandHead: name · sub',
         states: [['Splash · opening', function () { return h('div', { style: { position: 'relative', height: 640, margin: '-1rem' } }, h(CS.Splash, {})); }],
           ['Splash · still loading', function () { return h('div', { style: { position: 'relative', height: 640, margin: '-1rem' } }, h(CS.Splash, { loading: true })); }],
           ['Splash · at rest', function () { return h('div', { style: { position: 'relative', height: 640, margin: '-1rem' } }, h(CS.Splash, { still: true })); }],

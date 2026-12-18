@@ -12,6 +12,10 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-18 · PocoCash
 
+- Splash, logo redesigned (owner: "分期间隔", a pie-chart progress): the p's bowl shows as a faint ring, then fills clockwise one quarter
+  per beat from 3 o'clock with a pause between (the bowl's gaps are the intervals); the fourth, lime quarter lands with a small pop, then
+  the stem drops and the wordmark rises (~2.4 s). The band now just turns into place (no full-screen pattern); the floor is cut before
+  the horizon. Token-less colour `--cs-splash-track` (gray850) for the faint ring (`CS.Splash`, page `splash`).
 - Splash: the pattern grows into the logo (the screen starts as the brand pattern, a wave turns every tile, four tiles close into the p's
   bowl, the rest clears to the band, the stem drops, the lime quarter locks in; ~2.6 s), then, if the app is still loading, the band tips
   back into a floor that runs until loading ends. New file `shared/cs-ui/splash.js` (load it after cards.js). **Breaking**: `CS.Splash`
