@@ -23,7 +23,8 @@
     stem: 'M42 28 A6 6 0 0 1 48 22 L74 22 A6 6 0 0 1 80 28 L80 217 A19 19 0 0 1 42 217 Z',
     lime: 'M134.25 23.74 Q134.25 20.23 137.73 20.55 A86 86 0 0 1 213.45 96.27 Q213.77 99.75 210.26 99.75 L179.12 99.75 Q175.59 99.75 175.01 96.3 A48 48 0 0 0 137.7 58.99 Q134.25 58.41 134.25 54.88 Z'
   };
-  var TILE = 56, LOGO_Y = 0.36, BAND = 0.64, STAGE = 0.5, TILT = 64;
+  var TILE = 56, LOGO_Y = 0.36, WORD_GAP = 16,   // WORD_GAP: extra room between the symbol and the wordmark (owner 2026-12-18)
+      BAND = 0.64, STAGE = 0.5, TILT = 64;
   // the bowl's quarters in the order they are paid, clockwise from 12 o'clock, lime first (SVG angles: 0 = 3 o'clock, 90 = 6): [shape, from, to]
   var PAID = [['lime', 270, 360], ['right', 0, 90], ['left', 90, 270]], SWEEP = 300, GAP = 120, START = 350;
   // the beats: which pieces of PAID one sweep uncovers, the angles it sweeps, and its length (the long sweep takes longer, same speed feel)
@@ -87,9 +88,9 @@
     var id = 'cs-splash-stem' + n, cp = mk('clipPath', { id: id }, defs); mk('rect', { x: 30, y: 22, width: 60, height: 220 }, cp);
     S.stem = mk('path', { d: SYM.stem }, mk('g', { 'clip-path': 'url(#' + id + ')' }, m), 'transform-box:view-box;transform:translateY(-220px)');
     // the wordmark: the stacked logo cut to its lower part, so it sits exactly where the lockup puts it
-    S.word = mk('div', { class: 'cs-splash__word' }, box, 'left:' + g.left + 'px;top:' + g.top + 'px;width:' + g.w + 'px;height:' + g.h + 'px;opacity:0');
+    S.word = mk('div', { class: 'cs-splash__word' }, box, 'left:' + g.left + 'px;top:' + (g.top + WORD_GAP) + 'px;width:' + g.w + 'px;height:' + g.h + 'px;opacity:0');
     mk('img', { src: CS.asset('brand/pococash-stacked-color-on-ink.svg'), alt: 'PocoCash' }, S.word);
-    S.logoBottom = g.top + g.h;
+    S.logoBottom = g.top + g.h + WORD_GAP;
 
     // 2 · the floor: the band as one repeating background on a plane that can tip back (same grid, so swapping it in shows nothing)
     // the plane is cut where, tipped back, its far edge lands 12% down the stage (inside the fade's solid Ink), so no edge shows at the horizon
