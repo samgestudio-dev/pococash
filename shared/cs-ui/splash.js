@@ -100,13 +100,12 @@
     S.logoBottom = g.top + g.h + WORD_GAP;
 
     // 2 · the floor: the band as one repeating background on a plane that can tip back (same grid, so swapping it in shows nothing)
-    // the floor stays in the band's area (owner 2026-12-18: the motion must not spread up the screen): tipped back it is fully bright up
-    // to the band's top, and from there a fade painted on the floor takes it into the dark, reaching Ink 2% down the stage (where the
-    // plane ends, just above the band), so the horizon has no edge and nothing fixed on the screen dims the floor
+    // the floor stays in the band's area (owner 2026-12-18: the fade sits where the splash's band starts and never goes up): tipped back,
+    // the floor is Ink above the band's top and a fade on the floor, one tile deep below that line, takes it into the dark
     var stTop = Math.round(H * STAGE), stH = H - stTop, dist = stH * 1.1, cs64 = Math.cos(TILT * Math.PI / 180), sn64 = Math.sin(TILT * Math.PI / 180);
     function along(f) { return dist * stH * (1 - f) / (f * stH * sn64 + cs64 * dist); }   // how far up the tipped plane lands f down the stage
     var bandF = (bandTop - stTop) / stH;   // the band's top, as a fraction down the stage
-    var plH = Math.max(H - stTop, Math.floor(along(0.02))), fadeH = plH - Math.floor(along(bandF)), plW = Math.round(W * 2.6), plL = -(plW - W) / 2, plTop = H - plH;
+    var plH = Math.max(H - stTop, Math.floor(along(0.02))), fadeH = Math.ceil(along(bandF) - along(bandF + TILE / stH)), plW = Math.round(W * 2.6), plL = -(plW - W) / 2, plTop = H - plH;
     var stage = S.stage = mk('div', { class: 'cs-splash__stage' }, box, 'top:' + stTop + 'px;perspective:' + Math.round(dist) + 'px;visibility:hidden');
     S.plane = mk('div', { class: 'cs-splash__plane' }, stage, 'left:' + plL + 'px;width:' + plW + 'px;height:' + plH + 'px;transform:rotateX(0deg)');
     S.mover = mk('div', { class: 'cs-splash__layer' }, S.plane);
@@ -164,14 +163,13 @@
     S.plane.style.willChange = S.mover.style.willChange = 'transform';
     var D = 1200, tip = { duration: D, easing: 'cubic-bezier(.7,0,.15,1)' }, G = S.geo, N = 30, cur = [], edg = [];
     play(S, S.plane, [{ transform: 'rotateX(0deg)' }, { transform: 'rotateX(' + TILT + 'deg)' }], tip);
-    // the floor's bright edge, worked out frame by frame so that on screen it stays at the band's top while the plane tips,
+    // the floor's fade, worked out frame by frame so that on screen its top stays on the band's top while the plane tips,
     // eased; at each step the tilt angle is known (the same curve as the plane), so the point on the plane that lands there is solved for
-    function proj(L, a) { return (G.stH - L * Math.cos(a)) * G.d / (G.d + L * Math.sin(a)); }   // plane point L above the foot → stage y
     function solve(y, a) { return Math.min(G.plH, Math.max(0, G.d * (G.stH - y) / (y * Math.sin(a) + Math.cos(a) * G.d))); }   // stage y → plane point
-    var yE = G.bandTop - G.stTop, yT = proj(G.plH, TILT * Math.PI / 180);   // the bright edge stays at the band's top; the fade's top ends at the plane's far end
+    var yE = G.bandTop - G.stTop;   // the fade's top stays on the band's top; the bright edge below it moves down one tile as the floor tips
     for (var k = 0; k <= N; k++) {
       var t = k / N, a = TILT * Math.PI / 180 * bezier(0.7, 0, 0.15, 1, t);
-      var B = G.plH - solve(yE, a), Bt = G.plH - solve(yE + (yT - yE) * ease(t), a);   // plane-local: the edge, and the fade's top (only ever rising on screen)
+      var Bt = G.plH - solve(yE, a), B = G.plH - solve(yE + TILE * ease(t), a);   // plane-local: the fade's top, and the bright edge under it
       cur.push({ transform: 'translateY(' + (Bt - S.curH) + 'px)' });
       edg.push({ transform: 'translateY(' + (B - G.fadeH) + 'px) scaleY(' + Math.max(0, B - Bt) / G.fadeH + ')' });
     }
