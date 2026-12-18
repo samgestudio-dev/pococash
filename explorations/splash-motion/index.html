@@ -265,8 +265,135 @@
     streams(S, stop, 120, 130);
   }
 
+  // ---------- directions from the references (owner 2026-12-18: "都试试") ----------
+  function R(d) { return 'rotate(' + d + 'deg)'; }
+  // the PocoCash symbol (pococash-symbol-*.svg, 256 box): the bowl is a ring round (128,106), outer 86 / inner 48 — the pattern's ring
+  var SYM = {
+    ring: 'M210.26 112.25 Q213.77 112.25 213.45 115.73 A86 86 0 0 1 137.73 191.45 Q134.25 191.77 134.25 188.26 L134.25 157.12 Q134.25 153.59 137.7 153.01 A48 48 0 0 0 175.01 115.7 Q175.59 112.25 179.12 112.25 Z M121.75 188.26 Q121.75 191.77 118.27 191.45 A86 86 0 0 1 118.27 20.55 Q121.75 20.23 121.75 23.74 L121.75 54.88 Q121.75 58.41 118.3 58.99 A48 48 0 0 0 118.3 153.01 Q121.75 153.59 121.75 157.12 Z',
+    stem: 'M42 28 A6 6 0 0 1 48 22 L74 22 A6 6 0 0 1 80 28 L80 217 A19 19 0 0 1 42 217 Z',
+    lime: 'M134.25 23.74 Q134.25 20.23 137.73 20.55 A86 86 0 0 1 213.45 96.27 Q213.77 99.75 210.26 99.75 L179.12 99.75 Q175.59 99.75 175.01 96.3 A48 48 0 0 0 137.7 58.99 Q134.25 58.41 134.25 54.88 Z'
+  };
+  // where the stacked logo sits so that its bowl is exactly one ring of a T-sized tile; V = the bowl's centre on screen
+  function geo(W, H, T, cy) {
+    var s = (83.39 / 128 * T) / (86 * 1.72), w = 773.14 * s, h = 570.65 * s, left = W / 2 - w / 2, top = H * cy - h / 2;
+    return { s: s, w: w, h: h, left: left, top: top, k: 1.72 * s, Vx: left + 395.04 * s, Vy: top + 148.11 * s };
+  }
+  function tileAt(parent, x, y, T, rot, la, lb) {
+    var d = el('div', { class: 'tile' }, parent);
+    d.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + T + 'px;height:' + T + 'px;transform:' + R(rot);
+    var svg = el('svg', { viewBox: '0 0 128 128' }, d);
+    var a = el('path', { d: P_TL, class: la ? 'lime' : '' }, svg), b = el('path', { d: P_BR, class: lb ? 'lime' : '' }, svg);
+    a.style.transformOrigin = '0px 0px'; b.style.transformOrigin = '128px 128px';
+    return { el: d, svg: svg, a: a, b: b, rot: rot, cx: x + T / 2, cy: y + T / 2 };
+  }
+  function blank(W, H) { var s = el('div', { class: 'screen' }); s.style.width = W + 'px'; s.style.height = H + 'px'; return s; }
+
+  // 1 · the logo grows out of the pattern: the whole screen is pattern; a wave turns every tile, four tiles close into a
+  // ring round the logo's centre, everything else above the band clears, the ring becomes the "p" and the lime quarter locks in
+  function buildEmerge(W, H) {
+    var T = 56, g = geo(W, H, T, .36), s = blank(W, H);
+    var field = el('div', {}, s); field.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%';
+    var c0 = Math.ceil(g.Vx / T), r0 = Math.ceil(g.Vy / T), x0 = g.Vx - c0 * T, y0 = g.Vy - r0 * T;
+    var cols = Math.ceil((W - x0) / T), rows = Math.ceil((H - y0) / T), band = Math.ceil((H * .64 - y0) / T);
+    var BOWL = {}; BOWL[(r0 - 1) + ',' + (c0 - 1)] = [0, 'b']; BOWL[(r0 - 1) + ',' + c0] = [90, 'b']; BOWL[r0 + ',' + (c0 - 1)] = [90, 'a']; BOWL[r0 + ',' + c0] = [0, 'a'];
+    var tiles = [], bowl = [];
+    for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) {
+      var v = VI[(r + 600) % 6][(c + 600) % 10], bw = BOWL[r + ',' + c], fin = bw ? bw[0] : v.o * 90;
+      var t = tileAt(field, x0 + c * T, y0 + r * T, T, fin - 90, !bw && v.la, !bw && v.lb);   // a quarter turn short: the wave puts it right
+      t.r = r; t.bowl = bw && bw[1]; if (bw) bowl.push(t[bw[1]]); tiles.push(t);
+    }
+    var mk = el('svg', { viewBox: '0 0 256 256' }, s);
+    mk.style.cssText = 'position:absolute;overflow:visible;left:' + (g.Vx - 128 * g.k) + 'px;top:' + (g.Vy - 106 * g.k) + 'px;width:' + 256 * g.k + 'px;height:' + 256 * g.k + 'px';
+    var ring = el('path', { d: SYM.ring, fill: '#F6F7F1' }, mk); ring.style.opacity = 0;
+    var id = 'st' + (++uid), cp = el('clipPath', { id: id }, mk); el('rect', { x: 30, y: 22, width: 60, height: 220 }, cp);
+    var stem = el('path', { d: SYM.stem, fill: '#F6F7F1' }, el('g', { 'clip-path': 'url(#' + id + ')' }, mk));
+    stem.style.transformBox = 'view-box'; stem.style.transform = 'translateY(-220px)';
+    var lime = el('path', { d: SYM.lime, fill: '#CDF131' }, mk); lime.style.opacity = 0; lime.style.transformBox = 'view-box'; lime.style.transformOrigin = '128px 106px';
+    var word = el('div', {}, s);   // the wordmark: the stacked logo cut to its lower part
+    word.style.cssText = 'position:absolute;left:' + g.left + 'px;top:' + g.top + 'px;width:' + g.w + 'px;height:' + g.h + 'px;clip-path:inset(75.3% 0 0 0);opacity:0';
+    el('img', { src: LOGO, alt: 'PocoCash' }, word).style.cssText = 'display:block;width:100%';
+    return { s: s, tiles: tiles, bowl: bowl, band: band, V: { x: g.Vx, y: g.Vy }, T: T, ring: ring, stem: stem, lime: lime, word: word };
+  }
+  function emerge(S) {
+    var t0 = 350, t1, t2;
+    S.tiles.forEach(function (t) {
+      t.d = Math.hypot(t.cx - S.V.x, t.cy - S.V.y) / S.T;
+      t.el.animate([{ transform: R(t.rot) }, { transform: R(t.rot + 90) }], { duration: 560, delay: t0 + t.d * 60, easing: E, fill: 'forwards' });
+      t.rot += 90;
+    });
+    t1 = t0 + 700;   // clear all but the band and the ring, rippling out from the centre
+    S.tiles.forEach(function (t) {
+      if (t.r >= S.band) return;
+      [['a', -1], ['b', 1]].forEach(function (q) {
+        if (t.bowl === q[0]) return;
+        t[q[0]].animate([{ opacity: 1, transform: R(0) }, { opacity: 0, transform: R(q[1] * 90) }],
+          { duration: 420, delay: t1 + t.d * 50, easing: 'cubic-bezier(.55,0,.8,.2)', fill: 'forwards' });
+      });
+    });
+    t2 = t1 + 420;   // the ring becomes the mark: the stem drops out of it, then the lime quarter locks
+    S.bowl.forEach(function (p) { p.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, delay: t2, fill: 'forwards' }); });
+    S.ring.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, delay: t2, fill: 'both' });
+    S.stem.animate([{ transform: 'translateY(-220px)' }, { transform: 'translateY(0)' }], { duration: 560, delay: t2 + 80, easing: 'cubic-bezier(.2,.9,.1,1)', fill: 'both' });
+    S.lime.animate([{ opacity: 0, transform: 'scale(1.18)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 300, delay: t2 + 480, easing: 'cubic-bezier(.2,.9,.1,1)', fill: 'both' });
+    S.word.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 520, delay: t2 + 600, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' });
+  }
+
+  // 2 · perspective flow: the band tips back into a floor that runs steadily towards you; the lime pieces stream past
+  function buildFloor(W, H) {
+    var T = 64, s = blank(W, H), logo = el('img', { class: 'logo', src: LOGO, alt: 'PocoCash' }, s); logo.style.top = '30%';
+    var st = el('div', {}, s), stH = Math.round(H * .56);
+    st.style.cssText = 'position:absolute;left:0;right:0;bottom:0;height:' + stH + 'px;overflow:hidden;perspective:' + Math.round(H * .62) + 'px;perspective-origin:50% 0%';
+    var cols = Math.ceil(W * 3 / T), rows = 16, pw = cols * T, ph = rows * T;
+    var plane = el('div', {}, st);
+    plane.style.cssText = 'position:absolute;left:50%;bottom:0;width:' + pw + 'px;height:' + ph + 'px;margin-left:' + (-pw / 2) + 'px;transform-origin:50% 100%;transform:rotateX(64deg)';
+    var mover = el('div', {}, plane); mover.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%';
+    for (var r = -6; r < rows; r++) for (var c = 0; c < cols; c++) {   // one extra period on top, so a 6-row slide loops without a seam
+      var v = VI[(r + 600) % 6][(c + 600) % 10]; tileAt(mover, c * T, r * T, T, v.o * 90, v.la, v.lb);
+    }
+    el('div', {}, st).style.cssText = 'position:absolute;z-index:1;left:0;right:0;top:0;height:100%;background:linear-gradient(var(--ink) 22%, rgba(18,18,18,.75) 42%, rgba(18,18,18,0) 72%)';
+    return { s: s, logo: logo, plane: plane, mover: mover, T: T };
+  }
+  function floorRun(S) {
+    logoIn(S, 100);
+    S.plane.animate([{ transform: 'rotateX(0deg)' }, { transform: 'rotateX(64deg)' }], { duration: 1200, delay: 300, easing: 'cubic-bezier(.7,0,.15,1)', fill: 'both' });
+    S.mover.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(' + 6 * S.T + 'px)' }], { duration: 4200, iterations: Infinity, easing: 'linear' });
+  }
+
+  // 3 · liquid light: the rings stay; lime light drifts underneath them and a sheen crosses now and then (gradient layers
+  // seen through a mask of the rings — transform only, no WebGL)
+  function maskOf(tiles) {
+    var cols = tiles.reduce(function (m, t) { return Math.max(m, t.c + 1); }, 0), rows = tiles.reduce(function (m, t) { return Math.max(m, t.r + 1); }, 0), svg = '';
+    tiles.forEach(function (t) { svg += '<g transform="translate(' + t.c * 128 + ' ' + t.r * 128 + ') rotate(' + t.o * 90 + ' 64 64)"><path d="' + P_TL + '"/><path d="' + P_BR + '"/></g>'; });
+    return { W: cols * T, H: rows * T, url: 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + cols * 128 + ' ' + rows * 128 + '">' + svg + '</svg>') + '")' };
+  }
+  function liquidLight(S) {
+    plain(S);
+    var m = maskOf(S.tiles), box = el('div', {}, S.band);
+    box.style.cssText = 'position:absolute;left:0;top:0;width:' + m.W + 'px;height:' + m.H + 'px;overflow:hidden;-webkit-mask:' + m.url + ' 0 0/' + m.W + 'px ' + m.H + 'px no-repeat;mask:' + m.url + ' 0 0/' + m.W + 'px ' + m.H + 'px no-repeat';
+    var LIME = '205,241,49', ease = 'cubic-bezier(.45,0,.55,1)';
+    [[300, 1, [[-.1, .2], [.55, .55], [1.05, .1], [.4, .85], [-.1, .2]], 11000],
+     [240, .9, [[1, .9], [.3, .25], [-.05, .7], [.75, .35], [1, .9]], 9000],
+     [200, .75, [[.5, 1.1], [.9, .45], [.15, .05], [.6, .6], [.5, 1.1]], 13000]].forEach(function (b) {
+      var d = el('div', {}, box);
+      d.style.cssText = 'position:absolute;left:0;top:0;width:' + b[0] + 'px;height:' + b[0] + 'px;margin:' + (-b[0] / 2) + 'px 0 0 ' + (-b[0] / 2) + 'px;border-radius:50%;background:radial-gradient(closest-side, rgba(' + LIME + ',' + b[1] + ') 0%, rgba(' + LIME + ',' + b[1] + ') 38%, rgba(' + LIME + ',0) 100%)';
+      d.animate(b[2].map(function (p) { return { transform: 'translate(' + p[0] * m.W + 'px,' + p[1] * m.H + 'px)', easing: ease }; }), { duration: b[3], iterations: Infinity });
+    });
+    var sheen = el('div', {}, box);   // a hard-edged lime sheen, every 3.6 s
+    sheen.style.cssText = 'position:absolute;top:-30%;left:0;width:70px;height:160%;background:linear-gradient(90deg, rgba(' + LIME + ',0), rgba(' + LIME + ',1) 45%, rgba(' + LIME + ',1) 55%, rgba(' + LIME + ',0))';
+    sheen.animate([{ transform: 'translateX(-120px) skewX(-18deg)' }, { transform: 'translateX(' + (m.W + 60) + 'px) skewX(-18deg)', offset: .4 }, { transform: 'translateX(' + (m.W + 60) + 'px) skewX(-18deg)' }],
+      { duration: 3600, delay: 900, iterations: Infinity, easing: 'cubic-bezier(.6,0,.3,1)' });
+    logoIn(S, 100);
+  }
+
   var OPTIONS = [
-    { heading: '流动感（新）' },
+    { heading: '顶级参考方向（新）' },
+    { id: '1', name: '1 · Logo 从图案里长出来', build: buildEmerge, run: emerge,
+      text: '参考 Somble、Robinhood：Logo 和图案是一套系统。满屏图案，一道波把每块砖转一下，中间四块合成一个圆环——正是 p 的碗；其余散开、退到底部，p 的竖笔落下，绿色那一段最后"咔"地锁上。一个动作，约 2.2 秒。' },
+    { id: '2', name: '2 · 透视流动', build: buildFloor, run: floorRun,
+      text: '参考 Instagram 动态系统（Studio Dumbar）的相机纵深：底部图案往后一倒，变成地面，匀速朝你流过来，绿色片段随之流过。最有"流动性"，也最冷静；只用 3D 变换和平移，很省。' },
+    { id: '3', name: '3 · 液态光', build: function (W) { return screen(Math.ceil(W / T) + 1); }, run: liquidLight,
+      text: '参考 Stripe 的流动渐变，但收着做：圆环不动，绿光在环下面慢慢流，隔几秒有一道硬边的光扫过去。不用 WebGL，低端机也跑得动。' },
+    { heading: '流动感' },
     { id: 'e', name: 'E · 光流', run: lightStream, cols: COLS,
       text: '绿光顺着连成一条条的圆环线不停地跑，匀速、锐利的头、短尾巴，像资金在管道里流动。只用旋转（transform），很省。' },
     { id: 'f', name: 'F · 液位', run: liquid, cols: COLS,
@@ -304,9 +431,13 @@
     }
     function play() {
       stop.v = true; clearTimeout(stop.t); stop = { v: false };
-      frame.innerHTML = ''; S = screen(o.cols); frame.appendChild(S.s); fit();
-      if (reduce) { S.logo.style.opacity = 1; return; }
+      var full = o.id === only, W = full ? frame.clientWidth : 360, H = full ? frame.clientHeight : 800;
+      frame.innerHTML = ''; S = o.build ? o.build(W, H) : screen(o.cols); frame.appendChild(S.s); fit();
       o.run(S, stop);
+      if (reduce) {   // reduced motion: jump to the end state, stop anything that loops
+        stop.v = true; clearTimeout(stop.t);
+        S.s.getAnimations({ subtree: true }).forEach(function (a) { if (a.effect.getTiming().iterations === Infinity) a.cancel(); else a.finish(); });
+      }
     }
     frame.onclick = replay.onclick = play;
     addEventListener('resize', fit);
