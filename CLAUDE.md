@@ -185,9 +185,9 @@ back to an older Figma frame. A Figma comparison or layout review checks this li
 - Pay tab (owner 2026-11-21): a solid yellow top (no gradient) with the title row as Home's App bar — CashSaya, Contact us (headset → Contact us), the calendar; no "Pay" (owner 2026-11-23) — and the overdue summary (`CS.AmountSummary`, no card, its lines
   rising in turn); the scam tip is a one-line `CS.NoticeStrip` above the bottom bar, always shown; the bottom bar is one row — the total ("Total · n selected" + amount) left, "Pay" right, 128 wide (`CS.BottomBar` `total`, Figma Buttons=Total 643:34854, 2026-11-23); the list in Home's sheet (`CS.HomeStage` + `CS.BrandHeader`: handle, drag, rises to just under "Pay"; corners radius500 like every sheet; the Pay button stays black) from its first label to the bottom bar. In Dark the
   top is black (brand top, above).
-- Illustrations (owner 2026-11-21): line-art people with long rubber-hose arms on a yellow blob (#FEE67C), skin unfilled (the blob's
-  yellow, so skin always sits inside the blob), cow-spot clothes; every illustration has a Dark version (`<name>-dark.webp`, Figma
-  `Art/… · Dark`) that `CS.Art` shows in Dark; hero-borrow has only its dark art (Home's top is always dark).
+- Illustrations (PocoCash, owner 2026-12-18): realistic 3D renders, one calm glossy-lime object per screen, thin mint-cyan edge light, a
+  soft glow below; no money, nothing corporate (DESIGN.md → Illustrations has the object list). Every illustration has a Dark version
+  (`<name>-dark.webp`, on black with the glow; Light on white) that `CS.Art` shows in Dark; same pixel sizes as before.
 - Pay calendar (owner 2026-11-21): the calendar button (top right) or a pull down on the resting sheet swaps the yellow top for the month
   calendar and the sheet shows the chosen day's payments; the button (black when on) or a drag up goes back; the content rises in while the
   sheet springs. ‹ › are plain icons, Today a white pill. Light and Dark behave the same (owner 2026-11-23): the calendar button (off), Today and the
