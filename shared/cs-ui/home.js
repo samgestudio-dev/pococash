@@ -112,7 +112,7 @@
       h('div', { className: 'cs-hhead__content' },
         h('div', { className: 'cs-hhead__amount' }, h(T, { t: 'label-xsmall', className: 'cs-hhead__label' }, p.label || 'Disbursement amount'),
           h('div', { className: 'cs-hhead__row' }, h(T, { t: 'mono-display-large', num: true }, CS.peso(p.amount)),
-            p.onEdit ? h(CS.m.button, Object.assign({ type: 'button', className: 'cs-hhead__icon', 'aria-label': 'Change amount', onClick: p.onEdit }, CS.press(true)), h(CS.Icon, { name: 'pencil' })) : null)),
+            p.onEdit ? h(CS.m.button, Object.assign({ type: 'button', className: 'cs-hhead__icon cs-hhead__icon--plain', 'aria-label': 'Change amount', onClick: p.onEdit }, CS.press(true)), h(CS.Icon, { name: 'pencil' })) : null)),
         p.locked ? null : h(CS.AmountSlider, { value: p.amount, min: p.min, max: p.max, step: p.step, onChange: p.onAmount, onEnd: p.onAmountEnd, maxLabel: p.maxLabel }),
         p.terms ? h(CS.TermChips, { items: p.terms, on: p.term, onChange: p.onTerm }) : null, p.children));
   };

@@ -12,6 +12,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-18 · PocoCash
 
+- Borrow's top: the amount edit button is just a white pencil (no circle, `.cs-hhead__icon--plain`); the slider's rail and the knob's ring are faint white (`--cs-brand-surface-ghost`) instead of solid white.
 - Brand top: the circle buttons on the Ink top (Home's bell, Borrow's back / edit) are a faint white (10%, `--cs-brand-surface-ghost`) with a white icon, not solid white with an Ink icon.
 - Buttons: the Lime CTAs' labels (Button primary / brand / on brand, Pill brand) are Bold (700), not Medium — Ink on Lime read too thin; Ink and other buttons keep Medium.
 - Splash, still loading (branch `splash-band-spin`): each beat turns 1, 2 or 3 random tiles (picked at random each time), not mostly one (`CS.Splash`).
