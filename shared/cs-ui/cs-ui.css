@@ -746,7 +746,7 @@ img { display: block; }
 .cs-article__sec { display: flex; flex-direction: column; gap: inherit; }   /* the same gap as the article: every line equally apart (legal 63:5850 · help 61:5993) */
 .cs-article__sec h2 { margin: 0; }
 /* Splash (63:6274 · splash.js): Ink, the pattern grows into the stacked logo, the band stays at the bottom; the shapes are artwork (px, set in
-   splash.js); colours from the tokens (the floor's image reads the same two at build time) */
+   splash.js); colours from the tokens */
 .cs-splash { position: absolute; inset: 0; overflow: hidden; background: var(--bg-brand-surface); color: var(--content-on-brand-surface); }
 .cs-splash__layer { position: absolute; inset: 0; }
 .cs-splash__tile { position: absolute; }
@@ -757,11 +757,6 @@ img { display: block; }
 .cs-splash__word { clip-path: inset(75.3% 0 0 0); }   /* the stacked lockup cut to its wordmark */
 .cs-splash__word img { display: block; width: 100%; }
 .cs-splash__legal { position: absolute; z-index: 2; left: var(--cs-page-x); right: var(--cs-page-x); text-align: center; color: var(--content-on-brand-surface-secondary); }
-.cs-splash__stage { position: absolute; left: 0; right: 0; bottom: 0; overflow: hidden; perspective-origin: 50% 0%; }
-.cs-splash__plane { position: absolute; bottom: 0; overflow: hidden; transform-origin: 50% 100%; }
-.cs-splash__curtain { position: absolute; top: 0; left: 0; right: 0; background: var(--bg-brand-surface); }   /* hides the floor above its far edge */
-.cs-splash__edge { position: absolute; top: 0; left: 0; right: 0; transform-origin: 50% 100%; background: linear-gradient(var(--bg-brand-surface) 4%, transparent); }   /* the floor's far part fading into the dark (the horizon) */
-.cs-splash__floor { position: absolute; left: 0; right: 0; background-repeat: repeat; }
 .cs-brandlogo { display: block; width: auto; flex: none; }
 .cs-appname { flex: 1 1 auto; display: flex; align-items: center; }   /* the lockup in a title row (32 high → 124 wide, VI minimum 120) */
 .cs-brandhead__icon { align-self: flex-start; margin-bottom: var(--space-300); }   /* the app icon above the name on About */

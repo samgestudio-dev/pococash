@@ -13,6 +13,9 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 ## 2026-12-18 · PocoCash
 
 - Buttons: the Lime CTAs' labels (Button primary / brand / on brand, Pill brand) are Bold (700), not Medium — Ink on Lime read too thin; Ink and other buttons keep Medium.
+- Splash, still loading (branch `splash-band-spin`): each beat turns 1, 2 or 3 random tiles (picked at random each time), not mostly one (`CS.Splash`).
+- Splash, still loading (branch `splash-band-spin`): not the whole band — a tile here and there, picked at random, turns a quarter every ~0.45 s (sometimes two; a tile that just turned sits out a while), so it reads as busy without feeling crowded (`CS.Splash`).
+- Splash, still loading (branch `splash-band-spin`): the floor is gone; the band stays where it is and keeps turning — waves of quarter turns sweep across it, left to right, one every 1.4 s, until loading ends; then each tile finishes its turn and stops (`CS.Splash`).
 - Splash, still loading: the floor's fade sits on the band's original top line and never goes above it; it grows one tile downward as the floor tips (`CS.Splash`).
 - Splash, still loading: the floor tips back inside the band's own area — its bright edge stays at the band's top, and only a short fade above it grows into the dark. No clipping window (the source of the white line), no edge that dips and then shoots up, no dark overlay fixed on the screen (`CS.Splash`).
 - Splash: the floor's far edge has its dark fade all through the tilt (a gradient that rides the edge on the floor), not only once the floor has tipped (`CS.Splash`).
