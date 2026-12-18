@@ -256,6 +256,10 @@ img { display: block; }
 /* "Above bar" (content over the buttons — log in 43:1095, Pay tab): 12 above it, 16 to the first button (8 + the bar's 8 gap) */
 .cs-bottombar--above { padding-top: var(--space-500); }
 .cs-bottombar__above { display: flex; flex-direction: column; gap: var(--space-300); margin-bottom: var(--space-300); }
+/* A popup's (sheet's) second button (owner 2026-12-18): text only — no fill, tertiary text, 48 high — 4 under the main button, the bar 8 at
+   the foot, so the label sits about as far from the main button (18) as from the bottom (22) */
+.cs-sheet .cs-bottombar:has(> .cs-btn + .cs-btn--secondary) { gap: var(--space-100); padding-bottom: var(--space-300); }
+.cs-sheet .cs-bottombar > .cs-btn + .cs-btn--secondary { height: var(--space-1200); background: transparent; color: var(--content-tertiary); }
 /* Buttons=Total (643:34854): the total left (fills), the button right (128), 16 apart, centred on the button's height */
 .cs-bottombar__row { display: flex; align-items: center; gap: var(--space-600); }
 .cs-bottombar__total { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }

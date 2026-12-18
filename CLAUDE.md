@@ -195,6 +195,8 @@ back to an older Figma frame. A Figma comparison or layout review checks this li
 - Pay list sheet (owner 2026-11-23): it rises however short the list (`riseShort`), the bottom bar drags it like the list does, and the
   list ↔ calendar switch lowers a risen sheet (`restKey`). Home keeps its rule: a short sheet only gives. Home's and Borrow's brand tops do the same (bell, back / edit circles, slider
   rail, knob ring, term chips off).
+- Popups (owner 2026-12-18): a sheet's second footer button (Not now, Cancel, Contact us …) is text only — no fill, content-tertiary, 48 high,
+  4 under the main button, the bar 8 at the foot (cs-ui.css, `.cs-sheet .cs-bottombar`). Pages' bottom bars keep the filled second button.
 - Kept until decided: the permission hero, the Contact row gap, the selfie oval position, tab labels wrapping, the plain-row divider
   inset, the Borrow agreement nudge text (Figma has no nudge state yet).
 
