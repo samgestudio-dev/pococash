@@ -24,7 +24,7 @@
     lime: 'M134.25 23.74 Q134.25 20.23 137.73 20.55 A86 86 0 0 1 213.45 96.27 Q213.77 99.75 210.26 99.75 L179.12 99.75 Q175.59 99.75 175.01 96.3 A48 48 0 0 0 137.7 58.99 Q134.25 58.41 134.25 54.88 Z'
   };
   var TILE = 56, LOGO_Y = 0.36, WORD_GAP = 16,   // WORD_GAP: extra room between the symbol and the wordmark (owner 2026-12-18)
-      BAND = 0.64, EVERY = 450, TURN_MS = 560;   // loading: a random tile turns every EVERY ms (now and then two), each turn TURN_MS
+      BAND = 0.64, EVERY = 450, TURN_MS = 560;   // loading: 1–3 random tiles turn every EVERY ms, each turn TURN_MS
   // the bowl's quarters in the order they are paid, clockwise from 12 o'clock, lime first (SVG angles: 0 = 3 o'clock, 90 = 6): [shape, from, to]
   var PAID = [['lime', 270, 360], ['right', 0, 90], ['left', 90, 270]], SWEEP = 300, GAP = 120, START = 350;
   // the beats: which pieces of PAID one sweep uncovers, the angles it sweeps, and its length (the long sweep takes longer, same speed feel)
@@ -110,7 +110,7 @@
     if (CS.reduce || S.still) list.forEach(function (x) { x.finish(); });
     return Promise.all(list.map(function (x) { return x.finished; }));
   }
-  // 2 · loading: now and then one tile (sometimes two) somewhere in the band, picked at random, turns a quarter; a tile that has just
+  // 2 · loading: now and then 1–3 tiles somewhere in the band, picked at random, turn a quarter; a tile that has just
   // turned sits out a while, so the turns stay scattered
   function turnOne(S, t) {
     var from = t.cur, to = from + 90;
@@ -124,7 +124,7 @@
     S.anims = S.anims.filter(function (x) { if (S.field.contains(x.effect.target)) { x.cancel(); return false; } return true; });   // the entrance's turns hand over
     S.tiles.forEach(function (t) { t.cur = t.rot + 90; t.el.style.transform = rot(t.cur); });
     function tick() {
-      var free = S.tiles.filter(function (t) { return !t.busy; }), n = Math.random() < 0.25 ? 2 : 1;
+      var free = S.tiles.filter(function (t) { return !t.busy; }), n = 1 + Math.floor(Math.random() * 3);   // 1, 2 or 3 tiles, at random (owner 2026-12-18)
       for (var k = 0; k < n && free.length; k++) turnOne(S, free.splice(Math.floor(Math.random() * free.length), 1)[0]);
     }
     S.timer = setTimeout(function loop() { tick(); S.timer = setTimeout(loop, EVERY * (0.6 + Math.random() * 0.8)); }, 200);
