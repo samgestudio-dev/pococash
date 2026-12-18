@@ -1,0 +1,16 @@
+/* @handoff demo-only — do not ship */
+/* CashSaya UI — Tune panel (prototype only). Its own fixed look (not the app's tokens), so it reads the same in Light and Dark. */
+#csTuneCatch { position: fixed; inset: 0; z-index: 61; display: none; }
+#csTuneCatch.on { display: block; }
+#csTune { position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 62; max-height: 72vh; overflow: auto; -webkit-overflow-scrolling: touch;
+  background: #ffffff; border-radius: 16px; padding: 12px 14px 14px; color: #000000; font: 500 13px/1.3 "Nunito Sans", system-ui, sans-serif; display: none;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 8px 32px rgba(0, 0, 0, 0.2); }
+#csTune.on { display: block; }
+#csTune .th { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; position: sticky; top: -12px; background: #fff; padding: 6px 0; }
+#csTune .th b { flex: 1; font: 700 15px/1.3 "Nunito Sans", sans-serif; }
+#csTune button { border: 0; border-radius: 999px; padding: 7px 11px; background: #f3f3f3; color: #000000; font: 600 12px/1.2 "Nunito Sans", system-ui, sans-serif; touch-action: manipulation; }
+#csTune .tr { display: grid; gap: 6px; margin: 12px 0; }
+#csTune .tr span { color: #5e5e5e; }
+#csTune .ts { display: flex; flex-wrap: wrap; gap: 6px; }
+#csTune .ts button.on { background: #000000; color: #fff; }
+#csTune .tn { color: #5e5e5e; font-size: 12px; margin-top: 6px; }

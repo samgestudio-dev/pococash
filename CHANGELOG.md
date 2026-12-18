@@ -1,0 +1,205 @@
+# Changelog
+
+Developer-facing changes to the CashSaya prototype, newest first. One line per change, naming the pages (Dev Mode ids) and components
+(`CS.*`) affected. **Breaking** = a page, component, prop or rule that existed before was removed or changed in a way that breaks a build
+that followed the earlier version.
+
+The design is a **draft** (no page is `ready` yet; see the status legend in [README.md](README.md)), so breaking changes are still frequent.
+Each entry links to the commit. Page specs are in Dev Mode (https://samge.studio/devmode/?app=cashsaya), not repeated here.
+
+How to add an entry: one line under today's date, `area: what changed (pages · components)`, commit id at the end; mark **Breaking** when
+it applies; when a `ready` page changes, also set it to `changed` in `devmode/data/status.js`.
+
+---
+
+## Coming next (in Figma, not in the prototype yet)
+
+- Applying · ID: no photo tiles until an ID type is picked; Passport needs one photo ("Photo page"), every other ID front + back; changing
+  the ID type clears the photos (`kyc-id`, `CS.CameraView` side `passport`).
+- Date picker: calendar with month / year steppers (`CS.Calendar`).
+- ID camera and liveness camera redesign (`CS.CameraView`).
+- Placeholder copy reworded across the app (no "xxxx" placeholders): `CS.TextField`, `CS.SelectField`, `CS.SearchField`, `CS.TextArea` defaults.
+
+## 2026-11-23
+
+- **Branch `theme/orange` only** — text on the brand top (owner: "橙色背景下文字颜色白色"): new `--content-on-brand-surface` (white in Light and
+  Dark); `--content-on-brand-surface-secondary` is white in Light. `CS.HomeHeader` (brand), `CS.HomeOrderHeader`, `CS.BrandHeader` (title row,
+  `CS.AmountSummary`, `CS.MonthCalendar` month, arrows and days; the selected day keeps black on its white circle) use them.
+- **Branch `theme/orange` only** — buttons (owner: "orange背景的时候按钮是白色，白色背景时主按钮是橙色"): `CS.Button` Primary is now orange
+  with white text (`--bg-brand` / `--content-on-brand`); new variant `onbrand` (`--bg-brand-surface-button` /
+  `--content-on-brand-surface-button`: white with a black label in Light, orange with a white label in Dark) for the main button on a brand
+  top — `CS.HomeHeader`'s CTA uses it (Home: Borrow, Pay now, Reapply, Log in…). Gallery: Button → On brand.
+- **Branch `theme/orange` only** — colours: the yellow scale is now an orange scale (anchor `orange300` #FF7700; `color/yellow*` →
+  `color/orange*`, the old unused Base Web orange is gone), the gray scale has a slight warm hue (same luminance as before), and
+  `--content-on-brand` is white. The Brand button / pill / badge, the bottom-nav pill, term chips, the calendar dot and the splash are orange
+  with white text; `--bg-inverse-primary` (the Primary button and every ink fill) is warm near-black `gray950` #1B1817 in Light;
+  `--bg-brand-surface` is `gray975` #100D0C in Dark. New token `--content-on-brand-surface-secondary` (secondary text on the brand top:
+  `CS.HomeHeader` brand, `CS.HomeOrderHeader`, `CS.BrandHeader` calendar weekdays and `CS.AmountSummary` text). Meta theme-color in Dark
+  #1B1817. **Breaking** for anything that used `--color-yellow*` or the old `--color-orange*` values.
+- Pay: the list sheet rises even when the list is short, and a drag on the bottom bar moves or scrolls the sheet like a drag on the list; switching to the calendar lowers a risen sheet (`CS.HomeStage` new props `riseShort`, `restKey`; bottom-bar drags). (0b919a5)
+- Pay: the top's title row is "CashSaya" with Contact us (headset) and the calendar button, as on Home; no "Pay" title (`repay` · `CS.BrandHeader` new prop `appName`, `action` may be an array). (4c4ca09)
+- Home and Borrow: on the brand top the bell / back / edit circles, the slider rail, the knob ring and the term chips (off) use `--bg-brand-surface-raised`, so they show in Dark as they do in Light (`CS.HomeHeader`, `CS.HomeOrderHeader` · `.cs-hhead--brand`). (1280e9d)
+- Pay: the "Pay" button in the bottom bar is 128 wide; on the brand top the calendar button (off), Today and the selected day use the new `--bg-brand-surface-raised` (white / gray850), so a picked day shows the same in Light and Dark (`repay` · `CS.BottomBar` `total`, `CS.MonthCalendar` in `CS.BrandHeader`; token `backgroundBrandSurfaceRaised`). (422af56)
+- Pay: the bottom bar is one row — "Total · n selected" and the amount on the left, "Pay" on the right (the button no longer repeats the amount); 36 px lower (`repay` · `CS.BottomBar` new prop `total { label, value }`). (dc3c688)
+
+## 2026-11-21
+
+- Pay: list ↔ calendar switch reworked for slow phones — both views kept mounted on GPU layers, memoized parts, the sheet uncovers a still calendar; 5 dropped frames → 0–1 at 6–12× CPU slowdown (`repay` · `CS.Morph` `panes` / `win` / `rise`, `CS.MonthCalendar` `intro`, `CS.MT.MORPH` `?slow=`). (c9fd7e2)
+- Pay: the list ↔ calendar morph has no blur (opacity and rise only) (`CS.Morph`, `.cs-mcal--intro`). (702a336)
+- Pay: the list ↔ calendar switch is one PeraSure-style morph — one spring for content and sheet, blur crossfade, reversible mid-way (`repay` · new `CS.Morph`, `CS.MT.MORPH`; `CS.HomeStage` `springRest` takes a spring). (dbd20ee)
+- Borrow: the top is the brand top (yellow / black in Dark) with an ink slider and term chips (`borrow` · `CS.HomeOrderHeader` `.cs-hhead--brand`). **Breaking**: `CS.HomeOrderHeader` no longer forces the Light theme. (795dfce)
+- Tokens: `color/black` and its alpha colours are pure black #000000 (was #030014, slightly blue) — every ink text, primary button and dark surface (`tokens/*`). (fb23e3c)
+- Home: the top is brand yellow with black text (Dark: black with white text) and its button is the primary (black) one; the Pay top is black in Dark too. New token `backgroundBrandSurface` / `--bg-brand-surface` (`home`, `repay` · `CS.HomeHeader` `.cs-hhead--brand`, `CS.BrandHeader`, `.cs-page--brand`). **Breaking**: `CS.HomeHeader` and `CS.BrandHeader` no longer force the Light theme. (714d6fe)
+- Pay calendar: on short screens it shrinks (compact month) or folds to one week so two payment rows of the day always fit; the title or a pull down opens the whole month (`repay` · `CS.MonthCalendar` `view` / `weekOf` / `onStep` / `onToggle`). (c52e534)
+- Payment detail: breakdown is Loan date, Due date, Interest, Service fee, Coupon (when any), Late payment fee (struck through when waived), Overdue days — no Principal; "Cancel loan" link only within 24 hours of the order (`payment-detail`, `loan-record` · new `CS.TextLink`; data `coupon`, `lateFeeWas`, `canCancel` from H1 / G2; Tune `discount`, Loan `today`). (2a2669c)
+- Pay calendar: swipe left / right on the days for the next / previous month (`repay` · `CS.MonthCalendar`, `.cs-xf` `--cs-xf-x0`). (199643f)
+- Pay: the scam tip is a one-line strip above the Total in the bottom bar, always shown (list, calendar, loading), no longer on the yellow; the overdue summary's lines rise in turn (`repay` · new `CS.NoticeStrip`, `CS.AmountSummary` `rise`). (199643f)
+- Payment detail: no "Payment x of 4" next to the status (the final payment still says "Final payment"). (`payment-detail`)
+- Pay: rows say just the date (no "Payment x of 4") and have a chevron that opens the payment detail; payments can be ticked in the calendar too (same row, same selection); the calendar switch is calmer — everything moves together, marked days come with their row. (`repay`)
+- Pay calendar: smoother, more detailed switch (cross-fade, week cascade, day pops, month and day slides). New `CS.CrossFade`. (`repay`)
+- Pay tab: a payment calendar — the calendar button by "Pay" or a pull down on the sheet shows the month (due days black, overdue red, today a ring) with the chosen day's payments in the sheet; the button or a drag up goes back to the list, with a smooth switch. New `CS.CalendarDay`, `CS.MonthCalendar`, `CS.DayHeader`; `CS.HomeStage` gets `onPullDown`, `onPullUp`, `springRest`. (`repay`)
+- Fonts: amounts, phone numbers and codes use Nunito Sans too (Geist Mono removed); one font for the whole app. (all screens)
+- Shapes: rounder corners (8→12, 12→20, 16→28, 24→32) and pill-shaped buttons, as the reference. (all screens)
+- Fonts: the text font is Nunito Sans (OFL; replaces Montserrat, which was too wide); amounts keep Geist Mono. (all screens)
+- Fonts: the text font is now Montserrat (OFL, free for commercial use; ₱ and ñ); amounts keep Geist Mono. (all screens)
+- Illustrations: Quick · Pay / History (Light and Dark) and Caught up (Dark) redrawn so skin never leaves the yellow blob. (gallery, inbox, submitted)
+- Illustrations: all 18 used illustrations redrawn in the new line-art style (people on a yellow blob, skin unfilled), each with a Dark version that `CS.Art` swaps in by theme (`art/<name>-dark.webp`). (empty states, system pages, submitting, permissions, Home guest top)
+- Tokens: new yellow scale with the brand yellow at #FEE67C (yellow300; was #FFF351); every yellow stop rebuilt around it. (all screens)
+- Pay tab: the list sheet has Home's handle and drag (rises to just under "Pay"). New `CS.BrandHeader`; **Breaking**: `CS.Panel` (added today) removed. (`repay`)
+- Pay tab: the scam tip always sits in the yellow top. `CS.Notice` now matches Figma: a grey box for every tone, only the icon coloured (**visual change everywhere a Notice is used**). (`repay`, all Notices)
+- Pay tab: the Pay button is black again; the panel's corners are 16 like Home's sheet. (`repay`)
+- Pay tab: no gradient — a solid yellow top with "Pay" and the overdue summary (label, amount, reason; no card) or the scam notice, and the list in a white rounded panel down to the bottom bar (no drag). New `CS.Panel`, `CS.AmountSummary`, `CS.Page({ bg: 'brand' })`. (`repay`)
+- Pay tab: the Pay button is yellow with dark text (Brand), grey while nothing is ticked. (`repay`)
+- Home: the partner card shows only when the person can't borrow from CashSaya now (review, declined, expired, hold, overdue with borrowing paused, 2 loans open). (`home`)
+- Home: a "Questions about …" notice is always the first thing in the sheet (review, hold; declined already was). (`home`)
+- Home: For you shows a partner offer card (logo, "Best match", Borrow up to ₱50,000, Term up to 180 days, Apply now) above the banner, and For you now also appears in review, expired and hold. New `CS.PartnerCard`, API P4. (`home`)
+- Borrow: new state when the saved withdrawal account can no longer receive loans — a red notice and "Choose where we send your money" under Send money to; Get opens "Choose a new account first" (Change account / Not now) until a new account is saved. Tune → Withdrawal account (`payout=unsupported`). (`borrow`)
+- Borrow promo box: no more notches at the corners mid-slide (the lines inside are square; only the box is rounded and clips). (`borrow`)
+- Borrow: the two promo lines share one fixed-height box (48 px) and take turns: "Pay on time to borrow a bigger amount next time." first, then the waiver slides up every 3.5 s; nothing below moves. New `CS.PromoTicker` (**Breaking**: `CS.PromoList`, added the same day, is gone). (`borrow`)
+- **Loans are 180 days** on every term (3, 6 or 8 payments every 15 days, then a small final payment on day 180; `D.TERM_DAYS`, `D.planFor`). (`borrow`, `schedule`, `kyc-estimate`, `loan`, `faq`)
+- Borrow: order details show the same rows on every term — Loan term, First payment, Final payment and "Loan amount" (the amount applied for); no Daily fee or "Every 15 days". The waiver and "Pay on time and you can borrow a bigger amount next time." sit above them (new `CS.PromoList`). (`borrow`)
+- Withdrawal method: the Account number field shows the placeholder "10–16 digits" (Figma `Borrow · method · bank · empty` 555:30665). (`borrow-method`)
+- Choose your bank: the Security Bank and PSBank logos load again (a stray `<!DOCTYPE>` inside their SVGs made them invalid). (`banks`)
+- Contact us: WhatsApp shows a black-and-white outline icon like the other rows (`icons/whatsapp.svg`, Figma Icon/whatsapp 191:349), not the green logo. (`contact`)
+- Loading: content-shaped skeletons with a sweep (new `shared/cs-ui/skeleton.js`: `CS.Sk`, `CS.SkText`, `CS.SkLines`, `CS.SkCircle`,
+  `CS.Placeholders` and one per place — `CS.SkPaymentRow`, `CS.SkMessageCard`, `CS.SkListRow`, `CS.SkKV`, `CS.SkAmountField`,
+  `CS.SkSteps`, `CS.SkArticle`, `CS.SkChat`, `CS.SkMethodList`, `CS.SkLoanCard`, `CS.SkTracker`, `CS.SkSection`, `CS.SkAccountHeader`,
+  `CS.SkStatCard`, `CS.SkQRCard`) on 14 places: `home`, `account`, `repay`, `inbox`, `message`, `loan`, `loan-record`, `faqs`, `faq`,
+  `chat`, `legal`, `manage`, `pay-methods`, `pay`. `CS.HomeHeader` prop `loading`, `CS.ChatComposer` prop `disabled`. Tune → Network
+  "Stuck loading (skeletons)" (`net=hold`) keeps them on screen; each page has a Loading state in Dev Mode. New token `--space-550` (14,
+  Figma scale550). **Breaking**: `CS.SkeletonRow` and `.cs-skel` removed (use the new parts).
+
+## 2026-11-20
+
+- Account: Follow us is a white card; the three links are split by vertical lines and their circles are grey (Figma 538:31680). (`account`)
+- Account: Follow us (new `CS.FollowUs`: Instagram, Facebook, YouTube logos, new files in `assets/logos`) above Log out; Log out is the
+  new `CS.CardButton` (white block, as Figma 95:9734). About no longer has Follow us. (`account`, `about`)
+- SEC registration: no shield icon in the page head. Contact us: WhatsApp shows its own logo (`CS.ListRow` new prop `logoSize: 24`). (`sec`, `contact`)
+- Loan history parked: off by default, Tune → Loan history (`?history=on`) turns it on; `APP.hasHistory()`. With it off, Account → Active
+  loan and inbox → View loan go to the Pay tab (or the pending loan). (`history`, `loan-record`, `cancel-loan`, `loan-cancelled`)
+- Home: the loan card and the "Your loan" arrow open the Pay tab; "Pay now" (card and the overdue tops) opens `pay-methods` for the amount
+  shown, then `pay` — new `APP.payNow()`. **Breaking**: "Pay now" no longer opens `pay` directly with GCash. (`home`, `pay-methods`)
+- Transfer failed → Change method → Save: the loan becomes "sending again" to the new account (Home card badge "Sending again", meta
+  "Method changed · sending to <account>"; Loan details uses the account, no fixed "Maya ••• 2201"); Tune → Loan is written as sending. (`borrow-method`, `loan`, `home`)
+- Inbox: the Unread / Read tabs moved out of the scrolling list (into the page top), so a bounce moves only the messages. (`inbox`)
+- Tokens: new `--size-wheel-column`, `--size-camera-bottom`, `--opacity-wheel-near`, `--opacity-wheel-far` (Figma Size / Opacity); the wheel
+  and the face camera bottom use them. (5a8b4e0)
+- Pager: the pages follow the finger and snap (native horizontal scroll snap) instead of crossfading; Next scrolls. Sheets ignore mostly
+  sideways drags. **Breaking** for anyone copying the old crossfade (`scams`, `CS.Pager`). (dedcb99)
+- Payment result, confirming: the Borrow sending look — promo page, Submitting art, `CS.SubmittingCard` with the amount and method, "Usually
+  takes a few minutes", steps and a note; "Back to home" stays. New param `via` (method name) from `pay`. (`pay-result`, `pay`)
+- Borrow sending / payment confirming: the art at the top, the card 12 above the bottom (`.cs-pinbottom`). (5b93f58)
+- HomeStage: a pull down on the black top moves its Art and Content with the sheet; the App bar stays. Not from the slider, not sideways. A pull
+  on the white sheet moves only the sheet. (95e623f + follow-up)
+- Log in: "No longer have access to your number?" is underlined and opens the change-number flow (`phone-old` … `phone-new`, `from: 'login'`),
+  which ends on Log in with the new number (`login` param `value`).
+- Gestures: new `CS.gesture()` — a drag lets go of the pressed button and drops the mouse click that would end it (sheets, Home top, pager).
+- `CS.Notice` icons follow Figma's Notice (neutral / info = info, negative / warning = triangle-alert); `CS.InfoCard` unchanged.
+
+## 2026-11-19
+
+Local commits, not pushed yet: 68ef114 (prototype), 6263c28 (API.md).
+
+- Docs: **API.md** added, the draft API map (endpoints A–Q, screen by screen, static vs server, open questions). (6263c28)
+- Docs: **DESIGN.md** added, the visual system as text from the Figma Foundations pages. (68ef114)
+- Docs: perf audit `reviews/audit-as-perf-eng.md`; rule "motion must be cheap" ([decision 0009](docs/decisions/0009-motion-must-be-cheap.md)). (68ef114)
+- Home: spacing matches Figma in all 13 states. Sheet handle 8 from the top, content at 20; section gaps; no CTA spacer when there is no
+  CTA; copy from Figma (`home`, `borrow` · `CS.HomeStage`, `CS.HomeHeader`). (68ef114)
+- Home "New, no application": the App bar is drawn on the dark hero (`home` · `CS.HomeHeader`). (68ef114)
+- Applying: a field drops its error as soon as its value changes (`kyc-info`, `kyc-details`). (68ef114)
+- Applying: the steps bar stays visible under the nav bar, outside the scroll. New `CS.StepBar` (all four step pages). (68ef114)
+- Applying: "Your loan estimate" is behind a switch, **off by default**; "Check your limit" opens step 1 (Tune → Loan estimate)
+  ([decision 0012](docs/decisions/0012-loan-estimate-off-by-default.md)). (68ef114)
+- Choose how to pay: new side-rail layout (categories beside grouped methods; tap a method goes straight to its pay page) in CashSaya style
+  (`pay-methods` · new `CS.SideRail`, `CS.RailList`, `CS.ListGroupHeader`). **Breaking**: the radio list and Continue button are gone;
+  `CS.SheetSearch` was added and then removed. (68ef114)
+- Choose how to pay: unavailable methods, greyed with "Not available right now"; a category with none available is greyed
+  (`pay-methods` · `CS.ListRow disabled`, `CS.SideRail` item `disabled`; Tune → Payment methods). (68ef114)
+- Sliding selections draw as a mask, so a label never changes colour early, and the rail's box can be dragged. New `CS.MaskTrack`, used by
+  `CS.SideRail`, `CS.Segmented`, `CS.BottomNav`. (68ef114)
+- Motion performance pass, same look and timings: transforms only, `will-change` only while moving, `CS.press()`, CSS `CS.Rise` and
+  spinner, Borrow slider by transforms, scroll spy once per frame, reduced motion respected (`CS.Pages`, `CS.Sheet`, `CS.Toasts`,
+  `CS.MaskTrack`, `CS.AmountSlider`, `CS.Tabs`). **Breaking** for ports: Motion loads `domAnimation`, so no `layout` / `layoutId` /
+  Motion drag. (68ef114)
+- Sheets: pulling a sheet up stops at 96 and no scrim shows below it (`CS.Sheet`). (68ef114)
+- City picker: locate icon inside the search field; the list runs to the screen's bottom (full sheet) (`pick-city` · `CS.SearchField`
+  `action`, `CS.PlacePicker` `onLocate`). (68ef114)
+- Search under a sheet header: one spacing everywhere, header → search 8, search → content 12 (bank list, city picker, pay methods). (68ef114)
+- List row hugs its content with a minimum of 56 (68 with a subtitle). Many pages' heights change; no prop change (`CS.ListRow`). (68ef114)
+- List group header: title left, badge right (`CS.ListGroupHeader`). (68ef114)
+- Tabs: labels wrap to two lines at most, then "…" (`CS.Tabs`; place picker). (68ef114)
+- Tokens: new **Opacity** collection, `--opacity-disabled: 0.4` replaces the temporary `--cs-off` (`tokens/`, `cs-ui.css`). (68ef114)
+- Logos: 7-Eleven and QR Ph added; every logo optically sized inside its 32 box, logos on a background clipped to radius 8 (`CS.Logo`,
+  `CS.logoFor`). New icons `qr-code`, `store`, `locate-fixed`. (68ef114)
+- Fix: the email suggestions dropdown used an invalid shadow; it now uses Elevation/floating (`CS.Suggestions`). (68ef114)
+
+## 2026-11-18
+
+- Bank list draws its first 12 rows first and the rest once the sheet is up; search still covers all 43 (`banks` sheet). (c68112a)
+- Bank list opens smoothly: logo bitmaps resampled to 128 px at most (4.1 MB → 0.6 MB); bank logos decoded in idle time
+  (`CS.preloadLogos`). (ea2df98)
+- Logos: 11 more real vectors (28 vector, 21 still bitmaps). (ea2df98)
+- Scrims fade in (0.3 s) and out (0.2 s) with their sheet, the busy scrim too (`CS.Sheet`, `MT.SCRIM_IN` / `SCRIM_OUT`). (ea2df98)
+- Sheets: closing now plays its exit animation; scrolling a list inside a sheet never drags the sheet (`CS.Sheet`, `app.js`). (fa8d5b3)
+- Searchable list sheets keep a fixed height (screen − 56) while searching. New `CS.Sheet size: 'full'` (bank list, pay methods, city picker). (fa8d5b3)
+- Logos at 32 in rows (`.cs-logo`). (fa8d5b3)
+- Logos without a background; complete lists: 6 e-wallets and 43 banks (`borrow-method`, `banks`, `pay-methods` · `CS.logoFor`). (6e94471)
+- **Breaking** · Home B removed; ordering is its own **Borrow** page (`borrow` → `borrow-submitting` → `borrow-done`). The old `borrow`
+  amount and `borrow-order` screens, Tune → Home and `HomeB` are gone; `CS.HomeOrderHeader` gets a back bar
+  ([decision 0011](docs/decisions/0011-home-b-binned.md)). (cd909d8)
+- **Breaking** · Up to 2 loans open at once: `app/data.js` holds a list of open loans; Home shows the payment due soonest or the one most
+  days late; new Home states "2 loans", "2 loans · one overdue", "Overdue · can / can't borrow" (`home` · Tune → Loan, Overdue: borrowing)
+  ([decision 0002](docs/decisions/0002-more-than-one-loan-open.md)). (cd909d8)
+- **Breaking** · Every bottom sheet has the Handle row and the same drag; the `grab` option of `CS.Sheet` is gone
+  ([decision 0010](docs/decisions/0010-sheets-always-have-the-handle-row.md)). (cd909d8)
+- Sheets open and close in fixed times: `MT.SHEET_IN` 0.3 s, `SHEET_OUT` 0.2 s, `SHEET_BACK` 0.25 s; handle → title / × is 28 in every
+  sheet (`CS.Sheet`, `CS.SheetHeader`). (cd909d8)
+- Payment detail sheet: clear hierarchy, badge, Mono amount, breakdown, late-fee notice (`payment-detail`). (cd909d8)
+- Scam tips: paged content swipes and crossfades. New `CS.Pager`, `CS.PageDots` (`scams`). (cd909d8)
+- Failed-transfer Home card: `CS.InfoCard actionSize: 'large'`; the head icon takes the tone's colour. (cd909d8)
+- Borrow page footer: consent footer spacing 12 / 12 / 12 (`borrow` · `CS.BottomBar confirm`). (cd909d8)
+- Withdrawal-method logos (first 12). New `CS.Logo`, `CS.logoFor`, `CS.ListRow logo` (`borrow-method`, `banks`). (cd909d8)
+- Home sheet: content scrolls the moment the sheet heads up (`CS.HomeStage`). (876c872)
+- Order details gaps 12 / 16 as in Figma (`CS.OrderDetails`; Borrow, estimate). (876c872)
+- Tooling: local dev server `tools/dev-server.py` with auto-reload. (876c872)
+- Home sheet: tapping no longer moves it, only drags and swipes; smoother drags; the legal note no longer flashes; no jump on a fast
+  swipe while the browser bars resize (`CS.HomeStage`). (bcd0bbe)
+- Home: at rest, any vertical drag on the sheet moves the sheet; risen, the content scrolls (`CS.HomeStage`). (98f6884)
+- Payment schedule sheet as in Figma: every payment open, timeline markers, row = principal, breakdown with struck-through old prices. New
+  `CS.PaymentSchedule`, `CS.TimelineMarker`, `CS.KV type: 'detail'` + `old`, `CS.Sheet size: 'tall'`; `CSD.was()` (mock). (98f6884)
+- **Breaking** · "repay" / "repayment" removed from everything the user sees: tab "Pay", "Pay now", "Total payment", help topic
+  "Payments". Code ids (`repay`, `screens-repay.js`) stay ([decision 0004](docs/decisions/0004-pay-never-repay.md)). (08df137)
+- **Breaking** · Loan status card rebuilt: label + badge, amount (optional old amount), divider, due date + "Pay now" pill; chevron and the
+  meta line are gone (`home` · `CS.LoanStatusCard` props: label, badge, amount, old, dueLabel, dueDate, dueIcon, action). (08df137)
+- **Breaking** · Home without the Pay / History quick actions (`home`; `CS.QuickActions` stays in the library, unused). (08df137)
+- Home: the dark top stays put and the sheet rises over it. New `CS.HomeStage`; short content keeps the legal note at the sheet's bottom. (08df137)
+- Review post: ⋯ replaced by thumbs up / down votes (`CS.ReviewPost`). (08df137)
+- Inbox and estimate copy: "Your loan is approved", "View loan", "Estimated amount you can borrow" (`inbox`, `message`, `kyc-estimate`)
+  ([decision 0003](docs/decisions/0003-no-credit-line.md)). (08df137)
+- Borrow · submitting: normal dark page background in Dark (was brown) (`borrow-submitting`). (08df137)
+- Springs from react-motion's presets: noWobble for sheets and indicators, stiff for toasts (`CS.MT.spring`; Tune → Springs). (08df137)
+- Applying, change phone number, loans (history, record, cancel), help centre and chat, settings (about, SEC, BIR, legal, manage / delete
+  account) and system pages added. New `CS.CameraView`, `CS.Calendar`, `CS.Suggestions`, `CS.PlacePicker`, `CS.Splash`, `CS.BrandHead`,
+  `CS.CopyRow`, `CS.ImageSlot`, `CS.Feedback`, `CS.ChatComposer`. Dev Mode lists 70 pages, 132 states. (5d2c418)
+- First prototype: component library (`shared/cs-ui` + gallery), Light / Dark tokens, Geist fonts, Tune, Home A / B, log in, borrowing,
+  the Pay tab, Account, Dev Mode data. (6e7eff8)

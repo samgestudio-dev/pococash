@@ -1,0 +1,250 @@
+/* @handoff reference — page frame, page stack, bars, sheets, toasts and their motion (TuneButton is demo-only) */
+/* CashSaya UI — layout: the app frame and everything that frames a page — Shell, Pages (the page stack and its push / back motion), Page,
+   NavBar (the Android app's native bar on secondary pages), SheetHeader, SectionHeader, BottomBar, BottomNav, Tabs, Segmented, Sheet,
+   Toasts, Tooltip, FloatingPill, PageGradient, TuneButton. Depends on core.js. The app's flow (which page, which sheet) lives in app/app.js. */
+(function () {
+  'use strict';
+  var CS = window.CS, R = window.React, M = window.Motion, h = CS.h, T = CS.Text, MT = CS.MT;
+
+  /* Shell: Motion (LazyMotion, strict) + the app frame (the phone's whole screen; the layout fills any width, no zoom — owner).
+     Motion loads its smaller feature set, domAnimation (animate, exit, tap / hover / focus, in view): nothing in the app uses Motion's
+     layout animations (layout / layoutId) or its drag — the sliding bars, the sheet drag and MaskTrack do their own. If one is ever
+     needed, switch back to M.domMax, or it silently won't animate.
+     MotionConfig reducedMotion 'user': when the phone asks for less motion, Motion makes its x / y / scale moves instant (fades still play).
+     The page, sheet and toast slides animate a `transform` string, which Motion does not count there, so they use moveT() below. */
+  CS.Shell = function Shell(p) {
+    return h(M.LazyMotion, { features: M.domAnimation, strict: true }, h(M.MotionConfig, { reducedMotion: 'user' },
+      h('div', { className: CS.cx('cs-app', p.className) }, p.children)));
+  };
+
+  /* moveT(transition): the transition for a slide written as a `transform` string — as given, or, when the phone asks for less motion,
+     the move is instant (opacity in the same transition still fades) */
+  function moveT(t) { return CS.reduce ? Object.assign({}, t, { transform: { type: false } }) : t; }
+
+  /* Pages (the page stack): entries [{ key, el }] bottom → top. A new top page slides in from the right over the one below, which moves
+     a quarter left; going back is the reverse (MT.PAGE). The slide is a `transform` string, not Motion's x, so Motion hands it to the
+     browser (WAAPI) and it runs off the main thread; a page gets its own layer (will-change) only while it moves.
+     Pages below the second stay mounted but hidden (not painted, no taps, no exit animation): pushing a third page doesn't touch the
+     bottom one, and going back shows it as it was (no remount, same scroll and state). */
+  var PAGE_ON = 'translateX(0%)', PAGE_OFF = 'translateX(100%)', PAGE_UNDER = 'translateX(' + (-MT.PAGE_UNDER * 100) + '%)';
+  function PageWrap(p) {   /* one page of the stack: the moving box; will-change on while Motion moves it, off when it stops */
+    var ref = R.useRef(null);
+    var layer = function (on) { if (ref.current) ref.current.style.willChange = on ? 'transform' : ''; };
+    return h(CS.m.div, Object.assign({ ref: ref, className: 'cs-pagewrap', onAnimationStart: function () { layer(true); }, onAnimationComplete: function () { layer(false); } }, p.motion), p.children);
+  }
+  CS.Pages = function Pages(p) {
+    var list = p.entries || [], n = list.length;
+    var first = R.useRef(true); R.useEffect(function () { first.current = false; }, []);
+    return h(CS.AP, { initial: false, custom: n },
+      list.map(function (e, i) {
+        var depth = n - 1 - i, hidden = depth > 1;
+        return h(PageWrap, { key: e.key, motion: {
+          style: { position: 'absolute', inset: 0, zIndex: i + 1, pointerEvents: depth ? 'none' : 'auto', visibility: hidden ? 'hidden' : undefined },
+          initial: i === 0 || CS.reduce ? false : { transform: PAGE_OFF }, animate: { transform: depth ? PAGE_UNDER : PAGE_ON },
+          /* a hidden page that leaves the stack (e.g. back to Home from three deep) just goes: no slide nobody can see */
+          exit: hidden ? { transform: PAGE_UNDER, transition: { type: false } } : { transform: PAGE_OFF, transition: moveT(MT.PAGE_BACK), zIndex: n + 1 },
+          transition: moveT(MT.PAGE) } }, e.el);
+      }));
+  };
+
+  /* Page: one screen · bg: primary | canvas (grey page behind grouped cards) | dark (fixed-dark: Home top, camera) | promo (cream in Light, the
+     normal page in Dark: submitting) · top (NavBar or a header,
+     stays put) · bottom (BottomBar / BottomNav, stays put) · gradient (the faint top gradient of tab pages) · scrollRef · still (no pull past the ends: pages with their own gesture —
+     Home's sheet, the cameras, the splash; every other page bounces, owner 2026-11-19) · children: the scrolling content */
+  CS.Page = function Page(p) {
+    return h('section', { className: CS.cx('cs-page', p.bg && p.bg !== 'primary' && 'cs-page--' + p.bg, p.className), 'data-theme': p.theme },
+      p.gradient ? h('div', { className: 'cs-page-gradient' }) : null,
+      p.top || null,
+      h('div', { className: CS.cx('cs-scroll', p.still && 'cs-scroll--still'), ref: p.scrollRef, style: p.scrollStyle }, h('div', { className: 'cs-body', style: p.bodyStyle }, p.children)),
+      p.bottom || null, p.over || null);
+  };
+
+  /* NavBar (26:121): the native, non-editable bar of every secondary page (owner) · title · onBack · action (text) · actionIcon · onAction */
+  CS.NavBar = function NavBar(p) {
+    return h('header', { className: CS.cx('cs-navbar', p.className) },
+      h('div', { className: 'cs-navbar__side' }, p.onBack === false ? null : h(CS.m.button, Object.assign({ type: 'button', className: 'cs-navbar__btn', 'aria-label': 'Back', onClick: p.onBack }, CS.press(true)), h(CS.Icon, { name: p.backIcon || 'arrow-left' }))),
+      h(T, { t: 'label-large', className: 'cs-navbar__title' }, p.title),
+      h('div', { className: 'cs-navbar__side cs-navbar__side--end' },
+        p.action ? h('button', { type: 'button', className: 'cs-navbar__btn cs-t-label-medium', onClick: p.onAction }, p.action)
+          : p.actionIcon ? h(CS.m.button, Object.assign({ type: 'button', className: 'cs-navbar__btn', 'aria-label': p.actionLabel || p.actionIcon, onClick: p.onAction }, CS.press(true)), h(CS.Icon, { name: p.actionIcon })) : null));
+  };
+  /* SheetHeader (30:231): title · type: centered | close · onClose */
+  CS.SheetHeader = function SheetHeader(p) {
+    return h('header', { className: CS.cx('cs-sheethead', p.className) },
+      h('div', { className: 'cs-sheethead__side' }, p.type === 'close' ? h(CS.m.button, Object.assign({ type: 'button', 'aria-label': 'Close', onClick: p.onClose }, CS.press(true)), h(CS.Icon, { name: 'x' })) : null),
+      h(T, { t: 'label-large', className: 'cs-sheethead__title' }, p.title),
+      h('div', { className: 'cs-sheethead__side' }));
+  };
+  /* SectionHeader (26:136): title · sub · action (icon name for a circle button, e.g. arrow-right) · onAction */
+  CS.SectionHeader = function SectionHeader(p) {
+    return h('div', { className: CS.cx('cs-secthead', p.className) },
+      h('div', { className: 'cs-secthead__text' }, h(T, { t: 'heading-xsmall' }, p.title), p.sub ? h(T, { t: 'paragraph-small', className: 'cs-secthead__sub' }, p.sub) : null),
+      p.action ? h(CS.CircleButton, { icon: p.action, label: p.actionLabel, onClick: p.onAction }) : null);
+  };
+  /* BottomBar (30:250): the page's bottom actions · buttons: [{ label, variant, disabled, onClick }] (one or two, stacked) · note · children (above the buttons:
+     Figma "Above bar" — 12 above it, 16 between it and the first button: log in / permission consent, the Pay tab's total)
+     · confirm (the Borrow page's "Confirm" footer, Figma 318:27852: 12 above, 12 between the consent and the button, 12 below — scale500)
+     · total { label, value } (Buttons=Total 643:34854, owner 2026-11-23: the Pay tab — the total on the left (label 14/20 secondary, amount
+       Heading/Small) fills the left, the one button on the right is 128 wide (scale3200, owner 2026-11-23: narrower), 16 apart; one row, so the bar is 36 lower than a total above the button.
+       value null: the amount is a bar while loading) */
+  CS.BottomBar = function BottomBar(p) {
+    var above = p.children != null && p.children !== false && !(Array.isArray(p.children) && !p.children.filter(Boolean).length);
+    var btns = (p.buttons || []).map(function (b, i) { return h(CS.Button, Object.assign({ key: i }, b)); });
+    return h('footer', { className: CS.cx('cs-bottombar', p.confirm ? 'cs-bottombar--confirm' : above && 'cs-bottombar--above', p.className) },
+      p.confirm || !above ? p.children : h('div', { className: 'cs-bottombar__above' }, p.children),
+      p.total ? h('div', { className: 'cs-bottombar__row' },
+        h('div', { className: 'cs-bottombar__total' },
+          h(T, { t: 'paragraph-small', className: 'cs-bottombar__total-k' }, p.total.label),
+          p.total.value != null ? h(T, { t: 'heading-small', className: 'cs-bottombar__total-v' }, p.total.value) : h(CS.SkText, { t: 'heading-small', w: CS.rem(96) })),
+        btns) : btns,
+      p.note ? h(T, { t: 'paragraph-xsmall', className: 'cs-bottombar__note' }, p.note) : null);
+  };
+  /* BottomNav (30:213): the three tabs (owner: Home, Pay, Account; Android style) · on: home | repay | account · onChange(tab) · dot: { repay: true } */
+  var TABS = [['home', 'Home', 'house'], ['repay', 'Pay', 'wallet'], ['account', 'Account', 'user']];
+  CS.BottomNav = function BottomNav(p) {   /* the yellow pill slides behind the icons as a MaskTrack: an icon is black only inside it (Dark: never black on dark) */
+    var on = -1; TABS.forEach(function (t, i) { if (t[0] === p.on) on = i; });
+    return h('nav', { className: CS.cx('cs-bnav', p.className) }, h(CS.MaskTrack, { className: 'cs-bnav__mt', trackClass: 'cs-bnav__track', layerClass: 'cs-bnav__layer', axis: 'x',
+      items: TABS, on: on, box: '.cs-bnav__pill', itemClass: function () { return 'cs-bnav__item'; },
+      onChange: function (i) { if (p.onChange) p.onChange(TABS[i][0]); },
+      render: function (t) { return [h('span', { key: 'p', className: 'cs-bnav__pill' }, h(CS.Icon, { name: t[2] })), h(T, { key: 'l', t: 'label-xsmall', className: 'cs-bnav__label' }, t[1])]; } }));
+  };
+  /* Tabs (26:161): items [label…] · on (index) · onChange(i). The underline is one bar for the whole row: the tabs are equal width, so
+     it is one tab wide and slides by its own width (--cs-tabs-n / --cs-tabs-on, a CSS transform transition — nothing measured, no
+     JavaScript per frame) */
+  CS.Tabs = function Tabs(p) {
+    var items = p.items || [], n = items.length, at = p.on >= 0 && p.on < n ? p.on : -1;
+    return h('div', { className: CS.cx('cs-tabs', p.className), role: 'tablist', style: { '--cs-tabs-n': n || 1, '--cs-tabs-on': at < 0 ? 0 : at } }, items.map(function (label, i) {
+      var on = i === p.on;
+      return h('button', { key: i, type: 'button', role: 'tab', 'aria-selected': on, className: CS.cx('cs-tab', on && 'is-on', 'cs-t-label-small'), onClick: function () { p.onChange && p.onChange(i); } },
+        h('span', { className: 'cs-tab__label' }, label));
+    }), at < 0 ? null : h('span', { key: 'bar', className: 'cs-tabs__bar', 'aria-hidden': true }));
+  };
+  /* Segmented (26:193): items [label…] (2 or 3) · on (index) · onChange(i). The white pill is a MaskTrack: it slides (and can be dragged) and
+     a label is dark only inside it. */
+  CS.Segmented = function Segmented(p) {
+    return h(CS.MaskTrack, { className: CS.cx('cs-seg', p.className), trackClass: 'cs-seg__track', layerClass: 'cs-seg__layer', axis: 'x', drag: true, role: 'tablist', itemRole: 'tab',
+      items: p.items || [], on: p.on, onChange: p.onChange, itemClass: function () { return 'cs-seg__item cs-t-label-small'; },
+      render: function (label) { return h('span', { className: 'cs-seg__label' }, label); } });
+  };
+
+  /* Sheet: a bottom sheet over the page (MT.SHEET_IN / SHEET_OUT) with its scrim · open · onClose (scrim tap, ×, drag down) · header (SheetHeader props or
+     null) · footer (BottomBar props) · size: tall (owner, 2026-11-18: a fixed 85 % of the screen; the body scrolls) | full (the searchable lists: a fixed height 56 from
+     the top, so a search never shrinks it) · children
+     Every sheet has the Handle row (Figma 331:24553 — owner, 2026-11-18: all sheets, the same rule and the same drag as the Home sheet):
+     drag the handle or the header — or the content when it is scrolled to the top — down: the sheet follows the finger and the scrim
+     fades; let go past a quarter of its height or with a quick flick down → it closes; otherwise it settles back (MT.SHEET_BACK).
+     Its list bounces past its other end, short ones too (owner, 2026-11-19 — cs-ui.css; not a body whose list scrolls in its own box, which
+     bounces itself, nor the date sheet).
+     Opening and closing take a fixed time whatever the sheet's height (MT.SHEET_IN 0.3 s / SHEET_OUT 0.2 s — owner, 2026-11-18). Dragging up gives a little. The drag moves the sheet by `translate` so it never fights the enter / exit motion.
+     Opening and closing animate a `transform` string (not Motion's y), so the browser runs them off the main thread; `translate` adds to it.
+     The sheet's height is read once when a drag starts (reading it on every move makes the browser lay out each frame), and the sheet
+     gets its own layer (will-change) only while it is dragged or settling back. */
+  var upMax = 0; function UP_MAX() { return upMax || (upMax = 6 * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16)); }   /* 96 design px (= --space-2400) in screen px */
+  function SheetPanel(p) {
+    var ref = R.useRef(null), body = R.useRef(null), dy = M.useMotionValue(0), close = R.useRef(p.onClose); close.current = p.onClose;
+    R.useEffect(function () {
+      var el = ref.current, sc = body.current, anim = null, g = null, tall = 0;
+      var height = function () { return tall || (tall = el.offsetHeight || 1); };
+      var off = dy.on('change', function (v) {
+        el.style.translate = v ? '0 ' + v + 'px' : '';
+        var s = p.scrim.current; if (s) s.style.opacity = String(Math.max(0, 1 - Math.max(v, 0) / height()));
+        if (!v && !g) el.style.willChange = '';   /* back in place: drop the layer */
+      });
+      /* the content that scrolls under the finger: the nearest scrolling box between the touch and the sheet (a sheet's list can scroll
+         in its own box, e.g. Choose how to pay — owner, 2026-11-18: scrolling back up there dragged the sheet down) */
+      function scroller(t) {
+        for (var n = t; n && n !== el; n = n.parentElement) {
+          if (n.scrollHeight > n.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(n).overflowY)) return n;
+        }
+        return sc;
+      }
+      function start(y, handle, t, x) { if (anim) { anim.stop(); anim = null; } var box = scroller(t); g = { x0: x || 0, y0: y, base: dy.get(), handle: handle, box: box, top: box.scrollTop, mode: null, s: [[performance.now(), y]] }; }
+      function move(y, e, x) {
+        if (!g) return; var d = y - g.y0;
+        if (!g.mode) {
+          var dx = Math.abs((x || 0) - g.x0);
+          if (Math.abs(d) < 4 && dx < 4) return;
+          if (dx > Math.abs(d)) { g.mode = 'scroll'; return; }   /* mostly sideways (a pager): never the sheet's (owner, 2026-11-20) */
+          /* "at the top" allows the 1px that makes a short list bounce (cs-ui.css): a list left scrolled by that pixel still hands a pull down to the sheet */
+          g.mode = g.handle || (g.top <= 1 && g.box.scrollTop <= 1 && d > 0) ? 'sheet' : 'scroll';
+          if (g.mode === 'sheet') { g.y0 = y; d = 0; tall = el.offsetHeight || 1; el.style.willChange = 'transform, translate'; if (CS.gesture) CS.gesture(); }
+        }
+        if (g.mode !== 'sheet') return;
+        if (e && e.cancelable) e.preventDefault();
+        var v = g.base + d; dy.set(v < 0 ? Math.max(v * 0.2, -UP_MAX()) : v);   /* pulled up: a little give, never more than the colour below the sheet (96) */
+        g.s.push([performance.now(), y]); if (g.s.length > 6) g.s.shift();
+      }
+      function end() {
+        var x = g; g = null; if (!x || x.mode !== 'sheet') return;
+        var a = x.s[0], b = x.s[x.s.length - 1], dt = (b[0] - a[0]) / 1000, vel = dt > 0 ? (b[1] - a[1]) / dt : 0, v = dy.get();
+        if (v > height() * 0.25 || (vel > 800 && v > 0)) { close.current && close.current(); return; }   /* closing: keep the layer for the slide out */
+        if (!v) { el.style.willChange = ''; return; }
+        anim = M.animate(dy, 0, MT.SHEET_BACK);
+      }
+      var onHandle = function (t) { return !!(t && t.closest && t.closest('.cs-sheet__grab, .cs-sheethead')); };
+      var ts = function (e) { start(e.touches[0].clientY, onHandle(e.target), e.target, e.touches[0].clientX); };
+      var tm = function (e) { move(e.touches[0].clientY, e, e.touches[0].clientX); };
+      var md = function (e) {
+        if (e.pointerType !== 'mouse' || e.button) return; start(e.clientY, onHandle(e.target), e.target, e.clientX);
+        var mv = function (ev) { move(ev.clientY, ev, ev.clientX); }, up = function () { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); end(); };
+        window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+      };
+      el.addEventListener('touchstart', ts, { passive: true }); el.addEventListener('touchmove', tm, { passive: false });
+      el.addEventListener('touchend', end); el.addEventListener('touchcancel', end); el.addEventListener('pointerdown', md);
+      return function () { off(); if (anim) anim.stop(); el.removeEventListener('touchstart', ts); el.removeEventListener('touchmove', tm); el.removeEventListener('touchend', end); el.removeEventListener('touchcancel', end); el.removeEventListener('pointerdown', md); };
+    }, []);
+    return h(CS.m.div, { ref: ref, className: CS.cx('cs-sheet', p.size === 'tall' && 'cs-sheet--tall', p.size === 'full' && 'cs-sheet--full', p.className), role: 'dialog', 'aria-modal': true,
+        initial: CS.reduce ? false : { transform: 'translateY(100%)' }, animate: { transform: 'translateY(0%)', transition: moveT(MT.SHEET_IN) },
+        exit: { transform: 'translateY(100%)', transition: moveT(MT.SHEET_OUT) } },
+      h('div', { className: 'cs-sheet__grab', 'aria-hidden': true }, h('i')),
+      p.header ? h(CS.SheetHeader, Object.assign({ type: 'close', onClose: p.onClose }, p.header)) : null,
+      h('div', { className: 'cs-sheet__body', ref: body }, p.children),
+      p.footer ? h(CS.BottomBar, p.footer) : null);
+  }
+  CS.Sheet = function Sheet(p) {
+    var scrim = R.useRef(null);
+    return h(CS.AP, { onExitComplete: p.onExited }, p.open ? [
+      h(CS.m.div, { key: 'scrim', className: 'cs-scrimwrap', initial: { opacity: 0 }, animate: { opacity: 1, transition: MT.SCRIM_IN }, exit: { opacity: 0, transition: MT.SCRIM_OUT }, onClick: p.onClose },
+        h('div', { className: 'cs-scrim', ref: scrim })),
+      h(SheetPanel, Object.assign({ key: 'sheet', scrim: scrim }, p))
+    ] : null);
+  };
+
+  /* Toasts (30:214): list [{ id, message, icon, action, onAction }] — the newest drops in from the top and covers the one before.
+     The drop and the shrink of the one behind are one `transform` string with the fade (opacity), so the browser runs them, not JavaScript. */
+  CS.Toast = function Toast(p) {
+    return h('div', { className: CS.cx('cs-toast', p.className), role: 'status' }, h(CS.Icon, { name: p.icon || 'circle-check' }),
+      h(T, { t: 'paragraph-medium', className: 'cs-toast__msg' }, p.message),
+      p.action ? h('button', { type: 'button', className: 'cs-toast__action cs-t-label-small', onClick: p.onAction }, p.action) : null);
+  };
+  CS.Toasts = function Toasts(p) {
+    var list = (p.list || []).slice(-2);
+    return h('div', { className: 'cs-toasts' }, h(CS.AP, null, list.map(function (t, i) {
+      var top = i === list.length - 1;
+      var scale = top ? 1 : 0.96;   /* the same translateY + scale functions in every state, so the values blend cleanly */
+      return h(CS.m.div, { key: t.id, style: { gridArea: '1 / 1', zIndex: i }, initial: { opacity: 0, transform: 'translateY(-16px) scale(1)' },
+        animate: { opacity: top ? 1 : 0.6, transform: 'translateY(' + (top ? 0 : 6) + 'px) scale(' + scale + ')', transition: moveT(MT.TOAST) },
+        exit: { opacity: 0, transform: 'translateY(-16px) scale(' + scale + ')', transition: moveT(MT.FADE) } }, h(CS.Toast, t));
+    })));
+  };
+  /* Tooltip (86:309): text · arrow: top | bottom · theme: dark | light · style (where it sits) */
+  CS.Tooltip = function Tooltip(p) {
+    var arrow = h('div', { className: 'cs-tip__arrow', style: p.arrowX != null ? { marginLeft: p.arrowX } : null });
+    return h(CS.m.div, { className: CS.cx('cs-tip', p.arrow === 'bottom' && 'cs-tip--bottom', p.theme === 'light' && 'cs-tip--light', p.className), style: p.style, role: 'tooltip',
+      initial: { opacity: 0, y: p.arrow === 'bottom' ? 4 : -4 }, animate: { opacity: 1, y: 0, transition: MT.FADE }, exit: { opacity: 0, transition: MT.FADE }, onClick: p.onClick },
+      p.arrow === 'bottom' ? null : arrow, h('div', { className: 'cs-tip__bubble' }, h(T, { t: 'paragraph-small' }, p.text)), p.arrow === 'bottom' ? arrow : null);
+  };
+  /* FloatingPill (175:13766): a large primary pill floating bottom-right with the one shadow (Elevation/floating) · label · icon · onClick */
+  CS.FloatingPill = function FloatingPill(p) {
+    return h(CS.m.div, { className: CS.cx('cs-fab', p.className), initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0, transition: MT.TOAST } },
+      h(CS.PillButton, { variant: 'primary', size: 'large', label: p.label, icon: p.icon, onClick: p.onClick }));
+  };
+  /* PageGradient (94:307): the faint top gradient of tab pages (Page{gradient} draws it; this is for the stage) */
+  CS.PageGradient = function PageGradient() { return h('div', { className: 'cs-page-gradient', style: { position: 'relative', height: '20rem' } }); };
+  /* TuneButton: opens the Tune panel (prototype only) */
+  CS.TuneButton = function TuneButton() {
+    // MOCK(tune): demo-only — do not ship the Tune button
+    if (!window.CSTune || /[?&]tune=0/.test(location.search)) return null;
+    return h('button', { type: 'button', className: 'cs-tune-btn', onClick: function () { window.CSTune.open(); } }, 'Tune');
+  };
+})();

@@ -1,0 +1,115 @@
+/* @handoff reference (behaviour) · mock (data) — data from API B1 (user state); APP.wait / APP.useLoad fake every call's latency */
+/* CashSaya app — the flow: which page is open (a stack over the three tabs), which sheet, toasts, the theme. Screens register themselves
+   in app/screens-*.js (APP.screens / APP.tabs / APP.sheets); they only place shared components (shared/cs-ui) and hold the flow.
+   API (also used by Dev Mode, devmode/data/pages.js):
+     APP.go(name, params)   push a page · APP.back() · APP.reset(name?, params) (replace the stack) · APP.tab(name) switch tab
+     APP.open(sheet, params) · APP.close() · APP.toast(message, { icon, action, onAction }) · APP.set(patch) · APP.S (state)
+   Links: ?page=<screen> opens a page over the tabs, ?tab=repay|account, ?sheet=<sheet>, ?tune=0 hides the Tune button. */
+(function () {
+  'use strict';
+  var R = window.React, CS = window.CS, h = CS.h;
+  var APP = window.APP = window.APP || {};
+  APP.screens = APP.screens || {}; APP.tabs = APP.tabs || {}; APP.sheets = APP.sheets || {};
+  var T = window.CS_TUNE || {};
+  var q = new URLSearchParams(location.search);
+  var uid = 0; function key(n) { return n + '-' + (++uid); }
+  function parse(s) { try { return s ? JSON.parse(s) : {}; } catch (e) { return {}; } }
+
+  /* the theme: Tune (system | light | dark) or the Account page's switch (kept on this phone) */
+  function sysDark() { return !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); }
+  APP.themeOf = function (pref) { return pref === 'dark' || (pref === 'system' && sysDark()) ? 'dark' : 'light'; };
+  function applyTheme(t) { document.documentElement.setAttribute('data-theme', t); var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === 'dark' ? '#1b1817' : '#ffffff'; }
+
+  var S0 = {
+    // MOCK(tune): the user and loan state come from B1 / B2 after login, the theme from the saved choice; Tune sets them here
+    user: T.user || 'approved', loan: T.loan || 'none',
+    tab: q.get('tab') || 'home',
+    stack: q.get('page') ? [{ name: q.get('page'), key: key(q.get('page')), params: parse(q.get('params')) }] : [],
+    sheet: q.get('sheet') ? { name: q.get('sheet'), params: parse(q.get('sheetParams')) } : null,
+    toasts: [], theme: APP.themeOf(T.theme || 'light'),
+    order: { amount: window.CSD.defaultAmount, agreed: false, nudge: false }
+  };
+  var setRef = null;
+  APP.S = S0;
+  APP.set = function (patch) { setRef && setRef(function (s) { var n = Object.assign({}, s, typeof patch === 'function' ? patch(s) : patch); APP.S = n; return n; }); };
+  APP.go = function (name, params) { APP.set(function (s) { return { stack: s.stack.concat([{ name: name, key: key(name), params: params || {} }]), sheet: null }; }); };
+  APP.back = function () { APP.set(function (s) { return s.sheet ? { sheet: null } : { stack: s.stack.slice(0, -1) }; }); };
+  APP.reset = function (name, params) { APP.set({ stack: name ? [{ name: name, key: key(name), params: params || {} }] : [], sheet: null }); };
+  APP.tab = function (name) { APP.set({ tab: name, stack: [], sheet: null }); };
+  APP.home = function () { APP.set({ tab: 'home', stack: [], sheet: null }); };
+  APP.open = function (name, params) { APP.set({ sheet: { name: name, params: params || {} } }); };
+  APP.close = function () { APP.set({ sheet: null }); };
+  APP.toast = function (message, o) { var id = key('t'); APP.set(function (s) { return { toasts: s.toasts.concat([Object.assign({ id: id, message: message }, o)]) }; });
+    setTimeout(function () { APP.set(function (s) { return { toasts: s.toasts.filter(function (t) { return t.id !== id; }) }; }); }, (o && o.ms) || 2600); };
+  APP.setTheme = function (t) { try { localStorage.setItem('cashsaya.theme', t); } catch (e) {} APP.set({ theme: t }); };
+  /* something that takes a moment (a network call): Tune → Network slows it */
+  // MOCK(delay): a fixed wait standing in for a network call; production awaits the real request (Tune → Network: slow triples it)
+  /* Loan history (history, a loan's record, cancel my loan → return it → cancelled) may not ship (owner, 2026-11-20): kept, but off unless
+     Tune → Loan history is on. Off, nothing opens it: Home's loan card and "Your loan" go to the Pay tab, Account's "Active loan" too. */
+  // MOCK(tune): whether loan history ships is a product decision (or P1 features.loanHistory), not a Tune switch
+  APP.hasHistory = function () { return T.history === 'on'; };
+  APP.wait = function (ms) { return new Promise(function (r) { setTimeout(r, (ms || 900) * (T.net === 'slow' ? 3 : 1)); }); };
+
+  /* a page's first data: a content-shaped skeleton the first time it opens in this visit (Tune → Network: slow makes it longer; "Stuck loading"
+     (net=hold) keeps every skeleton on screen, for the owner and Dev Mode — it wins over ?fast=1) */
+  var loaded = {};
+  // MOCK(delay): a fixed skeleton time; production shows the skeleton until the page's first call returns (?fast=1 and net=hold are demo-only;
+  // production also waits ~200 ms before showing it and keeps it at least ~400 ms once shown, so a fast reply does not flash)
+  APP.useLoad = function (id, ms) {
+    var hold = T.net === 'hold', st = R.useState(!hold && (!!loaded[id] || q.has('fast'))), ready = st[0];
+    R.useEffect(function () { if (ready || hold) return; var t = setTimeout(function () { loaded[id] = true; st[1](true); }, (ms || 700) * (T.net === 'slow' ? 3 : 1)); return function () { clearTimeout(t); }; }, []);
+    return ready;
+  };
+
+  function Missing(p) {   /* a page not built yet: Figma's "page missing" (screens-more.js) */
+    if (APP.screens['system-missing']) return h(APP.screens['system-missing'], p);
+    return h(CS.Page, { top: h(CS.NavBar, { title: p.name, onBack: APP.back }) },
+      h('div', { style: { padding: '4rem 1rem' } }, h(CS.EmptyState, { art: 'page-missing', title: 'Not in the demo yet', body: 'This page (' + p.name + ') is still being built from Figma.' })));
+  }
+  /* the three tabs crossfade (CS.fade, MT.FADE): the old tab fades out under the new one fading in. Both layers fill the page on their own
+     (position absolute, inset 0 — each tab is a CS.Page, which is absolute anyway), so AnimatePresence can keep them side by side in its
+     plain mode: no 'popLayout', which measured the old tab and added a style tag to the page on every switch. */
+  function Tabs(p) {
+    var Tab = APP.tabs[p.s.tab] || APP.tabs.home || Missing;
+    return h(CS.Page, { bottom: h(CS.BottomNav, { on: p.s.tab, onChange: APP.tab }), className: 'cs-tabs-page' },
+      h(CS.AP, { initial: false }, h(CS.m.div, Object.assign({ key: p.s.tab + (p.s.user), style: { position: 'absolute', inset: 0 } }, CS.fade()), h(Tab, { s: p.s }))));
+  }
+
+  function App() {
+    var st = R.useState(S0), s = st[0]; setRef = st[1]; APP.S = s;
+    R.useEffect(function () { applyTheme(s.theme); }, [s.theme]);
+    R.useEffect(function () { var f = function (e) { if (e.key === 'Escape') APP.back(); }; window.addEventListener('keydown', f); return function () { window.removeEventListener('keydown', f); }; }, []);
+    var entries = [{ key: 'tabs', el: h(Tabs, { s: s }) }].concat(s.stack.map(function (e) {
+      var Sc = APP.screens[e.name] || function () { return h(Missing, { name: e.name }); };
+      return { key: e.key, el: h(Sc, { s: s, params: e.params }) };
+    }));
+    /* the sheet: the one that is closing stays mounted (open: false) until its close animation has played, then it goes — closing a
+       sheet always animates (owner, 2026-11-18; it used to vanish at once because it was unmounted with the state) */
+    var lastSheet = R.useRef(null), gone = R.useState(0);
+    if (s.sheet) lastSheet.current = s.sheet;
+    var cur = lastSheet.current, Sh = cur && (APP.sheets[cur.name] || null);
+    var exited = function () { if (!APP.S.sheet && lastSheet.current) { lastSheet.current = null; gone[1](function (n) { return n + 1; }); } };
+    return h(CS.Shell, null,
+      h(CS.Pages, { entries: entries }),
+      Sh ? h(Sh, { s: s, params: cur.params, open: !!s.sheet, onExited: exited, key: 'sheet-' + cur.name }) : null,
+      h(CS.AP, null, s.busy ? h(CS.m.div, { key: 'busy', className: 'cs-scrim', style: { display: 'grid', placeItems: 'center', zIndex: 45 },   /* fades in and out (owner, 2026-11-18) */
+        initial: { opacity: 0 }, animate: { opacity: 1, transition: CS.MT.SCRIM_IN }, exit: { opacity: 0, transition: CS.MT.SCRIM_OUT } }, h(CS.Spinner)) : null),
+      h(CS.Toasts, { list: s.toasts }),
+      h(CS.TuneButton));
+  }
+  /* a sheet screen: APP.sheets[name] = APP.sheet(function (props) { return { header, footer, body } }) */
+  APP.sheet = function (render) {
+    return function SheetScreen(p) {
+      var o = render(p) || {};
+      return h(CS.Sheet, { open: p.open !== false, onExited: p.onExited, onClose: o.onClose || APP.close, header: o.header, footer: o.footer, size: o.size }, o.body);
+    };
+  };
+
+  APP.start = function () {
+    try { var saved = localStorage.getItem('cashsaya.theme'); if (saved && !q.has('theme')) S0.theme = saved; } catch (e) {}
+    applyTheme(S0.theme);
+    if (q.get('toast') === 'sent') setTimeout(function () { APP.toast('Loan request sent. We’ll update you within 2 hours.'); history.replaceState(null, '', location.pathname); }, 400);
+    var root = document.getElementById('root');
+    window.ReactDOM.createRoot(root).render(h(App));
+  };
+})();

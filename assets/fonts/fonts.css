@@ -1,0 +1,5 @@
+/* CashSaya font: Nunito Sans for everything — text, and numbers too (owner 2026-11-21: amounts were Geist Mono; its digits are all the same width,
+   so amounts don't jump). Variable (weight axis only; width / optical size / YTLC at their defaults), subset to Latin, Latin-1, Latin
+   Extended-A, punctuation and currency signs (ñ and ₱ included). Licence: SIL Open Font License 1.1 — free, open source, commercial use
+   allowed (OFL-NunitoSans.txt). font-display: block keeps text hidden (not swapped) while it loads. */
+@font-face { font-family: "Nunito Sans"; src: url("nunito-sans-var.woff2") format("woff2"); font-weight: 200 1000; font-style: normal; font-display: block; }

@@ -1,0 +1,207 @@
+> **Internal working file** (the AI agents' working guide), not part of the developer contract. Developers and QA: start at [README.md](README.md).
+
+# CashSaya app demo — agent guide
+
+A phone-first React demo of the CashSaya app (Philippine lending), built from the Figma file **CashSaya Core**
+(`24j0AprGCJZunZCCnZtRfD`: components, tokens, and the screens on page "Screens · Core", Light and Dark sections). The repo is private:
+the Cloudflare Worker in `samgestudio-dev/devmode-platform` (`worker/`) serves `main` at samge.studio behind the same password as PeraSure.
+
+- The app: https://samge.studio/cashsaya/app/ (https://samge.studio/cashsaya/ goes there too) · Dev Mode: https://samge.studio/devmode/?app=cashsaya
+- Opened and tested on real phones (iOS Safari, Android Chrome). No playground / picker page (owner).
+- The owner (Sam) is a designer; reply in plain language.
+- **Design system: `DESIGN.md`** (the Figma Foundations pages as text: tokens, type, spacing, components, motion, rules).
+- **Product rules: `PRODUCT.md`** — each loan applied for on its own (单笔单批), more than one can be open (共债, 2026-11-18), no credit line, "pay" never "repay". Read it
+  before writing any copy or state.
+
+## The design is a draft (owner, 2026-11-18)
+
+Figma is not final and the demo will change a lot. Keep everything easy to change, and **do not record changes as iterations**:
+`devmode/data/iterations.js` holds only the "Draft" baseline, statuses are all `draft`, there are no snapshots or `devmode-*` tags. When the
+owner says the design is final, start iterations the PeraSure way (its skill `perasure-iteration-log`).
+
+## Figma first, then the demo, then push (owner, 2026-11-18)
+
+Changes are made in Figma first. Each one is written into `FIGMA-CHANGES.md` the moment it is made (frame / component, node ids, what
+changed, what the demo needs). Two separate steps follow, each only when the owner asks — don't mix them up (owner):
+- **"Sync the demo" (同步到本地 demo)**: bring the local demo up to date from the "To do in the demo" list (not by comparing the whole
+  canvas), check it on the local server, and move the entries to "Demo changes already made". Then commit (not push).
+- **"Push" = push to GitHub**: commit and push what is ready in one go, then move the entries to "Done" with the commit.
+The Dev Mode iteration stays at the current "Draft" baseline.
+- **Commit after every finished task** (owner, 2026-11-19: "每次做完commit，本地接口可以看到实时的更新"): once a change is done and
+  checked, commit it locally (never HANDOFF.md; no push unless asked) and bump the `?v=` stamp in app/index.html and shared/stage.html when
+  JS / CSS changed. Keep the local server running (`tools/phone-server.command`, port 8787: it serves the working folder and reloads the
+  page when a file changes), so the owner sees each change live.
+
+## Every Figma value is a token (owner's hard rule, 2026-11-18)
+
+Everything made or changed in Figma is bound to the file's variables and styles — no raw numbers or colours, ever:
+
+- **Colours**: fills and strokes bound to the colour variables (`content/*`, `background/*`, `border/*`), Light and Dark from the modes.
+- **Text**: a text style (`Heading/*`, `Label/*`, `Paragraph/*`, `Mono/*`), never loose font settings.
+- **Spacing**: every gap and padding (zeros too) bound to `scale*` (`scale0` 0, `scale100` 4 … `scale3200` 128, `scaleNegative600` −16).
+- **Sizes** (owner, 2026-11-18): containers (frames) are never bound — they **Hug** or **Fill** (or Stretch, for a layer pinned to the
+  screen). Only a **component** (or a shape inside one: a ring, a line, an icon slot) whose width / height is *meant* to be fixed gets a
+  fixed size, bound to `scale*`. A component's width on the canvas (328 / 360, used at Fill in pages) is not a fixed size and stays unbound.
+  Bars are fixed on purpose and keep their bound sizes: headers (Nav bar, Sheet header and their Leading / Trailing slots), Bottom bar,
+  Bottom nav, Footer, Status bar, and the screens' Header / Footer spacers that keep room for them.
+  If a fixed size has no token, ask Sam about a new token rather than typing a number.
+- **Radius** to `radius*` (`radiusFull` for pills and lines), **stroke width** to `hairline` / `border*`.
+- Only positions (x / y), the screen frame itself (360 × 800) and **artwork** (QR, ID frame, face oval, illustrations: fixed size,
+  owner) are plain numbers.
+- After a change, check it: walk the changed nodes and list any unbound gap, padding, size, radius or stroke (instances take theirs from
+  the component — bind the component). Report what is left, never leave it silently.
+
+## Components first (owner's rule — every project)
+
+A new piece of UI is made in the component library first, then pages use it: `shared/cs-ui` (React, configurable) with its states in
+`shared/gallery.js` (Dev Mode → Components draws them through `shared/stage.html?entry=&state=`). Every state is a prop; a change to a piece
+(a colour, a spacing, a new state) is made in the component, never patched from a page. Pages (`app/screens-*.js`) only place components and
+hold the flow. Add the gallery entry in the same commit as the component.
+
+## Layout
+
+```
+app/index.html          the app: Tune settings, then tokens, cs-ui, data.js, app.js, screens-*.js
+app/data.js             one set of numbers (window.CSD): credit, the loan model, the loan being repaid, sample content
+app/app.js              the flow (window.APP): stack of pages over three tabs, sheets, toasts, theme, APP.useLoad
+app/screens-home.js     Home (the dashboard; Home B was binned 2026-11-18) + the ordering sheets (schedule, verify, code, amount)
+app/screens-auth.js     log in, sending code, code, permissions, contact us
+app/screens-borrow.js   the Borrow page (Home B's order page as its own page) → submitting → submitted; loan details; withdrawal method + bank list
+app/screens-repay.js    the Repay tab: payments to tick, detail, scam tips, how to pay, paying (app / QR / transfer / return), result
+app/screens-account.js  the Account tab (theme switch in the header), log out, inbox, message
+app/screens-more.js     Loans (history, a loan's record, cancel), Help (FAQs, search, topic, article, chat), Settings (about, SEC, BIR, legal,
+                        manage account, delete account), System (splash, error, offline, page missing, rating sheets)
+app/screens-apply.js    applying: estimate → basic info → ID + camera → check details → selfie → trusted contact; change phone number
+app/ph-places.js        the Philippines' regions → provinces → cities (PSA PSGC), for the place picker
+shared/cs-ui/           components: core.js (atoms, motion tokens CS.MT), layout.js (pages, bars, sheets, toasts), form.js, cards.js,
+                        home.js, loan.js, apply.js (camera, calendar, suggestions, place picker), tune.js/.css (the Tune panel), cs-ui.css (tokens only), assets/icons (SVG, currentColor), assets/art (webp)
+shared/gallery.js       every component's states · shared/stage.html draws one (Dev Mode's canvas)
+tokens/                 tokens.css / tokens.json from Figma variables (tools/build-tokens.py); Light + Dark ([data-theme])
+assets/fonts/           Nunito Sans for text and numbers (owner 2026-11-21) — variable, ₱ and ñ included, OFL
+vendor/                 react@18.3.1, react-dom@18.3.1, motion@14.4.0 — no CDN, no build step
+devmode/                what Dev Mode reads: app.js (the adapter), data/pages.js, index.js (made by tools/devmode-index.py), iterations.js,
+                        status.js, figma-links.js, inspector.js (a copy of the platform's, for local tools)
+tools/                  build-tokens.py, devmode-index.py, devmode-mcp-data.mjs, dev-server.py (local server for a phone on the same
+                        Wi-Fi: `python3 tools/dev-server.py`, serves /cashsaya/…, reloads the page when a file changes;
+                        phone-server.command: one click — port always 8787, restarts the server if it stops, warns when the
+                        Mac's address changes; iPhone by cable: http://<Mac name>.local:8787/cashsaya/app/ — the server listens on IPv6 too, so this
+                        works over the cable even without a Personal Hotspot address)
+```
+
+## Rules
+
+- **Responsive, no zoom** (owner): the app fills the phone's width at 1:1 (`width=device-width`); no fit modes, no capped zoom. Check at 360,
+  390 and 430 px wide.
+- **Sizes in rem** (1rem = 16 design px), from the tokens; px only for hairlines and shadows. Styles only from the tokens (`--content-*`,
+  `--bg-*`, `--border-*`, `--space-*`, `--radius-*`, text classes `.cs-t-*`); a value with no token goes in `:root` of cs-ui.css as `--cs-*`.
+- **Sheets** (owner, 2026-11-18): every bottom sheet has the Handle row (Figma `Handle row` 331:24553) and the same drag — `CS.Sheet`
+  draws both; never a sheet without them, in Figma or the demo.
+- **Pages and lists bounce** (owner, 2026-11-19: "只要是有列表的都可以"): every page and every scrolling list can be pulled past its ends (the
+  phone's own bounce / stretch), short ones too — a 1px float (cs-ui.css) plus `overscroll-behavior: contain`. Lists: the open Home / Borrow
+  sheet (`CS.HomeStage`, not at rest), sheet bodies, the city picker, Choose how to pay's list. In a sheet or HomeStage a pull down at the
+  list's top still drags the sheet. Exceptions, which stay still: pages with their own gesture (`CS.Page({ still: true })` — Home and Borrow
+  pages (their sheet's list bounces), the cameras / face check, the splash), the date wheel (its mask), the side rail (a MaskTrack),
+  horizontal rails / pagers.
+- **Light and Dark**: everything follows `[data-theme]` on `<html>`. A surface that stays dark in both themes (Home's top, `CS.HomeHeader`)
+  sets `data-theme="light"` on itself, so its inverse colours don't flip in Dark. Test both themes (Tune → Theme, or the Account header's switch).
+- **Motion** (owner: direct and clean, like Trading 212): Motion (`vendor/motion@14.4.0`, `LazyMotion` + `m`, strict) with the values in
+  `CS.MT` (core.js) — page push 0.28 s tween; springs are react-motion's presets (owner, 2026-11-18: noWobble 170/26 for sheets and
+  sliding indicators, stiff 210/20 for toasts; `CS.MT.spring(name)`; Tune → Springs compares them), press scale 0.97, content rises in (`CS.Rise`). A sliding selection (side rail, segmented, bottom nav) is a `CS.MaskTrack`: a clipped copy
+  in the selected colours slides like a mask, so a label never changes colour before the box reaches it (owner, 2026-11-19). Use the tokens, don't
+  invent new curves in a page.
+- **Motion must be cheap** (owner, 2026-11-19: most phones in the Philippines are low-end; see reviews/audit-as-perf-eng.md): animate only
+  `transform` and `opacity`. With Motion, move things with a `transform` string (`transform: 'translateX(100%)'`), not `x` / `y` / `scale` —
+  Motion runs those in JavaScript every frame. Give a big moving surface `will-change` only while it moves. Press feedback is `CS.press()`
+  (one document listener, a Web Animation), content rising in is `CS.Rise` (CSS keyframes), sliding selections are `CS.MaskTrack`. No layout
+  reads (`getBoundingClientRect`, `offsetHeight`) inside move / scroll handlers — measure at gesture start; throttle scroll work to one per frame.
+  Don't re-render the app per drag step (keep live values in the page, write app state on release). Motion loads `domAnimation`: no
+  `layout` / `layoutId` / Motion drag. Respect reduced motion (MotionConfig + the CSS block).
+- **One set of numbers**: every amount and date comes from `app/data.js` (`CSD`), never typed into a screen. Every loan is 180 days (owner,
+  2026-11-21): 3, 6 or 8 payments every 15 days and a small final payment on day 180 (₱10,000, 3 payments → 3 × ₱3,680 + ₱160 = ₱11,200).
+- **Never the person's name** in the app (owner): the Account header shows the masked number.
+- **Tune** (`shared/cs-ui/tune.js`, settings in `app/index.html`): every state that can't be reached by tapping (account, loan, temporary
+  credit, theme, code / ID / selfie outcomes, payment result, inbox, network). Any Tune key also works in the address (`?loan=overdue`).
+- Links: `?page=<screen>&params=<json>` opens a page, `?tab=repay|account`, `?sheet=<sheet>`, `?tune=0` hides the Tune button, `?fast=1`
+  skips first-load skeletons.
+- **New screen** → `app/screens-*.js` (register `APP.screens[id]` / `APP.sheets[id]`), add it to `devmode/data/pages.js` (with its states),
+  then run `python3 tools/devmode-index.py`. Figma node ids in comments (`(48:2670)`) become Dev Mode's Figma links.
+- **Copy**: plain, short, friendly English for the Philippines; amounts as ₱1,234.00.
+- **@handoff / MOCK markers** (for the developers who port the app): every JS / CSS file in `app/` and `shared/` starts with one header
+  line, right before its first comment — `/* @handoff reference — … */`, `/* @handoff reference (behaviour) · mock (data) — data from API <ids> */`
+  (screen files), `/* @handoff mock — replaced by API <ids> */` or `/* @handoff demo-only — do not ship */`. A new file gets one. A new mock
+  inside reference code (a fake delay, a Tune check, a list or number the server will send, a fake camera / QR / code) gets a line above it:
+  `// MOCK(<API.md id | delay | tune | sample>): what the server or device does instead`. Comments only. Run `python3 tools/list-mocks.py`
+  (`--md` for markdown) before a push: it lists them all and fails on a file with no header.
+
+## When the usage limit runs out (owner, 2026-11-19)
+
+If work stops because the usage limit is used up — this session or any sub-agent / task — try again 2 hours 30 minutes later (schedule a
+one-off resume), then carry on where it stopped. Sub-agents that hit the limit are restarted the same way with their brief and what they
+had done. **The scheduled auto-resume checks are off** (owner, 2026-11-23: "自动resume脚本关掉吧"): don't schedule them (CronCreate) again, in this
+session or a new one, unless the owner asks.
+
+## Checking before you push
+
+Open the app at a phone size (390×844, touch) with no console errors, tap through the flow you changed in Light and Dark, and run
+`python3 tools/devmode-index.py`. Dev Mode reads `main` directly; the "Dev Mode live" workflow publishes `devmode/data` as JSON to the branch
+`devmode-mcp` for the hosted MCP server.
+
+## Decided with the owner = settled, in Figma AND the demo (owner, 2026-11-19)
+
+Anything the owner and I checked together directly is final: change it in Figma and in the demo, never only one of them, and never "fix" it
+back to an older Figma frame. A Figma comparison or layout review checks this list first. Settled so far (Figma being brought in line):
+- Nav bar title centred (Figma's Native nav bar left-aligns it).
+- Date picker: the weekday row and the dates centre together in a box six weeks tall (the sheet never changes height); the wheel shows 5
+  rows plus a half row top and bottom, with the tilt and the mask, and no overscroll.
+- ID camera: the frame as large as fits at the ID ratio, brand-colour title (Label/Medium) above, instruction below; face oval 320 × 384,
+  never moving between states.
+- Pages and lists bounce; cameras, face check, splash stay still.
+- Home / Borrow brand top: at rest a pull down on the top moves the top's Art and Content with the sheet, then springs back; the App bar
+  stays; a drag up on the top does nothing. A pull on the white sheet moves only the sheet, as before (2026-11-20).
+- Paged content (CS.Pager, scam tips): the pages slide under the finger and snap, no crossfade (2026-11-20).
+- Loading (owner 2026-11-21): a page or sheet that waits for its first read shows a **content-shaped skeleton** (`shared/cs-ui/skeleton.js`):
+  the real screen with only the data swapped for bgTertiary bars / circles / blocks (bar heights by text style, centred in the line
+  height so nothing jumps), static words, cards, tabs and the bottom bar stay real (button disabled); a soft band sweeps over each
+  block (1.4 s, transform only), breathing under reduced motion. A spinner is for waiting on an action's result, not on content. Cached
+  reads (banks, cities, dropdown lists, company) get none. Tune → Network → Stuck loading (`net=hold`) to look at them.
+- Account: Follow us (Instagram, Facebook, YouTube — `CS.FollowUs`, a white card with vertical lines between the links) sits above Log out, which is a white block button (`CS.CardButton`);
+  Follow us is no longer on About (2026-11-20).
+- Home's loan card and the "Your loan" arrow open the Pay tab's list; "Pay now" opens Choose how to pay, then the method's pay page (2026-11-20).
+- Loan history (history, a loan's record, cancel → return → cancelled) may not ship: kept, parked on its own Figma page, off in the demo
+  unless Tune → Loan history is on (`APP.hasHistory()`); with it off nothing links to it (2026-11-20).
+- A failed transfer whose method is changed becomes "Sending again · Method changed · sending to <new account>" on Home (2026-11-20).
+- Inbox: the Unread / Read tabs stay still; only the list bounces (2026-11-20).
+- Borrow order details (owner 2026-11-21): the same rows for every term — Loan term (180 days), First payment, Final payment · date, and
+  "Loan amount" (the amount applied for, not the total paid back) at the foot; no Daily fee, no "Every 15 days". Above them, one fixed-height
+  box (`CS.PromoTicker`, 48 = 2 lines, centred) where "Pay on time to borrow a bigger amount next time." and the waiver take turns.
+- Home For you (owner 2026-11-21): the Partner card (`CS.PartnerCard`, Figma 569:31880; partner logo with its own Dark artwork) above the
+  banner, only when the person can't borrow now (review, declined, expired, hold, approved with borrowing blocked); review, expired and hold
+  have For you too; guest and new have no For you.
+- A "Questions about …" notice is always the first item in the Home sheet (review, declined, hold — owner 2026-11-21).
+- Brand top (owner 2026-11-21): Home's top (`CS.HomeHeader`, Figma Home header · dashboard 161:618) and the Pay top are brand yellow with
+  black text in Light and black (`color/black`) with white text in Dark — token `backgroundBrandSurface` / `--bg-brand-surface`; Home's
+  CTA ("Pay now", "Borrow" …) is the primary button (black; white in Dark). Borrow's top too (`CS.HomeOrderHeader`, Home header · dark
+  317:674): the amount slider and term chips in ink (white rail and chips, black fill, knob and chosen chip; Dark flips).
+- Pay tab (owner 2026-11-21): a solid yellow top (no gradient) with the title row as Home's App bar — CashSaya, Contact us (headset → Contact us), the calendar; no "Pay" (owner 2026-11-23) — and the overdue summary (`CS.AmountSummary`, no card, its lines
+  rising in turn); the scam tip is a one-line `CS.NoticeStrip` above the bottom bar, always shown; the bottom bar is one row — the total ("Total · n selected" + amount) left, "Pay" right, 128 wide (`CS.BottomBar` `total`, Figma Buttons=Total 643:34854, 2026-11-23); the list in Home's sheet (`CS.HomeStage` + `CS.BrandHeader`: handle, drag, rises to just under "Pay"; corners radius500 like every sheet; the Pay button stays black) from its first label to the bottom bar. In Dark the
+  top is black (brand top, above).
+- Illustrations (owner 2026-11-21): line-art people with long rubber-hose arms on a yellow blob (#FEE67C), skin unfilled (the blob's
+  yellow, so skin always sits inside the blob), cow-spot clothes; every illustration has a Dark version (`<name>-dark.webp`, Figma
+  `Art/… · Dark`) that `CS.Art` shows in Dark; hero-borrow has only its dark art (Home's top is always dark).
+- Pay calendar (owner 2026-11-21): the calendar button (top right) or a pull down on the resting sheet swaps the yellow top for the month
+  calendar and the sheet shows the chosen day's payments; the button (black when on) or a drag up goes back; the content rises in while the
+  sheet springs. ‹ › are plain icons, Today a white pill. Light and Dark behave the same (owner 2026-11-23): the calendar button (off), Today and the
+  selected day sit on `backgroundBrandSurfaceRaised` (white on yellow, gray850 on black), so a picked day reads as clearly in Dark as in Light.
+- Pay list sheet (owner 2026-11-23): it rises however short the list (`riseShort`), the bottom bar drags it like the list does, and the
+  list ↔ calendar switch lowers a risen sheet (`restKey`). Home keeps its rule: a short sheet only gives. Home's and Borrow's brand tops do the same (bell, back / edit circles, slider
+  rail, knob ring, term chips off).
+- Kept until decided: the permission hero, the Contact row gap, the selfie oval position, tab labels wrapping, the plain-row divider
+  inset, the Borrow agreement nudge text (Figma has no nudge state yet).
+
+## Don't break the neighbours (owner, 2026-11-19)
+
+A change to one feature must not change another, unless the two are meant to move together. Before editing a shared piece (a component, a
+cs-ui.css rule, a helper in a screen file), list everything that uses it (`grep` the component / class) and, after the change, re-test each of
+those flows — not only the one asked for. Keep a short regression list in the reply (what was re-checked). When a request has several
+independent parts, hand them to sub-agents (one per part, with the files it may touch) and keep the coordination, the shared-piece check and the
+final pass yourself.

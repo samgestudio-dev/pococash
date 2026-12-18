@@ -1,0 +1,402 @@
+/* @handoff reference — atoms, helpers, motion tokens (CS.MT) and press feedback */
+/* CashSaya UI — core: the namespace (window.CS), motion values, helpers and atoms (icon, art, buttons, badge, chip, toggle, radio,
+   checkbox, divider, band, avatar, KV row). Load order: react, react-dom, motion-react, then core.js, layout.js, form.js, cards.js, home.js.
+   Each file adds components to window.CS. Styles: cs-ui.css (tokens only). No JSX, no build step: CS.h = React.createElement.
+   Every component's states are in shared/gallery.js and shown in Dev Mode (samge.studio/devmode/?app=cashsaya → Components).
+   Figma: "CashSaya Core" (24j0AprGCJZunZCCnZtRfD), Components page; each component names its Figma node.
+   The design is not final: keep every look in a token or a prop so a Figma change is a one-place change (CLAUDE.md). */
+(function () {
+  'use strict';
+  var R = window.React, M = window.Motion, h = R.createElement;
+  var CS = window.CS = window.CS || {};
+  /* Dev Mode can slow a page it is comparing (slow motion): it sets its clock here, before anything moves */
+  try { if (window.parent !== window && window.parent.DM_CLOCK) window.parent.DM_CLOCK(window); } catch (e) {}
+
+  var me = document.currentScript && document.currentScript.src;
+  var BASE = me ? me.replace(/[^/]*(\?.*)?$/, '') : '../shared/cs-ui/';
+  CS.base = BASE;
+  CS.asset = function (p) { return BASE + 'assets/' + p; };
+  CS.rem = function (n) { return typeof n === 'number' ? (n ? n / 16 + 'rem' : 0) : n; };
+  CS.h = h; CS.m = M.m; CS.AP = M.AnimatePresence;
+  CS.reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  CS.cx = function () { return Array.prototype.filter.call(arguments, Boolean).join(' '); };
+
+  /* ---- motion (owner: direct and clean, like Trading 212 — Motion's ready-made tweens and springs, nothing bounces) ----
+     PAGE   a secondary page slides in from the right over the one below (which moves 25 % left), back is the reverse
+     SHEET  the Home sheet moves on a critically damped spring
+     SHEET_IN / SHEET_OUT / SHEET_BACK  a bottom sheet (pop-up) opens, closes and settles back in a fixed time, whatever its height
+            (owner, 2026-11-18: the tall bank list felt slow on the spring); the scrim fades
+     FADE   tabs and swapped content crossfade
+     RISE   content that arrives on a page lifts 8 px and fades in, one block after another
+     PRESS  anything pressable shrinks a touch while held
+     TOAST  drops in from the top */
+  var EASE = [0.2, 0, 0, 1], EASE_OUT = [0.4, 0, 1, 1];
+  /* Springs: react-motion's (github.com/chenglou/react-motion, src/presets.js) — owner, 2026-11-18. Same physics as Motion's spring
+     (mass 1, stiffness, damping). noWobble is react-motion's default. Tune → Springs can put every spring on one preset to compare them on a phone.
+     When a spring stops: Motion's own rest thresholds (no restDelta / restSpeed given) — it stops a move in pixels within half a pixel at under
+     2 px/s, and a small-range value (opacity, scale, rem) within 0.005. The old 0.01 / 0.01 for everything kept sheets and toasts running about
+     a third more frames for movement nobody can see (performance pass, 2026-11-19). */
+  var RM = { noWobble: [170, 26], gentle: [120, 14], wobbly: [180, 12], stiff: [210, 20] };
+  // MOCK(tune): Tune → Springs puts every spring on one preset to compare; production uses the named preset only
+  function rm(name) { var force = (window.CS_TUNE || {}).spring, p = RM[force && force !== 'default' ? force : name] || RM.noWobble;
+    return { type: 'spring', stiffness: p[0], damping: p[1], mass: 1 }; }
+  var MT = CS.MT = {
+    RM: RM, spring: rm,
+    EASE: EASE,
+    PAGE: { type: 'tween', duration: 0.28, ease: EASE },
+    PAGE_BACK: { type: 'tween', duration: 0.24, ease: EASE },
+    PAGE_UNDER: 0.25,                                          /* how far the page below moves, of the width */
+    SHEET: rm('noWobble'),
+    /* MORPH: PeraSure's card morph spring (Smooth: 240 / 30 / 1 — 95 % at ≈ 290 ms, settled ≈ 560 ms; owner 2026-11-21: the Pay list ↔
+       calendar switch "参考 perasure 的 morph"). For pixels it stops within 0.378 px at 3.78 px/s (PeraSure's end). */
+    MORPH: (function () {   /* ?slow=10 in the URL plays it 10× slower, for checking on a phone (as PeraSure's) */
+      var n = Math.max(1, +(new URLSearchParams(location.search).get('slow')) || 1);
+      return { type: 'spring', stiffness: 240 / (n * n), damping: 30 / n, mass: 1, restDelta: 0.378, restSpeed: 3.78 / n }; })(),
+    SHEET_IN: { type: 'tween', duration: 0.3, ease: EASE },      /* pop-up sheets: fixed times (owner, 2026-11-18) */
+    SHEET_OUT: { type: 'tween', duration: 0.2, ease: EASE_OUT },
+    SHEET_BACK: { type: 'tween', duration: 0.25, ease: EASE },
+    SCRIM: { duration: 0.2 },
+    SCRIM_IN: { duration: 0.3, ease: 'linear' },               /* a sheet's scrim: alpha 0 → 100 % with the sheet opening (0.3 s) */
+    SCRIM_OUT: { duration: 0.2, ease: 'linear' },              /* … and 100 % → 0 with it closing (0.2 s) — owner, 2026-11-18 */
+    FADE: { duration: 0.16, ease: 'linear' },
+    RISE: function (i) { return { duration: 0.24, delay: Math.min(i || 0, 8) * 0.03, ease: EASE }; }, RISE_Y: 8,
+    PRESS: { duration: 0.1 }, PRESS_SCALE: 0.97, PRESS_SCALE_ICON: 0.9,
+    TOAST: rm('stiff'),
+    LAYOUT: rm('noWobble'),                                   /* indicators that move between options (tab bar, segments) */
+    COLOR: 0.15
+  };
+  /* Press (performance pass, 2026-11-19): CS.press(icon) only marks the element (data-press, "icon" for icon buttons); one listener on the
+     page does the shrinking for every marked element. Same look as before: 0.97 (icons 0.9) over MT.PRESS (0.1 s) while the finger is down,
+     back the same way on release, with Motion's own default curve for a timed move (ease-in-out, which whileTap used). It is a Web Animation
+     on transform, so the phone's compositor runs it — Motion's whileTap ran the scale in JavaScript on every frame. It is not a CSS
+     transition on purpose: cs-ui.css already gives buttons, chips and rows their own "transition" (colour fades), and a second one would
+     replace those. Only the innermost marked element under the finger shrinks; disabled ones and the phone's reduced-motion setting don't.
+     Works on plain elements and on CS.m.* alike; merge it with Object.assign as before. */
+  CS.press = function (icon) { return { 'data-press': icon ? 'icon' : '' }; };
+  var PRESS_EASE = 'cubic-bezier(0.42, 0, 0.58, 1)';   /* Motion's default ease-in-out (what whileTap used with MT.PRESS) — not a new curve */
+  if (!CS._pressOn && document.addEventListener) {
+    CS._pressOn = true;
+    var held = null;   /* the element being pressed */
+    var release = function () {
+      var el = held; held = null; if (!el) return;
+      el.removeEventListener('pointerleave', release);
+      var a = el._csPress; if (a && a.playbackRate > 0) a.reverse();   /* back to full size from wherever it got to */
+    };
+    document.addEventListener('pointerdown', function (e) {
+      if (e.button > 0 || e.isPrimary === false) return;   /* a second finger leaves the first press alone */
+      release();
+      if (CS.reduce || !e.target || !e.target.closest) return;
+      var el = e.target.closest('[data-press]');
+      if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true' || el.classList.contains('is-disabled') || !el.animate) return;
+      held = el; el.addEventListener('pointerleave', release, { passive: true });
+      var a = el._csPress;
+      if (a) { if (a.playbackRate < 0) a.reverse(); return; }   /* pressed again while it was still growing back */
+      var s = el.getAttribute('data-press') === 'icon' ? MT.PRESS_SCALE_ICON : MT.PRESS_SCALE;
+      a = el._csPress = el.animate([{ transform: 'scale(1)' }, { transform: 'scale(' + s + ')' }],
+        { duration: MT.PRESS.duration * 1000, easing: PRESS_EASE, fill: 'forwards' });
+      a.onfinish = function () { if (a.playbackRate < 0) { a.cancel(); if (el._csPress === a) el._csPress = null; } };   /* back to normal: drop it */
+    }, { capture: true, passive: true });
+    ['pointerup', 'pointercancel'].forEach(function (t) { document.addEventListener(t, release, { capture: true, passive: true }); });
+    document.addEventListener('scroll', release, { capture: true, passive: true });
+    /* CS.gesture(): call when a drag takes over (a sheet, the Home top, a pager). The pressed button grows back at once, and the click that
+       a mouse sends when it is let go over the same button is dropped, so a drag never also taps (a finger that moved sends no click). */
+    var dragging = false, swallow = false;
+    CS.gesture = function () { release(); dragging = true; };
+    document.addEventListener('pointerup', function () { if (!dragging) return; dragging = false; swallow = true; setTimeout(function () { swallow = false; }, 0); }, { capture: true, passive: true });
+    document.addEventListener('pointercancel', function () { dragging = false; }, { capture: true, passive: true });
+    document.addEventListener('click', function (e) { if (!swallow) return; swallow = false; e.preventDefault(); e.stopPropagation(); }, true);
+  }
+  /* Rise (performance pass, 2026-11-19): a CSS animation (.cs-rise in cs-ui.css) — 8 px up and fade in over 0.24 s on MT.EASE, each block
+     0.03 s after the one before, at most 8 steps (= MT.RISE / MT.RISE_Y). Returns a class and a style, so merge them into the element's own. */
+  CS.rise = function (i) { return CS.reduce ? {} : { className: 'cs-rise', style: { '--cs-rise-i': Math.min(i || 0, 8) } }; };
+  CS.fade = function () { return { initial: { opacity: 0 }, animate: { opacity: 1, transition: MT.FADE }, exit: { opacity: 0, transition: MT.FADE } }; };
+
+  /* ---- money: ₱ with thousands separators, no ".00" on whole amounts unless asked (owner) ---- */
+  CS.peso = function (n, o) {
+    o = o || {}; var neg = n < 0; n = Math.abs(+n || 0);
+    var dec = o.dec != null ? o.dec : (Math.round(n * 100) % 100 ? 2 : 0);
+    return (neg ? '−' : '') + '₱' + n.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  };
+
+  /* Icon: one-colour icon from the Figma set (Icon/*, 24 box), drawn with currentColor · name · size (16 | 20 | 24 | 32 | 48 | 64) · className */
+  CS.Icon = function Icon(p) {
+    return h('i', { className: CS.cx('cs-icon', p.size && p.size !== 24 && 'cs-icon--' + p.size, p.className), 'aria-hidden': true,
+      style: Object.assign({ '--cs-src': 'url("' + CS.asset('icons/' + p.name + '.svg') + '")' }, p.style) });
+  };
+  /* Logo: a bank / e-wallet's logo (Figma Icons page → Logo/*, the owner's export of Perasure-handoff 12674:6975 — no background) · name
+     (its slug: gcash, maya, bdo, … — shared/cs-ui/assets/logos) — 32 (scale900, owner 2026-11-18) in the List row's icon slot, its own colours, the same in Light and
+     Dark; loaded lazily (a long bank list). CS.logoFor(label) finds the logo for a method's name (or null). */
+  CS.Logo = function Logo(p) {
+    return h('img', { className: CS.cx('cs-logo', p.className), src: CS.asset('logos/' + p.name + '.svg'), alt: '', 'aria-hidden': true, draggable: false, loading: 'lazy', decoding: 'async', style: p.style });
+  };
+  /* every method's logo by its name in the lists (51: 6 e-wallets + 43 banks + 7-Eleven + QR Ph); a payment method's name may add " app" / " Online".
+     Each file carries its optical size from Figma (owner, 2026-11-19: they should look the same size; logos on a block are cropped to their
+     subject with radius 8) — an outer viewBox, so the img stays 32. */
+  var LOGOS = { 'coins.ph': 'coins', 'gcash': 'gcash', 'grabpay': 'grabpay', 'maya': 'maya', 'omnipay': 'omnipay', 'shopeepay': 'shopeepay', 'allbank': 'allbank', 'asia united bank': 'aub', 'bangko mabuhay': 'bangkomabuhay', 'bank of commerce': 'bankcom', 'bdo unibank': 'bdo', 'bpi': 'bpi', 'bpi banko': 'banko', 'cebuana lhuillier bank': 'cebuana', 'chinabank': 'chinabank', 'chinabank savings': 'chinabanksavings', 'chinatrust bank': 'chinatrust', 'dcpay philippines': 'dcpay', 'dungganon bank': 'dungganon', 'eastwest bank': 'eastwest', 'eastwest rural bank': 'eastwestrural', 'equicom savings bank': 'equicom', 'gotyme bank': 'gotyme', 'hsbc': 'hsbc', 'ing bank': 'ing', 'isla bank': 'isla', 'landbank': 'landbank', 'malayan bank': 'malayan', 'maybank': 'maybank', 'metrobank': 'metrobank', 'netbank': 'netbank', 'one network bank': 'onb', 'ownbank': 'ownbank', 'partner rural bank': 'partnerrural', 'pbcom': 'pbcom', 'philippine business bank': 'pbb', 'philippine veterans bank': 'veterans', 'philtrust bank': 'philtrust', 'pnb': 'pnb', 'pnb savings bank': 'pnbsavings', 'psbank': 'psbank', 'quezon capital rural bank': 'quezoncapital', 'rcbc': 'rcbc', 'security bank': 'securitybank', 'sterling bank': 'sterling', 'sun savings bank': 'sunsavings', 'unionbank': 'unionbank', 'wealth bank': 'wealthbank', 'yuanta savings bank': 'yuanta',
+    'paymaya': 'maya', 'coins': 'coins', 'bdo': 'bdo', 'cebuana lhuillier': 'cebuana', 'union bank': 'unionbank',
+    '7-eleven': '7eleven', 'qr ph': 'qrph' };
+  CS.logoFor = function (label) { var k = String(label || '').toLowerCase().replace(/ (app|online)$/, '').replace(/ · .*$/, ''); return LOGOS[k] || null; };
+  /* preloadLogos(names): fetch and decode those methods' logos in idle time, so a sheet that lists them (the bank list) opens without
+     decoding 40-odd images during its slide (owner, 2026-11-18: opening the bank list dropped frames) */
+  var warmed = {};
+  CS.preloadLogos = function (names) {
+    var run = function () { (names || []).forEach(function (x) { var s = CS.logoFor(x); if (!s || warmed[s]) return; warmed[s] = 1;
+      var i = new Image(); i.decoding = 'async'; i.src = CS.asset('logos/' + s + '.svg'); if (i.decode) i.decode().catch(function () {}); }); };
+    if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 1500 }); else setTimeout(run, 300);
+  };
+  /* Art: an illustration from the Figma set (Art/*; owner 2026-11-21: line-art people on a yellow blob, skin unfilled) · name (e.g. no-loans,
+     hero-borrow, quick-repay) · className · alt. Most have a Dark artwork (<name>-dark.webp, Figma Art/… · Dark): both are drawn and the
+     theme shows one (--cs-art-light / --cs-art-dark, so a nested data-theme wins); the hidden one is lazy, so it only loads when shown.
+     hero-borrow has one file: it sits on Home's brand top (yellow in Light, black in Dark). */
+  var ART_DARK = {};
+  'caught-up error hero-permissions hero-welcome no-articles no-banks no-loans no-messages nothing-to-repay offline page-missing payments-locked quick-history quick-repay scams sending-code submitting'
+    .split(' ').forEach(function (n) { ART_DARK[n] = 1; });
+  CS.Art = function Art(p) {
+    var img = function (n, cls, hide) { return h('img', { key: n, className: CS.cx('cs-art', cls, p.className), src: CS.asset('art/' + n + '.webp'), alt: hide ? '' : (p.alt || ''),
+      'aria-hidden': hide || undefined, draggable: false, loading: 'lazy', decoding: 'async', style: p.style }); };
+    if (!ART_DARK[p.name]) return img(p.name);
+    return [img(p.name, 'cs-art--light'), img(p.name + '-dark', 'cs-art--dark', true)];
+  };
+  /* Text: a text style from Figma (tokens: .cs-t-*) · as (tag) · t (style, e.g. 'label-medium', 'mono-display-large') · className · children */
+  CS.Text = function Text(p) {
+    return h(p.as || 'span', { className: CS.cx('cs-t-' + (p.t || 'paragraph-medium'), p.num && 'cs-num', p.className), style: p.style }, p.children);
+  };
+  var T = CS.Text;
+
+  /* Button (Figma 10:42): full width, 56 high · label · variant: primary (orange) | onbrand (on a brand top: white in Light, orange in Dark) | brand | secondary | tertiary · disabled · icon · onClick */
+  CS.Button = function Button(p) {
+    return h(CS.m.button, Object.assign({ type: 'button', className: CS.cx('cs-btn', 'cs-btn--' + (p.variant || 'primary'), 'cs-t-label-large', p.className),
+      disabled: !!p.disabled, onClick: p.disabled ? undefined : p.onClick, style: p.style }, p.disabled ? {} : CS.press()),
+      p.icon ? h(CS.Icon, { name: p.icon, size: 20 }) : null, p.label || p.children);
+  };
+  /* PillButton (10:73): secondary | primary | brand | white (the Pay calendar's Today, on yellow) | text (no fill: Account's Log out) · size: small (36) | large (48) · label · icon · disabled · onClick */
+  CS.PillButton = function PillButton(p) {
+    var lg = p.size === 'large';
+    return h(CS.m.button, Object.assign({ type: 'button', className: CS.cx('cs-pill', 'cs-pill--' + (p.variant || 'secondary'), lg && 'cs-pill--large', lg ? 'cs-t-label-medium' : 'cs-t-label-small', p.className),
+      disabled: !!p.disabled, onClick: p.disabled ? undefined : p.onClick, style: p.style }, p.disabled ? {} : CS.press()),
+      p.icon ? h(CS.Icon, { name: p.icon, size: lg ? 20 : 16 }) : null, p.label || p.children);
+  };
+  /* CircleButton (10:110): + disabled · type (submit in a form) · icon · look: filled | floating | inverse · size: 36 | 48 | 56 · label (for screen readers) · onClick */
+  CS.CircleButton = function CircleButton(p) {
+    var s = p.size || 36;
+    return h(CS.m.button, Object.assign({ type: p.type || 'button', disabled: p.disabled, className: CS.cx('cs-circle', 'cs-circle--' + (p.look || 'filled'), s !== 36 && 'cs-circle--' + s, p.disabled && 'is-disabled', p.className),
+      'aria-label': p.label || p.icon, onClick: p.onClick, style: p.style }, p.disabled ? {} : CS.press(true)), h(CS.Icon, { name: p.icon }));
+  };
+  /* Badge (18:126): label · tone: neutral | positive | accent | negative | brand | warning */
+  CS.Badge = function Badge(p) {
+    return h('span', { className: CS.cx('cs-badge', p.tone && p.tone !== 'neutral' && 'cs-badge--' + p.tone, 'cs-t-label-xsmall', p.className) }, p.label || p.children);
+  };
+  /* MaskTrack (owner, 2026-11-19): the sliding selection of a group of options — Side rail, Segmented, Bottom nav. The options are drawn twice:
+     the track in the unselected colours, and a copy in the selected colours inside a window (its fill: layerClass) that sits on the selected
+     option — a mask: while it moves, what is inside is in the selected colours and the rest stays unselected, so a label never turns white before
+     the box reaches it. Light on purpose (owner: it dropped frames): only transforms move — the window one way, the copy inside it the other —
+     so the compositor does the work; a tap is a CSS transition (0.28 s, MT.EASE — no JS per frame), a drag writes one transform per animation
+     frame and never re-renders React. With drag, the box can be held and moved with a finger; let go and it settles on the nearest option.
+     items · on (index) · onChange(i) · render(item, i, copy) → an option's content · itemClass(item, i) · disabled(item, i) · box (a selector inside
+     an option for the box, e.g. the Bottom nav's icon pill; default the whole option) · axis: y | x · drag · className (the outer box) ·
+     trackClass (the options' row / column — on the track and on the copy, so they line up) · layerClass (the window: fill, colours; give it a
+     border-radius) · role · itemRole (tab) · label */
+  CS.MaskTrack = function MaskTrack(p) {
+    var wrap = R.useRef(null), base = R.useRef(null), win = R.useRef(null), copy = R.useRef(null), rects = R.useRef([]), pos = R.useRef(null);
+    var drag = R.useRef(null), dragged = R.useRef(false), ready = R.useRef(false), items = p.items || [], y = p.axis !== 'x', onRef = R.useRef(p.on); onRef.current = p.on;
+    var dis = function (i) { return !!(p.disabled && p.disabled(items[i], i)); };
+    function measure() {   /* offsets only (no getBoundingClientRect per option); runs on mount, on a change and when the track resizes */
+      var b = base.current; if (!b) return;
+      rects.current = [].map.call(b.children, function (el) {
+        var g = (p.box && el.querySelector(p.box)) || el, x = 0, t = 0;
+        for (var n = g; n && n !== b; n = n.offsetParent) { x += n.offsetLeft; t += n.offsetTop; }
+        return { x: x, y: t, w: g.offsetWidth, h: g.offsetHeight };
+      });
+      copy.current.style.width = b.offsetWidth + 'px';
+    }
+    function put(r, anim) {   /* write the window and its copy: one transform each (+ the size, which only changes between options of different sizes) */
+      var w = win.current, c = copy.current; if (!w) return;
+      w.classList.toggle('is-anim', !!anim && !CS.reduce); w.classList.toggle('is-none', !r);
+      if (!r) return; pos.current = r;
+      w.style.transform = 'translate3d(' + r.x + 'px,' + r.y + 'px,0)'; c.style.transform = 'translate3d(' + (-r.x) + 'px,' + (-r.y) + 'px,0)';
+      if (w.style.width !== r.w + 'px') w.style.width = r.w + 'px'; if (w.style.height !== r.h + 'px') w.style.height = r.h + 'px';
+    }
+    function settle(i, anim) { put(dis(i) ? null : rects.current[i] || null, anim); }
+    R.useLayoutEffect(function () { measure(); settle(p.on, ready.current); ready.current = true; }, [p.on, items.length]);
+    R.useEffect(function () {
+      if (!window.ResizeObserver) return;
+      var ro = new ResizeObserver(function () { measure(); if (!drag.current) settle(onRef.current, false); }); ro.observe(base.current);
+      return function () { ro.disconnect(); };
+    }, []);
+    R.useEffect(function () {
+      if (!p.drag) return; var el = wrap.current, raf = 0, last = 0;
+      function local(e) { var br = base.current.getBoundingClientRect(); return { x: e.clientX - br.left, y: e.clientY - br.top }; }
+      function hit(e) { var r = pos.current, q = local(e); return !!r && q.x >= r.x && q.x <= r.x + r.w && q.y >= r.y && q.y <= r.y + r.h; }
+      function guard(e) { if (hit(e.touches[0])) e.stopPropagation(); }   /* holding the box: keep the sheet's drag out of it */
+      function down(e) {
+        if (e.button || !hit(e)) return; e.stopPropagation(); var r = pos.current, rs = rects.current, first = rs[0], end = rs[rs.length - 1];
+        drag.current = { id: e.pointerId, p0: y ? e.clientY : e.clientX, a0: y ? r.y : r.x, lo: y ? first.y : first.x, hi: (y ? end.y + end.h - r.h : end.x + end.w - r.w), r: r, moved: false };
+        try { el.setPointerCapture(e.pointerId); } catch (x) { /* not an active pointer (synthetic events) */ }
+      }
+      function frame() {   /* at most one write per frame */
+        raf = 0; var d = drag.current; if (!d) return; var a = Math.max(d.lo, Math.min(d.hi, d.a0 + last));
+        put(y ? { x: d.r.x, y: a, w: d.r.w, h: d.r.h } : { x: a, y: d.r.y, w: d.r.w, h: d.r.h }, false);
+      }
+      function move(e) {
+        var d = drag.current; if (!d || e.pointerId !== d.id) return; last = (y ? e.clientY : e.clientX) - d.p0;
+        if (!d.moved && Math.abs(last) < 4) return; d.moved = true; if (!raf) raf = requestAnimationFrame(frame);
+      }
+      function up(e) {
+        var d = drag.current; if (!d || e.pointerId !== d.id) return; drag.current = null; if (raf) { cancelAnimationFrame(raf); raf = 0; } if (!d.moved) return;
+        dragged.current = true; setTimeout(function () { dragged.current = false; }, 0);
+        var r = pos.current, c = y ? r.y + r.h / 2 : r.x + r.w / 2, best = -1, bd = 1e9;
+        rects.current.forEach(function (q, i) { if (dis(i)) return; var m = y ? q.y + q.h / 2 : q.x + q.w / 2; if (Math.abs(m - c) < bd) { bd = Math.abs(m - c); best = i; } });
+        if (best < 0 || best === onRef.current) settle(onRef.current, true); else if (p.onChange) p.onChange(best);
+      }
+      el.addEventListener('touchstart', guard, { passive: true }); el.addEventListener('pointerdown', down); el.addEventListener('pointermove', move);
+      el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+      return function () { if (raf) cancelAnimationFrame(raf); el.removeEventListener('touchstart', guard); el.removeEventListener('pointerdown', down); el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); };
+    }, [p.drag, items.length]);
+    var cls = function (it, i) { return CS.cx('cs-mtrack__item', p.itemClass && p.itemClass(it, i), i === p.on && 'is-on', dis(i) && 'is-off'); };
+    return h('div', { ref: wrap, className: CS.cx('cs-mtrack', p.drag && 'cs-mtrack--drag', p.className), role: p.role, 'aria-label': p.label },
+      h('div', { ref: base, className: CS.cx('cs-mtrack__base', p.trackClass) }, items.map(function (it, i) {
+        var a = { key: i, type: 'button', className: cls(it, i), disabled: dis(i), onClick: function () { if (!dragged.current && p.onChange) p.onChange(i); } };
+        if (p.itemRole) { a.role = p.itemRole; a['aria-selected'] = i === p.on; } else if (i === p.on) a['aria-current'] = 'true';
+        return h('button', a, p.render(it, i, false));
+      })),
+      h('div', { ref: win, className: CS.cx('cs-mtrack__win is-none', p.layerClass), 'aria-hidden': true },
+        h('div', { ref: copy, className: CS.cx('cs-mtrack__copy', p.trackClass) }, items.map(function (it, i) { return h('span', { key: i, className: cls(it, i) }, p.render(it, i, true)); }))));
+  };
+  /* Chip (18:115): label · on · disabled · icon · caret (a chevron for a menu) · onClick */
+  CS.Chip = function Chip(p) {
+    return h(CS.m.button, Object.assign({ type: 'button', className: CS.cx('cs-chip', p.on && 'is-on', 'cs-t-label-small', p.className), disabled: !!p.disabled,
+      'aria-pressed': !!p.on, onClick: p.disabled ? undefined : p.onClick }, p.disabled ? {} : CS.press()),
+      p.icon ? h(CS.Icon, { name: p.icon, size: 16 }) : null, p.label, p.caret ? h(CS.Icon, { name: 'chevron-down', size: 16 }) : null);
+  };
+  /* Toggle (18:131): on · onChange(next) · label (screen readers) */
+  CS.Toggle = function Toggle(p) {
+    return h('button', { type: 'button', role: 'switch', 'aria-checked': !!p.on, 'aria-label': p.label, className: CS.cx('cs-toggle', p.on && 'is-on', p.className),
+      onClick: function (e) { e.stopPropagation(); p.onChange && p.onChange(!p.on); } },
+      h(CS.m.span, { className: 'cs-toggle__thumb', animate: { x: p.on ? CS.rem(20) : 0 }, transition: MT.LAYOUT, initial: false }));
+  };
+  /* Radio (18:135) · Check (18:140): on · onClick */
+  CS.Radio = function Radio(p) { return h('span', { role: 'radio', 'aria-checked': !!p.on, className: CS.cx('cs-radio', p.on && 'is-on', p.className), onClick: p.onClick }); };
+  CS.Check = function Check(p) {
+    return h('span', { role: 'checkbox', 'aria-checked': !!p.on, className: CS.cx('cs-check', p.on && 'is-on', p.className), onClick: p.onClick },
+      p.on ? h(CS.Icon, { name: 'check', size: 16 }) : null);
+  };
+  /* Divider (30:285): inset 0 | 16 | 64 · Band (30:278): the 8 px grey band between page sections */
+  CS.Divider = function Divider(p) { return h('div', { className: CS.cx('cs-divider', p.inset && 'cs-divider--' + p.inset, p.className), role: 'separator' }); };
+  CS.Band = function Band(p) { return h('div', { className: CS.cx('cs-band', p.className) }); };
+  /* Avatar (30:277): size 40 | 64 | 96 · icon (default user) — the app never shows the person's name (owner) */
+  CS.Avatar = function Avatar(p) {
+    return h('span', { className: CS.cx('cs-avatar', p.size && p.size !== 40 && 'cs-avatar--' + p.size, p.className) }, h(CS.Icon, { name: p.icon || 'user' }));
+  };
+  /* KV (30:264): k · v · type: default | total | positive | strike (old: the struck value before v) · num (v in the number font) */
+  /* KV (KV row 30:264): k · v · old (a struck-through earlier value, before v) · type: total | positive | detail (272:5: the small, lighter
+     line of a breakdown — 14/20, key tertiary, value secondary) */
+  CS.KV = function KV(p) {
+    var total = p.type === 'total', ts = total ? 'label-large' : p.type === 'detail' ? 'paragraph-small' : 'paragraph-medium';
+    return h('div', { className: CS.cx('cs-kv', p.type && 'cs-kv--' + p.type, p.className) },
+      h(T, { t: ts, className: 'cs-kv__k' }, p.k),
+      h('span', { className: 'cs-kv__v' }, p.old ? h(T, { t: ts, className: 'cs-kv__old' }, p.old) : null, h(T, { t: ts }, p.v)));
+  };
+  CS.KVs = function KVs(p) { return h('div', { className: CS.cx('cs-kvs', p.className) }, p.children); };
+  /* Stack: a column of children with a token gap (100 | 300 | 500 | 600 | 700 | 800 | 1000) and the page margin (pad) — layout only */
+  CS.Stack = function Stack(p) {
+    return h(p.as || 'div', { className: CS.cx('cs-stack', p.gap && 'cs-gap-' + p.gap, p.pad && 'cs-pad', p.className), style: p.style }, p.children);
+  };
+  /* Spinner (Figma: Loader · Spinner): the brand ring that turns while something loads · size (rem px, 40) */
+  CS.Spinner = function Spinner(p) {
+    var sz = CS.rem(p.size || 40);
+    /* turns with a CSS animation (.cs-spinner in cs-ui.css: one turn per 0.9 s, linear) — the compositor runs it, not JavaScript (2026-11-19) */
+    return h('span', { className: 'cs-spinner', style: { width: sz, height: sz }, role: 'progressbar', 'aria-label': 'Loading' });
+  };
+  /* Rise: children rise in one after another when it appears · i (where this block is in the page's order) */
+  /* CrossFade (owner 2026-11-21, the Pay calendar switch): swaps its content when k changes — the old content (kept for a moment, laid over,
+     not clickable) fades out moving away while the new one comes in from the other side a beat later. CSS only (transform + opacity), the
+     first render does not animate. · k (what is shown) · dir: up (the default: the new rises, the old lifts) | next (from the right) | prev
+     (from the left) · className (the box) · innerClass (the content's box, e.g. a stack) · delay (ms, for the new one) */
+  CS.CrossFade = function CrossFade(p) {
+    var st = R.useState({ k: p.k, n: 0, prev: null, dir: p.dir || 'up' }), s = st[0], kids = R.useRef(p.children);
+    if (s.k !== p.k) { s = { k: p.k, n: s.n + 1, prev: kids.current, dir: p.dir || 'up' }; st[1](s); }
+    kids.current = p.children;
+    R.useEffect(function () {
+      if (!s.prev) return;
+      var t = setTimeout(function () { st[1](function (o) { return o.n === s.n ? Object.assign({}, o, { prev: null }) : o; }); }, 320);
+      return function () { clearTimeout(t); };
+    }, [s.n]);
+    return h('div', { className: CS.cx('cs-xf', 'cs-xf--' + s.dir, p.className) },
+      s.prev ? h('div', { key: 'o' + s.n, className: CS.cx('cs-xf__out', p.innerClass), 'aria-hidden': true, inert: '' }, s.prev) : null,
+      h('div', { key: 'i' + String(p.k), className: CS.cx('cs-xf__cur', s.n > 0 && 'cs-xf__in', p.innerClass), style: p.delay ? { '--cs-xf-delay': p.delay + 'ms' } : null }, p.children));
+  };
+  /* Morph (owner 2026-11-21, after PeraSure's card morph — samgestudio-dev/Perasure .claude/skills/perasure-card-morph): a keyed swap driven
+     by ONE progress k on the MORPH spring (0 = the old content, 1 = the new). Its change event writes the styles straight to the two layers
+     (no renders per frame): the old one is gone by win[0] (lifting rise[0]), the new one arrives between win[1] and win[2] (rising
+     rise[1]) — smoothstep windows that overlap, so the place is never empty; no blur (owner). A change back mid-way re-targets the same k,
+     so the reversal is smooth. Only transform / opacity; will-change only while it runs.
+     · k (key) · children (the current key's content) — or panes: { key: element } to keep every pane mounted, each on its own GPU layer
+     kept painted (the hidden ones laid over at opacity 0, inert), so a switch mounts nothing, re-renders nothing and repaints nothing —
+     on a slow phone it only composites · win [outEnd, inStart, inEnd] (default [0.4, 0.2, 0.75])
+     · rise [out, in] px (default [-8, 10]) · className · innerClass */
+  function ss(a, b, k) { var t = Math.max(0, Math.min(1, (k - a) / (b - a))); return t * t * (3 - 2 * t); }
+  CS.Morph = function Morph(p) {
+    var win = p.win || [0.4, 0.2, 0.75], rise = p.rise || [-8, 10];
+    var style = function (role, k) {
+      if (role === 'out') { var o = ss(0, win[0], k); return { o: 1 - o, y: rise[0] * o }; }
+      var e = ss(win[1], win[2], k); return { o: e, y: rise[1] * (1 - e) };
+    };
+    var mv = M.useMotionValue(0), st = R.useState({ a: p.k, b: null }), s = st[0], kids = R.useRef({}), refs = R.useRef({}), sref = R.useRef(s), anim = R.useRef(null), live = R.useRef(false);
+    sref.current = s;
+    if (!p.panes) kids.current[p.k] = p.children;
+    var paint = function (k) {
+      if (!live.current) return;
+      var S = sref.current;
+      [[S.a, 'out'], [S.b, 'in']].forEach(function (x) {
+        var el = refs.current[x[0]]; if (!el) return; var v = style(x[1], k);
+        el.style.opacity = v.o; el.style.transform = v.y ? 'translate3d(0,' + v.y.toFixed(2) + 'px,0)' : '';
+      });
+    };
+    R.useEffect(function () { var off = mv.on('change', paint); return function () { off(); if (anim.current) anim.current.stop(); }; }, []);
+    var each = function (f) { var S = sref.current; [S.a, S.b].forEach(function (key) { var el = key != null && refs.current[key]; if (el) f(el); }); };
+    /* settle: the target becomes the only visible layer (React resets the inline styles), k back to 0 without painting */
+    var settle = function (key) { live.current = false; each(function (el) { if (!p.panes) el.style.willChange = ''; }); mv.jump(0); st[1]({ a: key, b: null }); };
+    /* the layers' opacity / transform are only ever written here and in paint (never by React's style prop, which would not know what
+       paint wrote): at rest the current layer is plain, every other one at opacity 0; a morph about to start shows its first frame */
+    R.useLayoutEffect(function () {
+      if (live.current) return;
+      var S = sref.current;
+      Object.keys(refs.current).forEach(function (key) {
+        var el = refs.current[key], role = S.b != null ? (key === String(S.a) ? 'out' : key === String(S.b) ? 'in' : null) : null;
+        if (role) { var v = style(role, 0); el.style.opacity = v.o; el.style.transform = v.y ? 'translate3d(0,' + v.y + 'px,0)' : ''; }
+        else { el.style.opacity = key === String(p.k) && S.b == null ? '' : key === String(S.a) && S.b == null ? '' : '0'; el.style.transform = ''; }
+      });
+    });
+    var run = function (to, key) {
+      if (anim.current) anim.current.stop();
+      live.current = true; if (!p.panes) each(function (el) { el.style.willChange = 'transform, opacity'; });
+      if (CS.reduce) { settle(key); return; }
+      var c = anim.current = M.animate(mv, to, Object.assign({}, MT.MORPH, { restDelta: 0.002, restSpeed: 0.02 }));
+      c.then(function () { if (anim.current === c) { anim.current = null; settle(key); } });
+    };
+    R.useLayoutEffect(function () {
+      if (!s.b && p.k === s.a) return;
+      if (s.b && p.k === s.b) { run(1, p.k); return; }
+      if (s.b && p.k === s.a) { run(0, p.k); return; }   /* back mid-way: the same k turns round */
+      var from = s.b && mv.get() > 0.5 ? s.b : s.a;
+      if (anim.current) { anim.current.stop(); anim.current = null; }
+      live.current = false; mv.jump(0); st[1]({ a: from, b: p.k });
+    }, [p.k]);
+    R.useLayoutEffect(function () { if (s.b != null && p.k === s.b && !anim.current) { live.current = true; paint(0); run(1, s.b); } }, [s.b]);
+    var setRef = R.useRef({});   /* one stable ref callback per key (a new one each render would detach and re-attach every time) */
+    var refFor = function (key) { return setRef.current[key] || (setRef.current[key] = function (el) { if (el) refs.current[key] = el; else delete refs.current[key]; }); };
+    var layer = function (key, content) {
+      var cur = key === p.k;
+      return h('div', { key: 'k' + String(key), ref: refFor(key),
+        className: CS.cx('cs-morph__layer', !cur && 'cs-morph__layer--off', p.innerClass), 'aria-hidden': cur ? undefined : true, inert: cur ? undefined : '' }, content);
+    };
+    var keys = p.panes ? Object.keys(p.panes) : [s.a].concat(s.b != null ? [s.b] : []);
+    return h('div', { className: CS.cx('cs-morph', p.panes && 'cs-morph--panes', p.className) }, keys.map(function (key) {
+      return layer(key, p.panes ? p.panes[key] : kids.current[key]);
+    }));
+  };
+  CS.Rise = function Rise(p) {   /* a plain div with the .cs-rise CSS animation (no Motion component to set up per block) · off: no rise */
+    var r = p.off ? {} : CS.rise(p.i);
+    return h('div', { className: CS.cx(r.className, p.className) || undefined, style: r.style ? Object.assign({}, r.style, p.style) : p.style }, p.children);
+  };
+})();

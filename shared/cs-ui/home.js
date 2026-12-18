@@ -1,0 +1,386 @@
+/* @handoff reference — home and borrow tops, amount slider, term chips, the rising sheet and its gestures */
+/* CashSaya UI — home: HomeHeader (Home A dashboard top, 161:618), HomeOrderHeader (the Borrow page's order top, 317:674), AmountSlider, TermChips,
+   BorrowHeroCard (128:561), HomeSheet (the sheet that slides over the dark top), QuickActions, ThemeToggle (199:660).
+   Home's and Pay's tops are brand tops (bgBrandSurface: yellow in Light, black in Dark — owner 2026-11-21) and follow the theme. */
+(function () {
+  'use strict';
+  var CS = window.CS, R = window.React, M = window.Motion, h = CS.h, T = CS.Text, MT = CS.MT;
+
+  /* the App bar (Figma "Home header · dark" Bar=Home | Bar=Back, 317:674): app name + bell, or (bar: 'back') a back button in the
+     bell's circle, the title centred (Label/Large) and an empty slot of the same size on the right */
+  function Bar(p) {
+    if (p.bar === 'back') return h('div', { className: 'cs-hhead__bar cs-hhead__bar--back' },
+      h(CS.m.button, Object.assign({ type: 'button', className: 'cs-hhead__icon', 'aria-label': 'Back', onClick: p.onBack }, CS.press(true)), h(CS.Icon, { name: 'arrow-left' })),
+      h(T, { t: 'label-large', as: 'b' }, p.title || ''), h('i', { className: 'cs-hhead__slot' }));
+    return h('div', { className: 'cs-hhead__bar' }, h(T, { t: 'heading-xsmall', as: 'b' }, p.appName || 'CashSaya'),
+      p.right || h(CS.m.button, Object.assign({ type: 'button', className: 'cs-hhead__icon', 'aria-label': 'Messages', onClick: p.onBell }, CS.press(true)), h(CS.Icon, { name: 'bell' })));
+  }
+  /* HomeHeader (Home A, Figma Home header · dashboard 161:618): type: offer | status | welcome · label · amount · meta · metaIcon · title · body · cta (button label; primary) · onCta · onMeta · onBell
+     · appName · art (welcome: the hero picture) · loading (owner 2026-11-21: until B2 returns — the App bar real; the label, the amount, the line
+     under it and the button area are skeleton blocks in the theme's own colours; one "Loading" region) */
+  /* BrandHeader (Figma Pay · Top, owner 2026-11-21): the yellow top for a HomeStage — the title stays put (as Home's App bar: the sheet rises
+     to just under it) and the content under it (children) follows a pull, like Home's. On bgBrandSurface: yellow in Light, black in Dark.
+     16 above the title, 16 between items, 40 under (24 to the resting sheet + the sheet's 16 overlap). · title · action (a button at the
+     title's right, e.g. the Pay calendar's; an array for several, 8 apart) · appName (owner 2026-11-23: the title row as Home's App bar —
+     the app name in Heading/XSmall instead of a page title; Figma Pay "Title row": App name + Contact us + Calendar) · children */
+  CS.BrandHeader = function BrandHeader(p) {
+    return h('div', { className: CS.cx('cs-bhead', p.className) },   /* follows the theme: black on yellow in Light, white on black in Dark (owner 2026-11-21) */
+      h('div', { className: 'cs-hhead__bar' }, p.appName ? h(T, { t: 'heading-xsmall', as: 'b', style: { flex: '1 1 auto' } }, p.appName)
+        : h(T, { t: 'heading-large', as: 'h1', style: { margin: 0, flex: '1 1 auto' } }, p.title), p.action || null),
+      p.children ? h('div', { className: 'cs-hhead__content' }, p.children) : null);
+  };
+  CS.HomeHeader = function HomeHeader(p) {
+    var type = p.type || 'offer';
+    /* owner 2026-11-21: the brand top — yellow with black text in Light, black with white text in Dark (bgBrandSurface); it follows the theme,
+       so the skeleton blocks are the theme's own */
+    var cls = CS.cx('cs-hhead', 'cs-hhead--brand', p.className);
+    if (p.loading) return h('header', { className: cls }, h(Bar, p),
+      h(CS.Placeholders, { className: 'cs-hhead__content' },
+        h('div', { className: 'cs-hhead__amount' }, h(CS.SkText, { t: 'label-xsmall', w: '38%' }), h(CS.SkText, { t: 'mono-display-large', w: '62%' }),
+          h(CS.SkText, { t: 'paragraph-small', w: '50%' })),
+        h(CS.Sk, { h: 'var(--space-1400)', r: 'full' })));   /* the button area: the Button's 56, a pill */
+    return h('header', { className: cls },
+      h(Bar, p),   /* every type has the App bar — Welcome too (Figma Home header · dashboard Type=Welcome: App bar wrap above the picture; owner, 2026-11-19) */
+      type === 'welcome' ? h(CS.Art, { name: p.art || 'hero-borrow', className: 'cs-hhead__art' }) : null,
+      h('div', { className: 'cs-hhead__content', style: type === 'offer' ? null : { gap: 'var(--space-300)' } },
+        type === 'offer' ? h('div', { className: 'cs-hhead__amount' },
+          h(T, { t: 'label-xsmall', className: 'cs-hhead__label' }, p.label || 'Available to borrow'),
+          h('div', { className: 'cs-hhead__row' }, h(T, { t: 'mono-display-large', num: true }, p.amount)),
+          p.meta ? h(p.onMeta ? 'button' : 'div', { type: p.onMeta ? 'button' : undefined, className: 'cs-hhead__meta', onClick: p.onMeta }, p.metaIcon !== false ? h(CS.Icon, { name: p.metaIcon || 'info' }) : null, h(T, { t: 'paragraph-small' }, p.meta)) : null)
+          : h(R.Fragment, null,
+            p.label && type === 'status' ? h(T, { t: 'label-xsmall', className: 'cs-hhead__label' }, p.label) : null,
+            h(T, { t: type === 'welcome' ? 'heading-large' : 'heading-small', as: 'h1', className: 'cs-hhead__title' }, p.title),
+            p.body ? h(T, { t: 'paragraph-medium', as: 'p', className: 'cs-hhead__body' }, p.body) : null,
+            p.cta ? h('div', { style: { height: 'var(--space-300)' } }) : null),   /* the 8 spacer only sits above a CTA (Figma: no CTA → body is last) */
+        p.cta ? h(CS.Button, { variant: 'onbrand', label: p.cta,   /* theme/orange (owner 2026-11-23): white on the orange top; orange on the Dark top */ disabled: p.ctaDisabled, onClick: p.onCta }) : null,
+        p.children));
+  };
+
+  /* AmountSlider: value · min · max · step · onChange(value) · onEnd(value) (once, when the finger lifts or the drag is cut off) — the knob
+     follows the finger at once (numbers that follow a slider never animate).
+     Light on slow phones: the track is measured once when the finger goes down (not on every move); onChange is called only when the
+     amount actually changes step; the fill and the knob move by transform, so nothing is re-laid out while dragging. The fill is a full-width
+     bar slid along inside the rounded rail (the rail clips it), so both ends stay round; the knob rides a track-wide layer slid by the same
+     share, inside a clip that is half a knob wider than the track on each side (so the layer never makes the page wider). */
+  /* + light (on a light page — the loan estimate 58:3505: rail background tertiary, fill brand strong, an ink knob) · ends (false: no
+     min / max labels under it, as on the estimate) · minLabel · maxLabel (the end labels' words; default the pesos, e.g. maxLabel
+     "₱50,000 incl. ₱10,000 temporary credit") */
+  CS.AmountSlider = function AmountSlider(p) {
+    var ref = R.useRef(null), min = p.min || 0, max = p.max || 1, step = p.step || 500;
+    var share = Math.max(0, Math.min(1, (p.value - min) / (max - min || 1)));
+    var latest = R.useRef(p); latest.current = p;                         /* the newest props, for a drag that started a few renders ago */
+    var stop = R.useRef(null);                                             /* ends the drag in progress */
+    R.useEffect(function () { return function () { if (stop.current) stop.current(); }; }, []);   /* never leave listeners behind */
+    function down(e) {
+      if (stop.current) stop.current();
+      var el = ref.current, r = el.getBoundingClientRect(), left = r.left, width = r.width || 1, id = e.pointerId, last = p.value;
+      var at = function (ev) {
+        var q = latest.current, lo = q.min || 0, hi = q.max || 1, st = q.step || 500;
+        var v = lo + Math.round(Math.max(0, Math.min(1, (ev.clientX - left) / width)) * (hi - lo) / st) * st;
+        if (v !== last) { last = v; q.onChange && q.onChange(v); }
+      };
+      var end = function () {
+        if (stop.current !== end) return; stop.current = null;
+        el.removeEventListener('pointermove', at); el.removeEventListener('pointerup', end); el.removeEventListener('pointercancel', end); el.removeEventListener('lostpointercapture', end);
+        try { if (el.hasPointerCapture && el.hasPointerCapture(id)) el.releasePointerCapture(id); } catch (x) {}
+        var q = latest.current; q.onEnd && q.onEnd(last);
+      };
+      stop.current = end;
+      el.addEventListener('pointermove', at); el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); el.addEventListener('lostpointercapture', end);
+      try { el.setPointerCapture(id); } catch (x) {}                      /* the finger keeps driving the slider when it leaves the track */
+      at(e);
+    }
+    return h('div', { className: CS.cx('cs-slider', p.light && 'cs-slider--light', p.className) },
+      h('div', { className: 'cs-slider__track', ref: ref, onPointerDown: down, role: 'slider', 'aria-valuemin': min, 'aria-valuemax': max, 'aria-valuenow': p.value },
+        h('i', { className: 'cs-slider__rail' }, h('i', { className: 'cs-slider__fill', style: { transform: 'translateX(' + (share - 1) * 100 + '%)' } })),
+        h('i', { className: 'cs-slider__knobs' }, h('i', { className: 'cs-slider__run', style: { transform: 'translateX(' + share * 100 + '%)' } }, h('i', { className: 'cs-slider__knob' })))),
+      p.ends === false ? null : h('div', { className: 'cs-slider__ends' }, h(T, { t: 'paragraph-xsmall' }, p.minLabel || CS.peso(min)), h(T, { t: 'paragraph-xsmall' }, p.maxLabel || CS.peso(max))));
+  };
+  /* TermChips: items [label…] · on (index) · onChange(i) — the yellow pill is the one picked */
+  CS.TermChips = function TermChips(p) {
+    return h('div', { className: CS.cx('cs-terms', p.className) }, (p.items || []).map(function (x, i) {
+      return h(CS.m.button, Object.assign({ key: i, type: 'button', className: CS.cx('cs-term', i === p.on && 'is-on', 'cs-t-label-small'), onClick: function () { p.onChange && p.onChange(i); } }, CS.press()), x);
+    }));
+  };
+  /* HomeOrderHeader (the Borrow page's dark top, 317:639; was Home B): amount · min · max · onAmount(value) · onAmountEnd(value) (the slider let go)
+     · onEdit · terms [labels] · term · onTerm · label
+     · bar ('back': back button + title, no bell) · title · onBack · onBell · appName · locked (no slider) · maxLabel (the slider's right label,
+     e.g. "₱50,000 incl. ₱10,000 temporary credit" — Figma 318:28355 with temporary credit) */
+  CS.HomeOrderHeader = function HomeOrderHeader(p) {
+    /* the brand top too (owner 2026-11-21, Figma Home header · dark 317:674 now on bgBrandSurface): ink slider and term chips */
+    return h('header', { className: CS.cx('cs-hhead', 'cs-hhead--brand', p.className) }, h(Bar, p),
+      h('div', { className: 'cs-hhead__content' },
+        h('div', { className: 'cs-hhead__amount' }, h(T, { t: 'label-xsmall', className: 'cs-hhead__label' }, p.label || 'Disbursement amount'),
+          h('div', { className: 'cs-hhead__row' }, h(T, { t: 'mono-display-large', num: true }, CS.peso(p.amount)),
+            p.onEdit ? h(CS.m.button, Object.assign({ type: 'button', className: 'cs-hhead__icon', 'aria-label': 'Change amount', onClick: p.onEdit }, CS.press(true)), h(CS.Icon, { name: 'pencil' })) : null)),
+        p.locked ? null : h(CS.AmountSlider, { value: p.amount, min: p.min, max: p.max, step: p.step, onChange: p.onAmount, onEnd: p.onAmountEnd, maxLabel: p.maxLabel }),
+        p.terms ? h(CS.TermChips, { items: p.terms, on: p.term, onChange: p.onTerm }) : null, p.children));
+  };
+  /* BorrowHeroCard (128:561): amount · limit (text) · chips [labels] · chip (index) · onChip · onEdit · perPayment · note */
+  CS.BorrowHeroCard = function BorrowHeroCard(p) {
+    return h('div', { className: CS.cx('cs-bhero', p.className), 'data-theme': 'light' },
+      h('div', { className: 'cs-bhero__top' }, h(T, { t: 'label-medium' }, p.label || 'You’ll receive'), h(T, { t: 'paragraph-small' }, p.limit)),
+      h('div', { className: 'cs-hhead__row' }, h(T, { t: 'mono-display-large', num: true }, CS.peso(p.amount)),
+        h(CS.m.button, Object.assign({ type: 'button', className: 'cs-hhead__icon', style: { background: 'var(--bg-inverse-secondary)' }, 'aria-label': 'Change amount', onClick: p.onEdit }, CS.press(true)), h(CS.Icon, { name: 'pencil' }))),
+      p.chips ? h(CS.TermChips, { items: p.chips, on: p.chip, onChange: p.onChip }) : null,
+      h('i', { className: 'cs-bhero__rule' }),
+      h('div', { className: 'cs-bhero__sum' }, h('div', { className: 'cs-bhero__sum-row' }, h(T, { t: 'paragraph-medium' }, p.perLabel || 'You pay every 15 days'), h(T, { t: 'label-large', as: 'b' }, p.perPayment)),
+        p.note ? h(T, { t: 'paragraph-small' }, p.note) : null));
+  };
+  /* HomeSheet: the white sheet that slides over a dark home top (grab handle, rounded top) · children */
+  CS.HomeSheet = function HomeSheet(p) {
+    return h('div', { className: CS.cx('cs-hsheet', p.className) }, h('div', { className: 'cs-hsheet__grab' }, h('i')), p.children);
+  };
+  /* HomeStage (owner, 2026-11-18): Home A's top (and the Borrow page's) stays put and the sheet moves over it.
+     · header (the HomeHeader / HomeOrderHeader element) · foot (the legal note: pinned to the bottom of the sheet when the content is short)
+     · children (the sheet)
+     The sheet rests just under the top (its top overlaps it by space-600). It rises until its top is space-300 under the App bar, covering
+     the top, when you drag the Handle row up or drag / swipe up anywhere on it (no tap: owner). Drag / swipe down (from the handle, or
+     anywhere while its content is scrolled to the top) → back to rest; at rest a pull down gives and springs back.
+     Smoothness (owner: it felt slow and jerky): a new drag stops the running spring at once (they used to fight); the browser is told up
+     front that the sheet owns vertical drags at rest (touch-action: none), so there is no wait before it follows; nothing re-lays out
+     while it moves — the legal note moves by transform; the content can scroll as soon as the sheet heads up (not after the spring's
+     long tail); the finger's speed is handed to the spring.
+     While a drag moves the sheet, the content moves with it — it never scrolls on its own at the same time (owner). At rest the content
+     does not scroll; once risen it scrolls normally and bounces past its bottom end, short content too (owner, 2026-11-19: lists bounce —
+     cs-ui.css adds the 1px float only when not at rest; at the top a pull down still takes the sheet back, the 1px counting as the top).
+     When the whole sheet fits at rest (short content, owner) it never rises: a drag or a quick swipe (handle or content) gives a little
+     and it springs back.
+     The black top (owner, 2026-11-20 — "按住主页的黑色区域可以过度滑动但是仅限Art和Content"): at rest a drag down on it pulls the sheet down with
+     the same give, and the top's Art and Content move down with it by the same amount; the App bar stays. Let go → it springs back. A drag up
+     there does nothing (only a pull past the end), nor a sideways drag or one that starts on the amount slider; a tap still taps.
+     Only a pull from the top moves Art and Content (one transform each, from the sheet's position, until the sheet is back at rest); a pull
+     on the white sheet moves the sheet alone, as before (owner, 2026-11-20: "按住白色区域的时候还是只滑动白色区域").
+     Springs: CS.MT.SHEET.
+     Opt-in (owner 2026-11-23, the Pay list): riseShort — a short sheet rises too (drag / swipe up as for long content) instead of only
+     giving; restKey — when it changes, a risen sheet springs back to rest (the Pay list ↔ calendar switch). The page's bottom bar
+     (CS.Page bottom, e.g. the Pay bar) drags the sheet as its content does: at rest a vertical drag moves the sheet; risen, a drag down
+     with the content at its top moves the sheet, any other vertical drag scrolls the content (with a short glide on release); a tap on its
+     buttons still taps. */
+  CS.HomeStage = function HomeStage(p) {
+    var stage = R.useRef(null), head = R.useRef(null), scroller = R.useRef(null), content = R.useRef(null), footRef = R.useRef(null), y = M.useMotionValue(0);
+    var st = R.useState({ rest: 0, open: 0, ready: false, fits: false }), pos = st[0], posRef = R.useRef(pos); posRef.current = pos;
+    var on = R.useState(false), open = on[0], setOpen = on[1];            /* `open`: the layout (scroll, padding) — switched once the spring settles */
+    var openRef = R.useRef(false);                                         /* where the sheet is going: read by the gestures at once */
+    var anim = R.useRef(null);
+    var drag = R.useRef(null), dragEnd = R.useRef(0), fitsRef = R.useRef(false), slack = R.useRef(0);
+    var winOff = R.useRef(null);   /* takes off the window listeners of a handle / mouse drag in progress (also when the page goes away mid-drag) */
+    /* opt-in (owner 2026-11-21, the Pay calendar): onPullDown fires when a pull down on the resting sheet is let go past 72px; springRest makes
+       the sheet spring to its new resting place when the top changes height (instead of jumping); onPullUp fires on a drag up from rest (48px
+       or a quick swipe) instead of raising the sheet. Read through refs: the listeners are set once. */
+    var pullRef = R.useRef(null); pullRef.current = p.onPullDown; var pullUpRef = R.useRef(null); pullUpRef.current = p.onPullUp;   /* onPullUp: a drag up past 48px from rest, instead of raising the sheet */ var springRef = R.useRef(false); springRef.current = p.springRest && typeof p.springRest === 'object' ? p.springRest : !!p.springRest; var lastRest = R.useRef(null);
+    var riseRef = R.useRef(false); riseRef.current = !!p.riseShort;
+    /* the legal note sits at the visible bottom of the sheet and moves with it — a transform driven by the sheet's own position, so it
+       never jumps when the sheet settles (owner, 125:8358). It rises by the part of the sheet that is below the screen, but never above
+       the end of the content (`slack`: the empty space the note was pushed down by). */
+    /* what is drawn never goes above the risen position: a fast swipe's spring would otherwise overshoot and lift the sheet's bottom
+       edge off the screen (a gap flashing under it) */
+    var yView = M.useTransform(y, function (v) { return Math.max(v, posRef.current.open); });
+    var footY = M.useTransform(yView, function (v) { return -Math.min(Math.max(v - posRef.current.open, 0), slack.current); });
+    /* the top's Art and Content follow the sheet while a pull that started on the top is out (the App bar never moves) */
+    var pulled = R.useRef([]), headPull = R.useRef(false);
+    R.useEffect(function () {
+      var last = 0;
+      return yView.on('change', function (v) {
+        var d = posRef.current.ready && headPull.current ? Math.max(0, v - posRef.current.rest) : 0; if (d < 0.5) d = 0;
+        if (!d && !drag.current) headPull.current = false;                     /* back at rest: the next pull decides again */
+        if (d === last) return; last = d;
+        if (!pulled.current.length || !pulled.current[0].isConnected) pulled.current = head.current ? Array.prototype.slice.call(head.current.querySelectorAll('.cs-hhead__art, .cs-hhead__content')) : [];
+        var t = d ? 'translate3d(0, ' + d + 'px, 0)' : '';
+        pulled.current.forEach(function (n) { n.style.transform = t; });
+      });
+    }, []);
+    var go = function (o, v, cfg) {
+      openRef.current = o;
+      var to = o ? posRef.current.open : posRef.current.rest;
+      if (anim.current) anim.current.stop();
+      /* the content can scroll as soon as the sheet is going up, not when the spring has settled: the spring's tail is long (over a
+         second), and the content would not scroll in that time (owner: "the sheet won't scroll for a second or two"). Switching
+         overflow / touch-action changes no size, so it costs no layout while the sheet moves. */
+      setOpen(o);
+      if (CS.reduce) { y.set(to); return; }
+      v = Math.max(-3000, Math.min(3000, v || 0));                         /* a very fast flick must not fling the spring */
+      var c = anim.current = M.animate(y, to, Object.assign({}, cfg || MT.SHEET, v ? { velocity: v } : null));
+      c.then(function () { if (anim.current === c) anim.current = null; });
+    };
+    R.useLayoutEffect(function () {
+      var measure = function () {
+        var hd = head.current; if (!hd) return;
+        var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+        var bar = hd.querySelector('.cs-hhead__bar');
+        var rest = hd.offsetHeight - rem;                                          /* overlap: space-600 */
+        var openTop = (bar ? bar.offsetTop + bar.offsetHeight : 0) + rem / 2;     /* space-300 under the App bar */
+        var grab = stage.current.querySelector('.cs-hstage__grab'), sh = stage.current.offsetHeight;
+        var natural = (content.current ? content.current.offsetHeight : 0) + (footRef.current ? footRef.current.offsetHeight : 0);
+        var fits = natural <= sh - rest - (grab ? grab.offsetHeight : 0) + 1;
+        fitsRef.current = fits;
+        slack.current = footRef.current && content.current ? Math.max(0, footRef.current.offsetTop - (content.current.offsetTop + content.current.offsetHeight)) : 0;
+        st[1](function (o) { if (o.rest === rest && o.open === openTop && o.ready && o.fits === fits) return o; return { rest: rest, open: openTop, ready: true, fits: fits }; });
+        posRef.current = { rest: rest, open: openTop, ready: true, fits: fits };
+        if (fits && !riseRef.current && openRef.current && !drag.current) { openRef.current = false; setOpen(false); }
+        /* the screen can change size in the middle of a swipe (the phone's browser bars come and go): never jump the sheet — a running
+           spring is sent on to the new place with its speed; a drag keeps going; only a sheet at rest is moved straight there */
+        if (drag.current) return;
+        var moved = lastRest.current != null && lastRest.current !== rest; lastRest.current = rest;
+        /* springRest: true → the sheet spring; an object → that spring (the Pay switch uses MT.MORPH, the same spring as its content) */
+        if (anim.current || (moved && springRef.current)) { go(openRef.current, anim.current ? y.getVelocity() : 0, moved && typeof springRef.current === 'object' ? springRef.current : null); return; }
+        var cur = openRef.current ? openTop : rest; y.set(cur === y.get() ? cur + 0.001 : cur); y.set(cur);   /* (re-runs the note's transform) */
+      };
+      measure();
+      var ro = window.ResizeObserver ? new ResizeObserver(measure) : null;
+      if (ro) { ro.observe(head.current); ro.observe(stage.current); if (content.current) ro.observe(content.current); }
+      return function () { ro && ro.disconnect(); };
+    }, []);
+
+    /* one drag of the sheet, from the handle or from the content: the sheet follows the finger (with resistance past its ends) */
+    var begin = function (y0, fromTop) { headPull.current = !!fromTop || (headPull.current && y.get() > posRef.current.rest);   /* (caught mid-spring: no jump) */ if (CS.gesture) CS.gesture(); if (anim.current) { anim.current.stop(); anim.current = null; } y.stop(); drag.current = { start: y0, from: y.get(), moved: false, s: [[y0, performance.now()]] }; };
+    var move = function (y1) {
+      var d = drag.current; if (!d) return; var P = posRef.current, dy = y1 - d.start, t = d.from + dy;
+      if (Math.abs(dy) > 4) d.moved = true;
+      if (d.head && t < Math.min(d.from, P.rest)) t = Math.min(d.from, P.rest);   /* from the black top: only a pull down (never a jump, even mid-spring) */
+      else if (fitsRef.current && !riseRef.current && t < P.rest) t = P.rest - (P.rest - t) * 0.35;      /* nothing more to show: it gives, then comes back */
+      else if (t < P.open) t = P.open - (P.open - t) * 0.3;
+      if (t > P.rest) t = P.rest + (t - P.rest) * 0.35;
+      y.set(t); d.s.push([y1, performance.now()]); if (d.s.length > 5) d.s.shift();
+    };
+    var end = function (y1, tapToggles) {
+      var d = drag.current; if (!d) return; if (y1 != null) move(y1); drag.current = null; dragEnd.current = Date.now();
+      var a = d.s[0], b = d.s[d.s.length - 1], v = b[1] > a[1] ? (b[0] - a[0]) / (b[1] - a[1]) * 1000 : 0, dy = b[0] - d.start;   /* px / s */
+      if (!d.moved) { go(openRef.current); return; }                         /* no tap interaction (owner): stay where it is */
+      if (!openRef.current && dy > 72 && pullRef.current) { go(false, 0); pullRef.current(); return; }   /* a long pull down at rest (opt-in) */
+      if (!openRef.current && (dy < -48 || v < -400) && pullUpRef.current) { go(false, 0); pullUpRef.current(); return; }   /* a drag up at rest (opt-in) */
+      if (d.head) { go(false, Math.max(v, 0) * 0.35); return; }                /* the black top: always back to rest */
+      if (fitsRef.current && !riseRef.current) { go(false, v * 0.35); return; }   /* (riseShort: a short sheet rises as a long one) */                    /* short content: a drag or a quick swipe gives, then always back to rest */
+      go(openRef.current ? !(dy > 16 || v > 200) : (dy < -48 || v < -400), v); /* from the top, any pull down goes back to rest */
+    };
+    /* the handle: mouse or finger */
+    var handleDown = function (e) {
+      if (e.button) return; e.preventDefault(); begin(e.clientY);
+      if (winOff.current) winOff.current();
+      var mv = function (ev) { move(ev.clientY); };
+      var off = function () { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); if (winOff.current === off) winOff.current = null; };
+      var up = function (ev) { off(); end(ev.clientY, true); };
+      window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up); winOff.current = off;
+    };
+    /* the content: at rest every vertical drag moves the sheet; risen, a drag down with the content at its top moves it, anything else
+       scrolls the content. Native listeners (not passive), so a sheet drag can stop the content from scrolling at the same time. */
+    R.useEffect(function () {
+      var el = scroller.current; if (!el) return;
+      var g = null;
+      /* a sheet drag from content left on the bounce pixel: put it back at 0 (once, as the drag starts), so the sheet never rests 1px scrolled */
+      var snap = function () { var t = el.scrollTop; if (t > 0 && t <= 1) el.scrollTop = 0; };
+      var ts = function (e) { if (e.touches.length !== 1) { g = null; return; } g = { x0: e.touches[0].clientX, y0: e.touches[0].clientY, top: el.scrollTop, mode: null }; };
+      var tm = function (e) {
+        if (!g) return; var cy = e.touches[0].clientY, dy = cy - g.y0, dx = Math.abs(e.touches[0].clientX - g.x0);
+        if (!g.mode) {
+          var rest = !openRef.current;
+          if (Math.abs(dy) < (rest ? 2 : 6) && dx < 6) return;                /* at rest the sheet owns every vertical drag: follow at once */
+          if (dx > Math.abs(dy)) { g.mode = 'none'; return; }                 /* mostly sideways: never the sheet's (as in CS.Sheet) */
+          g.mode = rest || (g.top <= 1 && el.scrollTop <= 1 && dy > 0) ? 'sheet' : 'scroll';   /* (≤ 1: the bounce pixel still counts as the top) */
+          if (g.mode === 'sheet') { snap(); begin(g.y0); }
+        }
+        if (g.mode === 'sheet') { e.preventDefault(); move(cy); }
+      };
+      var te = function (e) { if (g && g.mode === 'sheet') end(e.changedTouches[0] ? e.changedTouches[0].clientY : null, false); g = null; };
+      /* the mouse (desktop checks): the same, by pointer */
+      var md = function (e) {
+        if (e.pointerType !== 'mouse' || e.button) return; var x0 = e.clientX, y0 = e.clientY, top = el.scrollTop, mode = null;
+        var mv = function (ev) { var dy = ev.clientY - y0, dx = Math.abs(ev.clientX - x0); if (!mode) { if (Math.abs(dy) < 6 && dx < 6) return; if (dx > Math.abs(dy)) { mode = 'none'; return; } mode = !openRef.current || (top <= 1 && dy > 0) ? 'sheet' : 'none'; if (mode === 'sheet') { snap(); begin(y0); } } if (mode === 'sheet') move(ev.clientY); };
+        if (winOff.current) winOff.current();
+        var off = function () { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); if (winOff.current === off) winOff.current = null; };
+        var up = function (ev) { off(); if (mode === 'sheet') end(ev.clientY, false); };
+        window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up); winOff.current = off;
+      };
+      el.addEventListener('touchstart', ts, { passive: true }); el.addEventListener('touchmove', tm, { passive: false });
+      el.addEventListener('touchend', te); el.addEventListener('touchcancel', te); el.addEventListener('pointerdown', md);
+      return function () { el.removeEventListener('touchstart', ts); el.removeEventListener('touchmove', tm); el.removeEventListener('touchend', te); el.removeEventListener('touchcancel', te); el.removeEventListener('pointerdown', md); };
+    }, []);
+    /* the black top: at rest, a drag down pulls (see above). Touch: native listeners (a pull stops the page from doing anything else); a click
+       that ends a pull is dropped (CS.gesture), so the CTA under the finger doesn't fire */
+    R.useEffect(function () {
+      var el = head.current; if (!el) return;
+      var g = null;
+      /* not from a control that drags on its own (the Borrow page's amount slider), and not when the sheet is up */
+      var start = function (x0, y0, t) { g = openRef.current || (t && t.closest && t.closest('[role="slider"], input, textarea')) ? null : { x0: x0, y0: y0, on: false }; };
+      var step = function (cx, cy, e) {
+        if (!g) return; var dy = cy - g.y0, dx = cx - g.x0;
+        if (!g.on) { if (Math.abs(dy) < 6 && Math.abs(dx) < 6) return; if (dy <= 0 || Math.abs(dx) > Math.abs(dy)) { g = null; return; } g.on = true; begin(g.y0, true); drag.current.head = true; }
+        if (e && e.cancelable) e.preventDefault(); move(cy);
+      };
+      var stop = function (cy) { var x = g; g = null; if (x && x.on) end(cy, false); };
+      var ts = function (e) { if (e.touches.length !== 1) { g = null; return; } start(e.touches[0].clientX, e.touches[0].clientY, e.target); };
+      var tm = function (e) { step(e.touches[0].clientX, e.touches[0].clientY, e); };
+      var te = function (e) { stop(e.changedTouches[0] ? e.changedTouches[0].clientY : null); };
+      var md = function (e) {
+        if (e.pointerType !== 'mouse' || e.button) return; start(e.clientX, e.clientY, e.target); if (!g) return;
+        if (winOff.current) winOff.current();
+        var mv = function (ev) { step(ev.clientX, ev.clientY, ev); };
+        var off = function () { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); if (winOff.current === off) winOff.current = null; };
+        var up = function (ev) { off(); stop(ev.clientY); };
+        window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up); winOff.current = off;
+      };
+      el.addEventListener('touchstart', ts, { passive: true }); el.addEventListener('touchmove', tm, { passive: false });
+      el.addEventListener('touchend', te); el.addEventListener('touchcancel', te); el.addEventListener('pointerdown', md);
+      return function () { el.removeEventListener('touchstart', ts); el.removeEventListener('touchmove', tm); el.removeEventListener('touchend', te); el.removeEventListener('touchcancel', te); el.removeEventListener('pointerdown', md); };
+    }, []);
+    /* restKey changed (e.g. the Pay list ↔ calendar): a risen sheet goes back to rest, on the springRest spring */
+    var restKey = R.useRef(p.restKey);
+    R.useEffect(function () {
+      if (restKey.current === p.restKey) return; restKey.current = p.restKey;
+      if (openRef.current && !drag.current) { go(false, 0, typeof springRef.current === 'object' ? springRef.current : null);
+        var sc = scroller.current; if (sc && sc.scrollTop) sc.scrollTo({ top: 0, behavior: CS.reduce ? 'auto' : 'smooth' }); }   /* at rest the content starts at its top */
+    }, [p.restKey]);
+    /* the page's bottom bar drags the sheet too (see above). One pointer listener on the page (the bar is CS.Page's `bottom`, a sibling of
+       the stage, and may be swapped); the bar has touch-action: none (cs-ui.css), so the browser leaves its drags to us. */
+    R.useEffect(function () {
+      var pg = stage.current && stage.current.closest('.cs-page'), el = scroller.current; if (!pg || !el) return;
+      var down = function (e) {
+        if (e.button || !e.isPrimary) return;
+        var bar = e.target.closest && e.target.closest('.cs-bottombar'); if (!bar || bar.parentElement !== pg) return;
+        var x0 = e.clientX, y0 = e.clientY, last = y0, mode = null, s = [[y0, performance.now()]];
+        var mv = function (ev) {
+          var cy = ev.clientY, dy = cy - y0, dx = Math.abs(ev.clientX - x0);
+          if (!mode) {
+            if (Math.abs(dy) < 6 && dx < 6) return;
+            if (dx > Math.abs(dy)) { mode = 'none'; return; }                  /* sideways: not ours */
+            mode = !openRef.current || (el.scrollTop <= 1 && dy > 0) ? 'sheet' : 'scroll';
+            if (mode === 'sheet') begin(y0); else if (CS.gesture) CS.gesture();   /* (both drop the click that ends the drag) */
+          }
+          if (mode === 'sheet') move(cy);
+          else if (mode === 'scroll') { el.scrollTop -= cy - last; s.push([cy, performance.now()]); if (s.length > 5) s.shift(); }
+          last = cy;
+        };
+        var off = function () { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); if (winOff.current === off) winOff.current = null; };
+        var up = function (ev) {
+          off();
+          if (mode === 'sheet') end(ev.clientY, false);
+          else if (mode === 'scroll' && !CS.reduce) { var a = s[0], b = s[s.length - 1], v = b[1] > a[1] ? (b[0] - a[0]) / (b[1] - a[1]) : 0; if (Math.abs(v) > 0.2) el.scrollBy({ top: -v * 220, behavior: 'smooth' }); }   /* the glide: px/ms × 220 */
+        };
+        if (winOff.current) winOff.current();
+        window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up); winOff.current = off;
+      };
+      pg.addEventListener('pointerdown', down);
+      return function () { pg.removeEventListener('pointerdown', down); };
+    }, []);
+    /* the page goes away mid-drag: take off the window listeners and stop the spring */
+    R.useEffect(function () { return function () { if (winOff.current) winOff.current(); if (anim.current) anim.current.stop(); }; }, []);
+    return h('div', { className: CS.cx('cs-hstage', p.className), ref: stage },
+      h('div', { className: 'cs-hstage__head', ref: head }, p.header),
+      h(CS.m.div, { className: 'cs-hstage__sheet', style: { y: yView, height: 'calc(100% - ' + pos.open + 'px)', visibility: pos.ready ? 'visible' : 'hidden' } },
+        h('div', { className: 'cs-hstage__grab', onPointerDown: handleDown, role: 'button', 'aria-label': open ? 'Show the top' : 'Expand' }, h('i')),
+        h('div', { className: CS.cx('cs-hstage__scroll', !open && 'is-rest'), ref: scroller },
+          h('div', { className: 'cs-hstage__body' },
+            h('div', { ref: content }, p.children), p.foot ? h(CS.m.div, { className: 'cs-hstage__foot', ref: footRef, style: { y: footY } }, p.foot) : null))));
+  };
+  /* QuickActions: two QuickActionCards side by side · items [{ title, caption, art, onClick }] */
+  CS.QuickActions = function QuickActions(p) {
+    return h('div', { className: CS.cx('cs-pad', p.className), style: { display: 'flex', gap: 'var(--space-300)' } }, (p.items || []).map(function (x, i) { return h(CS.QuickActionCard, Object.assign({ key: i }, x)); }));
+  };
+  /* ThemeToggle (199:660): the Account header's light / dark switch (owner, replaces the bell) · dark (the mode now) · onChange(dark)
+     Shows the moon in Light (tap → Dark) and the sun in Dark (tap → Light). */
+  CS.ThemeToggle = function ThemeToggle(p) {
+    return h(CS.m.button, Object.assign({ type: 'button', className: 'cs-circle cs-circle--floating', 'aria-label': p.dark ? 'Switch to light mode' : 'Switch to dark mode', onClick: function () { p.onChange && p.onChange(!p.dark); } }, CS.press(true)),
+      h(CS.AP, { mode: 'wait', initial: false }, h(CS.m.span, { key: p.dark ? 'sun' : 'moon', style: { display: 'grid' }, initial: { opacity: 0, rotate: -45, scale: 0.8 }, animate: { opacity: 1, rotate: 0, scale: 1, transition: MT.FADE }, exit: { opacity: 0, rotate: 45, scale: 0.8, transition: MT.FADE } },
+        h(CS.Icon, { name: p.dark ? 'sun' : 'moon', size: 20 }))));
+  };
+})();

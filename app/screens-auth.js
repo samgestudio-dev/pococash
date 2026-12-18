@@ -1,0 +1,91 @@
+/* @handoff reference (behaviour) · mock (data) — data from API A1, A2, A5, A6, M1, M2 */
+/* CashSaya app — logging in (Figma "Auth": log in, sending, code, too many tries, permissions) and contact. The flow: Log in → sending → code
+   → permissions → home (as a new account). Tune → Verification code picks what the code does. */
+(function () {
+  'use strict';
+  var R = window.React, CS = window.CS, h = CS.h, T = CS.Text, D = window.CSD, APP = window.APP;
+  function onTune(k) { return (window.CS_TUNE || {})[k]; }
+
+  /* Log in (43:1095 · error 43:1151 · consent toast 43:1201) */
+  APP.screens.login = function Login(p) {
+    var v = R.useState((p.params && p.params.value) || ''), num = v[0], c = R.useState(true), agreed = c[0], e = R.useState(false), err = e[0];
+    var digits = num.replace(/\D/g, ''), fmt = digits.replace(/^(\d{3})(\d{0,3})(\d{0,4}).*/, function (m, a, b, d) { return [a, b, d].filter(Boolean).join(' '); });
+    function go() {
+      if (!agreed) { APP.toast('Tick the box to agree to the terms first.', { icon: 'info' }); return; }
+      if (!/^9\d{9}$/.test(digits)) { e[1](true); return; }
+      APP.go('sending', { next: 'otp' });
+    }
+    return h(CS.Page, { top: h(CS.NavBar, { title: 'Log in', onBack: APP.back }),
+      bottom: h(CS.BottomBar, { buttons: [{ label: 'Continue', onClick: go }] },
+        h(CS.Consent, { on: agreed, onChange: c[1] }, 'I agree to the ', h('a', { className: 'cs-link', onClick: function (x) { x.stopPropagation(); APP.go('legal', { doc: 'terms' }); } }, 'Terms of Service'), ' and the ',
+          h('a', { className: 'cs-link', onClick: function (x) { x.stopPropagation(); APP.go('legal', { doc: 'privacy' }); } }, 'Privacy & Data Collection Policy'), '.')) },
+      h(CS.Stack, { gap: 600, style: { padding: 'var(--space-600) 0' } },
+        /* the title and the line under it sit straight in Body, 16 apart (43:1095): PageHead gap 600 */
+        h(CS.PageHead, { title: 'Log in or sign up', sub: 'Enter your mobile number and we’ll text you a security code.', gap: 600 }),
+        h('div', { className: 'cs-pad cs-stack cs-gap-600' },
+          h(CS.TextField, { label: 'Mobile number', prefix: '+63', placeholder: '917 123 4567', value: fmt, inputMode: 'numeric', autoFocus: true, onChange: function (x) { v[1](x.replace(/\D/g, '').slice(0, 10)); e[1](false); },
+            error: err, helper: err ? 'Enter your 10-digit mobile number, starting with 9.' : null }),
+          /* owner, 2026-11-20: underlined (Figma 43:1143), and it opens the change-number flow — previous number → selfie → face check → new
+             number + code (the Account flow, phone-*); at the end it comes back here with the new number filled in */
+          h('button', { type: 'button', className: 'cs-t-label-small', style: { alignSelf: 'flex-start', textDecoration: 'underline' }, onClick: function () { APP.go('phone-old', { from: 'login' }); } }, 'No longer have access to your number?'))));
+  };
+  /* Sending your code (43:1259): a short wait, then the code page */
+  APP.screens.sending = function Sending(p) {
+    // MOCK(delay): a fixed 1.6 s; production moves on when A1 returns (and shows its error if it fails)
+    R.useEffect(function () { var t = setTimeout(function () { APP.set(function (s) { var st = s.stack.slice(0, -1); return { stack: st.concat([{ name: p.params.next || 'otp', key: 'otp-' + Date.now(), params: {} }]) }; }); }, 1600); return function () { clearTimeout(t); }; }, []);
+    return h(CS.Page, { top: h(CS.NavBar, { title: 'Log in', onBack: APP.back }) },
+      h('div', { className: 'cs-center' }, h(CS.Result, { art: 'sending-code', artSize: 96, title: 'Sending your code…', body: 'This may take a few seconds.' })));
+  };
+  /* Verification code (43:1275 · error 43:1377 · resent 43:1465 · too many tries 187:1613) */
+  APP.screens.otp = function Otp(p) {
+    /* the opening state: params.state (Dev Mode: 'error' | 'locked') or the older params.locked */
+    var p0 = p.params || {}, s0 = p0.locked || p0.state === 'locked' ? 'locked' : p0.state === 'error' ? 'error' : 'normal';
+    var v = R.useState(''), code = v[0], st = R.useState(s0), state = st[0], ch = R.useState(0), way = ch[0], t = R.useState(59), sec = t[0], tries = R.useRef(0);
+    R.useEffect(function () { var i = setInterval(function () { t[1](function (x) { return Math.max(0, x - 1); }); }, 1000); return function () { clearInterval(i); }; }, []);
+    var locked = state === 'locked';
+    function change(x) {
+      v[1](x); if (state === 'error') st[1]('normal');
+      if (x.length < 6) return;
+      // MOCK(A2): the server checks the code (WRONG_CODE { triesLeft }, LOCKED { retryIn }); Tune and '000000' fake it here
+      if ((onTune('otp') === 'wrong' && tries.current === 0) || x === '000000') { tries.current++; st[1](tries.current >= 5 ? 'locked' : 'error'); return; }
+      APP.reset('permission');
+    }
+    var ways = ['SMS', 'Call', 'Viber', 'WhatsApp'];
+    return h(CS.Page, { top: h(CS.NavBar, { title: 'Verification code', onBack: APP.back }) },
+      h(CS.Stack, { pad: true, gap: 600, style: { padding: 'var(--space-600) var(--cs-page-x)' } },
+        h(T, { t: 'heading-medium', as: 'h1', style: { margin: 0 } }, 'Enter the 6-digit code sent to ' + D.phone),
+        h(CS.OTP, { value: locked ? '' : code, onChange: change, state: locked ? 'disabled' : state, autoFocus: true }),
+        locked ? h(T, { t: 'paragraph-small', style: { color: 'var(--content-negative)' } }, 'Too many tries. You can try again in 10:00.')
+          : state === 'error' ? h(T, { t: 'paragraph-small', style: { color: 'var(--content-negative)' } }, 'Incorrect code. Please try again.') : null,
+        h(T, { t: 'paragraph-xsmall', style: { color: locked ? 'var(--content-state-disabled)' : 'var(--content-tertiary)' } }, 'Didn’t get it? Resend in ' + (locked ? '10:00' : '0:' + String(sec).padStart(2, '0'))),
+        h('div', { style: { display: 'flex', gap: 'var(--space-500)' } },
+          h(CS.PillButton, { label: 'Resend', size: 'small', disabled: locked || sec > 0, onClick: function () { t[1](59); APP.toast('We sent a new code by ' + ways[way] + '.'); } }),
+          h(CS.PillButton, { label: 'Use a different number', disabled: locked, onClick: APP.back })),
+        h(CS.Stack, { gap: 300 }, h(T, { t: 'label-medium', style: { color: locked ? 'var(--content-state-disabled)' : null } }, 'Get the code another way'),
+          h('div', { className: 'cs-chips' }, ways.map(function (w, i) { return h(CS.Chip, { key: w, label: w, on: !locked && i === way, disabled: locked, onClick: function () { ch[1](i); t[1](59); APP.toast('We sent a new code by ' + w + '.'); } }); })))));
+  };
+  /* Permissions (43:1567) */
+  APP.screens.permission = function Permission(p) {
+    var c = R.useState(true), on = c[0];
+    var rows = [['camera', 'Camera', 'To take photos of your ID and a selfie'], ['smartphone', 'Device information', 'To keep your account secure'], ['shield-check', 'Installed apps', 'To check for fraud risks'],
+      ['map-pin', 'Location', 'To confirm you’re in the Philippines'], ['bell', 'Notifications', 'To remind you before due dates'], ['message-circle', 'SMS', 'To read your one-time codes']];
+    function done() { APP.set({ user: 'new' }); APP.home(); }
+    return h(CS.Page, { top: h(CS.NavBar, { title: 'Permissions', onBack: APP.back }),
+      bottom: h(CS.BottomBar, { buttons: [{ label: 'Agree and continue', disabled: !on, onClick: done }, { label: 'Not now', variant: 'tertiary', onClick: done }] },
+        h(CS.Consent, { on: on, onChange: c[1] }, 'I agree to the ', h('a', { className: 'cs-link' }, 'Privacy & Data Collection Policy'), ' and allow CashSaya to use these permissions.')) },
+      h(CS.Art, { name: 'hero-permissions', className: 'cs-hero__art' }),
+      h(CS.Stack, { gap: 300, style: { padding: 'var(--space-800) 0 var(--space-300)' } }, h(CS.PageHead, { title: 'Permissions we need', sub: 'We only use them for the reasons below. You can change them anytime in your phone settings.' })),
+      rows.map(function (r) { return h(CS.ListRow, { key: r[1], icon: r[0], title: r[1], sub: r[2], trailing: 'none' }); }));
+  };
+  /* Contact us (61:6065) — WhatsApp shows its own logo, at icon size so the rows line up (owner 2026-11-20) */
+  APP.screens.contact = function Contact() {
+    return h(CS.Page, { top: h(CS.NavBar, { title: 'Contact us', onBack: APP.back }) },
+      h(CS.Stack, { gap: 600, style: { padding: 'var(--space-600) 0' } },
+        h(CS.PageHead, { title: 'We’re here to help', sub: 'Every day, 8 AM – 8 PM' }),
+        h('div', null,
+          h(CS.ListRow, { icon: 'message-circle', title: 'Chat with us', sub: 'Usually replies in a few minutes', onClick: function () { APP.go('chat'); } }),
+          h(CS.ListRow, { icon: 'phone', title: 'Hotline', sub: 'Tap to call', value: '(02) 8000 0000', trailing: 'value', onClick: function () { APP.toast('Calling (02) 8000 0000…', { icon: 'phone' }); } }),
+          h(CS.ListRow, { icon: 'mail', title: 'Email', sub: 'Tap to copy', value: 'help@cashsaya.ph', trailing: 'value', onClick: function () { APP.toast('Email address copied.', { icon: 'copy' }); } }),
+          h(CS.ListRow, { icon: 'whatsapp', title: 'WhatsApp', sub: 'Tap to open', value: '0917 000 0000', trailing: 'value', onClick: function () { APP.toast('Opening WhatsApp…', { icon: 'whatsapp' }); } }))));
+  };
+})();

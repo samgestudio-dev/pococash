@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="format-detection" content="telephone=no">
+<title>CashSaya component stage</title>
+<!-- @handoff demo-only — do not ship -->
+<!-- One state of one gallery entry, alone on the page: what Dev Mode shows in its canvas for a component.
+     ?entry=<gallery entry name>&state=<index>[&theme=dark]. The entries live in gallery.js. -->
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../tokens/tokens.css?v=20261123or3">
+<link rel="stylesheet" href="cs-ui/cs-ui.css?v=20261123or3">
+<style>
+  html, body { margin: 0; min-height: 100%; background: var(--bg-primary); color: var(--content-primary); }
+  .st { padding: 1rem; }
+  .st-missing { padding: 1.5rem 1rem; color: var(--content-tertiary); font: 0.875rem/1.25rem var(--font-family-sans); }
+</style>
+<script>window.CS_STAGE = true; if (new URLSearchParams(location.search).get('theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');</script>
+</head>
+<body>
+<div id="root"></div>
+<script src="../vendor/react@18.3.1/react.production.min.js"></script>
+<script src="../vendor/react-dom@18.3.1/react-dom.production.min.js"></script>
+<script src="../vendor/motion@14.4.0/motion-react.js"></script>
+<script src="cs-ui/core.js?v=20261123or3"></script>
+<script src="cs-ui/layout.js?v=20261123or3"></script>
+<script src="cs-ui/form.js?v=20261123or3"></script>
+<script src="cs-ui/cards.js?v=20261123or3"></script>
+<script src="cs-ui/skeleton.js?v=20261123or3"></script>
+<script src="cs-ui/home.js?v=20261123or3"></script>
+<script src="cs-ui/loan.js?v=20261123or3"></script>
+<script src="cs-ui/apply.js?v=20261123or3"></script>
+<script src="../app/ph-places.js?v=20261123or3"></script>
+<script src="gallery.js?v=20261123or3"></script>
+<script>
+  (function () {
+    var R = window.React, M = window.Motion, CS = window.CS, h = R.createElement, q = new URLSearchParams(location.search);
+    var name = q.get('entry'), idx = +q.get('state') || 0, item = null;
+    (CS.GALLERY || []).forEach(function (g) { g.items.forEach(function (it) { if (it.name === name) item = it; }); });
+    function Stage() {
+      var st = item && (item.states[idx] || item.states[0]);
+      return h(M.LazyMotion, { features: M.domMax, strict: true }, h(M.MotionConfig, { reducedMotion: 'user' },
+        st ? h('div', { className: 'st' }, st[1]()) : h('p', { className: 'st-missing' }, 'No gallery entry called “' + name + '”.')));
+    }
+    window.ReactDOM.createRoot(document.getElementById('root')).render(h(Stage));
+  })();
+</script>
+</body>
+</html>

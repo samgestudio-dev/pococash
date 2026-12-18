@@ -1,0 +1,1023 @@
+/* @handoff reference — every component's look and motion keyframes, tokens only */
+/* CashSaya UI — every shared component's look (window.CS.*, shared/cs-ui/*.js). Tokens only (tokens/tokens.css, made from the Figma
+   file "CashSaya Core": colours in Light and Dark, spacing / radius / type in rem). A value with no token goes in :root as --cs-* with a
+   note. Pages never target these classes: they only place components (CLAUDE.md → "Components first"). Class names: cs-<component>,
+   cs-<component>--<variant>, cs-<component>__<part>. Figma node of each component: its comment in the .js file. */
+
+:root {
+  --cs-page-x: var(--space-600);                 /* page side margin, Figma 16 */
+  --cs-status: 2rem;                            /* the Android status bar the design draws (Status bar, 32) */
+  --cs-tap: 2.75rem;                            /* smallest tap target */
+  --cs-dur-color: 150ms;
+  --cs-sysbars: calc(var(--cs-status) + var(--space-800));   /* status bar 32 + gesture bar 24: drawn in Figma's 800 frame, not on the demo's screen (.cs-center) */
+  --cs-bottombar-h: calc(var(--space-1400) + 2 * var(--space-600));   /* Bottom bar with one button, 88 (30:250) */
+  --cs-pay-row: 4.5rem;                         /* Payment row, a fixed 72 (39:332): no scale token */
+  --cs-selfie-h: 18.75rem;                      /* Selfie viewfinder, a fixed 300 (57:374): no scale token */
+}
+
+/* ------------------------------------------------------------------ base */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html, body { margin: 0; height: 100%; background: var(--bg-primary); color: var(--content-primary); }
+body { font-family: var(--font-family-sans); -webkit-font-smoothing: antialiased; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+* , *::before, *::after { box-sizing: border-box; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; touch-action: manipulation; text-align: inherit; }
+input, textarea { font: inherit; color: inherit; }
+img { display: block; }
+.cs-num { font-family: var(--font-family-mono); font-variant-numeric: tabular-nums; }
+
+/* ------------------------------------------------------------------ icon (Icon/*, 24 box; drawn with currentColor) */
+.cs-icon { display: inline-block; flex: none; width: var(--space-800); height: var(--space-800); background: currentColor;
+  -webkit-mask: var(--cs-src) center / contain no-repeat; mask: var(--cs-src) center / contain no-repeat; }
+.cs-icon--16 { width: var(--space-600); height: var(--space-600); }
+.cs-icon--20 { width: var(--space-700); height: var(--space-700); }
+.cs-icon--32 { width: var(--space-900); height: var(--space-900); }
+.cs-icon--48 { width: var(--space-1200); height: var(--space-1200); }
+.cs-icon--64 { width: var(--space-1600); height: var(--space-1600); }
+.cs-art { display: block; flex: none; object-fit: contain; }
+/* Light / Dark artwork (CS.Art): the theme (nearest data-theme) picks one */
+[data-theme="light"] { --cs-art-light: block; --cs-art-dark: none; }
+[data-theme="dark"] { --cs-art-light: none; --cs-art-dark: block; }
+.cs-art--light { display: var(--cs-art-light, block); }
+.cs-art--dark { display: var(--cs-art-dark, none); }
+
+/* ------------------------------------------------------------------ Button (10:42) */
+.cs-btn { display: flex; align-items: center; justify-content: center; gap: var(--space-300); width: 100%; height: var(--space-1400);
+  padding: 0 var(--space-600); border-radius: var(--radius-full); transition: background-color var(--cs-dur-color), color var(--cs-dur-color); }
+.cs-btn--primary { background: var(--bg-brand); color: var(--content-on-brand); }   /* theme/orange (owner 2026-11-23): the main button is orange with white text on a white page */
+.cs-btn--onbrand { background: var(--bg-brand-surface-button); color: var(--content-on-brand-surface-button); }   /* the main button on a brand top: white on orange (Light), orange on near-black (Dark) */
+.cs-btn--brand { background: var(--bg-brand); color: var(--content-on-brand); }
+.cs-btn--secondary { background: var(--bg-secondary); color: var(--content-primary); }
+.cs-btn--tertiary { background: transparent; color: var(--content-primary); }
+.cs-btn[disabled] { background: var(--bg-state-disabled); color: var(--content-state-disabled); cursor: default; }
+.cs-btn--tertiary[disabled] { background: transparent; }
+
+/* ------------------------------------------------------------------ Pill button (10:73) */
+.cs-pill { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-300); flex: none; height: var(--space-950);
+  padding: 0 var(--space-500); border-radius: var(--radius-full); white-space: nowrap; transition: background-color var(--cs-dur-color), color var(--cs-dur-color); }
+.cs-pill--large { height: var(--space-1200); padding: 0 var(--space-600); }
+.cs-pill--secondary { background: var(--bg-secondary); color: var(--content-primary); }
+.cs-pill--primary { background: var(--bg-inverse-primary); color: var(--content-inverse-primary); }
+.cs-pill--brand { background: var(--bg-brand); color: var(--content-on-brand); }
+.cs-pill--text { background: transparent; color: var(--content-primary); }
+.cs-pill[disabled] { background: var(--bg-state-disabled); color: var(--content-state-disabled); cursor: default; }
+
+/* ------------------------------------------------------------------ Circle button (10:110) */
+.cs-circle { display: inline-grid; place-items: center; flex: none; width: var(--space-950); height: var(--space-950); border-radius: var(--radius-full); transition: background-color 290ms cubic-bezier(0.22, 0.61, 0.36, 1), color 290ms cubic-bezier(0.22, 0.61, 0.36, 1); }   /* ≈ the morph spring's 95 % */
+.cs-circle--48 { width: var(--space-1200); height: var(--space-1200); }
+.cs-circle--56 { width: var(--space-1400); height: var(--space-1400); }
+.cs-circle--filled { background: var(--bg-secondary); color: var(--content-primary); }
+.cs-circle--floating { background: var(--bg-primary); color: var(--content-primary); }
+.cs-circle--inverse { background: var(--bg-inverse-primary); color: var(--content-inverse-primary); }
+.cs-circle .cs-icon { width: var(--space-700); height: var(--space-700); }
+.cs-circle--48 .cs-icon, .cs-circle--56 .cs-icon { width: var(--space-800); height: var(--space-800); }
+
+/* ------------------------------------------------------------------ Badge (18:126) */
+.cs-badge { display: inline-flex; align-items: center; gap: var(--space-100); flex: none; height: 1.25rem; padding: 0 var(--space-300); border-radius: var(--radius-200);
+  background: var(--bg-secondary); color: var(--content-secondary); white-space: nowrap; }
+.cs-badge--positive { background: var(--bg-positive); color: var(--content-primary); }
+.cs-badge--accent { background: var(--bg-accent-light); color: var(--content-accent); }
+.cs-badge--negative { background: var(--bg-negative-light); color: var(--content-negative); }
+.cs-badge--brand { background: var(--bg-brand); color: var(--content-on-brand); }
+.cs-badge--warning { background: var(--bg-warning-light); color: var(--content-warning); }
+
+/* ------------------------------------------------------------------ Chip (18:115) */
+.cs-chip { display: inline-flex; align-items: center; gap: var(--space-300); flex: none; height: var(--space-950); padding: 0 var(--space-500);
+  border-radius: var(--radius-full); background: var(--bg-secondary); color: var(--content-primary); white-space: nowrap;
+  transition: background-color var(--cs-dur-color), color var(--cs-dur-color); }
+.cs-chip.is-on { background: var(--bg-inverse-primary); color: var(--content-inverse-primary); }
+.cs-chip[disabled] { background: var(--bg-state-disabled); color: var(--content-state-disabled); }
+.cs-chip .cs-icon { width: var(--space-600); height: var(--space-600); }
+.cs-chips { display: flex; flex-wrap: wrap; gap: var(--space-300); }
+.cs-chips--scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--cs-page-x)); padding: 0 var(--cs-page-x); }
+.cs-chips--scroll::-webkit-scrollbar { display: none; }
+
+/* ------------------------------------------------------------------ Toggle, Radio, Checkbox (18:131, 18:135, 18:140) */
+.cs-toggle { position: relative; flex: none; width: 3.25rem; height: var(--space-900); padding: var(--space-100); border-radius: var(--radius-full);
+  background: var(--bg-tertiary); transition: background-color var(--cs-dur-color); }
+.cs-toggle.is-on { background: var(--bg-brand); }
+.cs-toggle__thumb { display: block; width: var(--space-800); height: var(--space-800); border-radius: var(--radius-full); background: var(--bg-primary); }
+.cs-toggle.is-on .cs-toggle__thumb { background: var(--bg-inverse-primary); }
+.cs-radio { display: inline-grid; place-items: center; flex: none; width: var(--space-700); height: var(--space-700); border-radius: var(--radius-full);
+  box-shadow: inset 0 0 0 var(--border-width-200) var(--border-selected); transition: background-color var(--cs-dur-color); }
+.cs-radio.is-on { background: var(--bg-inverse-primary); box-shadow: none; }
+.cs-radio.is-on::after { content: ''; width: var(--space-300); height: var(--space-300); border-radius: var(--radius-full); background: var(--bg-primary); }
+.cs-check { display: inline-grid; place-items: center; flex: none; width: var(--space-700); height: var(--space-700); border-radius: var(--radius-200);
+  box-shadow: inset 0 0 0 var(--border-width-200) var(--border-selected); color: var(--content-inverse-primary); transition: background-color var(--cs-dur-color); }
+.cs-check.is-on { background: var(--bg-inverse-primary); box-shadow: none; }
+.cs-check .cs-icon { width: var(--space-600); height: var(--space-600); }
+
+/* ------------------------------------------------------------------ Divider, Section band, Spacer (30:285, 30:278) */
+.cs-divider { height: var(--border-width-100); background: var(--bg-secondary); flex: none; }
+.cs-divider--16 { margin-left: var(--space-600); }
+.cs-divider--64 { margin-left: var(--space-1600); }
+.cs-band { height: var(--space-300); background: var(--bg-secondary); flex: none; }
+
+/* ------------------------------------------------------------------ Avatar (30:277) */
+.cs-avatar { display: grid; place-items: center; flex: none; width: var(--space-1000); height: var(--space-1000); border-radius: var(--radius-full);
+  background: var(--bg-primary); color: var(--content-primary); box-shadow: inset 0 0 0 var(--border-width-150) var(--border-selected); }
+.cs-avatar .cs-icon { width: var(--space-700); height: var(--space-700); }
+.cs-avatar--64 { width: var(--space-1600); height: var(--space-1600); box-shadow: inset 0 0 0 var(--border-width-200) var(--border-selected); }
+.cs-avatar--64 .cs-icon { width: var(--space-900); height: var(--space-900); }
+.cs-avatar--96 { width: var(--space-2400); height: var(--space-2400); box-shadow: inset 0 0 0 var(--border-width-200) var(--border-selected); }
+.cs-avatar--96 .cs-icon { width: var(--space-1200); height: var(--space-1200); }
+
+/* ------------------------------------------------------------------ KV row (30:264) */
+.cs-kv { display: flex; align-items: center; gap: var(--space-300); min-height: var(--space-800); color: var(--content-secondary); }
+.cs-kv__k { flex: 1 1 auto; min-width: 0; }
+.cs-kv__v { flex: none; display: flex; align-items: baseline; justify-content: flex-end; color: var(--content-primary); text-align: right; }   /* flex: no inline line box, so a Detail row is its 20 line, not 21 */
+.cs-kv--total { color: var(--content-primary); }
+.cs-kv--positive .cs-kv__v { color: var(--content-positive); }
+.cs-kv__old { color: var(--content-tertiary); text-decoration: line-through; margin-right: var(--space-300); }
+.cs-kvs { display: flex; flex-direction: column; gap: var(--space-500); }
+.cs-kv--detail { min-height: var(--space-700); color: var(--content-tertiary); }
+.cs-kv--detail .cs-kv__v { color: var(--content-secondary); }
+/* Timeline marker (278:645): ring 16 (stroke border400) + a 4 px line down to the next payment */
+.cs-tline { display: flex; flex-direction: column; align-items: center; gap: var(--space-100); padding: var(--space-100) 0; width: var(--space-600); flex: none; align-self: stretch; }
+.cs-tline__ring { width: var(--space-600); height: var(--space-600); border-radius: var(--radius-full); box-shadow: inset 0 0 0 var(--border-width-400) var(--border-strong); background: var(--bg-primary); flex: none; }
+.cs-tline--next .cs-tline__ring { box-shadow: inset 0 0 0 var(--border-width-400) var(--content-primary); }
+.cs-tline__line { flex: 1 1 auto; width: var(--space-100); border-radius: var(--radius-full); background: var(--border-opaque); }
+.cs-sched { display: flex; flex-direction: column; }
+.cs-sched__item { display: flex; gap: var(--space-500); min-height: var(--space-2400); }   /* 45:2030: each payment 96 (the marker is 96, the content 92) */
+.cs-sched__body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-100); padding-bottom: var(--space-700); }
+.cs-sched__item:last-child .cs-sched__body { padding-bottom: 0; }
+.cs-sheet.cs-sheet--tall { height: 85%; max-height: none; }   /* .cs-sheet.: beats .cs-sheet's max-height, which comes later in the file */
+/* full: the searchable list sheets (banks, payment methods, city) — a fixed height, 56 from the top (Figma 744 of 800), so a search that
+   finds fewer rows never shrinks the sheet (owner, 2026-11-18); the list scrolls inside */
+.cs-sheet.cs-sheet--full { height: calc(100% - var(--space-1400)); max-height: none; }   /* 744 at 800 (was clamped to 736 by .cs-sheet's max-height) */
+
+/* ------------------------------------------------------------------ Text field, Select field, Text area, Search, OTP (18:70, 57:229, 57:340, 18:96, 18:77) */
+.cs-field { display: flex; flex-direction: column; gap: var(--space-300); width: 100%; }
+.cs-field__label { color: var(--content-primary); }
+.cs-field__box { display: flex; align-items: center; gap: var(--space-300); height: var(--space-1200); padding: 0 var(--space-600); border-radius: var(--radius-300);
+  background: var(--bg-secondary); box-shadow: inset 0 0 0 0 transparent; transition: background-color var(--cs-dur-color), box-shadow var(--cs-dur-color); }
+.cs-field__box:focus-within, .cs-field.is-focus .cs-field__box { background: var(--bg-primary); box-shadow: inset 0 0 0 var(--border-width-200) var(--border-selected); }
+.cs-field.is-error .cs-field__box { box-shadow: inset 0 0 0 var(--border-width-200) var(--content-negative); }
+.cs-field__prefix { color: var(--content-secondary); flex: none; }
+.cs-field__input { flex: 1 1 auto; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; padding: 0; color: var(--content-primary);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+.cs-field__input::placeholder { color: var(--content-tertiary); }
+.cs-field__input.is-placeholder { color: var(--content-tertiary); }
+.cs-field__clear { display: grid; place-items: center; flex: none; color: var(--content-tertiary); }
+.cs-field__clear .cs-icon { width: var(--space-700); height: var(--space-700); }
+.cs-field__help { color: var(--content-tertiary); }
+.cs-field.is-error .cs-field__help { color: var(--content-negative); }
+.cs-field.is-disabled .cs-field__label, .cs-field.is-disabled .cs-field__input { color: var(--content-state-disabled); }
+.cs-field--select .cs-field__box { padding: 0 var(--space-500) 0 var(--space-600); }
+.cs-field--select .cs-icon { width: var(--space-700); height: var(--space-700); color: var(--content-primary); }
+.cs-field__area { height: var(--space-2400); padding: var(--space-500) var(--space-600); border: 0; outline: 0; resize: none; border-radius: var(--radius-300);
+  background: var(--bg-secondary); color: var(--content-primary); }
+.cs-field__area::placeholder { color: var(--content-tertiary); }
+.cs-field__count { color: var(--content-tertiary); text-align: right; }
+.cs-search { display: flex; align-items: center; gap: var(--space-500); height: var(--space-1200); padding: 0 var(--space-600); border-radius: var(--radius-full);
+  background: var(--bg-secondary); color: var(--content-primary); }
+.cs-search .cs-icon { width: var(--space-700); height: var(--space-700); }
+.cs-search input { flex: 1 1 auto; min-width: 0; border: 0; outline: 0; background: transparent; padding: 0; }
+.cs-search input::placeholder { color: var(--content-tertiary); }
+.cs-otp { display: flex; gap: var(--space-300); }
+.cs-otp__cell { display: grid; place-items: center; flex: 1 1 0; min-width: 0; max-width: var(--space-1600); height: var(--space-1200); border-radius: var(--radius-300);
+  background: var(--bg-secondary); color: var(--content-primary); transition: background-color var(--cs-dur-color), box-shadow var(--cs-dur-color); }
+.cs-otp__cell.is-active { background: var(--bg-primary); box-shadow: inset 0 0 0 var(--border-width-200) var(--border-selected); }
+.cs-otp__cell.is-error { background: var(--bg-negative-light); color: var(--content-negative); box-shadow: inset 0 0 0 var(--border-width-200) var(--border-negative); }
+.cs-otp__cell.is-disabled { background: var(--bg-state-disabled); color: transparent; }
+.cs-otp__caret { width: 2px; height: var(--space-800); background: var(--content-primary); animation: cs-blink 1s steps(1) infinite; }
+@keyframes cs-blink { 50% { opacity: 0; } }
+
+/* ------------------------------------------------------------------ Amount field (34:329) */
+.cs-amount { display: flex; flex-direction: column; gap: var(--space-300); }
+.cs-amount__label { color: var(--content-secondary); }
+.cs-amount__row { display: flex; align-items: center; gap: var(--space-500); }
+.cs-amount__value { flex: 1 1 auto; min-width: 0; color: var(--content-primary); }
+.cs-amount__range { color: var(--content-tertiary); }
+.cs-amount.is-error .cs-amount__range { color: var(--content-negative); }
+/* typed (the Enter amount sheet, Figma Amount field): the amount itself is the input — a 44 row, no box */
+.cs-amount__input { height: var(--space-1100); padding: 0; border: 0; outline: 0; background: transparent; color: var(--content-primary); caret-color: var(--content-primary); }
+.cs-amount__input::placeholder { color: var(--content-tertiary); }
+
+/* ------------------------------------------------------------------ Segmented control, Tabs (26:193, 26:161) */
+.cs-seg { border-radius: var(--radius-full); background: var(--bg-secondary); }
+.cs-seg__track { display: flex; height: var(--space-1000); padding: var(--space-100); }
+.cs-seg__item { flex: 1 1 0; display: grid; place-items: center; border-radius: var(--radius-full); color: var(--content-tertiary); }
+.cs-seg__layer { background: var(--bg-primary); border-radius: var(--radius-full); }
+.cs-seg__layer .cs-seg__item { color: var(--content-primary); }
+.cs-tabs { display: flex; height: var(--space-1100); padding: 0 var(--cs-page-x); box-shadow: inset 0 calc(-1 * var(--border-width-100)) 0 var(--border-opaque); }
+.cs-tab { position: relative; flex: 1 1 0; min-width: 0; display: grid; place-items: center; color: var(--content-tertiary); transition: color var(--cs-dur-color); }
+.cs-tab.is-on { color: var(--content-primary); }
+
+/* ------------------------------------------------------------------ Rows: List row, Account row (26:94, 181:2685) */
+.cs-row { position: relative; display: flex; align-items: center; gap: var(--space-800); width: 100%; min-height: var(--space-1400);
+  padding: var(--space-500) var(--cs-page-x); background: var(--bg-primary); color: var(--content-primary); text-align: left; }
+.cs-row__lead { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: var(--space-700); }
+.cs-row--account .cs-row__lead { gap: var(--space-500); }
+.cs-row__text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-100); }
+.cs-row__title { color: var(--content-primary); }
+.cs-row__sub { color: var(--content-secondary); }
+.cs-row__value { color: var(--content-tertiary); flex: none; }
+.cs-row__trail { display: flex; align-items: center; gap: var(--space-300); flex: none; color: var(--content-primary); }
+.cs-row__trail > .cs-icon { width: var(--space-600); height: var(--space-600); }
+.cs-row__divider { position: absolute; left: calc(var(--cs-page-x) + var(--space-800) + var(--space-700)); right: 0; bottom: 0; height: var(--border-width-100); background: var(--bg-secondary); }
+.cs-row--plain .cs-row__divider { left: var(--cs-page-x); }
+.cs-row--card { background: transparent; }
+
+/* ------------------------------------------------------------------ Group card (94:477) */
+.cs-group { display: flex; flex-direction: column; gap: var(--space-100); padding: var(--space-600) 0 var(--space-100); border-radius: var(--radius-400); background: var(--bg-primary); }
+.cs-group__title { padding: 0 var(--space-600) var(--space-100); color: var(--content-primary); }
+.cs-group .cs-row { background: transparent; min-height: var(--space-1400); }
+
+/* ------------------------------------------------------------------ Navigation: Status bar, Nav bar, Sheet header, Section header (129:24, 26:121, 30:231, 26:136) */
+.cs-status { display: flex; align-items: center; justify-content: space-between; height: var(--cs-status); padding: 0 var(--space-600); flex: none;
+  background: var(--bg-primary); color: var(--content-primary); }
+.cs-status--dark { background: var(--bg-always-dark); color: var(--content-inverse-primary); }
+.cs-status--clear { background: transparent; }
+.cs-status__sys { display: flex; gap: var(--space-100); }
+.cs-status__sys i { display: block; width: 0.875rem; height: 0.625rem; border-radius: var(--radius-100); background: currentColor; }
+.cs-status__sys i:last-child { width: var(--space-700); }
+.cs-navbar { display: flex; align-items: center; height: var(--space-1400); padding: 0 var(--space-600); flex: none; background: var(--bg-primary); color: var(--content-primary); }
+.cs-navbar__side { display: flex; align-items: center; width: var(--space-1600); height: var(--space-800); flex: none; }
+.cs-navbar__side--end { justify-content: flex-end; }
+.cs-navbar__title { flex: 1 1 auto; min-width: 0; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cs-navbar__btn { display: flex; align-items: center; gap: var(--space-600); min-height: var(--cs-tap); }
+.cs-sheethead { display: flex; align-items: center; height: var(--space-1600); padding: 0 var(--space-600); flex: none; background: var(--bg-primary);
+  box-shadow: inset 0 calc(-1 * var(--border-width-100)) 0 var(--border-opaque); }
+.cs-sheethead__side { display: flex; align-items: center; width: var(--space-1000); height: var(--space-800); flex: none; }
+.cs-sheethead__title { flex: 1 1 auto; min-width: 0; text-align: center; }
+/* the × sits centred in the 24 Leading slot (Figma Sheet header · Close): handle → × 28, the same as handle → title (owner, 2026-11-18) */
+.cs-sheethead__side > button { display: grid; place-items: center; line-height: 0; }
+.cs-secthead { display: flex; align-items: center; gap: var(--space-600); min-height: var(--space-950); padding: 0 var(--cs-page-x); }
+.cs-secthead__text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 0; }   /* title → sub 0 (Figma 2 loans 322:23961) */
+.cs-secthead__sub { color: var(--content-secondary); }
+
+/* ------------------------------------------------------------------ Bottom bar, Bottom nav, Gesture bar (30:250, 30:213, 30:86) */
+.cs-bottombar { display: flex; flex-direction: column; gap: var(--space-300); padding: var(--space-600) var(--cs-page-x); background: var(--bg-primary); flex: none; }
+.cs-bottombar__note { color: var(--content-tertiary); text-align: center; }
+.cs-bottombar--confirm { gap: var(--space-500); padding-top: var(--space-500); padding-bottom: var(--space-500); }
+/* "Above bar" (content over the buttons — log in 43:1095, Pay tab): 12 above it, 16 to the first button (8 + the bar's 8 gap) */
+.cs-bottombar--above { padding-top: var(--space-500); }
+.cs-bottombar__above { display: flex; flex-direction: column; gap: var(--space-300); margin-bottom: var(--space-300); }
+/* Buttons=Total (643:34854): the total left (fills), the button right (128), 16 apart, centred on the button's height */
+.cs-bottombar__row { display: flex; align-items: center; gap: var(--space-600); }
+.cs-bottombar__total { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+.cs-bottombar__total > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cs-bottombar__total-k { color: var(--content-secondary); }
+.cs-bottombar__total-v { color: var(--content-primary); }
+.cs-bottombar__row > .cs-btn { flex: none; width: var(--space-3200); }   /* 128, scale3200 (owner 2026-11-23: narrower) */
+.cs-bnav { background: var(--bg-primary); flex: none; box-shadow: inset 0 var(--border-width-100) 0 var(--border-opaque); }
+.cs-bnav__track { display: flex; align-items: center; height: var(--space-1600); padding: var(--space-300) 0; }
+.cs-bnav__item { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: var(--space-100); color: var(--content-secondary); }
+.cs-bnav__item.is-on { color: var(--content-primary); }
+.cs-bnav__pill { display: grid; place-items: center; width: var(--space-1400); height: var(--space-900); border-radius: var(--radius-full); }
+.cs-bnav__layer { background: var(--bg-brand); border-radius: var(--radius-full); }
+.cs-bnav__layer .cs-bnav__item { color: var(--content-on-brand); }
+.cs-gesture { display: grid; place-items: center; height: var(--space-800); background: var(--bg-primary); flex: none; }
+.cs-gesture i { display: block; width: 6.75rem; height: var(--space-100); border-radius: var(--radius-full); background: var(--content-primary); }
+
+/* ------------------------------------------------------------------ The phone: app frame, screen, scroller (layout.js) */
+.cs-app { position: fixed; inset: 0; overflow: hidden; background: var(--bg-primary); }
+.cs-page { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--bg-primary); overflow: hidden; }
+.cs-page--canvas { background: var(--bg-canvas); }
+.cs-page--dark { background: var(--bg-always-dark); }
+.cs-page--promo { background: var(--bg-promo); }
+/* the Pay tab (owner 2026-11-21): a solid brand top (BrandHeader) and Home's sheet over it (HomeStage) */
+.cs-page--brand { background: var(--bg-brand-surface); }   /* orange in Light, warm near-black in Dark (theme/orange) */
+.cs-bhead { padding: var(--space-600) 0 var(--space-1000); color: var(--content-on-brand-surface); display: flex; flex-direction: column; gap: var(--space-600); }
+.cs-bhead .cs-hhead__content { gap: var(--space-600); }
+.cs-bhead .cs-hhead__bar { gap: var(--space-300); }
+/* MonthCalendar · CalendarDay (Figma 616:33332, 615:33624): on the yellow Pay top, in Light colours */
+.cs-mcal { display: flex; flex-direction: column; gap: var(--space-600); padding: 0 var(--cs-page-x); }
+.cs-bhead .cs-mcal { padding: 0; }
+/* raised things on the brand top (owner 2026-11-23: Light and Dark must behave the same): the floating calendar button, the Today pill and
+   the selected day sit on bgBrandSurfaceRaised — white on yellow, gray850 on black — so a tap shows as clearly in Dark as in Light
+   (bgPrimary is gray950 in Dark: on the black top a selected day looked like Today's ring) */
+.cs-bhead .cs-circle--floating, .cs-bhead .cs-pill--white, .cs-bhead .cs-cday--selected { background: var(--bg-brand-surface-raised); }
+/* secondary text on the brand top (orange in Light): contentOnBrandSurfaceSecondary — contentSecondary is 3.3:1 on #FF7700 */
+.cs-bhead .cs-mcal__wd, .cs-bhead .cs-amtsum__text { color: var(--content-on-brand-surface-secondary); }
+/* text and icons on the brand top are white (theme/orange, owner 2026-11-23); the raised day, due and overdue days keep their own colours */
+.cs-bhead .cs-mcal__nav, .cs-bhead .cs-amtsum, .cs-bhead .cs-cday:not(.cs-cday--selected):not(.cs-cday--due):not(.cs-cday--overdue) { color: var(--content-on-brand-surface); }
+.cs-bhead .cs-cday--selected { color: var(--content-primary); }
+.cs-pay-sheet { padding-bottom: var(--space-800); flex: 1 0 auto; }   /* the Pay sheet's content (list or the day's payments) */   /* the BrandHeader's content has the side padding already */
+.cs-dayhead { display: flex; align-items: center; gap: var(--space-300); padding: 0 var(--cs-page-x); }
+.cs-dayhead__title { flex: 1 1 auto; min-width: 0; margin: 0; text-align: center; }
+.cs-mcal__head { display: flex; align-items: center; gap: var(--space-500); }
+.cs-mcal__nav { display: grid; place-items: center; color: var(--content-primary); }
+.cs-pill--white { background: var(--bg-primary); color: var(--content-primary); }
+.cs-mcal__title { flex: 1 1 auto; min-width: 0; margin: 0; }
+.cs-mcal__wd, .cs-mcal__week { display: grid; grid-template-columns: repeat(7, 1fr); justify-items: center; }
+.cs-mcal__wd { color: var(--content-secondary); }
+.cs-mcal__grid { display: flex; flex-direction: column; gap: var(--space-300); }
+.cs-mcal__swipe { touch-action: pan-y; }
+/* small screens: compact month (32 days, 4 between weeks) or one week; the title as the month toggle */
+.cs-mcal--compact .cs-mcal__grid { gap: var(--space-100); }
+.cs-mcal--compact .cs-cday { width: var(--space-900); height: var(--space-900); }
+.cs-mcal__toggle { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: var(--space-100); color: var(--content-primary); text-align: left; }
+.cs-mcal__toggle .cs-mcal__title { flex: 0 1 auto; }
+.cs-mcal__toggle > .cs-icon { flex: none; }   /* the swipe for the month: horizontal moves are ours, vertical ones the sheet's */
+.cs-cday { position: relative; display: grid; place-items: center; width: var(--space-1000); height: var(--space-1000); border-radius: var(--radius-full); color: var(--content-primary); }
+.cs-cday--today { box-shadow: inset 0 0 0 var(--border-width-150) var(--border-selected); }
+.cs-cday--due { background: var(--bg-inverse-primary); color: var(--content-inverse-primary); }
+.cs-cday--overdue { background: var(--bg-negative); color: var(--content-inverse-primary); }
+.cs-cday--selected { background: var(--bg-primary); box-shadow: inset 0 0 0 var(--border-width-150) var(--border-selected); }
+.cs-cday__dot--negative { background: var(--content-negative); }
+.cs-cday__dot { position: absolute; bottom: var(--space-100); width: var(--space-100); height: var(--space-100); border-radius: var(--radius-full); background: currentColor; }
+.cs-amtsum { display: flex; flex-direction: column; gap: var(--space-100); color: var(--content-primary); }
+.cs-amtsum__label { display: flex; align-items: center; gap: var(--space-100); text-transform: uppercase; }
+.cs-amtsum--negative .cs-amtsum__label .cs-icon { color: var(--content-negative); }
+.cs-amtsum__text { color: var(--content-secondary); }
+/* rise: label, amount, reason in turn (transform/opacity only) */
+.cs-amtsum--rise > * { animation: cs-rise 280ms var(--cs-ease-slide) both; animation-delay: 40ms; }
+.cs-amtsum--rise > :nth-child(2) { animation-delay: 90ms; }
+.cs-amtsum--rise > :nth-child(3) { animation-delay: 140ms; }                       /* submitting (46:2132): cream in Light … */
+[data-theme="dark"] .cs-page--promo, .cs-page--promo[data-theme="dark"] { background: var(--bg-primary); } /* … the normal page in Dark (209:16552) */
+.cs-page--promo .cs-navbar { background: transparent; }
+.cs-scroll { position: relative; flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+/* every page and every list can be pulled past its ends (the phone's own bounce / stretch), even when its content is short (owner, 2026-11-19:
+   "只要是有列表的都可以"): a zero-width float one pixel taller than the scroller makes it scrollable without moving the content (its bottom
+   padding is added after the float, so padded lists work too). The same rule for the open Home / Borrow sheet (not at rest: there the sheet
+   owns the drag), a sheet's body, the city picker's list and Choose how to pay's list. Each of these scrollers has overscroll-behavior:
+   contain, so the pull never chains to the page behind. Never: pages with their own gesture (CS.Page still), the date wheel (its mask), the
+   side rail (a MaskTrack), horizontal rails. */
+.cs-scroll:not(.cs-scroll--still)::before, .cs-hstage__scroll:not(.is-rest)::before, .cs-places__list::before, .cs-raillist__list::before,
+.cs-sheet__body:not(:has(> .cs-sheetfill, > .cs-places, .cs-cal))::before { content: ''; float: left; width: 0; height: calc(100% + 1px); }
+/* a sheet that sizes to its content has no height for the float to measure: a 1px box that overhangs the end (its negative margin keeps the
+   sheet's height) makes it scrollable by 1px instead. Not in a sheet whose list scrolls in its own box (Choose how to pay, the city picker),
+   nor the date sheet. (:has: a browser without it simply doesn't bounce sheets.) */
+.cs-sheet__body:not(:has(> .cs-sheetfill, > .cs-places, .cs-cal))::after { content: ''; display: block; height: 1px; margin-bottom: -1px; }
+.cs-scroll--still { overflow: hidden; overscroll-behavior: none; }   /* cameras, face check, splash, Home / Borrow pages (their sheet's list bounces): never pulled, never bounced */
+.cs-scroll::-webkit-scrollbar { display: none; }
+.cs-body { display: flex; flex-direction: column; }
+.cs-body:has(> .cs-center) { min-height: 100%; }   /* fills the scroller so .cs-center can centre; the bounce float (100% + 1px) still overhangs it by 1px */
+.cs-pad { padding: 0 var(--cs-page-x); }
+.cs-stack { display: flex; flex-direction: column; }
+.cs-gap-0 { gap: 0; } .cs-gap-100 { gap: var(--space-100); } .cs-gap-300 { gap: var(--space-300); } .cs-gap-500 { gap: var(--space-500); } .cs-gap-600 { gap: var(--space-600); }
+.cs-gap-700 { gap: var(--space-700); } .cs-gap-800 { gap: var(--space-800); } .cs-gap-1000 { gap: var(--space-1000); }
+.cs-page-gradient { position: absolute; left: 0; right: 0; top: 0; height: 20rem; background: var(--gradient-page); pointer-events: none; }
+
+/* ------------------------------------------------------------------ Sheet (bottom sheet) + scrim, Toast, Tooltip, Floating pill */
+.cs-scrim { position: absolute; inset: 0; background: var(--bg-overlay); z-index: 20; }
+.cs-sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 21; max-height: calc(100% - var(--space-1600)); display: flex; flex-direction: column;
+  background: var(--bg-primary); border-radius: var(--radius-500) var(--radius-500) 0 0; overflow: hidden;
+  box-shadow: 0 var(--space-2400) 0 0 var(--bg-primary); }   /* the sheet's colour continues 96 below its edge: pulled up (max 96), no scrim shows under it (owner, 2026-11-19) */
+.cs-logo { display: block; flex: none; width: var(--space-900); height: var(--space-900); object-fit: contain; }
+.cs-logo--24 { width: var(--space-800); height: var(--space-800); }   /* a brand logo in an icon's place (Contact us → WhatsApp) */
+.cs-scrimwrap { position: absolute; inset: 0; z-index: 20; }
+/* Handle row (331:24553): 36×4 pill, 8 above and below — every sheet has it; it and the header are where the drag starts */
+.cs-sheet__grab { display: grid; place-items: center; padding: var(--space-300) 0; flex: none; touch-action: none; cursor: grab; }
+.cs-sheet__grab i { width: var(--space-950); height: var(--space-100); border-radius: var(--radius-full); background: var(--bg-tertiary); }
+.cs-sheet .cs-sheethead { touch-action: none; }
+.cs-sheet__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.cs-toasts { position: absolute; left: var(--cs-page-x); right: var(--cs-page-x); top: calc(var(--cs-status) + var(--space-300)); z-index: 40; pointer-events: none; display: grid; }
+.cs-toast { grid-area: 1 / 1; display: flex; align-items: center; gap: var(--space-500); min-height: var(--space-1400); padding: var(--space-300) var(--space-600);
+  border-radius: var(--radius-400); background: var(--bg-inverse-secondary); color: var(--content-inverse-primary); pointer-events: auto; }
+.cs-toast__msg { flex: 1 1 auto; min-width: 0; }
+.cs-toast__action { color: var(--content-inverse-primary); text-decoration: underline; flex: none; }
+.cs-tip { position: absolute; z-index: 30; width: 17.5rem; filter: none; }
+.cs-tip__bubble { padding: var(--space-500); border-radius: var(--radius-300); background: var(--bg-inverse-primary); color: var(--content-inverse-primary); }
+.cs-tip__arrow { width: 0.875rem; height: var(--space-300); background: var(--bg-inverse-primary); clip-path: polygon(50% 0, 100% 100%, 0 100%); margin-left: var(--space-700); }
+.cs-tip--bottom .cs-tip__arrow { clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.cs-tip--light .cs-tip__bubble, .cs-tip--light .cs-tip__arrow { background: var(--bg-primary); color: var(--content-primary); }
+.cs-fab { position: absolute; right: var(--cs-page-x); bottom: var(--space-600); z-index: 15; border-radius: var(--radius-full); box-shadow: var(--elevation-floating); }
+
+/* ------------------------------------------------------------------ Cards (Loan status, Info, Notice, Stat, Message, Expandable, Option, Banner …) */
+/* the card's 1 px line is inside and counts in the layout, as Figma's strokes here (content 17 in, cards 2 taller: 183 / 142 / 122 …) */
+.cs-card { display: flex; flex-direction: column; gap: var(--space-500); padding: var(--space-600); border-radius: var(--radius-400); background: var(--bg-primary);
+  border: var(--border-width-100) solid var(--border-opaque); text-align: left; width: 100%; }
+.cs-card__top { display: flex; align-items: center; gap: var(--space-300); }
+/* Partner card (569:31880): the partner's logo 24 high at its own width; the Dark artwork swaps in under [data-theme="dark"] */
+.cs-partner__logo { display: flex; height: var(--space-800); }
+.cs-partner__img { height: 100%; width: auto; }
+.cs-partner__img--dark { display: none; }
+[data-theme="dark"] .cs-partner__logo--duo .cs-partner__img { display: none; }
+[data-theme="dark"] .cs-partner__logo--duo .cs-partner__img--dark { display: block; }
+.cs-card__top > :first-child { flex: 1 1 auto; min-width: 0; }
+.cs-card__top > .cs-icon { width: var(--space-600); height: var(--space-600); }
+.cs-card__meta { display: flex; align-items: center; gap: var(--space-300); color: var(--content-secondary); }
+.cs-card__meta .cs-icon { width: var(--space-600); height: var(--space-600); }
+.cs-card__head { display: flex; gap: var(--space-500); }
+.cs-card__headtext { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-300); }
+.cs-card__body { color: var(--content-secondary); }
+.cs-card > .cs-pill { align-self: flex-start; }
+.cs-card > .cs-pill.cs-card__cta { align-self: stretch; }
+/* the head icon takes the tone's colour (Info card variants) */
+.cs-card__icon { color: var(--content-primary); }
+.cs-card--info .cs-card__icon { color: var(--content-accent); }
+.cs-card--warning .cs-card__icon { color: var(--content-warning); }
+.cs-card--negative .cs-card__icon { color: var(--content-negative); }
+.cs-card__amount { display: flex; align-items: baseline; gap: var(--space-300); flex-wrap: wrap; }
+.cs-card__old { color: var(--content-tertiary); }
+.cs-card__due { display: flex; align-items: center; justify-content: space-between; gap: var(--space-300); }
+.cs-card__duetext { display: flex; flex-direction: column; gap: var(--space-100); min-width: 0; }
+.cs-card__duelabel { color: var(--content-tertiary); }
+.cs-card__duedate { display: flex; align-items: center; gap: var(--space-300); color: var(--content-primary); }
+.cs-card__duedate .cs-icon { color: var(--content-secondary); }
+.cs-card__duedate.is-overdue .cs-icon { color: var(--content-negative); }
+.cs-notice { display: flex; align-items: center; gap: var(--space-500); padding: var(--space-500); border-radius: var(--radius-400); background: var(--bg-secondary); color: var(--content-primary); }
+.cs-notice__text { flex: 1 1 auto; min-width: 0; }
+/* every tone keeps the grey box; only the icon takes the tone's colour (Figma Notice 34:310 variants, owner 2026-11-21: "用figma样式") */
+.cs-notice--negative > .cs-icon { color: var(--content-negative); }
+.cs-notice--info > .cs-icon { color: var(--content-accent); }
+.cs-notice--positive > .cs-icon { color: var(--content-positive); }
+.cs-notice--warning > .cs-icon { color: var(--content-warning); }
+/* TextLink (629:34279): 32 tall (8 above and below), gap 4, secondary; the row centres it */
+.cs-tlink-row { display: flex; justify-content: center; }
+.cs-tlink { display: inline-flex; align-items: center; gap: var(--space-100); padding: var(--space-300) 0; color: var(--content-secondary); }
+.cs-tlink__label { text-decoration: underline; text-underline-offset: 2px; }
+/* NoticeStrip (627:34305): one line, 32 tall; the link's hit area grows past the box edge without moving it */
+.cs-nstrip { display: flex; align-items: center; gap: var(--space-300); padding: var(--space-300) var(--space-500); border-radius: var(--radius-300); background: var(--bg-secondary); color: var(--content-primary); }
+.cs-nstrip > .cs-icon { flex: none; }
+.cs-nstrip--negative > .cs-icon { color: var(--content-negative); }
+.cs-nstrip--info > .cs-icon { color: var(--content-accent); }
+.cs-nstrip--warning > .cs-icon { color: var(--content-warning); }
+.cs-nstrip__text { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cs-nstrip__act { flex: none; position: relative; color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.cs-nstrip__act::after { content: ''; position: absolute; inset: calc(-1 * var(--space-500)) calc(-1 * var(--space-500)) calc(-1 * var(--space-500)) calc(-1 * var(--space-300)); }
+.cs-stat { display: flex; flex-direction: column; border-radius: var(--radius-400); background: var(--bg-primary); overflow: hidden; }
+.cs-stat__row { display: flex; align-items: center; padding: var(--space-600) 0; }
+.cs-stat__cell { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: var(--space-100); }
+.cs-stat__cell small { color: var(--content-secondary); }
+.cs-stat__div { width: var(--border-width-100); height: var(--space-900); background: var(--border-opaque); }
+.cs-stat__foot { display: flex; align-items: center; gap: var(--space-300); padding: var(--space-500) var(--space-600); background: var(--bg-accent-light); color: var(--content-accent); text-align: left; }
+.cs-stat__foot > span { flex: 1 1 auto; }
+.cs-stat__foot .cs-icon { width: var(--space-600); height: var(--space-600); }
+.cs-msg { display: flex; flex-direction: column; gap: var(--space-300); padding: var(--space-600); border-radius: var(--radius-400); background: var(--bg-primary);
+  border: var(--border-width-100) solid var(--border-opaque); text-align: left; width: 100%; }   /* the line counts in the layout: 126 high (Figma) */
+.cs-msg__meta { display: flex; align-items: center; gap: var(--space-300); color: var(--content-tertiary); }
+.cs-msg__dot { width: var(--space-300); height: var(--space-300); border-radius: var(--radius-full); background: var(--bg-accent); }
+.cs-msg__body { color: var(--content-secondary); }
+.cs-option { display: flex; flex-direction: column; gap: var(--space-100); padding: var(--space-500); border-radius: var(--radius-400); background: var(--bg-primary);
+  box-shadow: inset 0 0 0 var(--border-width-100) var(--border-opaque); text-align: left; transition: box-shadow var(--cs-dur-color); }
+.cs-option.is-on { box-shadow: inset 0 0 0 var(--border-width-200) var(--border-selected); }
+.cs-option small { color: var(--content-secondary); }
+.cs-option em { font-style: normal; color: var(--content-positive); }
+.cs-banner { display: grid; place-items: center; width: 100%; aspect-ratio: 328 / 120; border-radius: var(--radius-400); background: var(--bg-tertiary); color: var(--content-tertiary); overflow: hidden; }
+.cs-promo { display: flex; align-items: center; gap: var(--space-300); padding: var(--space-300) var(--space-500); border-radius: var(--radius-300); background: var(--bg-accent-light); color: var(--content-accent); }
+.cs-promo .cs-icon { width: var(--space-600); height: var(--space-600); }
+/* PromoTicker (561:31374): a fixed-height box (48 = 2 lines of Label/Small + padding) the lines slide through; transform only */
+/* the box alone is rounded and clips (overflow: clip can't be scrolled by focus or code; clip-path keeps the round corners on a moving layer in
+   WebKit); the lines inside are square, so no notches show where two lines meet mid-slide (owner, 2026-11-21) */
+.cs-ticker { --cs-ticker-h: var(--space-1200); height: var(--cs-ticker-h); overflow: hidden; overflow: clip; border-radius: var(--radius-300);
+  clip-path: inset(0 round var(--radius-300)); background: var(--bg-accent-light); }
+.cs-ticker__track { transition: transform 0.4s cubic-bezier(0.2, 0, 0, 1); }
+.cs-ticker__track.is-snap { transition: none; }
+.cs-ticker__item { display: flex; height: var(--cs-ticker-h); }
+.cs-ticker__item .cs-promo { flex: 1; min-width: 0; border-radius: 0; }
+.cs-ticker__item .cs-promo > .cs-t-label-small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .cs-ticker__track { transition: none; } }
+.cs-footstrip { display: flex; align-items: center; gap: var(--space-300); padding: var(--space-300) var(--space-500); border-radius: var(--radius-400); background: var(--bg-accent-light); color: var(--content-accent); text-align: left; }
+.cs-footstrip > span { flex: 1 1 auto; }
+.cs-savings { display: flex; align-items: center; gap: var(--space-300); min-height: 2.75rem; padding: 0 var(--cs-page-x); background: var(--bg-promo); color: var(--content-primary); }
+.cs-savings .cs-icon { width: var(--space-600); height: var(--space-600); }
+.cs-steps { display: flex; gap: var(--space-100); height: var(--space-100); }
+.cs-steps i { flex: 1 1 0; border-radius: var(--radius-full); background: var(--bg-tertiary); transition: background-color 300ms; }
+.cs-steps i.is-on { background: var(--bg-inverse-primary); }
+.cs-expand { display: flex; flex-direction: column; gap: var(--space-500); padding: var(--space-600); border-radius: var(--radius-400); background: var(--bg-primary);
+  box-shadow: inset 0 0 0 var(--border-width-100) var(--border-opaque); }
+.cs-expand__head { display: flex; align-items: center; gap: var(--space-500); text-align: left; }
+.cs-expand__text { flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--space-100); }
+.cs-expand__text small, .cs-expand__body p { color: var(--content-secondary); margin: 0; }
+.cs-expand__body { display: flex; flex-direction: column; gap: var(--space-500); align-items: flex-start; overflow: hidden; }
+.cs-upload { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-300); height: 7rem; border-radius: var(--radius-400);
+  background: var(--bg-secondary); box-shadow: inset 0 0 0 var(--border-width-100) var(--border-strong); color: var(--content-primary); }
+.cs-upload.is-filled { box-shadow: none; }
+.cs-upload__photo { display: flex; justify-content: flex-start; padding: var(--space-100); width: var(--space-2400); height: 3.75rem; border-radius: var(--radius-200); background: var(--bg-tertiary); }
+.cs-upload__photo .cs-icon { width: var(--space-700); height: var(--space-700); color: var(--content-positive); }
+.cs-file { display: flex; align-items: center; gap: var(--space-500); }
+.cs-file__thumb { display: grid; place-items: center; width: var(--space-1000); height: var(--space-1000); border-radius: var(--radius-300); background: var(--bg-secondary); flex: none; }
+.cs-file__text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-100); }
+.cs-file__text small { color: var(--content-secondary); }
+.cs-file.is-failed .cs-file__text small { color: var(--content-negative); }
+.cs-file__bar { height: var(--space-100); border-radius: var(--radius-full); background: var(--bg-tertiary); overflow: hidden; }
+.cs-file__bar i { display: block; height: 100%; border-radius: var(--radius-full); background: var(--bg-brand-strong); }
+.cs-file .cs-icon { width: var(--space-700); height: var(--space-700); }
+.cs-selfie { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-600); width: 100%; min-height: var(--cs-selfie-h); }   /* 57:341: 328 × 300, ring + status centred */
+.cs-selfie__ring { display: grid; place-items: center; width: 14.5rem; height: 14.5rem; border-radius: var(--radius-full); background: var(--bg-tertiary);
+  box-shadow: inset 0 0 0 var(--border-width-400) var(--bg-brand-strong); color: var(--content-secondary); }
+.cs-selfie.is-uploading .cs-selfie__ring { background: var(--bg-secondary); box-shadow: inset 0 0 0 var(--border-width-400) var(--content-secondary); }
+.cs-selfie.is-failed .cs-selfie__ring { background: var(--bg-secondary); box-shadow: inset 0 0 0 var(--border-width-400) var(--content-negative); }
+.cs-selfie__ring .cs-icon { width: var(--space-1600); height: var(--space-1600); }
+.cs-selfie small { color: var(--content-secondary); }
+.cs-selfie.is-failed small { color: var(--content-negative); }
+.cs-consent { display: flex; gap: var(--space-500); text-align: left; color: var(--content-primary); }
+.cs-consent a, .cs-link { color: var(--content-link); text-decoration: none; }
+.cs-tile { display: flex; flex-direction: column; align-items: center; gap: var(--space-500); padding: var(--space-600) var(--space-300); border-radius: var(--radius-400); background: var(--bg-secondary); }
+@keyframes cs-pulse { 50% { opacity: 0.55; } }   /* a slow breath: the face check (cs-camera) and the skeletons under reduced motion */
+
+/* ------------------------------------------------------------------ Skeleton (skeleton.js — owner 2026-11-21: content-shaped, with a sweep)
+   Every block is bgTertiary. A soft lighter band sweeps left → right over each block, 1.4 s a pass, ease-in-out: a translated pseudo-element
+   (the compositor moves it; never an animated background-position, which repaints). Reduced motion: no band; the blocks breathe (1 ↔ .55, 1.6 s). */
+:root {
+  --cs-dur-sweep: 1.4s;                         /* one pass of the band */
+  --cs-dur-breathe: 1.6s;                       /* reduced motion: one breath */
+}
+:root { --cs-sk-band-edge: rgba(255, 255, 255, 0); }                    /* the band fades to clear white (not clear black: no grey fringe) */
+:root, [data-theme="light"] { --cs-sk-band: rgba(255, 255, 255, 0.5); }   /* the band: white 50 % in Light (no colour token) … */
+[data-theme="dark"] { --cs-sk-band: rgba(255, 255, 255, 0.08); }          /* … white 8 % in Dark */
+.cs-sk { position: relative; display: block; flex: none; max-width: 100%; overflow: hidden; background: var(--bg-tertiary); border-radius: var(--radius-200); }
+.cs-sk::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%); pointer-events: none;
+  background: linear-gradient(90deg, var(--cs-sk-band-edge), var(--cs-sk-band), var(--cs-sk-band-edge)); animation: cs-sweep var(--cs-dur-sweep) ease-in-out infinite; }
+@keyframes cs-sweep { to { transform: translateX(100%); } }
+.cs-sktext { display: flex; align-items: center; min-width: 0; }   /* a bar centred in the style's line height: the zero-width character below makes the line box */
+.cs-sktext::before { content: '\200b'; width: 0; overflow: hidden; }
+.cs-sktext--center { justify-content: center; align-self: stretch; }
+.cs-sktext--end { justify-content: flex-end; }
+.cs-sklines { display: flex; flex-direction: column; }
+.cs-skchat { align-self: flex-start; max-width: 16.5rem; }   /* the bubble's own max width (.cs-chat) */
+.cs-skchat--out { align-self: flex-end; }
+@media (prefers-reduced-motion: reduce) {
+  .cs-sk::after { display: none; }
+  .cs-sk { animation: cs-pulse var(--cs-dur-breathe) ease-in-out infinite !important; animation-duration: var(--cs-dur-breathe) !important; animation-iteration-count: infinite !important; }   /* beats the global "end every animation" rule */
+}
+
+/* ------------------------------------------------------------------ Loan status card, Payment row, Empty state, Illustration, Chat (34:263, 39:332, 34:340, 34:170, 34:389) */
+.cs-pay { display: flex; align-items: center; gap: var(--space-600); width: 100%; min-height: var(--cs-pay-row); padding: var(--space-500) var(--cs-page-x); text-align: left; }
+.cs-pay__text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-100); }
+.cs-pay__text small { color: var(--content-secondary); }
+.cs-pay--overdue .cs-pay__text small { color: var(--content-negative); }
+/* Empty state (34:340): art → title 24 and body → pill 24 (gap 8 + 8 spacer + gap 8). With no pill the spacer stays: 16 under the last line
+   (48:2591 is 244 high, 48:2497 with its pill 264). Art 120; artSize 96 | 160 | 200 (big = 200, the old large art) */
+.cs-empty { display: flex; flex-direction: column; align-items: center; gap: var(--space-300); text-align: center; padding: 0 var(--cs-page-x) var(--space-600); }
+.cs-empty__art { width: 7.5rem; height: 7.5rem; margin-bottom: var(--space-600); }
+.cs-empty__art--96 { width: var(--space-2400); height: var(--space-2400); }
+.cs-empty__art--160 { width: 10rem; height: 10rem; }
+.cs-empty__art--lg, .cs-empty__art--200 { width: 12.5rem; height: 12.5rem; }
+.cs-empty p { margin: 0; color: var(--content-secondary); }
+.cs-empty .cs-pill { margin-top: var(--space-600); }
+.cs-empty--action { padding-bottom: 0; }
+.cs-illo { display: grid; place-items: center; border-radius: var(--radius-400); background: var(--bg-secondary); color: var(--content-tertiary); overflow: hidden; }
+.cs-chat { max-width: 16.5rem; padding: var(--space-300) var(--space-500); border-radius: var(--radius-500); background: var(--bg-inverse-primary); color: var(--content-inverse-primary); align-self: flex-end; }
+.cs-chat--in { background: var(--bg-secondary); color: var(--content-primary); align-self: flex-start; }
+
+/* ------------------------------------------------------------------ Reviews (39:276, 167:590, 167:610), Quick action (166:610), Welcome hero (39:290) */
+.cs-review { display: flex; flex-direction: column; gap: var(--space-300); width: 16.5rem; flex: none; padding: var(--space-600); border-radius: var(--radius-400); background: var(--bg-secondary); }
+.cs-stars { display: flex; gap: var(--space-100); color: var(--content-positive); }
+.cs-stars .cs-icon { width: var(--space-600); height: var(--space-600); }
+.cs-stars--sm .cs-icon { width: var(--space-500); height: var(--space-500); }
+.cs-review small { color: var(--content-secondary); }
+.cs-post { display: flex; flex-direction: column; gap: var(--space-300); }
+.cs-post__author { display: flex; align-items: center; gap: var(--space-500); }
+.cs-post__author > b { flex: 1 1 auto; }
+.cs-post__avatar { display: grid; place-items: center; width: var(--space-900); height: var(--space-900); border-radius: var(--radius-full); background: var(--bg-positive); color: var(--content-on-color); flex: none; }
+.cs-post__rate { display: flex; align-items: center; gap: var(--space-300); color: var(--content-secondary); }
+.cs-post small { color: var(--content-secondary); }
+.cs-post p { margin: 0; }
+.cs-post__votes { display: flex; align-items: center; gap: var(--space-500); flex: none; }
+.cs-post__vote { display: grid; place-items: center; color: var(--content-secondary); }
+.cs-post__vote.is-on { color: var(--content-primary); }
+.cs-rating { display: flex; align-items: center; gap: var(--space-800); }
+.cs-rating__score { display: flex; flex-direction: column; gap: var(--space-100); }
+.cs-rating__score small { color: var(--content-secondary); }
+.cs-rating__bars { flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--space-100); }
+.cs-rating__bar { display: flex; align-items: center; gap: var(--space-500); color: var(--content-secondary); }
+.cs-rating__track { flex: 1 1 auto; height: var(--space-300); border-radius: var(--radius-full); background: var(--bg-tertiary); overflow: hidden; }
+.cs-rating__track i { display: block; height: 100%; border-radius: var(--radius-full); background: var(--content-positive); }
+.cs-quick { display: flex; flex-direction: column; gap: var(--space-500); padding: var(--space-600); border-radius: var(--radius-500); background: var(--bg-secondary); text-align: left; flex: 1 1 0; min-width: 0; }
+.cs-quick__top { display: flex; justify-content: space-between; align-items: flex-start; }
+.cs-quick__top .cs-art { width: var(--space-1400); height: var(--space-1400); }
+.cs-quick__top .cs-icon { width: var(--space-700); height: var(--space-700); }
+.cs-quick__text { display: flex; flex-direction: column; gap: var(--space-100); }
+.cs-quick__text small { color: var(--content-secondary); }
+.cs-hero { display: flex; flex-direction: column; }
+.cs-hero__art { width: 100%; aspect-ratio: 360 / 200; object-fit: cover; }
+.cs-hero__content { display: flex; flex-direction: column; gap: var(--space-300); padding: var(--space-800) var(--cs-page-x) 0; }
+.cs-hero__content p { margin: 0 0 var(--space-300); color: var(--content-secondary); }
+
+/* ------------------------------------------------------------------ Home headers (130:564, 161:618), Borrow hero card (128:561) — fixed-dark surfaces:
+   they keep the Light values in Dark mode (data-theme="light" on the block), so they look the same in both */
+.cs-hhead { display: flex; flex-direction: column; gap: var(--space-700); padding: var(--space-500) 0 var(--space-1100); background: var(--bg-inverse-primary); color: var(--content-inverse-primary); }
+.cs-hhead__bar { display: flex; align-items: center; padding: 0 var(--cs-page-x); }
+.cs-hhead__bar > b { flex: 1 1 auto; }
+.cs-hhead__bar--back > b { text-align: center; }
+.cs-hhead__slot { flex: none; width: var(--space-1000); height: var(--space-1000); }
+.cs-hhead__icon { display: grid; place-items: center; width: var(--space-1000); height: var(--space-1000); border-radius: var(--radius-full); background: var(--bg-inverse-tertiary); color: var(--content-inverse-primary); }
+.cs-hhead__icon .cs-icon { width: var(--space-700); height: var(--space-700); }
+.cs-hhead__content { display: flex; flex-direction: column; gap: var(--space-700); padding: 0 var(--cs-page-x); }
+.cs-hhead__amount { display: flex; flex-direction: column; gap: var(--space-100); }
+.cs-hhead__label { color: var(--content-inverse-secondary); text-transform: uppercase; }
+.cs-hhead__row { display: flex; align-items: center; gap: var(--space-500); }
+.cs-hhead__row > :first-child { flex: 1 1 auto; min-width: 0; }
+.cs-hhead__meta { display: flex; align-items: center; gap: var(--space-300); color: var(--content-inverse-secondary); }
+.cs-hhead__meta .cs-icon { width: var(--space-600); height: var(--space-600); }
+.cs-hhead__title { margin: 0; }
+.cs-hhead__body { margin: 0; color: var(--content-inverse-secondary); }
+/* Home's brand top (161:618): bgBrandSurface, the theme's own text colours; the bell / back / edit circles on backgroundBrandSurfaceRaised
+   (white in Light, gray850 in Dark — bgPrimary vanished on the black top; owner 2026-11-23: Light and Dark must behave the same) */
+.cs-hhead--brand { background: var(--bg-brand-surface); color: var(--content-on-brand-surface); }   /* theme/orange (owner 2026-11-23): white text on the orange top */
+.cs-hhead--brand .cs-hhead__label, .cs-hhead--brand .cs-hhead__meta, .cs-hhead--brand .cs-hhead__body { color: var(--content-on-brand-surface-secondary); }   /* the brand top's secondary text (white on orange in Light) */
+.cs-hhead--brand .cs-hhead__icon { background: var(--bg-brand-surface-raised); color: var(--content-primary); }
+/* the Borrow top's slider and term chips in ink: raised rail, black fill and knob (ringed in the rail's colour), raised chips, the chosen one
+   black (Dark flips; the raised surface is white in Light, gray850 in Dark) */
+.cs-hhead--brand .cs-slider__rail { background: var(--bg-brand-surface-raised); }
+.cs-hhead--brand .cs-slider__fill { background: var(--bg-inverse-primary); }
+.cs-hhead--brand .cs-slider__knob { background: var(--bg-inverse-primary); box-shadow: inset 0 0 0 var(--border-width-300) var(--bg-brand-surface-raised); }
+.cs-hhead--brand .cs-slider__ends { color: var(--content-on-brand-surface-secondary); }
+.cs-hhead--brand .cs-term { background: var(--bg-brand-surface-raised); color: var(--content-primary); }
+.cs-hhead--brand .cs-term.is-on { background: var(--bg-inverse-primary); color: var(--content-inverse-primary); }
+.cs-hhead__art { width: 100%; aspect-ratio: 360 / 200; object-fit: cover; }
+.cs-slider { display: flex; flex-direction: column; gap: var(--space-300); }
+.cs-slider__track { position: relative; height: var(--space-800); touch-action: none; }
+/* AmountSlider (performance audit, owner 2026-11-19): the fill and the knob move by transform only — the fill is a full-width rounded bar slid inside the
+   clipped rail (round ends kept), the knob rides a track-wide layer (.cs-slider__run) inside a clip half a knob wider than the track */
+.cs-slider__rail { position: absolute; left: 0; right: 0; top: 0.625rem; height: var(--space-100); border-radius: var(--radius-full); overflow: hidden; background: var(--bg-inverse-tertiary); }
+.cs-slider__fill { position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: var(--radius-full); background: var(--bg-brand); }
+.cs-slider__knobs { position: absolute; top: 0; bottom: 0; left: calc(-1 * var(--space-800) / 2); right: calc(-1 * var(--space-800) / 2); overflow: hidden; pointer-events: none; }
+.cs-slider__run { position: absolute; top: 0; bottom: 0; left: calc(var(--space-800) / 2); right: calc(var(--space-800) / 2); will-change: transform; }
+.cs-slider__knob { position: absolute; top: 0; left: 0; width: var(--space-800); height: var(--space-800); margin-left: calc(-1 * var(--space-800) / 2); border-radius: var(--radius-full);
+  background: var(--bg-brand); box-shadow: inset 0 0 0 var(--border-width-300) var(--bg-inverse-primary); pointer-events: auto; }
+.cs-slider__ends { display: flex; justify-content: space-between; gap: var(--space-300); color: var(--content-inverse-secondary); }
+/* light: on a light page (the loan estimate 58:3505) — grey rail, strong-yellow fill, an ink knob */
+.cs-slider--light .cs-slider__rail { background: var(--bg-tertiary); }
+.cs-slider--light .cs-slider__fill { background: var(--bg-brand-strong); }
+.cs-slider--light .cs-slider__knob { background: var(--bg-inverse-primary); box-shadow: none; }
+.cs-slider--light .cs-slider__ends { color: var(--content-tertiary); }
+.cs-terms { display: flex; gap: var(--space-300); }
+.cs-term { flex: 1 1 0; display: grid; place-items: center; height: var(--space-1000); border-radius: var(--radius-full); background: var(--bg-inverse-tertiary); color: var(--content-inverse-primary);
+  transition: background-color var(--cs-dur-color), color var(--cs-dur-color); }
+.cs-term.is-on { background: var(--bg-brand); color: var(--content-on-brand); }
+.cs-bhero { display: flex; flex-direction: column; gap: var(--space-600); padding: var(--space-700); border-radius: var(--radius-500); background: var(--bg-inverse-primary); color: var(--content-inverse-primary); }
+.cs-bhero__top, .cs-bhero__sum-row { display: flex; align-items: center; gap: var(--space-300); color: var(--content-inverse-secondary); }
+.cs-bhero__top > :first-child, .cs-bhero__sum-row > :first-child { flex: 1 1 auto; }
+.cs-bhero__sum-row b { color: var(--content-inverse-primary); }
+.cs-bhero__rule { height: var(--border-width-100); background: var(--bg-inverse-secondary); }
+.cs-bhero__sum { display: flex; flex-direction: column; gap: var(--space-100); color: var(--content-inverse-secondary); }
+.cs-bhero .cs-term { background: var(--bg-inverse-secondary); }
+.cs-bhero .cs-term.is-on { background: var(--bg-brand); }
+/* the sheet that slides over a dark home top (Home A / Home B) */
+.cs-hsheet { position: relative; margin-top: calc(-1 * var(--space-600)); border-radius: var(--radius-500) var(--radius-500) 0 0; background: var(--bg-primary); padding-top: var(--space-300); min-height: 50vh; }
+.cs-hsheet__grab { display: grid; place-items: center; height: var(--space-300); margin-bottom: var(--space-500); }
+.cs-hsheet__grab i { width: var(--space-950); height: var(--space-100); border-radius: var(--radius-full); background: var(--bg-tertiary); }
+.cs-hstage { position: absolute; inset: 0; overflow: hidden; }
+.cs-hstage__head { position: absolute; left: 0; right: 0; top: 0; touch-action: none; }   /* the black top's pull is ours (owner, 2026-11-20); taps still work */
+.cs-hstage__head .cs-hhead__art, .cs-hstage__head .cs-hhead__content { position: relative; }   /* moved by transform while pulled; the App bar stays */
+.cs-hstage__sheet { position: absolute; left: 0; right: 0; top: 0; z-index: 1; display: flex; flex-direction: column; border-radius: var(--radius-500) var(--radius-500) 0 0; background: var(--bg-primary); will-change: transform; contain: layout paint; }
+.cs-hstage__grab { flex: none; display: flex; justify-content: center; align-items: flex-start; box-sizing: border-box; height: var(--space-700); padding-top: var(--space-300); touch-action: none; cursor: grab; } /* Figma Sheet: handle 8 from the top, content at 20 */
+.cs-hstage__grab i { width: var(--space-950); height: var(--space-100); border-radius: var(--radius-full); background: var(--bg-tertiary); }
+.cs-hstage__scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.cs-hstage__scroll::-webkit-scrollbar { display: none; }
+.cs-hstage__scroll.is-rest { overflow-y: hidden; touch-action: none; } /* at rest the sheet owns vertical drags: no scrolling, no wait */
+.cs-hstage__body { display: flex; flex-direction: column; min-height: 100%; }
+.cs-hstage__foot { margin-top: auto; padding: var(--space-800) 0; }
+.cs-page:has(.cs-hstage) > .cs-bottombar { touch-action: none; }   /* a HomeStage page's bottom bar drags the sheet (CS.HomeStage); taps still work */
+
+/* ------------------------------------------------------------------ Tune button (prototype only) */
+.cs-tune-btn { position: fixed; z-index: 50; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top) + 0.25rem); height: 1.375rem; padding: 0 var(--space-300);
+  border-radius: var(--radius-full); background: rgba(0, 0, 0, 0.62); color: #fff; font: 600 0.75rem/1 var(--font-family-sans); }
+
+/* ------------------------------------------------------------------ Spinner (Loader) */
+.cs-spinner { display: block; border-radius: var(--radius-full); border: var(--border-width-400) solid var(--bg-tertiary); border-top-color: var(--bg-brand-strong); }
+
+/* ------------------------------------------------------------------ Page head, Tracker, Submitting card, Result, Letter header (cards.js) */
+.cs-pagehead { display: flex; flex-direction: column; gap: var(--space-300); padding: 0 var(--cs-page-x); }
+.cs-pagehead__title { margin: 0; }
+.cs-pagehead__sub { margin: 0; color: var(--content-secondary); }
+.cs-tracker { display: flex; flex-direction: column; gap: var(--space-300); }
+.cs-tracker__sub { color: var(--content-secondary); }
+.cs-tracker.is-negative .cs-tracker__sub { color: var(--content-negative); }
+.cs-tracker__steps { color: var(--content-tertiary); }
+.cs-submit { display: flex; flex-direction: column; gap: var(--space-600); padding: var(--space-800) var(--space-600) var(--space-600); border-radius: var(--radius-500); background: var(--bg-primary);
+  border: var(--border-width-100) solid var(--border-opaque); margin: 0 var(--space-500); }   /* the line counts in the layout (Figma 266) */
+.cs-body:has(> .cs-pinbottom) { min-height: 100%; }
+/* art at the top, the card at the bottom, 12 above the bottom bar or the screen's bottom edge (owner, 2026-11-20 — Figma 46:2132 / 185:4643:
+   Body fills, space between, padding-bottom scale500). On a short screen the two stack and the page scrolls. */
+.cs-pinbottom { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-between; padding-bottom: var(--space-500); }
+.cs-page:not(:has(> .cs-bottombar)) .cs-pinbottom { padding-bottom: calc(var(--space-500) + env(safe-area-inset-bottom)); }
+.cs-submit__row { display: flex; align-items: center; gap: var(--space-500); }
+.cs-submit__note { color: var(--content-tertiary); }
+.cs-result { display: flex; flex-direction: column; align-items: center; gap: var(--space-300); padding: 0 var(--cs-page-x); text-align: center; }
+/* art → title 24 (Figma: gap 8 + 8 spacer + gap 8); the art is 160 (results, 48:… / borrow done) or 96 (sending code 43:1259) — artSize */
+.cs-result__art { width: 10rem; height: 10rem; margin-bottom: var(--space-600); }
+.cs-result__art--96 { width: var(--space-2400); height: var(--space-2400); }
+.cs-result__art--120 { width: 7.5rem; height: 7.5rem; }
+.cs-result__art--200 { width: 12.5rem; height: 12.5rem; }
+.cs-result p { margin: 0; color: var(--content-secondary); }
+.cs-letter { display: block; padding: 0 var(--cs-page-x); color: var(--content-tertiary); }   /* 46:2648: 16 high, no padding; the list's 8 gap spaces it */
+/* Centred content (sending code, results, system pages, empty lists): the block sits in the middle of the page between the top bar and the
+   bottom bar, as Figma's Body (pa=CENTER, padding 16 / 24 — 43:1259, 49:3722 …). Its page body fills the scroller (.cs-body below), so it
+   can centre; pages without .cs-center keep a body that hugs its content. The demo's screen has no status bar (32) or gesture bar (24),
+   which Figma's 800 frame draws: --cs-sysbars adds their height under the block, so it lands where Figma puts it at 360 × 800. A page with
+   no bottom bar keeps the bottom bar's room too (Figma 43:1259 sending code: centred as if the 88 bar were there). */
+.cs-center { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center;
+  padding: var(--space-600) 0 calc(var(--space-800) + var(--cs-sysbars)); }
+.cs-page:not(:has(> .cs-bottombar, > .cs-bnav)) .cs-center { padding-bottom: calc(var(--space-800) + var(--cs-sysbars) + var(--cs-bottombar-h)); }
+/* a tab page (the bottom nav, 64, is outside its scroller): the same middle, so the rest of the 88 (48:2591 Pay · empty, 48:2497 logged out) */
+.cs-tabs-page .cs-page:not(:has(> .cs-bottombar)) .cs-center { padding-bottom: calc(var(--space-800) + var(--cs-sysbars) + var(--cs-bottombar-h) - var(--space-1600)); }
+
+/* ListLabel · Steps · QRCard · Article · AccountHeader */
+.cs-listlabel { display: block; padding: var(--space-300) var(--cs-page-x) var(--space-100); color: var(--content-tertiary); text-transform: uppercase; }
+.cs-listlabel--negative { color: var(--content-negative); }
+.cs-listlabel--group { padding-top: var(--space-600); }
+.cs-listlabel--flush { padding-top: 0; padding-bottom: 0; }
+.cs-howto { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-600); }
+.cs-howto__item { display: flex; gap: var(--space-500); align-items: flex-start; }
+.cs-howto__n { flex: none; display: grid; place-items: center; width: var(--space-800); height: var(--space-800); border-radius: var(--radius-full); background: var(--bg-secondary); color: var(--content-primary); }
+.cs-howto__text { flex: 1 1 auto; min-width: 0; color: var(--content-primary); }
+/* bullet: an 8 dot centred on the first 24 line */
+.cs-howto__dot { flex: none; width: var(--space-300); height: var(--space-300); margin-top: var(--space-300); border-radius: var(--radius-full); background: var(--content-primary); }
+.cs-qr { display: flex; flex-direction: column; align-items: center; gap: var(--space-600); padding: var(--space-800); border-radius: var(--radius-400); border: var(--border-width-100) solid var(--border-opaque); background: var(--bg-primary); }
+.cs-qr__code { width: 12.5rem; height: 12.5rem; fill: #000; }
+.cs-qr__bg { fill: #fff; }
+.cs-qr__note { color: var(--content-secondary); text-align: center; }
+.cs-article { display: flex; flex-direction: column; gap: var(--space-500); padding: var(--space-600) var(--cs-page-x) var(--space-800); }
+.cs-article h1, .cs-article p { margin: 0; }
+.cs-article__meta { color: var(--content-tertiary); }
+.cs-article p { color: var(--content-primary); }   /* message 49:3749 and help 61:6014: content primary */
+.cs-article--quiet p { color: var(--content-secondary); }   /* legal documents 63:5870 */
+.cs-accthead { display: flex; align-items: flex-start; gap: var(--space-600); padding: 0 var(--cs-page-x); }   /* Figma 49:3300: no padding of its own (the page's 16 is above it) */
+.cs-accthead__text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-300); align-items: flex-start; }
+.cs-accthead__sub { color: var(--content-secondary); }
+.cs-accthead__actions { display: flex; gap: var(--space-300); flex: none; }
+.cs-pay__chev { color: var(--content-tertiary); }
+.cs-pay__amt--btn { gap: var(--space-100); display: inline-flex; align-items: center; margin: calc(-1 * var(--space-300)) 0; padding: var(--space-300) 0; cursor: pointer; touch-action: manipulation; }   /* a taller tap area, no change to the layout */
+/* pager dots (scam tips) · a KV row that copies when tapped */
+.cs-pager { user-select: none; -webkit-user-select: none; }
+/* the pages side by side; the browser scrolls and snaps them under the finger (owner, 2026-11-20). contain: a swipe past the first / last page
+   never becomes the browser's back gesture */
+.cs-pager__track { display: flex; align-items: flex-start; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.cs-pager__track::-webkit-scrollbar { display: none; }
+.cs-pager__track.is-drag { scroll-snap-type: none; cursor: grabbing; }   /* mouse drag: moved by hand, snapped on release */
+.cs-pager__page { flex: none; width: 100%; scroll-snap-align: start; scroll-snap-stop: always; }
+.cs-dots { display: flex; justify-content: center; gap: var(--space-300); padding-top: var(--space-600); }
+.cs-dots i { width: var(--space-300); height: var(--space-300); border-radius: var(--radius-full); background: var(--bg-tertiary); transition: background 150ms; }
+.cs-dots i.is-on { background: var(--bg-inverse-primary); }
+.cs-kvbtn { all: unset; display: block; cursor: pointer; touch-action: manipulation; }
+
+/* PageHead icon · Article sections · Splash · BrandHead · CopyRow · ImageSlot · Feedback · ChatComposer */
+.cs-pagehead--center { align-items: center; text-align: center; }
+.cs-pagehead--icon { gap: var(--space-500); }   /* SEC Hero (63:5753): badge → title → body, 12 between */
+.cs-pagehead__icon { display: grid; place-items: center; width: var(--space-1200); height: var(--space-1200); border-radius: var(--radius-full); background: var(--bg-positive-light); color: var(--content-positive); }
+.cs-article__sec { display: flex; flex-direction: column; gap: inherit; }   /* the same gap as the article: every line equally apart (legal 63:5850 · help 61:5993) */
+.cs-article__sec h2 { margin: 0; }
+/* Splash (63:6274): Body 16 / 24 between the status bar and the small print, the wordmark centred in it; the small print 16 above the gesture bar (24) */
+.cs-splash { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: calc(var(--cs-status) + var(--space-600)) var(--cs-page-x) calc(var(--space-600) + var(--space-800) + env(safe-area-inset-bottom)); background: var(--bg-brand); color: var(--content-on-brand); text-align: center; }
+.cs-splash__mid { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: var(--space-300); padding-bottom: var(--space-800); }
+.cs-splash__tag, .cs-splash__legal { opacity: 0.72; }
+.cs-brandhead { display: flex; flex-direction: column; gap: var(--space-100); padding: 0 var(--cs-page-x); }   /* Figma About · App (63:5588): no logo mark, left-aligned */
+.cs-brandhead__sub { color: var(--content-secondary); }
+.cs-copyrows { display: flex; flex-direction: column; gap: var(--space-600); padding: var(--space-600); border: var(--border-width-100) solid var(--border-opaque); border-radius: var(--radius-400); background: var(--bg-primary); }
+.cs-copyrows__line { height: var(--border-width-100); background: var(--border-opaque); flex: none; }
+.cs-copyrow { display: flex; align-items: center; gap: var(--space-500); }
+.cs-copyrow__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-100); }
+.cs-copyrow__label { color: var(--content-secondary); }
+.cs-imgslot { display: flex; justify-content: center; padding: var(--space-800); border-radius: var(--radius-400); background: var(--bg-secondary); }
+.cs-imgslot__pic { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-300); width: 10rem; background: var(--bg-tertiary); color: var(--content-tertiary); }   /* the picture: artwork, a fixed 160 */
+/* Feedback (61:6017 "Helpful"): the question, then the pills under it, left-aligned — 12 between the lines, 12 between the pills; no line, no
+   padding (the page places it, 24 under the article) */
+.cs-feedback { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-500); }
+.cs-feedback__btns { display: flex; gap: var(--space-500); }
+/* ChatComposer (187:15104): 12 / 16 around a 48 field (73 with the line), the field's corners 8 */
+.cs-composer { display: flex; align-items: center; gap: var(--space-300); padding: var(--space-500) var(--cs-page-x) calc(var(--space-500) + env(safe-area-inset-bottom)); background: var(--bg-primary); border-top: var(--border-width-100) solid var(--border-opaque); }
+.cs-composer__input { flex: 1; min-width: 0; height: var(--space-1200); padding: 0 var(--space-600); border: 0; border-radius: var(--radius-300); background: var(--bg-secondary); color: var(--content-primary); outline: none; }
+.cs-composer__input::placeholder { color: var(--content-tertiary); }
+.cs-composer__input:disabled::placeholder { color: var(--content-state-disabled); }   /* while the thread loads */
+.cs-circle.is-disabled { opacity: var(--opacity-disabled); cursor: default; }
+.cs-row__value--negative { color: var(--content-negative); }
+
+/* CameraView · Calendar · Suggestions · PlacePicker (apply.js) */
+/* CameraView (owner, 2026-11-19 — ID camera 461:30436, Face camera 463:30950, Shutter 461:30366): a full screen, data-theme="dark" on the root, so
+   these tokens resolve to their Dark values in the Light theme too. Artwork: the oval is fixed (320×384); the ID frame keeps the ID-1 ratio and grows with the width (296×469 at 360). */
+.cs-camera { display: flex; flex-direction: column; height: 100%; min-height: 100%; background: var(--bg-always-dark); color: var(--content-primary); }
+.cs-camera__top { flex: none; display: flex; align-items: center; gap: var(--space-300); height: var(--space-1400); padding: var(--space-300) var(--space-600) 0; }
+.cs-camera__top--end { justify-content: flex-end; gap: 0; }
+.cs-camera__head { flex: 1 1 auto; min-width: 0; margin: 0; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cs-camera__spacer { flex: none; width: var(--space-1200); height: var(--space-1200); }
+.cs-camera__view { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
+.cs-camera__view--face { gap: var(--space-800); padding: 0 var(--space-600); }
+/* Face: the oval never moves between states (owner, 2026-11-19) — the hint is a fixed 2-line slot and the bottom area is the same height for
+   the Shutter row and the pills (the Shutter row's 16 + 78 + 24), so the centred oval + hint block sits at the same place in every state */
+.cs-camera--face { --cs-camera-bottom: var(--size-camera-bottom); }   /* sizeCameraBottom, 118 */
+/* ID: the landscape block — title (20 line), 4, the frame, 4, the instruction (20 line) — turned 90° clockwise, so the title is on the right
+   (the top when the phone is held sideways) and the instruction on the left. The frame's short side is the width left over (8 to each screen
+   edge, the two 20 columns, 4 each side) or what the height allows (16 clear above and below), whichever is smaller; the long side is × 1.585.
+   Without container units: the 360 size. */
+.cs-camera--id { --cs-id-ratio: 1.585; }
+.cs-camera__view--id { container-type: size; padding-top: var(--space-600); }   /* matches the Shutter row's 16 above, so the frame centres between × and the shutter */
+.cs-camera__land { flex: none; display: flex; flex-direction: column; align-items: center; gap: var(--space-100); transform: rotate(90deg); }
+.cs-camera__title { display: flex; align-items: center; gap: var(--space-300); color: var(--content-brand); white-space: nowrap; }
+.cs-camera__title h1 { margin: 0; }
+.cs-camera__card { flex: none; --cs-id-h: 18.5rem; width: calc(var(--cs-id-h) * var(--cs-id-ratio)); height: var(--cs-id-h);
+  border: var(--border-width-200) solid var(--border-selected); border-radius: var(--radius-400); }
+@supports (width: 1cqw) {
+  .cs-camera__card { --cs-id-h: min(100cqw - 2 * var(--space-300) - 2 * var(--font-line-height-20) - 2 * var(--space-100),
+    (100cqh - 2 * var(--space-600)) / var(--cs-id-ratio)); }
+}
+.cs-camera__note { margin: 0; white-space: nowrap; text-align: center; color: var(--content-secondary); }
+/* Face: the oval and the hint */
+.cs-camera__oval { flex: none; display: grid; place-items: center; width: 20rem; height: 24rem; border: var(--border-width-200) solid var(--border-selected); border-radius: 50%; color: var(--content-tertiary); }
+.cs-camera--face.is-review .cs-camera__oval, .cs-camera--face.is-checking .cs-camera__oval { background: var(--bg-tertiary); }
+.cs-camera--face.is-failed .cs-camera__oval { border-color: var(--border-negative); }
+.cs-camera__oval .cs-icon { width: var(--space-2400); height: var(--space-2400); }
+.cs-camera--face.is-checking .cs-camera__oval .cs-icon { animation: cs-pulse 1.2s ease-in-out infinite; }
+.cs-camera__hint { flex: none; margin: 0; max-width: 20.5rem; height: calc(2 * var(--font-line-height-20)); text-align: center; color: var(--content-primary); }
+.cs-camera--face.is-failed .cs-camera__hint { color: var(--content-negative); }
+/* bottom: the Shutter row (16 / 24) or the two pills (28 / 36, 16 between) */
+.cs-camera__shootrow { flex: none; display: flex; justify-content: center; padding: var(--space-600) 0 calc(var(--space-800) + env(safe-area-inset-bottom)); }
+.cs-camera--face .cs-camera__shootrow, .cs-camera__btns { min-height: calc(var(--cs-camera-bottom) + env(safe-area-inset-bottom)); }
+.cs-camera__shutter { all: unset; box-sizing: content-box; display: grid; place-items: center; padding: var(--space-300); border: var(--border-width-300) solid var(--border-selected); border-radius: var(--radius-full); cursor: pointer; touch-action: manipulation; }
+.cs-camera__shutter > span { display: block; width: var(--space-1400); height: var(--space-1400); border-radius: var(--radius-full); background: var(--bg-inverse-primary); }
+.cs-camera__shutter:focus-visible { outline: var(--border-width-200) solid var(--border-accent); outline-offset: var(--border-width-200); }
+.cs-camera__btns { flex: none; display: flex; align-items: flex-start; gap: var(--space-600); padding: var(--space-850) var(--space-600) calc(var(--space-950) + env(safe-area-inset-bottom)); }
+.cs-camera__btns > * { flex: 1 1 0; min-width: 0; }
+.cs-camera__in { animation: cs-camera-in 0.28s ease-out both; }
+@keyframes cs-camera-in { from { opacity: 0; } }
+/* Calendar (2026-11-19): Date stepper 461:30267 (36 high, halves split the width, 16 apart; 24 chevrons, 8 to the value) · weekday row 24 ·
+   Calendar day 461:30266 (40 high, selected = 36 brand circle) · Wheel picker Columns=1 461:30342 (5 rows of 44, band behind the middle) */
+.cs-cal { display: flex; flex-direction: column; gap: var(--space-600); padding: 0 var(--cs-page-x); }
+.cs-cal__step { display: flex; align-items: center; gap: var(--space-600); min-height: var(--space-950); }
+.cs-cal__half { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: var(--space-300); }
+.cs-cal__arrow { all: unset; position: relative; flex: none; display: grid; place-items: center; width: var(--space-800); height: var(--space-800); color: var(--content-primary); cursor: pointer; touch-action: manipulation; }
+.cs-cal__arrow::before { content: ''; position: absolute; inset: calc(var(--space-300) * -1); }   /* a 40 tap area around the 24 chevron */
+.cs-cal__arrow:disabled { color: var(--content-state-disabled); cursor: default; }
+.cs-cal__value { all: unset; flex: 1 1 0; min-width: 0; text-align: center; color: var(--content-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; touch-action: manipulation; }
+.cs-cal__grid { display: flex; flex-direction: column; justify-content: center; min-height: calc(var(--space-800) + 6 * var(--space-1000)); }   /* owner, 2026-11-19: "su mo … 29 30 这个container居中显示" — the weekday row AND the dates centre together in a box six weeks tall (the sheet never changes height) */
+.cs-cal__wds { display: grid; grid-template-columns: repeat(7, 1fr); height: var(--space-800); }   /* the weekday row, centred with the dates */
+.cs-cal__days { display: grid; grid-template-columns: repeat(7, 1fr); grid-auto-rows: var(--space-1000); }
+.cs-cal__wd { display: grid; place-items: center; color: var(--content-tertiary); }
+.cs-cal__day { all: unset; display: grid; place-items: center; height: var(--space-1000); color: var(--content-primary); cursor: pointer; touch-action: manipulation; }
+.cs-cal__dot { display: grid; place-items: center; width: var(--space-950); height: var(--space-950); border-radius: var(--radius-full); }
+.cs-cal__day.is-on .cs-cal__dot { background: var(--bg-brand); color: var(--content-on-brand); }
+.cs-cal__day:disabled { color: var(--content-state-disabled); cursor: default; }
+/* Wheel column (459:30108): as tall as the days view (weekdays + six weeks = 264), so switching never moves the sheet; the band (the window)
+   in the middle, 44 rows. The window holds a copy of the list in the selected style and covers the base rows under it (MaskTrack's idea):
+   a row crossing its edge is dark inside, grey outside. Scroll-driven (owner, 2026-11-19 — "deform like a real wheel"): base rows take their
+   drum pose from view(); the copy moves by translateY and its rows take the same pose from the list's named scroll-timeline (--cs-wheel,
+   lifted to .cs-wheel by timeline-scope), each over the same 7-row stretch around its own place (--i), so both halves of a split row match.
+   Only transform and opacity animate; the compositor follows the finger and the fling. */
+.cs-wheel { --cs-wheel-h: var(--size-wheel-column); --cs-wheel-pad: calc((var(--cs-wheel-h) - var(--space-1100)) / 2);
+  position: relative; height: var(--cs-wheel-h); timeline-scope: --cs-wheel; }
+.cs-wheel__list { position: relative; height: 100%; box-sizing: border-box; padding: var(--cs-wheel-pad) 0; overflow-y: auto; overscroll-behavior: none; overflow-anchor: none; scroll-snap-type: y mandatory; scrollbar-width: none; scroll-timeline: --cs-wheel y; }
+/* overscroll none: no rubber band at 1940 / 2027, where the copy (clamped to the scroll range) would part from the base list. overflow-anchor none:
+   scroll anchoring otherwise nudges scrollTop by a pixel when a label's text shifts (the web font arriving), leaving the row off the band centre */
+.cs-wheel__list::-webkit-scrollbar { display: none; }
+.cs-wheel__item { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; width: 100%; height: var(--space-1100); padding: 0 var(--space-300); scroll-snap-align: center; scroll-snap-stop: normal; color: var(--content-tertiary); cursor: pointer; white-space: nowrap; }
+.cs-wheel__win { position: absolute; left: 0; right: 0; top: var(--cs-wheel-pad); height: var(--space-1100); border-radius: var(--radius-300); background: var(--bg-secondary); overflow: hidden; pointer-events: none; user-select: none; -webkit-user-select: none; }
+.cs-wheel__copy { position: absolute; top: 0; left: 0; right: 0; will-change: transform; }
+.cs-wheel__pose { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }   /* fills the row, so the pose turns about the row's centre */
+.cs-wheel__copy > .cs-wheel__item { color: var(--content-primary); cursor: default; }
+@supports (animation-timeline: view()) {
+  /* the row (the snap target) is never transformed — Chrome snaps to a snap target's transformed box, which left fast flings resting off-centre;
+     the drum pose is on its __pose, driven by the row's view timeline */
+  .cs-wheel__list > .cs-wheel__item { view-timeline: --cs-wheel-row y; }
+  .cs-wheel__list .cs-wheel__pose { animation: cs-wheel-drum linear both; animation-timeline: --cs-wheel-row; }
+  /* the hole: a base row's label is invisible while it rests on the band (|d| ≤ 0.2 row; back by 0.35, before its glyphs pass the band edge),
+     so the grey, small version of the chosen row never shows — not even if an overscroll / stretch effect moves the content, which the
+     timelines (clamped to the scroll range) don't see. On the label, so its opacity multiplies the row's drum fade. */
+  .cs-wheel__list .cs-wheel__pose > * { animation: cs-wheel-hole linear both; animation-timeline: --cs-wheel-row; }
+  .cs-wheel__copy { animation: cs-wheel-copy linear both; animation-timeline: --cs-wheel; }
+  .cs-wheel__copy .cs-wheel__pose { animation: cs-wheel-drum linear both; animation-timeline: --cs-wheel;
+    animation-range: calc((var(--i) - 3.5) * var(--space-1100)) calc((var(--i) + 3.5) * var(--space-1100)); }
+  @media (prefers-reduced-motion: reduce) { .cs-wheel__pose { animation-name: cs-wheel-fade !important; } }   /* no tilt; the mask still moves */
+}
+/* the copy: from row 0 in the window to the last row (the list scrolls (rows − 1) × 44) */
+@keyframes cs-wheel-copy { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, calc((1 - var(--cs-wheel-rows)) * var(--space-1100)), 0); } }
+/* the drum: 20° a row; d = rows from the band (the 7-row view range: 0% = 3.5 below, 50% = on the band, 100% = 3.5 above). A row tilts back
+   (−d × 20°), closes up toward the band (sin curve: −0.02 / −0.16 / −0.52 / −0.81 rows), shrinks and fades; within one row of the band it
+   stays fully opaque, so a split row's two halves match. */
+@keyframes cs-wheel-drum {
+  0%      { transform: translateY(calc(var(--space-1100) * -0.81)) perspective(15rem) rotateX(-70deg) scale(0.8);  opacity: 0; }
+  7.143%  { transform: translateY(calc(var(--space-1100) * -0.52)) perspective(15rem) rotateX(-60deg) scale(0.84); opacity: var(--opacity-wheel-far); }
+  21.429% { transform: translateY(calc(var(--space-1100) * -0.16)) perspective(15rem) rotateX(-40deg) scale(0.9);  opacity: var(--opacity-wheel-near); }
+  35.714% { transform: translateY(calc(var(--space-1100) * -0.02)) perspective(15rem) rotateX(-20deg) scale(0.96); opacity: 1; }
+  50%     { transform: translateY(0) perspective(15rem) rotateX(0deg) scale(1); opacity: 1; }
+  64.286% { transform: translateY(calc(var(--space-1100) * 0.02)) perspective(15rem) rotateX(20deg) scale(0.96); opacity: 1; }
+  78.571% { transform: translateY(calc(var(--space-1100) * 0.16)) perspective(15rem) rotateX(40deg) scale(0.9);  opacity: var(--opacity-wheel-near); }
+  92.857% { transform: translateY(calc(var(--space-1100) * 0.52)) perspective(15rem) rotateX(60deg) scale(0.84); opacity: var(--opacity-wheel-far); }
+  100%    { transform: translateY(calc(var(--space-1100) * 0.81)) perspective(15rem) rotateX(70deg) scale(0.8);  opacity: 0; }
+}
+@keyframes cs-wheel-hole { 0%, 45% { opacity: 1; } 47.143%, 52.857% { opacity: 0; } 55%, 100% { opacity: 1; } }
+@keyframes cs-wheel-fade { 0% { opacity: 0; } 7.143% { opacity: var(--opacity-wheel-far); } 21.429% { opacity: var(--opacity-wheel-near); } 35.714%, 64.286% { opacity: 1; } 78.571% { opacity: var(--opacity-wheel-near); } 92.857% { opacity: var(--opacity-wheel-far); } 100% { opacity: 0; } }
+/* no scroll-driven animations (older WebViews, Firefox): rows flat and opaque; apply.js moves the copy from scrollTop once per frame */
+.cs-suggest { display: flex; flex-direction: column; margin-top: var(--space-100); border-radius: var(--radius-400); background: var(--bg-primary); box-shadow: var(--elevation-floating); overflow: hidden; }
+.cs-suggest__item { all: unset; padding: var(--space-500) var(--space-600); color: var(--content-primary); cursor: pointer; }
+.cs-suggest__item + .cs-suggest__item { border-top: var(--border-width-100) solid var(--border-opaque); }
+.cs-places { display: flex; flex-direction: column; height: 100%; }   /* fills the full sheet: the list runs to the screen edge (owner, 2026-11-19) */
+.cs-places__top { flex: none; display: flex; flex-direction: column; }
+.cs-places__list { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding-bottom: var(--space-600); }
+.cs-places__list--tabs { padding-top: var(--space-500); }   /* 58:4029: the list starts 12 under the tabs */
+
+.cs-sheetfill { height: 100%; display: flex; flex-direction: column; }
+
+/* ListGroupHeader · SideRail · RailList (Choose how to pay — owner 2026-11-19: the side-rail layout in CashSaya's style) */
+.cs-search__action { display: grid; place-items: center; flex: none; padding: 0; border: 0; background: none; color: var(--content-primary); cursor: pointer; line-height: 0; }
+.cs-search__action.is-busy { opacity: var(--opacity-disabled); cursor: default; }
+.cs-grouphead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-300); min-height: var(--space-1000); padding: var(--space-300) var(--space-300) 0; color: var(--content-tertiary); }   /* 441:29136: 40 high, the title 16 from the top, the badge 14 (both centred on 24) */
+.cs-grouphead__title { text-transform: uppercase; }
+.cs-rail { flex: none; background: var(--bg-primary); border-right: var(--border-width-hairline) solid var(--border-opaque); overflow-y: auto; }
+.cs-rail__track { display: flex; flex-direction: column; gap: var(--space-100); padding: var(--space-300); }
+.cs-rail__layer { background: var(--bg-inverse-primary); border-radius: var(--radius-400); }
+.cs-rail__layer .cs-rail__item { color: var(--content-inverse-primary); }
+.cs-rail__item { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--space-100); width: var(--space-1600);
+  padding: var(--space-500) var(--space-100); border: 0; border-radius: var(--radius-400); background: none; color: var(--content-tertiary);
+  text-align: center; cursor: pointer; font: inherit; -webkit-tap-highlight-color: transparent; }
+.cs-rail__item.is-off { color: var(--content-state-disabled); cursor: default; }
+.cs-raillist { flex: 1 1 auto; display: flex; min-height: 0; }
+.cs-raillist__list { position: relative; flex: 1 1 auto; min-width: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--space-300) var(--space-600); }
+.cs-raillist__group + .cs-raillist__group { margin-top: var(--space-500); }
+/* a sheet's search row under its header — the same everywhere (owner, 2026-11-19; Figma: header → search 8, search → content 12) */
+.cs-sheet__search { flex: none; padding: var(--space-300) var(--cs-page-x) var(--space-500); }
+/* ListRow · disabled (26:94 State=Disabled): a method that can't be used right now */
+.cs-row.is-disabled .cs-row__title, .cs-row.is-disabled .cs-row__sub, .cs-row.is-disabled .cs-row__value,
+.cs-row.is-disabled .cs-row__lead > .cs-icon, .cs-row.is-disabled .cs-row__trail { color: var(--content-state-disabled); }
+.cs-row.is-disabled .cs-logo, .cs-row.is-disabled .cs-toggle, .cs-row.is-disabled .cs-radio { opacity: var(--opacity-disabled); }
+.cs-row.is-disabled .cs-row__trail { pointer-events: none; }
+
+/* MaskTrack (owner, 2026-11-19): the options twice — the track, and a copy in the selected colours inside a window that slides like a mask.
+   Only transforms move (the window one way, the copy inside it the other way), so it runs on the compositor: no repaint per frame. */
+:root { --cs-dur-slide: 280ms; --cs-ease-slide: cubic-bezier(0.2, 0, 0, 1); }   /* = MT.PAGE: 0.28 s, MT.EASE */
+.cs-mtrack { position: relative; }
+.cs-mtrack__base { position: relative; }
+.cs-mtrack__item { position: relative; border: 0; background: none; font: inherit; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cs-mtrack__item:disabled { cursor: default; }
+.cs-mtrack__win { position: absolute; top: 0; left: 0; overflow: hidden; pointer-events: none; user-select: none; -webkit-user-select: none;
+  will-change: transform; contain: layout paint style; transform: translate3d(0, 0, 0); }
+.cs-mtrack__copy { position: absolute; top: 0; left: 0; will-change: transform; }
+.cs-mtrack__win.is-anim { transition: transform var(--cs-dur-slide) var(--cs-ease-slide), width var(--cs-dur-slide) var(--cs-ease-slide), height var(--cs-dur-slide) var(--cs-ease-slide); }
+.cs-mtrack__win.is-anim > .cs-mtrack__copy { transition: transform var(--cs-dur-slide) var(--cs-ease-slide); }
+.cs-mtrack__win.is-none { visibility: hidden; }
+.cs-mtrack--drag .cs-mtrack__base > .is-on { touch-action: none; }
+@media (prefers-reduced-motion: reduce) { .cs-mtrack__win.is-anim, .cs-mtrack__win.is-anim > .cs-mtrack__copy { transition: none; } }
+
+/* StepBar: the applying steps, fixed under the nav bar */
+.cs-stepbar { flex: none; display: flex; flex-direction: column; gap: var(--space-300); margin-top: var(--space-100); padding: var(--space-600) var(--cs-page-x) var(--space-500); background: var(--bg-primary); }   /* Figma 455:30180: 4 under the nav bar, 16 / 12 inside: 60 high */
+.cs-stepbar__label { display: block; }
+.cs-stepbar__label { color: var(--content-secondary); }
+/* Tabs: a long label (a picked region / province) wraps to two lines at most, then … (owner, 2026-11-19) */
+.cs-tab__label { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; text-align: center; padding: 0 var(--space-100); }
+
+/* Reduced motion (the phone's setting): CSS animations and transitions end at once (owner, 2026-11-19 — performance / accessibility audit) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* ---- Rise / Spinner as CSS (performance audit, owner 2026-11-19) ---- */
+/* ---- from agent B (core.js performance pass, 2026-11-19): Rise and Spinner as CSS animations (the compositor runs them, not JavaScript).
+   Press needs no CSS: core.js plays it as a Web Animation, so it can't clash with the colour "transition" rules on buttons / chips / rows. */
+
+/* add to the :root block at the top of cs-ui.css */
+:root {
+  --cs-dur-rise: 240ms;                         /* = MT.RISE duration 0.24 s */
+  --cs-rise-step: 30ms;                         /* = MT.RISE: each block 0.03 s after the one before (index capped at 8 in core.js) */
+  --cs-rise-y: 0.5rem;                          /* = MT.RISE_Y, 8 */
+  --cs-dur-spin: 900ms;                         /* the Spinner: one turn per 0.9 s, linear */
+}
+
+/* Rise (CS.Rise / CS.rise(i)): lifts 8 px and fades in, on MT.EASE (--cs-ease-slide is the same curve, cubic-bezier(0.2, 0, 0, 1)).
+   "backwards" holds the start (hidden, 8 px down) during the stagger delay; once it ends nothing stays applied, so no lasting layer. */
+.cs-rise { animation: cs-rise var(--cs-dur-rise) var(--cs-ease-slide) backwards; animation-delay: calc(var(--cs-rise-i, 0) * var(--cs-rise-step)); }
+@keyframes cs-rise { from { opacity: 0; transform: translateY(var(--cs-rise-y)); } }
+
+/* Spinner: the ring turns forever (replaces Motion's rotate repeat: Infinity) — append to the existing .cs-spinner rule or keep as its own rule */
+.cs-spinner { animation: cs-spin var(--cs-dur-spin) linear infinite; }
+@keyframes cs-spin { to { transform: rotate(360deg); } }
+
+/* the phone's reduced-motion setting: no rise (content just appears, no stagger wait) and no turning */
+@media (prefers-reduced-motion: reduce) { .cs-rise, .cs-spinner, .cs-amtsum--rise > * { animation: none; } }
+
+/* ---- Tabs underline as one CSS-moved bar (performance audit, owner 2026-11-19) ---- */
+/* Tabs (26:161): one underline bar for the whole row (layout.js CS.Tabs sets --cs-tabs-n = number of tabs, --cs-tabs-on = selected index).
+   The tabs are equal width (flex: 1 1 0) inside the row's side padding, so the bar is one tab wide and slides by its own width:
+   a CSS transform transition (the slide timing, = MT.PAGE: 0.28 s, MT.EASE) — nothing measured, nothing run by JavaScript per frame.
+   Reduced motion: the global prefers-reduced-motion rule already ends it at once.
+   This replaces .cs-tab__bar (the old bar inside each tab), which nothing uses any more and can be deleted. */
+.cs-tabs { position: relative; }
+.cs-tabs__bar { position: absolute; left: var(--cs-page-x); bottom: 0; width: calc((100% - 2 * var(--cs-page-x)) / var(--cs-tabs-n, 1)); height: var(--space-100);
+  background: var(--bg-inverse-primary); pointer-events: none; transform: translateX(calc(var(--cs-tabs-on, 0) * 100%));
+  transition: transform var(--cs-dur-slide) var(--cs-ease-slide); }
+
+/* FollowUs (Account, above Log out) · CardButton (Log out 95:9734) */
+.cs-follow { display: flex; flex-direction: column; align-items: center; gap: var(--space-500); padding: var(--space-600) 0; border-radius: var(--radius-400); background: var(--bg-primary); }
+.cs-follow__title { color: var(--content-secondary); }
+.cs-follow__row { display: flex; align-items: center; width: 100%; }
+.cs-follow__div { flex: none; width: var(--border-width-100); height: var(--space-900); background: var(--border-opaque); }
+.cs-follow__item { display: flex; flex-direction: column; align-items: center; gap: var(--space-300); flex: 1 1 0; min-width: 0; padding: 0; border: 0; background: none; color: var(--content-secondary); font: inherit; cursor: pointer; }
+.cs-follow__logo { display: flex; align-items: center; justify-content: center; width: var(--space-1200); height: var(--space-1200); border-radius: var(--radius-full); background: var(--bg-secondary); }
+.cs-follow__logo .cs-logo { width: var(--space-850); height: var(--space-850); }
+.cs-cardbtn { display: flex; align-items: center; justify-content: center; width: 100%; padding: var(--space-600); border: 0; border-radius: var(--radius-400); background: var(--bg-primary); color: var(--content-primary); cursor: pointer; }
+.cs-cardbtn--negative { color: var(--content-negative); }
+
+/* CrossFade (CS.CrossFade): the old content lies over the new one (absolute, not clickable) and leaves; the new one comes in a beat later.
+   Transform + opacity only. --cs-xf-x / --cs-xf-y: where the new one comes from (the old one leaves the other way). */
+.cs-xf { position: relative; display: flex; flex-direction: column; }
+.cs-xf__cur { flex: 1 0 auto; }
+.cs-xf--up { --cs-xf-x: 0px; --cs-xf-y: 0.75rem; }
+.cs-xf--next { --cs-xf-x: 1.5rem; --cs-xf-y: 0px; }
+.cs-xf--prev { --cs-xf-x: -1.5rem; --cs-xf-y: 0px; }
+.cs-xf__out { position: absolute; left: 0; right: 0; top: 0; pointer-events: none; animation: cs-xf-out 200ms var(--cs-ease-slide) forwards; }
+.cs-xf__in { animation: cs-xf-in 280ms var(--cs-ease-slide) both; animation-delay: var(--cs-xf-delay, 40ms); }
+/* --cs-xf-x0: where a swipe left the old content (the calendar's month swipe); 0 otherwise */
+@keyframes cs-xf-out { from { transform: translateX(var(--cs-xf-x0, 0px)); } to { opacity: 0; transform: translate(calc(var(--cs-xf-x0, 0px) + var(--cs-xf-x) * -0.6), calc(var(--cs-xf-y) * -0.6)) scale(0.98); } }
+@keyframes cs-xf-in { from { opacity: 0; transform: translate(var(--cs-xf-x), var(--cs-xf-y)); } }
+/* the Pay calendar's entrance (MonthCalendar intro): the weeks come in row by row with everything in them — today, overdue and due days
+   arrive with their row, not on their own (owner 2026-11-21); a day picked afterwards pops (.cs-cday--picked) */
+/* the weeks are secondary content (PeraSure morph): each plays the same 0.34 s entrance (ENTER curve, rise 8, no blur), started
+   when the switch's progress reaches ≈ 0.2 (≈ 55 ms on MT.MORPH), one row after another */
+.cs-mcal--intro .cs-mcal__week { animation: cs-sec-in 340ms cubic-bezier(0.22, 0.61, 0.36, 1) both; animation-delay: calc(var(--cs-wk, 0) * 32ms + 55ms); }
+@keyframes cs-sec-in { from { opacity: 0; transform: translate3d(0, 0.5rem, 0); } to { opacity: 1; transform: none; } }
+/* Morph layers: the live one in flow, the other laid over it from the top */
+.cs-morph { position: relative; display: flex; flex-direction: column; }
+.cs-morph__layer { flex: 1 0 auto; }
+.cs-morph__layer--off { position: absolute; left: 0; right: 0; top: 0; pointer-events: none; }
+.cs-morph--panes > .cs-morph__layer { will-change: transform, opacity; }   /* kept-mounted panes stay on their layers, painted, ready to fade */
+.cs-cday--picked { animation: cs-cday-pick 240ms cubic-bezier(0.3, 1.4, 0.55, 1); }
+@keyframes cs-cday-pick { from { transform: scale(0.82); } }
+@media (prefers-reduced-motion: reduce) {
+  .cs-xf__in { animation-name: cs-fade-in; } .cs-xf__out { animation-name: cs-fade-out; }
+  .cs-mcal--intro .cs-mcal__week, .cs-cday--picked { animation: none; }
+}
+@keyframes cs-fade-in { from { opacity: 0; } }
+@keyframes cs-fade-out { to { opacity: 0; } }

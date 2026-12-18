@@ -1,0 +1,195 @@
+/* @handoff reference (behaviour) · mock (data) — data from API C1, D1, E1, E2, F1, F2, F3, F4, G2, M2, P1, P2 */
+/* CashSaya app — borrowing from Home A (Figma "Borrow"): the Borrow page (Home B's order page, owner 2026-11-18) → verify → code →
+   submitting → submitted; the loan details while it is reviewed / sent / failed; the withdrawal method (e-wallet or bank, with the bank
+   list). The ordering sheets live in screens-home.js. */
+(function () {
+  'use strict';
+  var R = window.React, CS = window.CS, h = CS.h, T = CS.Text, D = window.CSD, APP = window.APP;
+  var P = D.peso, P2 = D.peso2;
+  function max() { return Math.max(D.MIN, D.credit.available); }
+  /* the order's withdrawal method and term (APP.S.order.method / .term, set on the Borrow page and the withdrawal method page). A method is
+     { kind: 'wallet' | 'bank', name, no } (no = the digits); with none chosen yet it is D.wallet. */
+  function payTo(m) {
+    if (!m) return { name: D.wallet.name, long: D.wallet.name + ' · ' + D.wallet.number, short: D.wallet.name + ' ••• ' + D.wallet.number.slice(-4), last: D.wallet.number.slice(-4) };
+    var last = m.no.slice(-4);
+    return { name: m.name, long: m.name + ' · ' + (m.kind === 'bank' ? '' : '0' + m.no.slice(0, 3) + ' ') + '••• ' + last, short: m.name + ' ••• ' + last, last: last };
+  }
+  function termText(amount, term) {   /* the chosen term chip (D.TERMS: "3 payments" …), its length in days and its plan */
+    var pl = D.planFor(amount, term || 0);
+    return { label: D.TERMS[term || 0], n: D.TERM_DAYS, plan: pl };
+  }
+  /* the order just sent, kept for the loan details after borrow-done reloads the app */
+  // MOCK(G2): production reads the pending loan (term, account) from G2 / B2; the demo keeps the order in sessionStorage
+  var KEEP = 'cashsaya.order';
+  function sent() {
+    var s = {}, o = APP.S.order || {}; try { s = JSON.parse(sessionStorage.getItem(KEEP) || 'null') || {}; } catch (e) {}
+    return { term: o.term != null ? o.term : (s.term || 0), method: o.method || s.method || null };
+  }
+  /* the loan just applied for shows the amount that was ordered (Home's loan card, Loan details), not data.js's ₱10,000 */
+  // MOCK(G2): the server returns the pending loan with its amount
+  (function () { var k = null; try { k = JSON.parse(sessionStorage.getItem(KEEP) || 'null'); } catch (e) {}
+    if (D.pending && k && k.amount) { D.pending.amount = k.amount; D.pending.plan = D.plan(k.amount); }
+    if (D.pending && D.pending.state === 'sending' && k && k.method) D.pending.method = payTo(k.method).short; })();
+  /* the transfer failed and the method was changed (owner 2026-11-20): the loan becomes "sending again" to the new account — Home's card,
+     Loan details and the history row follow at once, and Tune → Loan keeps it on a reload */
+  // MOCK(F4): production re-reads the pending loan (G2) after F4; the demo changes the sample in place and writes Tune
+  function resend(m) {
+    var to = payTo(m); if (!D.pending) return;
+    D.pending.state = 'sending'; D.pending.method = to.short;
+    D.history.forEach(function (x) { if (x.id === 'current') { x.state = 'disbursing'; x.method = to.long; } });
+    try { var t = JSON.parse(localStorage.getItem('cashsaya.app.tune') || '{}'); t.loan = 'sending'; localStorage.setItem('cashsaya.app.tune', JSON.stringify(t)); } catch (e) {}
+    try { var q = new URLSearchParams(location.search); if (q.get('loan')) { q.set('loan', 'sending'); history.replaceState(history.state, '', location.pathname + '?' + q.toString()); } } catch (e) {}
+    if (window.CS_TUNE) window.CS_TUNE.loan = 'sending';
+    APP.set({ loan: 'sending' });
+  }
+
+  /* Borrow (owner, 2026-11-18: Home B's order page becomes its own page; it replaces "amount" + "Review your loan") — Figma Borrow ·
+     order 318:27852 (Dark 318:30644) · 6 payments 318:28025 · 8 payments 318:28190 · temporary credit 318:28355 · agreement nudge
+     318:28522. The dark top (back bar, amount, slider, terms) stays put and the sheet rises over it (CS.HomeStage); no tabs. Its sheets
+     (screens-home.js): amount 318:28689, schedule 318:29103, verify 318:29705, code 318:30085; then submitting → submitted. */
+  APP.screens.borrow = function Borrow(p) {
+    var o = p.s.order, term = o.term || 0, to = payTo(o.method);
+    /* the amount while the slider is dragged lives here, so a drag re-draws only this page (not the whole app); it is written to the app
+       (APP.S.order.amount, which the amount sheet reads) when the finger lifts. When the app's amount changes (the amount sheet), this
+       page takes it. */
+    var lv = R.useState({ v: o.amount, from: o.amount }), live = lv[0];
+    if (live.from !== o.amount) { live = { v: o.amount, from: o.amount }; lv[1](live); }
+    // MOCK(D1): the order rows come from a D1 quote, re-quoted when the slider is released or the term changes
+    var mx = max(), amount = Math.min(live.v, mx), pl = D.planFor(amount, term);
+    /* the same rows for every term (owner, 2026-11-21: no Daily fee, no "Every 15 days"; the foot is the amount applied for, not the total paid back) */
+    var rows = [['Loan term', D.TERM_DAYS + ' days'], ['First payment', D.date(pl.first)], ['Final payment · ' + D.date(pl.last), P2(pl.final)]];
+    var set = function (x) { APP.set({ order: Object.assign({}, o, x) }); };
+    /* the saved account no longer works (Figma 566:31069 / 566:31408) until a new one is chosen on Withdrawal method: no order — Get opens
+       the sheet that says so again (566:31220 / 566:31553) */
+    var bad = D.payoutUnsupported && !o.method;
+    var confirm = function () { if (bad) { APP.open('payout'); return; } if (!o.agreed) { set({ nudge: true }); return; } APP.open('verify', { amount: amount, term: term }); };
+    return h(CS.Page, { bg: 'brand', className: 'cs-home', still: true, scrollStyle: { overflow: 'hidden' },   /* the brand top (owner 2026-11-21) */
+      bottom: h(CS.BottomBar, { confirm: true, buttons: [{ label: 'Get ' + P(amount), onClick: confirm }] },
+        h(CS.Consent, { on: o.agreed, onChange: function (v) { set({ agreed: v, nudge: false }); } },
+          'I’ve read and agree to the ', h('a', { className: 'cs-link', onClick: function (e) { e.stopPropagation(); APP.go('legal', { doc: 'agreement' }); } }, 'Loan Agreement'), ' and the ',
+          h('a', { className: 'cs-link', onClick: function (e) { e.stopPropagation(); APP.go('legal', { doc: 'disclosure' }); } }, 'Loan Disclosure Statement'), '.'),
+        o.nudge ? h(T, { t: 'paragraph-xsmall', style: { color: 'var(--content-negative)' } }, 'Please tick the box to agree first.') : null) },
+      h(CS.HomeStage, { header: h(CS.HomeOrderHeader, { bar: 'back', title: 'Borrow', onBack: APP.back, amount: amount, min: D.MIN, max: mx, step: D.STEP,
+          onAmount: function (v) { lv[1](function (s) { return { v: v, from: s.from }; }); },
+          onAmountEnd: function (v) { if (v !== APP.S.order.amount) APP.set(function (s) { return { order: Object.assign({}, s.order, { amount: v }) }; }); }, onEdit: function () { APP.open('amount', { max: mx }); }, terms: D.TERMS, term: term, onTerm: function (i) { set({ term: i }); }, label: 'Disbursement amount',
+          maxLabel: D.credit.temp ? P(mx) + ' incl. ' + P(D.credit.temp) + ' temporary credit' : null }),   /* Figma 318:28355: the temporary credit in the slider's right label */   /* no meta line under the terms: Figma's header is 324 */
+        foot: h(CS.Rise, { i: 3 }, h(CS.Legal, { text: D.legal })) }, h('div', { className: 'cs-stack cs-gap-800' },
+        h(CS.Rise, { i: 0 }, h(CS.Section, { title: 'Send money to', pad: false, gap: 800 },
+          bad ? h('div', { className: 'cs-pad' }, h(CS.Notice, { tone: 'negative', text: 'We can’t send money to your current account anymore. Choose a new one to get your loan.' })) : null,
+          bad ? h(CS.ListRow, { icon: 'wallet', title: 'Choose where we send your money', sub: 'Tap to choose an e-wallet or bank', onClick: function () { APP.go('borrow-method'); } })
+            : h(CS.ListRow, { icon: o.method && o.method.kind === 'bank' ? 'landmark' : 'wallet', logo: CS.logoFor(to.name), title: to.long, sub: 'Tap to change where we send your money', onClick: function () { APP.go('borrow-method'); } }))),
+        h(CS.Band),
+        /* Figma Perks · Promo ticker 561:31374 (owner, 2026-11-21): the bigger next loan first, then the waiver, in one fixed-height box above
+           the order details, for every term */
+        h(CS.Rise, { i: 1 }, h(CS.PromoTicker, { items: [{ icon: 'hand-coins', text: 'Pay on time to borrow a bigger amount next time.' },
+          { text: 'Settle early and we waive 100% of the final payment’s interest & fees.' }] })),
+        h(CS.Rise, { i: 2 }, h(CS.OrderDetails, { rows: rows, totalLabel: 'Loan amount', total: P2(amount), onSchedule: function () { APP.open('schedule', { amount: amount, term: term }); } })))));
+  };
+  /* Submitting (46:2132) → submitted (46:2188) — the Borrow page's ordering ends here */
+  APP.screens['borrow-submitting'] = function Submitting(p) {
+    var amt = p.params.amount || APP.S.order.amount, f = R.useState(1), filled = f[0];
+    var term = p.params.term != null ? p.params.term : (APP.S.order.term || 0), tt = termText(amt, term), to = payTo(APP.S.order.method);
+    // MOCK(delay): fixed steps; production follows E1 (amount, account and ETA from its response)
+    R.useEffect(function () { var t1 = setTimeout(function () { f[1](2); }, 700), t2 = setTimeout(function () { f[1](4); }, 1500), t3 = setTimeout(function () { APP.reset('borrow-done', { amount: amt, term: term }); }, 2100);
+      return function () { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); }; }, []);
+    return h(CS.Page, { bg: 'promo', top: h(CS.NavBar, { title: 'Borrow', onBack: false }) },
+      h('div', { className: 'cs-pinbottom' },   /* the card keeps its distance to the bottom (owner, 2026-11-20) */
+        h(CS.Art, { name: 'submitting', style: { width: '100%', maxWidth: '20rem', margin: '0 auto', aspectRatio: '1' } }),
+        h(CS.SubmittingCard, { title: 'Submitting your loan request…', rows: [['banknote', P(amt) + ' to ' + to.short], ['calendar', 'Pay every 15 days · ' + tt.label]], filled: filled, note: 'Please keep the app open.' })));
+  };
+  APP.screens['borrow-done'] = function Done(p) {
+    var amt = p.params.amount || APP.S.order.amount || 10000, term = p.params.term != null ? p.params.term : (APP.S.order.term || 0), to = payTo(APP.S.order.method);
+    // MOCK(tune): saves the loan state into Tune and reloads; production refreshes B2 and asks for a rating only if P1 rating.askAfterBorrow
+    function done() { APP.set({ loan: 'review' }); try { sessionStorage.setItem(KEEP, JSON.stringify({ amount: amt, term: term, method: APP.S.order.method || null })); } catch (e) {} try { var t = JSON.parse(localStorage.getItem('cashsaya.app.tune') || '{}'); t.loan = 'review'; localStorage.setItem('cashsaya.app.tune', JSON.stringify(t)); } catch (e) {} var q = new URLSearchParams(location.search); q.delete('page'); q.delete('params'); q.set('sheet', 'rating'); q.set('loan', 'review'); location.replace(location.pathname + '?' + q.toString()); }
+    return h(CS.Page, { top: h(CS.NavBar, { title: 'Borrow', onBack: false }), bottom: h(CS.BottomBar, { buttons: [{ label: 'Done', onClick: done }] }) },
+      h('div', { className: 'cs-center' }, h(CS.Result, { art: 'caught-up', title: 'Your loan request has been submitted', body: 'We’ll review it and send ' + P(amt) + ' to ' + to.name + ' ending in ' + to.last + '. Most requests are done within 2 hours.' })));
+  };
+  /* the code sheet's success goes to submitting */
+  APP.submit = function (o) { APP.go('borrow-submitting', o); };
+
+  /* Loan details while it is reviewed / sent / failed (46:2215 · failed 46:2305 · sending again 185:4770) */
+  APP.screens.loan = function Loan(p) {
+    if (D.loanById(p.params.id)) return h(APP.screens['loan-record'] || function () { return null; }, p);
+    return h(PendingLoan, p);
+  };
+  function PendingLoan(p) {
+    // MOCK(delay): the status card, the tracker and the detail values are a skeleton until G2 returns
+    var ready = APP.useLoad('loan');
+    var pend = D.pending || { state: 'review', amount: 10000, plan: D.plan(10000), method: 'GCash ••• 4057' };
+    var st = pend.state, failed = st === 'failed', sending = st === 'sending', o = sent(), tt = termText(pend.amount, o.term), to = payTo(o.method);
+    /* loading (owner 2026-11-21): the status card (title real, badge pill, amount, meta) and the tracker as bars; Details' labels real, values bars;
+       "While you wait" real; the bottom button waits for the state */
+    if (!ready) return h(CS.Page, { top: h(CS.NavBar, { title: 'Loan details', onBack: APP.back }) },
+      h(CS.Stack, { gap: 800, style: { padding: 'var(--space-600) 0 var(--space-800)' } },
+        h(CS.Placeholders, { className: 'cs-stack cs-gap-800' }, h('div', { className: 'cs-pad' }, h(CS.SkLoanCard, { state: 'review' })), h('div', { className: 'cs-pad' }, h(CS.SkTracker))),
+        h(CS.Section, { title: 'Details' }, h(CS.KVs, null, h(CS.SkKV, { k: 'First payment', w: 'var(--space-2400)' }), h(CS.SkKV, { k: 'Loan term', w: 'var(--space-3200)' }), h(CS.SkKV, { k: 'Loan date', w: 'var(--space-2400)' }), h(CS.SkKV, { k: 'Send to', w: 'var(--space-2800)' }))),
+        h(CS.Section, { title: 'While you wait' }, h(CS.Banner))));
+    return h(CS.Page, { top: h(CS.NavBar, { title: 'Loan details', onBack: APP.back }),
+      bottom: failed ? h(CS.BottomBar, { buttons: [{ label: 'Change withdrawal method', onClick: function () { APP.go('borrow-method', { fix: true }); } }] }) : null },
+      /* "Details" and "While you wait" are Section headers (36 tall, list 8 under them), as in Figma 46:2215 */
+      h(CS.Stack, { gap: 800, style: { padding: 'var(--space-600) 0 var(--space-800)' } },
+        h('div', { className: 'cs-pad' }, h(CS.LoanStatusCard, { state: 'review', badge: failed ? ['Not sent', 'negative'] : sending ? ['Sending', 'accent'] : ['In review', 'accent'], amount: P2(pend.amount), meta: sending ? 'To ' + pend.method : 'Applied ' + D.date(D.today) })),
+        h('div', { className: 'cs-pad' }, h(CS.Tracker, failed ? { title: 'We couldn’t send your money', sub: 'Change your withdrawal method to try again', tone: 'negative', filled: 3, steps: 'Submitted · Reviewed · Sending failed' }
+          : sending ? { title: 'Sending your money again', sub: 'To ' + pend.method + ' · usually within 2 hours', filled: 2, of: 3, steps: 'Submitted · Reviewed · Sending again' }
+          : { title: 'Reviewing your application', sub: 'Usually done within 2 hours', filled: 2, steps: 'Submitted · Reviewing · Sending · Done' })),
+        h(CS.Section, { title: 'Details' }, h(CS.KVs, null,
+          h(CS.KV, { k: 'First payment', v: D.date(tt.plan.first) }), h(CS.KV, { k: 'Loan term', v: tt.n + ' days · ' + tt.label }), h(CS.KV, { k: 'Loan date', v: D.date(D.today) }), h(CS.KV, { k: 'Send to', v: sending ? pend.method : to.short }))),
+        failed ? null : h(CS.Section, { title: 'While you wait' }, h(CS.Banner))));
+  }
+
+  /* Withdrawal method (e-wallet 46:2409 · error 78:7194 · bank 46:2570 · bank list sheet 46:2648 · no results 78:7294) */
+  /* every e-wallet and bank (owner, 2026-11-18: the full lists, Figma Borrow · method · wallet / Borrow · sheet · banks) */
+  // MOCK(F1): wallets (with notes) and banks come from F1 with logoUrl; the bundled logos stay as a fallback
+  var WALLETS = [['Maya'], ['GCash'], ['Coins.ph', 'Supports loans of ₱50,000 and up'], ['GrabPay'], ['ShopeePay'], ['Omnipay']];
+  var BANKS = ['AllBank', 'Asia United Bank', 'Bangko Mabuhay', 'Bank of Commerce', 'BDO Unibank', 'BPI', 'BPI BanKo', 'Cebuana Lhuillier Bank', 'Chinabank', 'Chinabank Savings', 'Chinatrust Bank', 'DCPAY Philippines', 'Dungganon Bank', 'EastWest Bank', 'EastWest Rural Bank', 'Equicom Savings Bank', 'GoTyme Bank', 'HSBC', 'ING Bank', 'ISLA Bank', 'Landbank', 'Malayan Bank', 'Maybank', 'Metrobank', 'Netbank', 'One Network Bank', 'OwnBank', 'Partner Rural Bank', 'PBCOM', 'Philippine Business Bank', 'Philippine Veterans Bank', 'Philtrust Bank', 'PNB', 'PNB Savings Bank', 'PSBank', 'Quezon Capital Rural Bank', 'RCBC', 'Security Bank', 'Sterling Bank', 'Sun Savings Bank', 'UnionBank', 'Wealth Bank', 'Yuanta Savings Bank'];
+  APP.screens['borrow-method'] = function Method(p) {
+    /* opens on the method chosen so far (APP.S.order.method, or the loan's after a failed transfer) */
+    var m0 = p.params.fix ? sent().method : APP.S.order.method, bank0 = m0 && m0.kind === 'bank';
+    /* the old account no longer works: nothing is prefilled from it */
+    var sg = R.useState(bank0 ? 1 : 0), seg = sg[0], w = R.useState(m0 && !bank0 ? m0.name : 'GCash'), wallet = w[0], n = R.useState(m0 && !bank0 ? m0.no : (D.payoutUnsupported && !p.params.fix ? '' : '9171234057')), num = n[0],
+      b = R.useState(APP._bank || (bank0 ? m0.name : '')), acct = R.useState(bank0 ? m0.no : ''), err = R.useState(false);
+    APP._setBank = b[1];
+    R.useEffect(function () { CS.preloadLogos(BANKS); }, []);   /* the bank list opens without decoding its logos mid-slide */
+    var badNum = !/^9\d{9}$/.test(num), badAcct = !/^\d{10,16}$/.test(acct[0]);
+    function save() {
+      if (seg === 0 ? badNum : (!b[0] || badAcct)) { err[1](true); return; }
+      // MOCK(F3): production saves the account with F3 (then F4 when opened with fix); the demo keeps it in the order (the Borrow page, submitting, submitted and loan details read it)
+      var m = seg === 0 ? { kind: 'wallet', name: wallet, no: num } : { kind: 'bank', name: b[0], no: acct[0] };
+      APP.set(function (s) { return { order: Object.assign({}, s.order, { method: m }) }; });
+      if (p.params.fix) { try { var k = JSON.parse(sessionStorage.getItem(KEEP) || 'null') || {}; k.method = m; sessionStorage.setItem(KEEP, JSON.stringify(k)); } catch (e) {} resend(m); }
+      APP.back(); APP.toast(p.params.fix ? 'Withdrawal method updated. We’re sending your money again.' : 'Withdrawal method saved.');
+    }
+    var fmt = num.replace(/^(\d{3})(\d{0,3})(\d{0,4}).*/, function (m, a, c, d) { return [a, c, d].filter(Boolean).join(' '); });
+    return h(CS.Page, { top: h(CS.NavBar, { title: 'Withdrawal method', onBack: APP.back }), bottom: h(CS.BottomBar, { buttons: [{ label: 'Save', onClick: save }] }) },
+      h(CS.Stack, { gap: 800, style: { padding: 'var(--space-600) 0 var(--space-800)' } },
+        h(CS.PageHead, { title: 'Where should we send your money?', sub: 'Your loan will be sent to this account.', gap: 600 }, h('div', null, h(CS.Segmented, { items: ['E-wallet', 'Online bank'], on: seg, onChange: function (i) { sg[1](i); err[1](false); } }))),
+        seg === 0 ? h('div', null, WALLETS.map(function (x) { return h(CS.ListRow, { key: x[0], icon: 'wallet', logo: CS.logoFor(x[0]), title: x[0], sub: x[1], trailing: 'radio', divider: true, on: wallet === x[0], onClick: function () { w[1](x[0]); } }); })) : null,
+        h('div', { className: 'cs-pad cs-stack cs-gap-600' }, seg === 0
+          ? h(CS.TextField, { label: wallet + ' mobile number', prefix: '+63', placeholder: '917 123 4567', value: fmt, inputMode: 'numeric', onChange: function (x) { n[1](x.replace(/\D/g, '').slice(0, 10)); err[1](false); },
+              error: err[0] && badNum, helper: err[0] && badNum ? 'Enter the 10-digit number, starting with 9.' : 'Use the number linked to your ' + wallet + ' account.' })
+          : [h(CS.TextField, { key: 'b', label: 'Bank name', value: b[0], placeholder: 'Select', onClick: function () { APP.open('banks'); }, trailing: h(CS.Icon, { name: 'chevron-down', size: 20 }), error: err[0] && !b[0], helper: err[0] && !b[0] ? 'Choose your bank.' : null }),
+            h(CS.TextField, { key: 'a', label: 'Account number', value: acct[0], placeholder: '10–16 digits', inputMode: 'numeric', onChange: function (x) { acct[1](x.replace(/\D/g, '').slice(0, 16)); err[1](false); }, error: err[0] && badAcct, helper: err[0] && badAcct ? 'Enter your account number (10–16 digits).' : null })])));
+  };
+  /* the saved account no longer works (566:31220 / 566:31553): say it again and send them to change it */
+  APP.sheets.payout = APP.sheet(function () {
+    return { header: { title: 'Choose a new account first' },
+      footer: { buttons: [{ label: 'Change account', onClick: function () { APP.close(); APP.go('borrow-method'); } }, { label: 'Not now', variant: 'secondary', onClick: APP.close }] },
+      body: h('div', { className: 'cs-pad', style: { padding: 'var(--space-300) var(--cs-page-x) var(--space-600)' } }, h(T, { t: 'paragraph-medium', style: { color: 'var(--content-secondary)' } }, 'We can’t send your loan to your current account anymore. Choose another e-wallet or bank account to continue.')) };
+  });
+  /* the bank list draws its first screen (12 rows) while it slides up and the rest once it is up (owner, 2026-11-18: 43 rows at once
+     dropped frames on a phone); a search always looks through all of them */
+  var FIRST = 12;
+  APP.sheets.banks = APP.sheet(function () {
+    var q = R.useState(''), s = q[0].trim().toLowerCase(), all = R.useState(false), last = '';
+    R.useEffect(function () { var t = setTimeout(function () { all[1](true); }, CS.MT.SHEET_IN.duration * 1000 + 50); return function () { clearTimeout(t); }; }, []);
+    var list = BANKS.filter(function (x) { return x.toLowerCase().indexOf(s) >= 0; });
+    if (!all[0] && !s) list = list.slice(0, FIRST);
+    return { size: 'full', header: { title: 'Choose your bank' },   /* fixed height while searching (Figma 46:2648 / no results 78:7294) */
+      body: h('div', { style: { paddingBottom: 'var(--space-600)' } },
+        h('div', { className: 'cs-sheet__search' }, h(CS.SearchField, { value: q[0], placeholder: 'Search bank name', onChange: q[1] })),
+        /* Figma 46:2674: letters and rows 8 apart (a letter is 16 high, no padding) */
+        list.length ? h(CS.Stack, { gap: 300 }, list.map(function (x) { var L = x[0], head = L !== last; last = L; return h(R.Fragment, { key: x }, head ? h(CS.LetterHeader, { letter: L }) : null,
+          h(CS.ListRow, { icon: 'landmark', logo: CS.logoFor(x), title: x, trailing: 'radio', on: APP._bank === x, onClick: function () { APP._bank = x; APP._setBank && APP._setBank(x); APP.close(); } })); }))
+          : h('div', { style: { paddingTop: 'var(--space-1600)' } }, h(CS.EmptyState, { art: 'no-banks', title: 'No matching banks found', body: 'Check the spelling. Banks that match your search will show here.' }))) };
+  });
+})();

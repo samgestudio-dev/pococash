@@ -1,0 +1,320 @@
+/* @handoff reference (behaviour) · mock (data) — data from API C2, I1–I8, J1, J2, N1–N4 */
+/* CashSaya app — applying (Figma "KYC") and changing the phone number (Figma "Phone").
+   Applying: your loan estimate (58:3453) → basic info, step 1 (58:3545 · errors 58:3688 · email suggestions 84:8169 · reapply 186:1166) → your ID,
+   step 2 (59:4081 · chosen 476:30521 · passport 476:30600 · passport added 476:30668 · added 59:4161) with the ID camera (59:4437 front · back
+   461:31242 · passport 476:31306 · camera access 186:1087) → check the details (59:4587 · manual 84:7762 ·
+   errors 84:7891) → selfie, step 3 (face camera: 59:4710 · review 463:30975 · uploading 59:4797 · failed 59:4893 · tips 84:8047) → trusted contact, step 4 (59:4985 · error 84:7987)
+   → submitted (home, application in review). Lists open as sheets (job type 58:3861, marital status 186:126, time in job 186:250, payroll 186:371,
+   gender 186:489, ID type 59:4243), dates in a calendar (58:4173 · 87:9026), places region → province → city (58:4029 · 87:9228 · 87:9407).
+   Tune → ID check: passes | ID already in use (59:4482) | fails (59:4542, → enter details myself). Tune → Selfie check: fails the first time.
+   Phone: old number (60:4621 · error 84:8470) → selfie (60:4757) → face check (60:4794 · live 84:8513 · failed 186:96) → new number (60:4670 ·
+   error 60:4712) → code (186:36) → manage account with the new number (63:5921). */
+(function () {
+  'use strict';
+  var R = window.React, CS = window.CS, h = CS.h, T = CS.Text, D = window.CSD, APP = window.APP, TU = window.CS_TUNE || {};
+  var P = D.peso, P2 = D.peso2;
+  var AUTO = !/[?&]auto=0/.test(location.search);
+  function pad(kids, style) { return h('div', { className: 'cs-pad', style: style }, kids); }
+  function sec(title) { return h(T, { t: 'heading-xsmall', as: 'h2', style: { margin: 0 } }, title); }   /* the Body's 20 gap above and below (58:3545) */
+
+  /* the application's answers (APP.S.kyc); "reapply" starts from last time's */
+  // MOCK(I2): last application's answers for Reapply come from I2 previous
+  var LAST = { email: 'maria.santos@gmail.com', marital: 'Single', job: 'BPO Worker', company: 'Concentrix', workAddress: '5F Cyber One, Eastwood, Bagumbayan', workCity: 'Quezon City, Metro Manila',
+    jobTime: '1–2 years', title: 'Customer service', payroll: 'Twice a month', payday: new Date(2026, 10, 30), income: '25000' };
+  // MOCK(I5): the fields read from the ID come from I5 (OCR)
+  var FROM_ID = { idType: 'PhilSys National ID', idNo: '1234-5678-9012-3456', gender: 'Female', dob: new Date(1995, 2, 14), address: '12 Mabini St., Brgy. San Roque', city: 'Quezon City, Metro Manila' };
+  function K() { return APP.S.kyc || {}; }
+  /* what the ID check reads back, keeping the ID type the person chose (only the other details come from the sample) */
+  function fromId() { return Object.assign({}, FROM_ID, K().idType ? { idType: K().idType } : null); }
+  function put(patch) { APP.set(function (s) { return { kyc: Object.assign({}, s.kyc || {}, patch) }; }); }
+  // MOCK(I1): job, marital, jobTime, payroll, gender and ID types come from I1 (codes stored, labels shown)
+  var LISTS = {
+    job: ['Job type', ['BPO Worker', 'Freelance', 'Staff / Factory Worker', 'Government / Public Utility', 'Self-employed', 'Housewife', 'Unemployed / Retired']],
+    marital: ['Marital status', ['Single', 'Married', 'Separated', 'Widowed']],
+    jobTime: ['Time in current job', ['Less than 6 months', '6–12 months', '1–2 years', '2–5 years', 'More than 5 years']],
+    payroll: ['Payroll period', ['Weekly', 'Every 2 weeks', 'Twice a month', 'Monthly']],
+    gender: ['Gender', ['Female', 'Male', 'Prefer not to say']],
+    idType: ['ID type', ['PhilSys National ID', 'UMID', 'Driver’s License', 'Passport', 'SSS ID', 'PRC ID', 'Postal ID', 'Voter’s ID', 'TIN ID']]
+  };
+  /* the ID's photos: a passport needs its photo page, every other ID its front and back (owner, 2026-11-19 — 476:30521 · 476:30600) */
+  var NO_PHOTOS = { front: false, back: false, passport: false };
+  function isPassport(t) { return t === 'Passport'; }
+  APP.sheets.pick = APP.sheet(function (p) {
+    var L = LISTS[p.params.key], v = K()[p.params.key];
+    return { header: { title: L[0] }, body: h('div', { style: { paddingBottom: 'var(--space-600)' } }, L[1].map(function (x, i) {
+      return h(CS.ListRow, { key: x, title: x, trailing: 'radio', on: v === x, divider: i < L[1].length - 1, onClick: function () { var o = {}; o[p.params.key] = x;
+        if (p.params.key === 'idType' && x !== v) Object.assign(o, NO_PHOTOS);   /* a new ID type needs new photos (owner, 2026-11-19) */
+        put(o); setTimeout(APP.close, 160); } }); })) };
+  });
+  APP.sheets['pick-date'] = APP.sheet(function (p) {
+    var key = p.params.key, birth = key === 'dob', v = R.useState(K()[key] || (birth ? new Date(1995, 0, 1) : null)), start = v[0] || D.today;
+    var view = R.useState({ y: start.getFullYear(), m: start.getMonth() }), mode = R.useState('days'), wheel = R.useState(null), days = mode[0] === 'days';
+    /* the month / year wheel (87:9026 · 461:30765): Confirm applies its choice and goes back to the days, Cancel just goes back */
+    function back(apply) { if (apply && wheel[0] != null) view[1](mode[0] === 'month' ? { y: view[0].y, m: wheel[0] } : { y: wheel[0], m: view[0].m }); mode[1]('days'); }
+    return { header: { title: 'Select date' }, footer: { buttons: [
+        { label: 'Confirm', disabled: days && !v[0], onClick: days ? function () { var o = {}; o[key] = v[0]; put(o); APP.close(); } : function () { back(true); } },
+        { label: 'Cancel', variant: 'secondary', onClick: days ? APP.close : function () { back(false); } }] },
+      body: h('div', { style: { padding: 'var(--space-300) 0 var(--space-600)' } }, h(CS.Calendar, { value: v[0], onPick: v[1], view: view[0], onView: view[1], mode: mode[0], onMode: mode[1],
+        wheel: wheel[0], onWheel: wheel[1], min: birth ? new Date(1940, 0, 1) : D.today, max: birth ? D.today : D.add(D.today, 62) })) };
+  });
+  /* Use my current location (owner, 2026-11-19): the prototype finds San Fernando City, Pampanga after a moment (Tune → Location: found | denied) */
+  // MOCK(J2): finds San Fernando after 0.9 s; production asks the device for its location, then J2 (or the phone) reverse geocodes (Tune → Location: denied fakes a refusal)
+  function locate() {
+    return new Promise(function (res) { setTimeout(function () {
+      if (TU.location === 'denied') { APP.toast('Location is off. Turn it on in your phone’s settings, or pick your city below.', { icon: 'map-pin' }); res(null); return; }
+      var hit = null; (window.PH_PLACES || []).forEach(function (r) { r[1].forEach(function (x) { if (!hit && x[0] === 'Pampanga' && x[1].indexOf('San Fernando City') >= 0) hit = { city: 'San Fernando City', province: x[0], region: r[0] }; }); });
+      res(hit);
+    }, 900); });
+  }
+  APP.sheets['pick-city'] = APP.sheet(function (p) {
+    return { size: 'full', header: { title: 'Select city and province' },   /* fixed height while browsing / searching (Figma 58:4029 · 87:9407) */
+      body: h(CS.PlacePicker, { places: window.PH_PLACES || [], start: p.params.start, onLocate: locate, onPick: function (x) { var o = {}; o[p.params.key] = x.city + ', ' + x.province; put(o); APP.close(); } }) };
+  });
+  /* field errors (58:3688 · 84:7891): an error shows only while the field still holds the value that failed — typing or picking a new value
+     brings the field straight back to its filled look (owner, 2026-11-19); Next checks again */
+  function useErrs() {
+    var s = R.useState({}), k = K();
+    return { get: function (key) { var x = s[0][key]; return x && x.v === k[key] ? x.msg : null; },
+      set: function (x) { var o = {}; Object.keys(x).forEach(function (key) { o[key] = { msg: x[key], v: K()[key] }; }); s[1](o); } };
+  }
+  function fmtDate(d) { return d ? D.date(d) : ''; }
+  function select(key, label, err, extra) {
+    var v = K()[key], open = LISTS[key] ? function () { APP.open('pick', { key: key }); } : /payday|dob/.test(key) ? function () { APP.open('pick-date', { key: key }); } : function () { APP.open('pick-city', { key: key }); };
+    return h(CS.SelectField, Object.assign({ key: key, label: label, value: v instanceof Date ? fmtDate(v) : v, placeholder: /payday|dob/.test(key) ? 'Select a date' : 'Select', onClick: open, error: !!err, helper: err || null }, extra));
+  }
+  function text(key, label, ph, err, extra) {
+    return h(CS.TextField, Object.assign({ key: key, label: label, value: K()[key] || '', placeholder: ph, onChange: function (x) { var o = {}; o[key] = x; put(o); }, error: !!err, helper: err || null }, extra));
+  }
+  /* the nav bar + the steps, fixed above the scroll (owner, 2026-11-19: "Step 1 of 4" always visible) */
+  function stepTop(nav, n, label) { return [R.cloneElement(nav, { key: 'nav' }), h(CS.StepBar, { key: 'steps', filled: n, label: label })]; }
+
+  /* Your loan estimate */
+  APP.screens['kyc-estimate'] = function Estimate() {
+    // MOCK(C2): estimate, range and the sample quote come from C2
+    var a = R.useState(12500), amt = a[0], pl = D.plan(amt);
+    /* Body (58:3467): notice → amount → slider (58:3505) → loan term → details, 24 apart; the slider moves the estimate (this page only) */
+    return h(CS.Page, { top: h(CS.NavBar, { title: 'Your loan estimate', onBack: APP.back }), bottom: h(CS.BottomBar, { buttons: [{ label: 'Continue to apply', onClick: function () { APP.go('kyc-info'); } }] }) },
+      h(CS.Stack, { gap: 800, style: { padding: 'var(--space-600) 0 var(--space-800)' } },
+        pad(h(CS.Notice, { tone: 'info', text: 'This is only an estimate. The amount you can borrow depends on your application.' })),
+        h(CS.Stack, { pad: true, gap: 800 }, h(CS.AmountField, { label: 'Estimated amount you can borrow', amount: P(amt), range: P(D.MIN) + ' – ' + P(D.LIMIT + D.TEMP), edit: false }),
+          h(CS.AmountSlider, { light: true, ends: false, value: amt, min: D.MIN, max: D.LIMIT + D.TEMP, step: D.STEP, onChange: a[1] }),
+          h(T, { t: 'paragraph-small', style: { color: 'var(--content-secondary)' } }, D.TERM_DAYS + '-day loan · you pay every 15 days')),
+        h(CS.OrderDetails, { title: false, plain: true, rows: [['Daily fee', P2(pl.daily)], ['Loan term', D.TERM_DAYS + ' days'], ['First payment', D.date(pl.first)], ['Every 15 days', P2(pl.each) + ' × 3'], ['Final payment · ' + D.date(pl.last), P2(pl.final)]],
+          total: P2(pl.total), onSchedule: function () { APP.open('schedule', { amount: amt }); }, note: 'These are examples only. You’ll see your actual amounts and dates before you confirm a loan.' })));
+  };
+
+  /* Step 1 · About your work */
+  var DOMAINS = ['gmail.com', 'yahoo.com', 'outlook.com', 'icloud.com', 'hotmail.com'];
+  APP.screens['kyc-info'] = function Info(p) {
+    var re = !!p.params.reapply, E = useErrs(), ef = R.useState(false), k = K();
+    R.useEffect(function () { if (re && !K().reapplied) put(Object.assign({}, LAST, { reapplied: true })); }, []);
+    var at = (k.email || '').indexOf('@'), sugg = ef[0] && at > 0 && !/\.[a-z]{2,}$/i.test(k.email) ? DOMAINS.filter(function (d) { return d.indexOf(k.email.slice(at + 1).toLowerCase()) === 0; }).map(function (d) { return k.email.slice(0, at + 1) + d; }) : [];
+    function next() {
+      var x = {};
+      if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(k.email || '')) x.email = 'Enter an email like name@gmail.com';
+      if (!k.job) x.job = 'Choose your job type.';
+      if (!/^\d+$/.test(String(k.income || '').replace(/,/g, '')) || !+String(k.income).replace(/,/g, '')) x.income = 'Please enter numbers only';
+      E.set(x); if (Object.keys(x).length) { APP.toast('Check the highlighted fields.'); return; }
+      APP.go('kyc-id');
+    }
+    return h(CS.Page, { top: stepTop(h(CS.NavBar, { title: re ? 'Reapply' : 'Basic information', onBack: APP.back }), 1, 'About your work'), bottom: h(CS.BottomBar, { buttons: [{ label: 'Next', onClick: next }] }) },
+      h(CS.Stack, { gap: 700, style: { padding: 'var(--space-100) 0 var(--space-800)' } }, re ? pad(h(CS.Notice, { tone: 'info', text: 'We kept your details from last time. Update anything that changed, then continue.' })) : null,
+        h(CS.Stack, { pad: true, gap: 700 },
+          sec('Contact'),
+          h('div', null, text('email', 'Email', 'name@gmail.com', E.get('email'), { type: 'email', inputMode: 'email', onFocus: function () { ef[1](true); }, onBlur: function () { setTimeout(function () { ef[1](false); }, 120); } }),
+            h(CS.Suggestions, { items: sugg, onPick: function (x) { put({ email: x }); ef[1](false); } })),
+          select('marital', 'Marital status'),
+          sec('Work'),
+          select('job', 'Job type', E.get('job')), text('company', 'Company / organization', 'e.g. Concentrix'), text('workAddress', 'Work address', 'Building, street, barangay'),
+          select('workCity', 'Work city / province'), select('jobTime', 'Time in current job'), text('title', 'Job title / position', 'e.g. Customer service'),
+          sec('Income'),
+          select('payroll', 'Payroll period'), select('payday', 'Next payday'),
+          text('income', 'Total monthly income', '0', E.get('income'), { prefix: '₱', inputMode: 'numeric', value: k.income && /^\d+$/.test(k.income) ? (+k.income).toLocaleString('en-US') : (k.income || ''),
+            onChange: function (x) { put({ income: x.replace(/,/g, '') }); } }))));
+  };
+
+  APP.screens['kyc-reapply'] = function Reapply(p) { return h(APP.screens['kyc-info'], Object.assign({}, p, { params: Object.assign({ reapply: true }, p.params) })); };
+
+  /* Step 2 · Your ID */
+  /* the camera permission is remembered only once it is allowed; after "Not now" the next tile tap asks again */
+  // MOCK(sample): production asks the device for camera permission (and reads its state) instead of this flag
+  var camAllowed = false;
+  function shoot(side) { if (camAllowed) APP.go('kyc-camera', { side: side }); else APP.open('camera-access', { side: side }); }
+  APP.sheets['camera-access'] = APP.sheet(function (p) {
+    return { header: { title: 'Allow camera access' },
+      footer: { buttons: [{ label: 'Open Settings', onClick: function () { camAllowed = true; APP.close(); APP.toast('Camera allowed.'); APP.go('kyc-camera', { side: p.params.side || 'front' }); } }, { label: 'Not now', variant: 'secondary', onClick: APP.close }] },
+      body: pad(h(T, { t: 'paragraph-medium', style: { color: 'var(--content-secondary)' } }, 'We need your camera to take photos of your ID and a selfie. Turn it on in your phone’s Settings, then come back.'), { padding: 'var(--space-300) var(--cs-page-x) var(--space-600)' }) };
+  });
+  /* KYC · ID 59:4081 (no ID type: no photo tiles, Next off) · chosen 476:30521 (Front side + Back side) · passport 476:30600 (one tile, "Photo page")
+     · passport · added 476:30668 · added 59:4161 — Next is on once the photos this ID needs are in */
+  /* one run at a time: a second tap during the wait does nothing, and the button is off until the wait ends */
+  function useOnce() {
+    var b = R.useState(false), ref = R.useRef(false), alive = R.useRef(true);
+    R.useEffect(function () { return function () { alive.current = false; }; }, []);
+    return { busy: b[0], run: function (job) { if (ref.current) return; ref.current = true; b[1](true);
+      job().then(function () { ref.current = false; if (alive.current) b[1](false); }); } };
+  }
+  APP.screens['kyc-id'] = function Id() {
+    var k = K(), pass = isPassport(k.idType), ready = !!k.idType && (pass ? !!k.passport : !!(k.front && k.back)), once = useOnce();
+    function next() {
+      if (!ready) return;
+      // MOCK(I5): sends the photo ids to I5; its result (pass | in_use | failed) and OCR fields replace the wait, TU.kyc and FROM_ID
+      once.run(function () { return APP.wait(900).then(function () { var r = TU.kyc || 'pass'; if (r === 'inuse') APP.open('id-inuse'); else if (r === 'failed') APP.open('id-failed'); else { put(fromId()); APP.go('kyc-details'); } }); });
+    }
+    var tiles = !k.idType ? null : pass
+      ? h(CS.UploadTile, { label: 'Photo page', filled: !!k.passport, onClick: function () { shoot('passport'); } })
+      : h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-300)' } },
+          h(CS.UploadTile, { label: 'Front side', filled: !!k.front, onClick: function () { shoot('front'); } }), h(CS.UploadTile, { label: 'Back side', filled: !!k.back, onClick: function () { shoot('back'); } }));
+    return h(CS.Page, { top: stepTop(h(CS.NavBar, { title: 'Verify your identity', onBack: APP.back }), 2, 'Your ID'), bottom: h(CS.BottomBar, { buttons: [{ label: 'Next', disabled: !ready || once.busy, onClick: next }] }) },
+      h(CS.Stack, { gap: 700, style: { padding: 'var(--space-100) 0 var(--space-800)' } }, h(CS.Stack, { pad: true, gap: 700 }, select('idType', 'ID type'), tiles,
+          h(CS.Notice, { tone: 'info', text: 'Use a valid government ID. Keep all four corners in view and the text sharp.' }))));
+  };
+  /* KYC · camera 59:4437 (front) → shutter → · camera · back 461:31242 for a two-sided ID; a passport shoots its photo page once (ID camera 476:31306).
+     Each shot is kept at once (the ID camera has no preview step) */
+  APP.screens['kyc-camera'] = function Camera(p) {
+    var sd = R.useState(p.params.side || 'front'), side = sd[0];
+    function shot() {
+      // MOCK(sample): no photo is taken; production captures the camera frame, compresses it and uploads it with I4
+      var o = {}; o[side] = true; put(o);
+      if (side === 'front' && !K().back) sd[1]('back'); else APP.back();
+    }
+    return h(CS.Page, { bg: 'dark', theme: 'dark', still: true, bodyStyle: { height: '100%' } },
+      h(CS.CameraView, { mode: 'id', side: side, onShoot: shot, onClose: APP.back }));
+  };
+  APP.sheets['id-inuse'] = APP.sheet(function () {
+    return { header: { title: 'This ID is already in use' },
+      footer: { buttons: [{ label: 'Log in', onClick: function () { APP.close(); APP.go('login'); } }, { label: 'Contact us', variant: 'secondary', onClick: function () { APP.close(); APP.go('contact'); } }] },
+      body: h(CS.Stack, { pad: true, gap: 600, style: { padding: 'var(--space-300) var(--cs-page-x) var(--space-600)' } },
+        h(T, { t: 'paragraph-medium', style: { color: 'var(--content-secondary)' } }, 'This ID is linked to another CashSaya account. Log in with that number, or contact us if you no longer have it.'),
+        h(CS.Button, { label: 'Use a different ID', variant: 'tertiary', onClick: function () { put(Object.assign({ idType: null }, NO_PHOTOS)); APP.close(); } })) };
+  });
+  APP.sheets['id-failed'] = APP.sheet(function () {
+    return { header: { title: 'We couldn’t verify your ID' },
+      footer: { buttons: [{ label: 'Retake photos', onClick: function () { put(NO_PHOTOS); APP.close(); } },
+        { label: 'Enter details myself', variant: 'secondary', onClick: function () { put({ idNo: '', gender: null, dob: null, address: '', city: null }); APP.close(); APP.go('kyc-details', { manual: true }); } }] },
+      body: pad(h(T, { t: 'paragraph-medium', style: { color: 'var(--content-secondary)' } }, 'The photo may be blurry or cut off. ' + (isPassport(K().idType) ? 'Retake the photo page' : 'Retake both sides') + ', or enter your details yourself.'), { padding: 'var(--space-300) var(--cs-page-x) var(--space-600)' }) };
+  });
+  APP.screens['kyc-details'] = function Details(p) {
+    var manual = !!p.params.manual, E = useErrs(), k = K();
+    R.useEffect(function () { if (!manual && !K().idNo) put(fromId()); }, []);
+    function next() {
+      var x = {};
+      if (!/^[A-Za-z0-9-]{4,}$/.test(k.idNo || '')) x.idNo = 'Use at least 4 letters, numbers or dashes.';
+      if (!k.dob) x.dob = 'Select your date of birth.';
+      else if (D.add(k.dob, 18 * 365.25) > D.today) x.dob = 'You need to be 18 or older to apply.';
+      E.set(x); if (Object.keys(x).length) { APP.toast('Check the highlighted fields.'); return; }
+      APP.go('kyc-selfie');
+    }
+    return h(CS.Page, { top: stepTop(h(CS.NavBar, { title: 'Check the details', onBack: APP.back }), 2, 'Your ID'), bottom: h(CS.BottomBar, { buttons: [{ label: 'Next', onClick: next }] }) },
+      h(CS.Stack, { gap: 700, style: { padding: 'var(--space-100) 0 var(--space-800)' } }, h(CS.Stack, { pad: true, gap: 700 },
+          h(T, { t: 'paragraph-medium', style: { color: 'var(--content-secondary)' } }, manual ? 'We couldn’t read your ID. Enter your details exactly as they appear on it.' : 'We read these from your ID. Fix anything that’s wrong.'),
+          select('idType', 'ID type'), text('idNo', 'ID number', 'As shown on your ID', E.get('idNo')), select('gender', 'Gender'), select('dob', 'Date of birth', E.get('dob')),
+          text('address', 'House no., street, barangay', 'e.g. 12 Mabini St., San Roque'), select('city', 'City / province'))));
+  };
+
+  /* the face camera's flow, shared by the selfie and the phone face check (Face camera 463:30950): take → shutter → review (Take again / Next)
+     → Next → checking → onPass, or failed (Tune → Selfie check: fails the first time; the shutter takes it again) */
+  function FaceCheck(p) {
+    var st = R.useState(p.state || 'take'), s = st[0], alive = R.useRef(true);
+    R.useEffect(function () { return function () { alive.current = false; }; }, []);
+    function check() {
+      st[1]('checking'); p.tries.n++;
+      // MOCK(I7): uploads the selfie + liveness to I7 (N2 for the phone change); its result replaces the wait and TU.selfie
+      APP.wait(1500).then(function () { if (!alive.current) return; if (TU.selfie === 'fail' && p.tries.n === 1) st[1]('failed'); else { st[1]('take'); p.onPass(); } });   /* back from the next step finds the camera ready again */
+    }
+    return h(CS.Page, { bg: 'dark', theme: 'dark', still: true, bodyStyle: { height: '100%' } },
+      // MOCK(sample): the shutter only changes the state; production captures the face from the device camera
+      h(CS.CameraView, { mode: 'face', state: s, onBack: APP.back, onShoot: function () { st[1]('review'); }, onRetake: function () { st[1]('take'); }, onNext: check }));
+  }
+
+  /* Step 3 · Selfie: KYC · selfie 59:4710 (take) · review 463:30975 · uploading 59:4797 (checking) · failed 59:4893 — the face camera fills the screen
+     (the step bar, tips chips and bottom bar went with the old layout) */
+  var selfieTries = { n: 0 };
+  APP.screens['kyc-selfie'] = function Selfie(p) {
+    return h(FaceCheck, { state: { live: 'take', uploading: 'checking' }[p.params.state] || p.params.state, tries: selfieTries, onPass: function () { APP.go('kyc-contact'); } });
+  };
+  APP.sheets['selfie-tips'] = APP.sheet(function () {
+    var tips = [['sun', 'Find good light', 'Face a window or a lamp. Avoid light behind you.'], ['scan-face', 'Show your whole face', 'Take off glasses, masks and hats.'],
+      ['eye', 'Look straight ahead', 'Hold the phone at eye level and keep still.'], ['user', 'Only you in the photo', 'Make sure no one else is in the frame.']];
+    return { header: { title: 'Tips for a good selfie' }, footer: { buttons: [{ label: 'Got it', onClick: APP.close }] },
+      body: h(CS.Stack, { pad: true, gap: 600, style: { padding: 'var(--space-300) var(--cs-page-x) var(--space-600)' } },   /* body p8/16/16/16, rows 16 apart (84:8086) */
+        tips.map(function (x) { return h(CS.ListRow, { key: x[1], icon: x[0], title: x[1], sub: x[2], trailing: 'none' }); })) };
+  });
+
+  /* Step 4 · Trusted contact → submitted */
+  APP.screens['kyc-contact'] = function Contact() {
+    var k = K(), e = R.useState(null), once = useOnce();
+    var num = (k.contactNo || '').replace(/\D/g, ''), fmt = num.replace(/^(\d{3})(\d{0,3})(\d{0,4}).*/, function (m, a, b, c) { return [a, b, c].filter(Boolean).join(' '); });
+    function submit() {
+      if (!/^9\d{9}$/.test(num)) { e[1]('Enter a PH mobile number, like 917 123 4567.'); return; }
+      // MOCK(I8): submits the trusted contact with I8; userState review comes back from it
+      once.run(function () { return APP.wait(1200).then(function () { APP.set({ user: 'review', kyc: {} }); APP.home(); APP.toast('Your application is in. We’ll let you know within 2 hours.'); }); });
+    }
+    return h(CS.Page, { top: stepTop(h(CS.NavBar, { title: 'Add a trusted contact', onBack: APP.back }), 4, 'Trusted contact'), bottom: h(CS.BottomBar, { buttons: [{ label: 'Submit application', disabled: once.busy, onClick: submit }] }) },
+      h(CS.Stack, { gap: 700, style: { padding: 'var(--space-100) 0 var(--space-800)' } }, h(CS.Stack, { pad: true, gap: 700 },
+          h(T, { t: 'paragraph-medium', style: { color: 'var(--content-secondary)' } }, 'We’ll only contact them if we can’t reach you.'),
+          text('contactName', 'Contact’s full name', 'Full name'),
+          h(CS.TextField, { label: 'Contact’s mobile number', prefix: '+63', placeholder: '917 123 4567', inputMode: 'numeric', value: fmt, onChange: function (x) { put({ contactNo: x.replace(/\D/g, '').slice(0, 10) }); e[1](null); }, error: !!e[0], helper: e[0] }),
+          h(T, { t: 'paragraph-xsmall', style: { color: 'var(--content-tertiary)' } }, 'SEC rules ask us for an emergency contact. We never share your loan details with them.'))));
+  };
+
+  /* ——— Change phone number ——— */
+  function phoneField(label, val, set, err, extra) {
+    var fmt = val.replace(/^(\d{3})(\d{0,3})(\d{0,4}).*/, function (m, a, b, c) { return [a, b, c].filter(Boolean).join(' '); });
+    return h(CS.TextField, Object.assign({ label: label, prefix: '+63', placeholder: '917 123 4567', inputMode: 'numeric', value: fmt, onChange: function (x) { set(x.replace(/\D/g, '').slice(0, 10)); }, error: !!err, helper: err }, extra));
+  }
+  /* the phone pages' Body (60:4635 · 60:4684 · 60:4757): title Heading/Large, then the sub and the field / viewfinder, all one gap apart
+     (16 on the old / new number, 20 on the selfie: Figma F5) — PageHead's gap is the same gap, so title → sub → field are equally apart */
+  function phoneBody(title, sub, gap, field) {
+    return h(CS.Stack, { gap: gap, style: { padding: 'var(--space-600) 0 var(--space-800)' } }, h(CS.PageHead, { title: title, sub: sub, gap: gap }), field);
+  }
+  APP.screens['phone-old'] = function PhoneOld(p) {
+    var v = R.useState(p.params.value || '9171236789'), e = R.useState(null);
+    function next() { if (!/^9\d{9}$/.test(v[0])) { e[1]('Enter your 10-digit mobile number, starting with 9.'); return; } APP.set({ oldPhone: v[0] }); APP.go('phone-selfie', { from: p.params.from }); }
+    return h(CS.Page, { top: h(CS.NavBar, { title: 'Change phone number', onBack: APP.back }), bottom: h(CS.BottomBar, { buttons: [{ label: 'Next', onClick: next }] }) },
+      phoneBody('Your previous phone number', 'Enter the number you used for your CashSaya account.', 600,
+        pad(phoneField('Previous mobile number', v[0], function (x) { v[1](x); e[1](null); }, e[0]))));
+  };
+  APP.screens['phone-selfie'] = function PhoneSelfie(p) {
+    return h(CS.Page, { top: h(CS.NavBar, { title: 'Change phone number', onBack: APP.back }), bottom: h(CS.BottomBar, { buttons: [{ label: 'Next', onClick: function () { APP.go('phone-face', { from: p.params.from }); } }] }) },
+      phoneBody('Take a selfie', 'To protect your account, we need to check it’s really you.', 700,
+        h('div', { style: { display: 'flex', justifyContent: 'center' } }, h(CS.SelfieViewfinder, {}))));
+  };
+  /* Phone · face check 60:4794 (review) · live 84:8513 (take) · failed 186:96 — the same face camera as the selfie */
+  var faceTries = { n: 0 };
+  APP.screens['phone-face'] = function PhoneFace(p) {
+    return h(FaceCheck, { state: { live: 'take', preview: 'review' }[p.params.state] || p.params.state, tries: faceTries, onPass: function () { APP.go('phone-new', { from: p.params.from }); } });
+  };
+  APP.screens['phone-new'] = function PhoneNew(p) {
+    var v = R.useState(''), e = R.useState(null), sent = R.useState(!!p.params.code), code = R.useState(''), way = R.useState(0), left = R.useState(59), sec = left[0];
+    var old = APP.S.oldPhone || '9171236789';
+    function send() { if (!/^9\d{9}$/.test(v[0])) { e[1]('Enter your 10-digit mobile number, starting with 9.'); return; } if (v[0] === old) { e[1]('This is your previous number. Enter the new one.'); return; } left[1](59); sent[1](true); }
+    /* Resend counts down from 0:59 once the code is sent, and turns on at 0:00 */
+    R.useEffect(function () { if (!sent[0]) return; var id = setInterval(function () { left[1](function (x) { return Math.max(0, x - 1); }); }, 1000); return function () { clearInterval(id); }; }, [sent[0]]);
+    function resend(by) { left[1](59); APP.toast(by ? 'We sent a new code by ' + by + '.' : 'We sent a new code.'); }
+    // MOCK(sample): types a sample code by itself (?auto=0 stops it); production sends N3 and the user types the code
+    R.useEffect(function () { if (!sent[0] || !AUTO) return; var i = 0, s = '427815', id = setInterval(function () { i++; code[1](s.slice(0, i)); if (i >= 6) clearInterval(id); }, 300); return function () { clearInterval(id); }; }, [sent[0]]);
+    R.useEffect(function () {
+      if (code[0].length !== 6) return;
+      // MOCK(delay): production confirms with N4 and shows the phoneMasked it returns
+      var nv = v[0] || '9171231234', masked = '0' + nv.slice(0, 3) + ' ••• ' + nv.slice(-4), t = setTimeout(function () {
+        APP.set({ phoneMasked: masked });
+        /* from Log in (no access to the old number): back to Log in with the new number filled in; from Account: back to Manage */
+        if (p.params.from === 'login') { APP.reset('login', { value: nv }); APP.toast('Your phone number is updated. Log in with ' + masked + '.'); return; }
+        APP.reset('manage'); APP.toast('Your phone number is updated. Use ' + masked + ' to log in.'); }, 500);
+      return function () { clearTimeout(t); };
+    }, [code[0]]);
+    var shown = '+63 ••• ••• ' + (v[0] || '9171231234').slice(-4);
+    return h(CS.Page, { top: h(CS.NavBar, { title: 'Change phone number', onBack: APP.back }), bottom: sent[0] ? null : h(CS.BottomBar, { buttons: [{ label: 'Send code', onClick: send }] }) },
+      /* code (186:38): one Heading/Medium line, then the code, resend line, pills (12 apart) and "another way" (label → chips 8), 16 apart */
+      sent[0] ? h(CS.Stack, { gap: 600, style: { padding: 'var(--space-600) 0 var(--space-800)' } },
+          h(CS.PageHead, { title: 'Enter the 6-digit code sent to your new number ' + shown, size: 'medium' }),
+          h(CS.Stack, { pad: true, gap: 600 }, h(CS.OTP, { value: code[0], onChange: code[1], autoFocus: !AUTO }),
+            h(T, { t: 'paragraph-xsmall', style: { color: 'var(--content-tertiary)' } }, 'Didn’t get it? Resend in 0:' + String(sec).padStart(2, '0')),
+            h('div', { style: { display: 'flex', gap: 'var(--space-500)' } }, h(CS.PillButton, { label: 'Resend', disabled: sec > 0, onClick: function () { resend(); } }), h(CS.PillButton, { label: 'Use a different number', onClick: function () { sent[1](false); code[1](''); } })),
+            h(CS.Stack, { gap: 300 }, h(T, { t: 'label-medium', style: { color: 'var(--content-primary)' } }, 'Get the code another way'),
+              h('div', { className: 'cs-chips' }, ['SMS', 'Call', 'Viber', 'WhatsApp'].map(function (x, i) { return h(CS.Chip, { key: x, label: x, on: way[0] === i, onClick: function () { way[1](i); resend(x); } }); })))))
+        : phoneBody('Your new phone number', 'We’ll send a verification code to this number.', 600,
+          pad(phoneField('New mobile number', v[0], function (x) { v[1](x); e[1](null); }, e[0], { autoFocus: !AUTO }))));
+  };
+})();

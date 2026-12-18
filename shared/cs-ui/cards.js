@@ -1,0 +1,508 @@
+/* @handoff reference — rows, cards and their states (QRCard draws a fake code: see MOCK) */
+/* CashSaya UI — rows and cards: ListRow, AccountRow, GroupCard, LoanStatusCard, InfoCard, Notice, StatCard, MessageCard, PaymentRow,
+   ExpandableCard, EmptyState, Illustration, Banner, PromoTag, FooterStrip, SavingsStrip, Tile, ChatBubble, ReviewCard,
+   ReviewPost, RatingSummary, QuickActionCard, WelcomeHero. Depends on core.js (and form.js for Toggle / Radio in rows). */
+(function () {
+  'use strict';
+  var CS = window.CS, R = window.React, h = CS.h, T = CS.Text, MT = CS.MT;
+  function press(p) { return p.onClick ? Object.assign({ type: 'button', onClick: p.onClick }, CS.press()) : {}; }
+  function tag(p) { return p.onClick ? CS.m.button : 'div'; }
+
+  /* ListRow (26:94): + valueTone (negative: a status in red, loan history) ·: title · sub · icon · logo (a bank / e-wallet logo, CS.Logo — wins over icon) · logoSize (24: a brand logo in an icon's place) · trailing: chevron | value | toggle | radio | pill | none · value · on (toggle / radio) · pill (label)
+     · onPill · divider · plain (no icon: the divider starts at the page margin) · onClick · disabled (State=Disabled: greyed, logo / toggle / radio at 40 %, not tappable) */
+  CS.ListRow = function ListRow(p) {
+    var tr = p.trailing || 'chevron', off = !!p.disabled, q = off ? {} : p;
+    return h(tag(q), Object.assign({ className: CS.cx('cs-row', !p.icon && !p.logo && 'cs-row--plain', off && 'is-disabled', p.className), 'aria-disabled': off ? 'true' : undefined }, press(q)),
+      h('span', { className: 'cs-row__lead' }, p.logo ? h(CS.Logo, { name: p.logo, className: p.logoSize === 24 && 'cs-logo--24' }) : p.icon ? h(CS.Icon, { name: p.icon }) : null,
+        h('span', { className: 'cs-row__text' }, h(T, { t: 'label-medium', className: 'cs-row__title' }, p.title), p.sub ? h(T, { t: 'paragraph-small', className: 'cs-row__sub' }, p.sub) : null)),
+      tr === 'none' ? null : h('span', { className: 'cs-row__trail' },
+        tr === 'value' || p.value ? h(T, { t: 'paragraph-medium', className: CS.cx('cs-row__value', p.valueTone && 'cs-row__value--' + p.valueTone) }, p.value) : null,
+        tr === 'toggle' ? h(CS.Toggle, { on: p.on, onChange: p.onToggle, label: p.title }) : tr === 'radio' ? h(CS.Radio, { on: p.on }) : tr === 'pill' ? h(CS.PillButton, { label: p.pill, onClick: p.onPill, disabled: off })
+          : h(CS.Icon, { name: 'chevron-right', size: 16 })),
+      p.divider ? h('span', { className: 'cs-row__divider' }) : null);
+  };
+  /* AccountRow (181:2685): the Account page's rows — title · sub · icon · trailing: chevron | value · value · divider · onClick (icon ↔ text 12, owner) */
+  CS.AccountRow = function AccountRow(p) {
+    return h(CS.ListRow, Object.assign({}, p, { className: CS.cx('cs-row--account cs-row--card', p.className), trailing: p.value ? 'value' : (p.trailing || 'chevron') }));
+  };
+  /* GroupCard (94:477): a white card of AccountRows on the grey canvas · title · rows [AccountRow props] */
+  CS.GroupCard = function GroupCard(p) {
+    return h('div', { className: CS.cx('cs-group', p.className) }, p.title ? h(T, { t: 'heading-xsmall', className: 'cs-group__title' }, p.title) : null,
+      (p.rows || []).map(function (r, i) { return h(CS.AccountRow, Object.assign({ key: r.key || i }, r)); }), p.children);
+  };
+
+  /* FollowUs (owner 2026-11-20, from PeraSure's Follow us 9351:20428; Figma 538:31680): a white card (radius400, 16 top and bottom) — "Follow us"
+     (Label/Small) over a row of social links split by vertical lines (borderOpaque, 32 high, like the Stat card): each a 48 grey circle
+     (bgSecondary) with the brand's own logo (28, its own colours in Light and Dark) over its name (Label/XSmall), 8 apart; the links share the
+     width (owner 2026-11-20: "用白卡包裹，纵向分割线分割"). · title · items [{ logo, label, onClick }] (default Instagram, Facebook, YouTube) */
+  var SOCIAL = [{ logo: 'instagram', label: 'Instagram' }, { logo: 'facebook', label: 'Facebook' }, { logo: 'youtube', label: 'YouTube' }];
+  CS.FollowUs = function FollowUs(p) {
+    var cells = []; (p.items || SOCIAL).forEach(function (x, i) {
+      if (i) cells.push(h('span', { key: 'd' + i, className: 'cs-follow__div' }));
+      cells.push(h(CS.m.button, Object.assign({ key: x.label, type: 'button', className: 'cs-follow__item', onClick: x.onClick || p.onOpen && function () { p.onOpen(x); } }, CS.press()),
+        h('span', { className: 'cs-follow__logo' }, h(CS.Logo, { name: x.logo })), h(T, { t: 'label-xsmall' }, x.label)));
+    });
+    return h('div', { className: CS.cx('cs-follow', p.className) }, h(T, { t: 'label-small', className: 'cs-follow__title' }, p.title || 'Follow us'),
+      h('div', { className: 'cs-follow__row' }, cells));
+  };
+  /* CardButton (Figma Account · Log out 95:9734): a full-width white block button on the grey canvas — radius400, Label/Medium centred, 16
+     padding (52 high) · label · tone: default | negative · onClick */
+  CS.CardButton = function CardButton(p) {
+    return h(CS.m.button, Object.assign({ type: 'button', className: CS.cx('cs-cardbtn', 'cs-t-label-medium', p.tone === 'negative' && 'cs-cardbtn--negative', p.className), onClick: p.onClick }, CS.press()), p.label || p.children);
+  };
+
+  /* AmountSummary (Figma Pay · Overdue summary, owner 2026-11-21): a page-top summary without a card — a label row (icon · label, Label/XSmall
+     caps), the amount (Mono/DisplayMedium), the reason (Paragraph/Small, secondary). · icon · tone (negative: the icon in the negative colour) ·
+     label · amount · text · rise (owner 2026-11-21: the three lines come in one after another, row by row, when it appears) */
+  CS.AmountSummary = function AmountSummary(p) {
+    return h('div', { className: CS.cx('cs-amtsum', p.tone && 'cs-amtsum--' + p.tone, p.rise && 'cs-amtsum--rise', p.className) },
+      h('div', { className: 'cs-amtsum__label' }, p.icon ? h(CS.Icon, { name: p.icon, size: 16 }) : null, h(T, { t: 'label-xsmall' }, p.label)),
+      h(T, { t: 'mono-display-medium', num: true }, p.amount),
+      p.text ? h(T, { t: 'paragraph-small', className: 'cs-amtsum__text' }, p.text) : null);
+  };
+  /* PartnerCard (Figma Partner card 569:31880, owner 2026-11-21 after 564:32075, in CashSaya style): a partner lender's offer in Home's For you —
+     the Loan status card's box. logo (slug in assets/logos) · logoDark (its Dark artwork; shown under [data-theme="dark"]) · name (the logo's
+     alt text) · tag (accent badge, e.g. "Best match") · amountLabel ("Borrow up to") · amount · termLabel ("Term up to") · term · cta
+     ("Apply now") · onApply */
+  CS.PartnerCard = function PartnerCard(p) {
+    var src = function (n) { return CS.asset('logos/' + n + '.svg'); };
+    return h('div', { className: CS.cx('cs-card cs-partner', p.className) },
+      h('div', { className: 'cs-card__top' },
+        h('span', { className: CS.cx('cs-partner__logo', p.logoDark && 'cs-partner__logo--duo') },
+          h('img', { className: 'cs-partner__img', src: src(p.logo), alt: p.name || '', decoding: 'async', draggable: false }),
+          p.logoDark ? h('img', { className: 'cs-partner__img cs-partner__img--dark', src: src(p.logoDark), alt: '', 'aria-hidden': true, decoding: 'async', draggable: false }) : null),
+        p.tag ? h(CS.Badge, { label: p.tag, tone: 'accent' }) : null),
+      h('div', { className: 'cs-stack cs-gap-100' }, h(T, { t: 'label-medium' }, p.amountLabel || 'Borrow up to'), h(T, { t: 'mono-display-medium', num: true }, p.amount)),
+      h(CS.Divider),
+      h(CS.KV, { k: p.termLabel || 'Term up to', v: p.term }),
+      h(CS.Button, { label: p.cta || 'Apply now', onClick: p.onApply }));
+  };
+  /* LoanStatusCard (34:263): state: offer | active | overdue | review | paid · title · amount · badge · action (pill label) · onAction · onClick
+     offer / review / paid: · meta · metaIcon (the line under the amount) — a chevron shows the card opens.
+     active (34:190) / overdue (34:207), owner 2026-11-18: label + status badge ("Due in 12 days" / "Overdue 3 days"), the amount (· old: a
+     struck-through earlier amount), a divider, then the due date (· dueLabel · dueDate; calendar / triangle-alert) on the left and the
+     large primary pill "Pay now" on the right (space between). The defaults are Figma's sample words; pages pass their own. */
+  var LS = { offer: { title: 'Available to borrow', pill: ['Borrow', 'brand'] },
+    active: { title: 'Next payment', badge: ['Due in 12 days', 'neutral'], pill: ['Pay now', 'primary'], dueLabel: 'Due date', dueIcon: 'calendar' },
+    overdue: { title: 'Overdue amount', badge: ['Overdue 3 days', 'negative'], pill: ['Pay now', 'primary'], dueLabel: 'Was due', dueIcon: 'triangle-alert' },
+    review: { title: 'Application', badge: ['In review', 'accent'] }, paid: { title: 'All paid', badge: ['Paid off', 'positive'] } };
+  CS.LoanStatusCard = function LoanStatusCard(p) {
+    var state = p.state || 'offer', d = LS[state] || LS.offer, badge = p.badge !== undefined ? p.badge : d.badge,
+      pill = p.action !== undefined ? (p.action ? [p.action, p.actionVariant || (d.pill || [])[1] || 'primary'] : null) : d.pill;
+    var act = function (e) { e.stopPropagation(); p.onAction && p.onAction(); };
+    if (state === 'active' || state === 'overdue') {
+      return h(tag(p), Object.assign({ className: CS.cx('cs-card', 'cs-card--due', p.className) }, press(p)),
+        h('div', { className: 'cs-card__top' }, h(T, { t: 'label-medium' }, p.title || d.title), badge ? h(CS.Badge, { label: badge[0] || badge, tone: badge[1] || 'neutral' }) : null),
+        h('div', { className: 'cs-card__amount' }, h(T, { t: 'mono-display-medium', num: true }, p.amount), p.old ? h(T, { t: 'paragraph-small', as: 's', className: 'cs-card__old' }, p.old) : null),
+        h(CS.Divider),
+        h('div', { className: 'cs-card__due' },
+          h('div', { className: 'cs-card__duetext' }, h(T, { t: 'paragraph-xsmall', className: 'cs-card__duelabel' }, p.dueLabel || d.dueLabel),
+            h('div', { className: CS.cx('cs-card__duedate', state === 'overdue' && 'is-overdue') }, h(CS.Icon, { name: p.dueIcon || d.dueIcon, size: 16 }), h(T, { t: 'label-medium' }, p.dueDate))),
+          pill ? h(CS.PillButton, { label: pill[0], variant: pill[1], size: 'large', onClick: act }) : null));
+    }
+    return h(tag(p), Object.assign({ className: CS.cx('cs-card', p.className) }, press(p)),
+      h('div', { className: 'cs-card__top' }, h(T, { t: 'label-medium' }, p.title || d.title), badge ? h(CS.Badge, { label: badge[0] || badge, tone: badge[1] || 'neutral' }) : null, h(CS.Icon, { name: 'chevron-right', size: 16 })),
+      h(T, { t: 'mono-display-medium', num: true }, p.amount),
+      p.meta ? h('div', { className: 'cs-card__meta' }, h(CS.Icon, { name: p.metaIcon || 'info', size: 16 }), h(T, { t: 'paragraph-small' }, p.meta)) : null,
+      pill ? h(CS.PillButton, { label: pill[0], variant: pill[1], onClick: act }) : null);
+  };
+  /* InfoCard (68:479): title · body · tone: neutral | info | warning | negative (picks the icon and its colour) · icon · action (pill label)
+     · actionSize: small (Action=Small: the small secondary pill) | large (Action=Large, owner 2026-11-18: a full-width primary 48 pill —
+     the failed-transfer home card 125:8514) · onAction */
+  var TONE_ICON = { neutral: 'shield-check', info: 'info', warning: 'triangle-alert', negative: 'circle-x', brand: 'percent', positive: 'circle-check' };
+  CS.InfoCard = function InfoCard(p) {
+    var tone = p.tone || 'neutral', lg = p.actionSize === 'large';
+    return h('div', { className: CS.cx('cs-card', 'cs-card--' + tone, p.className) },
+      h('div', { className: 'cs-card__head' }, h('div', { className: 'cs-card__headtext' }, h(T, { t: 'heading-small' }, p.title), p.body ? h(T, { t: 'paragraph-medium', className: 'cs-card__body' }, p.body) : null),
+        h(CS.Icon, { name: p.icon || TONE_ICON[tone], className: 'cs-card__icon' })),
+      p.action ? h(CS.PillButton, { label: p.action, onClick: p.onAction, variant: lg ? 'primary' : undefined, size: lg ? 'large' : undefined, className: lg ? 'cs-card__cta' : undefined }) : null);
+  };
+  /* PageDots (Figma Page dots 342:25445): count · on (index) */
+  CS.PageDots = function PageDots(p) {
+    var n = p.count || 3, out = []; for (var i = 0; i < n; i++) out.push(h('i', { key: i, className: i === p.on ? 'is-on' : null }));
+    return h('div', { className: CS.cx('cs-dots', p.className), 'aria-hidden': true }, out);
+  };
+  /* Pager (owner, 2026-11-20 — "左右滑动不要渐变动效，要直接跟手的滑动"; replaces the 2026-11-18 crossfade): pages [elements] · index ·
+     onChange(i) · dots (default true). The pages sit side by side in a horizontal scroller with scroll snap, so the browser moves them under
+     the finger (and flings) on the compositor — no JS per frame. When the scroll rests on another page, onChange(i); a new index from outside
+     (Next) scrolls there smoothly (at once with reduced motion). A mouse drag moves the scroller by hand, then snaps to the nearest page. */
+  CS.Pager = function Pager(p) {
+    var pages = p.pages || [], i = p.index || 0, sc = R.useRef(null), st = R.useRef({ auto: null, idx: i }), onChange = R.useRef(p.onChange);
+    onChange.current = p.onChange; st.current.idx = i;
+    function w() { return sc.current ? sc.current.clientWidth || 1 : 1; }
+    function to(j, smooth) {
+      var el = sc.current; if (!el) return; st.current.auto = j;
+      el.scrollTo({ left: j * w(), behavior: smooth && !CS.reduce ? 'smooth' : 'auto' });
+      if (!smooth || CS.reduce) st.current.auto = null;
+    }
+    R.useLayoutEffect(function () { to(i, false); }, []);
+    /* a new index from outside: scroll there, unless the scroll is already on it (the change came from the finger) */
+    R.useEffect(function () { var el = sc.current; if (el && Math.round(el.scrollLeft / w()) !== i) to(i, true); }, [i]);
+    R.useEffect(function () {
+      var el = sc.current, raf = 0, t = 0, drag = null;
+      /* snap comes back only once the page has landed: turned back on mid-scroll, it would cancel the smooth scroll and snap to the nearer page */
+      function land() { st.current.auto = null; if (!drag) el.classList.remove('is-drag'); }
+      function settle() {
+        var j = Math.max(0, Math.min(pages.length - 1, Math.round(el.scrollLeft / w())));
+        if (j !== st.current.idx && onChange.current) onChange.current(j);
+      }
+      function onScroll() {
+        if (raf) return;
+        raf = requestAnimationFrame(function () {
+          raf = 0; var a = st.current.auto;
+          if (a !== null) { if (Math.abs(el.scrollLeft - a * w()) < 1) land(); return; }   /* our own smooth scroll: wait for it */
+          if (!drag) settle();
+        });
+        clearTimeout(t); t = setTimeout(land, 400);   /* safety: a smooth scroll that never lands exactly */
+      }
+      function md(e) {
+        if (e.pointerType !== 'mouse' || e.button) return;
+        drag = { x: e.clientX, left: el.scrollLeft, moved: false }; st.current.auto = null;
+        var mv = function (ev) { var dx = ev.clientX - drag.x; if (Math.abs(dx) > 3 && !drag.moved) { drag.moved = true; el.classList.add('is-drag'); if (CS.gesture) CS.gesture(); } if (drag.moved) el.scrollLeft = drag.left - dx; };
+        var up = function () {
+          window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up);
+          var d = drag; drag = null; if (!d.moved) return;
+          var dx = d.left - el.scrollLeft, base = Math.round(d.left / w()), j = base;
+          if (Math.abs(dx) > w() * 0.2) j = base + (dx < 0 ? 1 : -1);   /* a short flick past a fifth turns the page */
+          j = Math.max(0, Math.min(pages.length - 1, j));
+          to(j, true); clearTimeout(t); t = setTimeout(land, 400); if (j !== st.current.idx && onChange.current) onChange.current(j);
+        };
+        window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+      }
+      el.addEventListener('scroll', onScroll, { passive: true }); el.addEventListener('pointerdown', md);
+      return function () { cancelAnimationFrame(raf); clearTimeout(t); el.removeEventListener('scroll', onScroll); el.removeEventListener('pointerdown', md); };
+    }, [pages.length]);
+    return h('div', { className: CS.cx('cs-pager', p.className) },
+      h('div', { ref: sc, className: 'cs-pager__track' }, pages.map(function (pg, k) { return h('div', { key: k, className: 'cs-pager__page', 'aria-hidden': k !== i ? true : undefined }, pg); })),
+      p.dots === false ? null : h(CS.PageDots, { count: pages.length, on: i }));
+  };
+  /* the Notice's own icons (Figma Notice 34:310 variants — owner 2026-11-20: the demo used the Info card's, e.g. a shield on the neutral
+     "Questions about the pause?" notice): neutral and info = info, negative and warning = triangle-alert */
+  var NOTICE_ICON = { neutral: 'info', info: 'info', warning: 'triangle-alert', negative: 'triangle-alert', brand: 'percent', positive: 'circle-check' };
+  /* Notice (34:310): text · tone: neutral | brand | negative | info | positive | warning · icon · action (pill label) · onAction */
+  CS.Notice = function Notice(p) {
+    var tone = p.tone || 'neutral';
+    return h('div', { className: CS.cx('cs-notice', tone !== 'neutral' && 'cs-notice--' + tone, p.className), role: tone === 'negative' ? 'alert' : undefined },
+      h(CS.Icon, { name: p.icon || NOTICE_ICON[tone] || 'info' }), h(T, { t: 'paragraph-small', className: 'cs-notice__text' }, p.text || p.children),
+      p.action ? h(CS.PillButton, { label: p.action, variant: 'primary', onClick: p.onAction }) : null);
+  };
+  /* NoticeStrip (Figma Notice strip 627:34305, owner 2026-11-21: the scam tip, smaller, always above the Pay bar): one line in a grey box —
+     a 16 px icon (tone colours it, like Notice), Paragraph/XSmall text, an underlined Label/XSmall link. text · tone · icon · action · onAction */
+  CS.NoticeStrip = function NoticeStrip(p) {
+    var tone = p.tone || 'neutral';
+    return h('div', { className: CS.cx('cs-nstrip', tone !== 'neutral' && 'cs-nstrip--' + tone, p.className) },
+      h(CS.Icon, { name: p.icon || NOTICE_ICON[tone] || 'info', size: 16 }), h(T, { t: 'paragraph-xsmall', className: 'cs-nstrip__text' }, p.text || p.children),
+      p.action ? h('button', { type: 'button', className: 'cs-nstrip__act cs-t-label-xsmall', onClick: p.onAction }, p.action) : null);
+  };
+  /* TextLink (Figma Text link 629:34279, owner 2026-11-21): a small underlined link with a chevron, centred under content (e.g. "Cancel loan"
+     in the payment detail). label · onClick · chevron (default on) */
+  CS.TextLink = function TextLink(p) {
+    return h('div', { className: CS.cx('cs-tlink-row', p.className) }, h('button', { type: 'button', className: 'cs-tlink', onClick: p.onClick },
+      h(T, { t: 'label-small', className: 'cs-tlink__label' }, p.label || p.children), p.chevron === false ? null : h(CS.Icon, { name: 'chevron-right', size: 16 })));
+  };
+  /* StatCard (94:308): stats [[value, label] ×3] · footer (text) · onFooter · onStat(i) */
+  CS.StatCard = function StatCard(p) {
+    var cells = []; (p.stats || []).forEach(function (s, i) {
+      if (i) cells.push(h('span', { key: 'd' + i, className: 'cs-stat__div' }));
+      cells.push(h(p.onStat ? 'button' : 'div', { key: i, type: p.onStat ? 'button' : undefined, className: 'cs-stat__cell', onClick: p.onStat ? function () { p.onStat(i); } : undefined },
+        h(T, { t: 'heading-xsmall' }, s[0]), h(T, { t: 'paragraph-xsmall', as: 'small' }, s[1])));
+    });
+    return h('div', { className: CS.cx('cs-stat', p.className) }, h('div', { className: 'cs-stat__row' }, cells),
+      p.footer ? h(CS.m.button, Object.assign({ type: 'button', className: 'cs-stat__foot', onClick: p.onFooter }, CS.press()), h(T, { t: 'label-small' }, p.footer), h(CS.Icon, { name: 'chevron-right', size: 16 })) : null);
+  };
+  /* MessageCard (39:344): meta · title · body · unread (blue dot, owner) · onClick */
+  CS.MessageCard = function MessageCard(p) {
+    return h(tag(p), Object.assign({ className: CS.cx('cs-msg', p.className) }, press(p)),
+      h('span', { className: 'cs-msg__meta' }, p.unread ? h('i', { className: 'cs-msg__dot' }) : null, h(T, { t: 'label-xsmall' }, p.meta)),
+      h(T, { t: 'label-medium' }, p.title), p.body ? h(T, { t: 'paragraph-small', className: 'cs-msg__body' }, p.body) : null);
+  };
+  /* PaymentRow (39:332, 72 high; 88 when the sub wraps): title · sub · amount · overdue · on (selected) · onClick (tick) · onDetail (the amount
+     and a small chevron — owner 2026-11-21 — open the payment's detail; the rest of the row ticks it). The Pay list and the Pay calendar use it. */
+  CS.PaymentRow = function PaymentRow(p) {
+    var amt = p.onDetail ? h(CS.m.span, Object.assign({ role: 'button', tabIndex: 0, className: 'cs-pay__amt cs-pay__amt--btn', 'aria-label': 'Payment detail: ' + p.amount,
+        onClick: function (e) { e.stopPropagation(); p.onDetail(); } }, CS.press()), h(T, { t: 'label-medium' }, p.amount), h(CS.Icon, { name: 'chevron-right', size: 16, className: 'cs-pay__chev' }))
+      : h(T, { t: 'label-medium' }, p.amount);
+    return h(tag(p), Object.assign({ className: CS.cx('cs-pay', p.overdue && 'cs-pay--overdue', p.className) }, press(p)),
+      h(CS.Check, { on: p.on }), h('span', { className: 'cs-pay__text' }, h(T, { t: 'label-medium' }, p.title), h(T, { t: 'paragraph-small', as: 'small' }, p.sub)), amt);
+  };
+  /* ExpandableCard (57:329): title · sub · open · onToggle · children (the body when open) */
+  CS.ExpandableCard = function ExpandableCard(p) {
+    return h('div', { className: CS.cx('cs-expand', p.className) },
+      h('div', { className: 'cs-expand__head' }, h('span', { className: 'cs-expand__text' }, h(T, { t: 'label-medium' }, p.title), p.sub ? h(T, { t: 'paragraph-xsmall', as: 'small' }, p.sub) : null),
+        h(CS.CircleButton, { icon: p.open ? 'minus' : 'plus', label: p.open ? 'Close' : 'Open', onClick: p.onToggle })),
+      h(CS.AP, { initial: false }, p.open ? h(CS.m.div, { key: 'b', className: 'cs-expand__body', initial: { height: 0, opacity: 0 }, animate: { height: 'auto', opacity: 1, transition: MT.PAGE }, exit: { height: 0, opacity: 0, transition: MT.FADE } }, p.children) : null));
+  };
+  /* EmptyState (34:340): art (Art name) · title · body · action (pill label) · onAction · artSize (96 | 120 | 160 | 200; default 120 — system pages,
+     help, pay and history all use 120) · big (the old large art, = artSize 200) — no invented actions (owner) */
+  CS.EmptyState = function EmptyState(p) {
+    var as = p.artSize || (p.big ? 200 : 120);
+    return h('div', { className: CS.cx('cs-empty', p.action && 'cs-empty--action', p.className) },
+      p.art ? h(CS.Art, { name: p.art, className: CS.cx('cs-empty__art', as !== 120 && 'cs-empty__art--' + as) }) : null,
+      h(T, { t: 'heading-xsmall' }, p.title), p.body ? h(T, { t: 'paragraph-medium', as: 'p' }, p.body) : null,
+      p.action ? h(CS.PillButton, { label: p.action, variant: 'primary', onClick: p.onAction }) : null);
+  };
+  /* Illustration (34:170): a placeholder box for art not drawn yet · size 96 | 120 | hero | card · name (Art to show instead, when there is one) */
+  CS.Illustration = function Illustration(p) {
+    var s = p.size || 96, st = s === 'hero' ? { width: '100%', aspectRatio: '360 / 200', borderRadius: 0 } : s === 'card' ? { width: '100%', aspectRatio: '328 / 160' } : { width: CS.rem(s), height: CS.rem(s) };
+    return p.name ? h(CS.Art, { name: p.name, style: st, className: p.className }) : h('div', { className: CS.cx('cs-illo', p.className), style: st }, h(T, { t: 'label-xsmall' }, 'illo'));
+  };
+  /* Banner (68:1320): src (image) · alt · onClick — without src it shows the 656×240 placeholder */
+  CS.Banner = function Banner(p) {
+    return h(tag(p), Object.assign({ className: CS.cx('cs-banner', p.className) }, press(p)),
+      p.src ? h('img', { src: p.src, alt: p.alt || '', style: { width: '100%', height: '100%', objectFit: 'cover' } }) : h(T, { t: 'label-xsmall' }, 'Banner image · 656×240 @2x'));
+  };
+  /* PromoTag (103:11041): text · icon (percent) — the blue tag for the early-settlement waiver (owner) */
+  CS.PromoTag = function PromoTag(p) { return h('div', { className: CS.cx('cs-promo', p.className) }, h(CS.Icon, { name: p.icon || 'percent' }), h(T, { t: 'label-small' }, p.text)); };
+  /* PromoTicker (Figma Promo ticker 561:31374, owner 2026-11-21): items [{ text, icon }] · interval (ms, 3500) · label — PromoTags in one box
+     of fixed height (scale1200 = 48: each line keeps to 2 lines, centred), so nothing below moves. Every interval the next line slides up
+     (0.4 s, transform only) and the list loops through a copy of the first line; it waits while the page is hidden; under reduced motion
+     the lines swap without sliding. The box sits at the page's side padding. */
+  CS.PromoTicker = function PromoTicker(p) {
+    var items = p.items || [], n = items.length, ms = p.interval || 3500;
+    var st = R.useState(0), i = st[0], set = st[1], sn = R.useState(false), snap = sn[0];
+    R.useEffect(function () {
+      if (n < 2) return;
+      var t = setInterval(function () { if (!document.hidden) set(function (x) { return x >= n ? x : x + 1; }); }, ms);
+      return function () { clearInterval(t); };
+    }, [n, ms]);
+    /* on the copy of the first line, jump back to the real one with no slide once the slide (0.4 s) is over — at once under reduced motion */
+    R.useEffect(function () {
+      if (i < n || n < 2) return;
+      var t = setTimeout(function () { sn[1](true); set(0); }, CS.reduce ? 0 : 450);
+      return function () { clearTimeout(t); };
+    }, [i]);
+    R.useEffect(function () {
+      if (!snap) return;
+      var r = requestAnimationFrame(function () { r = requestAnimationFrame(function () { sn[1](false); }); });
+      return function () { cancelAnimationFrame(r); };
+    }, [snap]);
+    var list = n > 1 ? items.concat([items[0]]) : items;
+    return h('div', { className: CS.cx('cs-pad', p.className) },
+      h('div', { className: 'cs-ticker', role: 'group', 'aria-label': p.label || 'Offers' },
+        h('div', { className: CS.cx('cs-ticker__track', snap && 'is-snap'), style: { transform: 'translateY(calc(' + (-i) + ' * var(--cs-ticker-h)))' } },
+          list.map(function (x, k) { return h('div', { key: k, className: 'cs-ticker__item', 'aria-hidden': k >= n ? true : undefined }, h(CS.PromoTag, { text: x.text, icon: x.icon })); }))));
+  };
+  /* FooterStrip (136:67): text · chevron · onClick — the blue strip at a card's foot */
+  CS.FooterStrip = function FooterStrip(p) {
+    return h(tag(p), Object.assign({ className: CS.cx('cs-footstrip', p.className) }, press(p)), h(T, { t: 'label-small' }, p.text), p.chevron ? h(CS.Icon, { name: 'chevron-right', size: 16 }) : null);
+  };
+  /* SavingsStrip (34:270): text · icon */
+  CS.SavingsStrip = function SavingsStrip(p) { return h('div', { className: CS.cx('cs-savings', p.className) }, h(CS.Icon, { name: p.icon || 'ticket' }), h(T, { t: 'label-small' }, p.text)); };
+  /* Tile (30:74): label · icon · onClick */
+  CS.Tile = function Tile(p) { return h(tag(p), Object.assign({ className: CS.cx('cs-tile', p.className) }, press(p)), h(CS.Icon, { name: p.icon }), h(T, { t: 'label-medium' }, p.label)); };
+  /* (SkeletonRow was replaced by the content-shaped skeletons in skeleton.js, owner 2026-11-21) */
+  /* ChatBubble (34:389): side: out | in · children */
+  CS.ChatBubble = function ChatBubble(p) { return h('div', { className: CS.cx('cs-chat', p.side === 'in' && 'cs-chat--in', p.className) }, h(T, { t: 'paragraph-medium' }, p.children)); };
+  /* Stars: n (of 5) · small */
+  CS.Stars = function Stars(p) { var out = []; for (var i = 0; i < 5; i++) out.push(h(CS.Icon, { key: i, name: 'star', style: i < (p.n == null ? 5 : p.n) ? null : { opacity: 0.25 } })); return h('span', { className: CS.cx('cs-stars', p.small && 'cs-stars--sm') }, out); };
+  /* ReviewCard (39:276): quote · name (a first name and a city — sample reviews, not the user) */
+  CS.ReviewCard = function ReviewCard(p) {
+    return h('div', { className: CS.cx('cs-review', p.className) }, h(CS.Stars, { n: p.stars }), h(T, { t: 'paragraph-medium' }, p.quote), h(T, { t: 'label-small', as: 'small' }, p.name));
+  };
+  /* ReviewPost (167:590): Google Play style · name · initial · date · stars · quote · helpful · vote ('up' | 'down': picked to start with)
+     The author row ends with thumbs up / down (owner, 2026-11-18, in place of ⋯): tap one to pick it, tap it again to clear. */
+  CS.ReviewPost = function ReviewPost(p) {
+    var vs = R.useState(p.vote || null), vote = vs[0];
+    var btn = function (k) {
+      return h(CS.m.button, Object.assign({ type: 'button', className: CS.cx('cs-post__vote', vote === k && 'is-on'), 'aria-pressed': vote === k, 'aria-label': k === 'up' ? 'Helpful' : 'Not helpful',
+        onClick: function () { vs[1](vote === k ? null : k); p.onVote && p.onVote(vote === k ? null : k); } }, CS.press(true)), h(CS.Icon, { name: k === 'up' ? 'thumbs-up' : 'thumbs-down', size: 20 }));
+    };
+    return h('div', { className: CS.cx('cs-post', p.className) },
+      h('div', { className: 'cs-post__author' }, h('span', { className: 'cs-post__avatar' }, h(T, { t: 'label-medium' }, p.initial || (p.name || '?')[0])), h(T, { t: 'label-medium', as: 'b' }, p.name),
+        h('div', { className: 'cs-post__votes' }, btn('up'), btn('down'))),
+      h('div', { className: 'cs-post__rate' }, h(CS.Stars, { n: p.stars, small: true }), h(T, { t: 'paragraph-xsmall' }, p.date)),
+      h(T, { t: 'paragraph-medium', as: 'p' }, p.quote), p.helpful ? h(T, { t: 'paragraph-xsmall', as: 'small' }, p.helpful) : null);
+  };
+  /* RatingSummary (167:610): score · count · bars [5★ share … 1★ share] (0–1) */
+  CS.RatingSummary = function RatingSummary(p) {
+    // MOCK(Q1): the default bars are sample; pass Q1 bars
+    var bars = p.bars || [0.82, 0.1, 0.03, 0.02, 0.03];
+    return h('div', { className: CS.cx('cs-rating', p.className) },
+      h('div', { className: 'cs-rating__score' }, h(T, { t: 'heading-xlarge' }, p.score), h(CS.Stars, { small: true }), h(T, { t: 'paragraph-xsmall', as: 'small' }, p.count)),
+      h('div', { className: 'cs-rating__bars' }, bars.map(function (b, i) {
+        return h('div', { key: i, className: 'cs-rating__bar' }, h(T, { t: 'paragraph-xsmall' }, 5 - i), h('span', { className: 'cs-rating__track' }, h('i', { style: { width: Math.round(b * 100) + '%' } })));
+      })));
+  };
+  /* QuickActionCard (166:610): title · caption · art (Art name, e.g. quick-repay) · onClick */
+  CS.QuickActionCard = function QuickActionCard(p) {
+    return h(CS.m.button, Object.assign({ type: 'button', className: CS.cx('cs-quick', p.className), onClick: p.onClick }, CS.press()),
+      h('span', { className: 'cs-quick__top' }, h(CS.Art, { name: p.art }), h(CS.Icon, { name: 'arrow-right' })),
+      h('span', { className: 'cs-quick__text' }, h(T, { t: 'label-large' }, p.title), h(T, { t: 'paragraph-xsmall', as: 'small' }, p.caption)));
+  };
+  /* WelcomeHero (39:290): art · title · body · action (button label) · onAction */
+  CS.WelcomeHero = function WelcomeHero(p) {
+    return h('div', { className: CS.cx('cs-hero', p.className) }, h(CS.Art, { name: p.art || 'hero-welcome', className: 'cs-hero__art' }),
+      h('div', { className: 'cs-hero__content' }, h(T, { t: 'heading-large' }, p.title), h(T, { t: 'paragraph-medium', as: 'p' }, p.body),
+        p.action ? h(CS.Button, { variant: 'brand', label: p.action, onClick: p.onAction }) : null));
+  };
+  /* PageHead: the big title of a secondary page · title · sub · size: large (Heading/Large) | medium | small · children (under the text)
+     · gap (token between the lines: 300 = 8 default; 600 = 16 — Withdrawal method 46:2652, log in 43:1095, change phone) */
+  CS.PageHead = function PageHead(p) {   /* + icon (a 48 round badge above the title, 12 between: SEC page 63:5753 · Hero) · center · subSize (medium | small) */
+    return h('div', { className: CS.cx('cs-pagehead', p.icon && 'cs-pagehead--icon', p.center && 'cs-pagehead--center', p.className), style: p.gap != null ? { gap: 'var(--space-' + p.gap + ')' } : undefined },
+      p.icon ? h('span', { className: 'cs-pagehead__icon' }, h(CS.Icon, { name: p.icon })) : null,
+      h(T, { t: 'heading-' + (p.size || 'large'), as: 'h1', className: 'cs-pagehead__title' }, p.title),
+      p.sub ? h(T, { t: 'paragraph-' + (p.subSize || 'medium'), as: 'p', className: 'cs-pagehead__sub' }, p.sub) : null, p.children);
+  };
+  /* Tracker: where a loan is · title · sub · tone (negative: the sub in red) · filled (steps done of 4) · steps (the words under the bar) */
+  CS.Tracker = function Tracker(p) {
+    return h('div', { className: CS.cx('cs-tracker', p.tone === 'negative' && 'is-negative', p.className) },
+      h(T, { t: 'heading-small' }, p.title), p.sub ? h(T, { t: 'paragraph-small', className: 'cs-tracker__sub' }, p.sub) : null,
+      h(CS.ProgressSteps, { filled: p.filled, of: p.of }), p.steps ? h(T, { t: 'paragraph-xsmall', className: 'cs-tracker__steps' }, p.steps) : null);
+  };
+  /* SubmittingCard (Borrow · submit · sending): title · rows [[icon, text]] · filled (progress) · note */
+  CS.SubmittingCard = function SubmittingCard(p) {
+    return h('div', { className: CS.cx('cs-submit', p.className) }, h(T, { t: 'heading-small' }, p.title),
+      (p.rows || []).map(function (r, i) { return h('div', { key: i, className: 'cs-submit__row' }, h('span', { className: 'cs-circle cs-circle--filled' }, h(CS.Icon, { name: r[0] })), h(T, { t: 'paragraph-medium' }, r[1])); }),
+      h(CS.ProgressSteps, { filled: p.filled, of: p.of }), p.note ? h(T, { t: 'paragraph-xsmall', className: 'cs-submit__note' }, p.note) : null);
+  };
+  /* Result: a full-page outcome — art · title · body · artSize (160 default: payment result, borrow done, loan cancelled | 96: sending code
+     43:1259 | 120 | 200). Placed in .cs-center, which centres it between the bars as Figma does. */
+  CS.Result = function Result(p) {
+    var as = p.artSize || 160;
+    return h('div', { className: CS.cx('cs-result', p.className) }, p.art ? h(CS.Art, { name: p.art, className: CS.cx('cs-result__art', as !== 160 && 'cs-result__art--' + as) }) : null,
+      h(T, { t: 'heading-small' }, p.title), p.body ? h(T, { t: 'paragraph-medium', as: 'p' }, p.body) : null, p.children);
+  };
+  /* LetterHeader: an A–Z list's letter (Choose your bank) · letter */
+  CS.LetterHeader = function LetterHeader(p) { return h(T, { t: 'label-xsmall', className: 'cs-letter' }, p.letter); };
+
+  /* ListLabel: the small caps label over a group of rows ("OVERDUE", "QR CODE") · text · tone (negative) · space: default (8 above, 4 below)
+     | group (16 above, 4 below: 36 high — Loan history's month labels) | flush (none: the page's gap spaces it — the Pay tab, 16 / 16) */
+  CS.ListLabel = function ListLabel(p) { return h(T, { t: 'label-xsmall', className: CS.cx('cs-listlabel', p.tone && 'cs-listlabel--' + p.tone, p.space && p.space !== 'default' && 'cs-listlabel--' + p.space, p.className) }, p.text); };
+  /* ListGroupHeader (441:29136): a group's title inside a list (Choose how to pay) — the list label (caps, tertiary) lined up with the rows · title
+     · badge (text right after it, e.g. "Recommended") · badgeTone (brand) */
+  CS.ListGroupHeader = function ListGroupHeader(p) {
+    return h('div', { className: CS.cx('cs-grouphead', p.className) }, h(T, { t: 'label-xsmall', className: 'cs-grouphead__title' }, p.title),
+      p.badge ? h(CS.Badge, { tone: p.badgeTone || 'brand', label: p.badge }) : null);
+  };
+  /* SideRail (441:29135 Side rail item): a column of categories beside a list · items [{ label, icon, disabled }] · on (index) · onChange(i) · id (for
+     the sliding card, when two rails are on one screen). The selected one is an ink card (radius 12, like a chip that is on) — a MaskTrack: it
+     slides (MT.LAYOUT) and can be held and dragged; inside it the icon and label are white, outside grey. A disabled one (nothing in it can be
+     used) is greyed and can't be tapped or landed on. */
+  CS.SideRail = function SideRail(p) {
+    return h(CS.MaskTrack, { className: CS.cx('cs-rail', p.className), trackClass: 'cs-rail__track', layerClass: 'cs-rail__layer', axis: 'y', drag: true, label: p.label || 'Categories',
+      items: p.items || [], on: p.on, onChange: p.onChange, disabled: function (it) { return !!it.disabled; }, itemClass: function () { return 'cs-rail__item'; },
+      render: function (it) { return [h(CS.Icon, { key: 'i', name: it.icon }), h(T, { key: 't', t: 'label-xsmall', className: 'cs-rail__label' }, it.label)]; } });
+  };
+  /* RailList (Choose how to pay 48:2981 "Body"): a SideRail beside a scrolling list of groups. Tapping a category scrolls to its first group;
+     scrolling selects the category of the group at the top · rail [{ label, icon }] · sections [{ key, title, badge, rail (category index),
+     children (rows) }] · empty (shown when there are no sections, e.g. a search with no match) */
+  CS.RailList = function RailList(p) {
+    var on = R.useState(0), box = R.useRef(null), refs = R.useRef({}), until = R.useRef(0), secs = p.sections || [];
+    /* light on slow phones: where each group starts (and the list's heights) are measured once and kept — again when the groups change
+       or anything in the list changes size (one ResizeObserver) — so a scroll only reads scrollTop; and the check runs at most once a
+       frame, however many scroll events come in */
+    var live = R.useRef(null); live.current = { secs: secs, rail: p.rail || [], on: on[0] };   /* the newest props, for the frame callback */
+    var tops = R.useRef([]), size = R.useRef({ client: 0, scroll: 0 }), frame = R.useRef(0);
+    var sig = secs.map(function (s) { return s.key + ':' + s.rail; }).join('|');
+    function measure() {
+      var el = box.current; if (!el) return;
+      tops.current = live.current.secs.map(function (s) { var n = refs.current[s.key]; return { rail: s.rail, top: n ? n.offsetTop : Infinity }; });
+      size.current = { client: el.clientHeight, scroll: el.scrollHeight };
+    }
+    function spy() {
+      var el = box.current, L = live.current; if (!el || !L.secs.length || Date.now() < until.current) return;
+      var cur = L.secs[0].rail, top = el.scrollTop;
+      var ok = function (i) { return !(L.rail[i] || {}).disabled; };   /* a category with nothing available is never selected */
+      tops.current.forEach(function (t) { if (t.top - top <= 8 && ok(t.rail)) cur = t.rail; });
+      if (top + size.current.client >= size.current.scroll - 2) tops.current.forEach(function (t) { if (ok(t.rail)) cur = t.rail; });
+      if (cur !== L.on) on[1](cur);
+    }
+    function onScroll() { if (!frame.current) frame.current = requestAnimationFrame(function () { frame.current = 0; spy(); }); }
+    R.useEffect(function () {
+      measure();
+      var el = box.current; if (!el || !window.ResizeObserver) return;
+      var ro = new ResizeObserver(measure); ro.observe(el);
+      live.current.secs.forEach(function (s) { var n = refs.current[s.key]; if (n) ro.observe(n); });
+      return function () { ro.disconnect(); };
+    }, [sig]);
+    R.useEffect(function () { return function () { if (frame.current) cancelAnimationFrame(frame.current); }; }, []);
+    function jump(i) {
+      on[1](i); var s = secs.filter(function (x) { return x.rail === i; })[0], el = box.current, n = s && refs.current[s.key]; if (!el || !n) return;
+      until.current = Infinity;   /* the tapped category stays selected (even when its group can't reach the top) until the person scrolls the list */
+      el.scrollTo({ top: n.offsetTop, behavior: CS.reduce ? 'auto' : 'smooth' });
+    }
+    function free() { until.current = 0; }
+    R.useEffect(spy, [secs.length]);
+    return h('div', { className: CS.cx('cs-raillist', p.className) },
+      h(CS.SideRail, { items: p.rail, on: on[0], onChange: jump, id: p.id }),
+      h('div', { className: 'cs-raillist__list', ref: box, onScroll: onScroll, onTouchStart: free, onWheel: free, onPointerDown: free }, secs.length ? secs.map(function (s) {
+        return h('section', { key: s.key, className: 'cs-raillist__group', ref: function (n) { refs.current[s.key] = n; } },
+          h(CS.ListGroupHeader, { title: s.title, badge: s.badge }), s.children);
+      }) : p.empty));
+  };
+  /* Steps (48:3202 "How to pay with …"): numbered how-to — a 24 disc with the number (Label/XSmall), the text 12 after it (x 52), 16 between
+     steps · items [text…] · marker: number | bullet (Cancel my loan "What you need to know": an 8 dot, the text at x 36) */
+  CS.Steps = function Steps(p) {
+    var bullet = p.marker === 'bullet';
+    return h(bullet ? 'ul' : 'ol', { className: CS.cx('cs-howto', bullet && 'cs-howto--bullet', p.className) }, (p.items || []).map(function (x, i) {
+      return h('li', { key: i, className: 'cs-howto__item' },
+        bullet ? h('span', { className: 'cs-howto__dot', 'aria-hidden': true }) : h(T, { t: 'label-xsmall', className: 'cs-howto__n' }, String(i + 1)),
+        h(T, { t: 'paragraph-medium', className: 'cs-howto__text' }, x));
+    }));
+  };
+  /* QRCard (48:3301): the code to scan, drawn from a seed (prototype) · note (under it) · seed */
+  CS.QRCard = function QRCard(p) {
+    // MOCK(H3): a fake pattern from a seed; production encodes H3 qr.payload with a real QR encoder
+    var n = 25, seed = (p.seed || 7) >>> 0, cells = [];
+    function rnd() { seed = (seed * 1103515245 + 12345) >>> 0; return seed >>> 16 & 1; }
+    function finder(x, y) { var fx = x < 7 ? x : x >= n - 7 ? x - (n - 7) : -1, fy = y < 7 ? y : y >= n - 7 ? y - (n - 7) : -1;
+      if (fx < 0 || fy < 0 || (x >= n - 7 && y >= n - 7)) return null; return fx === 0 || fx === 6 || fy === 0 || fy === 6 || (fx >= 2 && fx <= 4 && fy >= 2 && fy <= 4); }
+    for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) { var f = finder(x, y), on = f === null ? rnd() : f; if (on) cells.push(h('rect', { key: x + '-' + y, x: x, y: y, width: 1.02, height: 1.02 })); }
+    return h('div', { className: CS.cx('cs-qr', p.className) },
+      h('svg', { className: 'cs-qr__code', viewBox: '-2 -2 ' + (n + 4) + ' ' + (n + 4), role: 'img', 'aria-label': 'QR code' }, h('rect', { x: -2, y: -2, width: n + 4, height: n + 4, className: 'cs-qr__bg' }), cells),
+      p.note ? h(T, { t: 'paragraph-small', className: 'cs-qr__note' }, p.note) : null);
+  };
+  /* Article (49:3722 message · 61:5993 help article): meta · title · paragraphs [text…] · note (a coloured line: a plain Paragraph/Medium line in
+     the tone's colour, as Figma's overdue message) · noteTone (negative) · children */
+  CS.Article = function Article(p) {   /* + sections [[heading, text]] (legal documents 63:5850, help 61:5993) · titleSize (large default: message
+     and help 32/40 | medium) · gap (token between every line, 500 = 12; legal 600 = 16) · top (token above the meta: 600 = 16 default; help
+     article 300 = 8) · quiet (body text in content secondary, as the legal documents 63:5850; message and help text is content primary) */
+    var st = {}; if (p.gap) st.gap = 'var(--space-' + p.gap + ')'; if (p.top != null) st.paddingTop = 'var(--space-' + p.top + ')';
+    return h('article', { className: CS.cx('cs-article', p.quiet && 'cs-article--quiet', p.className), style: p.gap || p.top != null ? st : undefined },
+      p.meta ? h(T, { t: 'label-xsmall', className: 'cs-article__meta' }, p.meta) : null,
+      p.title ? h(T, { t: 'heading-' + (p.titleSize || 'large'), as: 'h1' }, p.title) : null,
+      (p.paragraphs || []).map(function (x, i) { return h(T, { key: 'p' + i, t: 'paragraph-medium', as: 'p' }, x); }),
+      (p.sections || []).map(function (x, i) { return h('section', { key: 's' + i, className: 'cs-article__sec' }, h(T, { t: 'heading-xsmall', as: 'h2' }, x[0]), h(T, { t: 'paragraph-medium', as: 'p' }, x[1])); }),
+      p.note ? h(T, { t: 'paragraph-medium', as: 'p', style: { color: 'var(--content-' + (p.noteTone || 'negative') + ')' } }, p.note) : null, p.children);
+  };
+  /* AccountHeader (49:3300): the Account tab's top line · title (the masked number, Heading/Small; never a name — owner) · sub · actions (nodes)
+     · big (logged out: Heading/XLarge "Welcome to CashSaya") */
+  CS.AccountHeader = function AccountHeader(p) {
+    return h('div', { className: CS.cx('cs-accthead', p.className) },
+      h('div', { className: 'cs-accthead__text' }, h(T, { t: p.big ? 'heading-xlarge' : 'heading-small' }, p.title), p.sub ? h(T, { t: 'paragraph-medium', className: 'cs-accthead__sub' }, p.sub) : null, p.children),
+      p.actions ? h('div', { className: 'cs-accthead__actions' }, p.actions) : null);
+  };
+
+  /* Splash (63:6274): the wordmark, a line under it, the small print at the bottom · name · tagline · legal */
+  CS.Splash = function Splash(p) {
+    return h('div', { className: CS.cx('cs-splash', p.className), 'data-theme': 'light' },
+      h('div', { className: 'cs-splash__mid' }, h(T, { t: 'heading-xxlarge', className: 'cs-splash__name' }, p.name || 'CashSaya'), p.tagline ? h(T, { t: 'paragraph-medium', className: 'cs-splash__tag' }, p.tagline) : null),
+      p.legal ? h(T, { t: 'paragraph-xsmall', className: 'cs-splash__legal' }, p.legal) : null);
+  };
+  /* BrandHead (63:5588 · App): the app's name and version, left-aligned, 4 between · name · sub */
+  CS.BrandHead = function BrandHead(p) {
+    return h('div', { className: CS.cx('cs-brandhead', p.className) },
+      h(T, { t: 'heading-medium' }, p.name), p.sub ? h(T, { t: 'paragraph-small', className: 'cs-brandhead__sub' }, p.sub) : null);
+  };
+  /* CopyRow (63:5753): a number to copy · label · value (mono) · onCopy */
+  CS.CopyRow = function CopyRow(p) {
+    return h('div', { className: CS.cx('cs-copyrow', p.className) },
+      h('span', { className: 'cs-copyrow__text' }, h(T, { t: 'label-xsmall', className: 'cs-copyrow__label' }, p.label), h(T, { t: 'mono-label-medium' }, p.value)),
+      h(CS.CircleButton, { icon: 'copy', label: 'Copy ' + p.label, onClick: p.onCopy }));
+  };
+  /* CopyRows (63:5753 · Registration numbers): CopyRows in one outlined box, a line between · rows [{ label, value, onCopy }] */
+  CS.CopyRows = function CopyRows(p) {
+    var out = []; (p.rows || []).forEach(function (r, i) { if (i) out.push(h('div', { key: 'd' + i, className: 'cs-copyrows__line' })); out.push(h(CS.CopyRow, Object.assign({ key: i }, r))); });
+    return h('div', { className: CS.cx('cs-copyrows', p.className) }, out);
+  };
+  /* ImageSlot: where a picture from the business goes (BIR seal 63:5803 · Certificate: a grey box, the 160 picture centred) · label · ratio (w/h) · icon (optional) */
+  CS.ImageSlot = function ImageSlot(p) {
+    return h('div', { className: CS.cx('cs-imgslot', p.className) }, h('div', { className: 'cs-imgslot__pic', style: { aspectRatio: String(p.ratio || 1) } },
+      p.icon ? h(CS.Icon, { name: p.icon, size: 24 }) : null, h(T, { t: 'label-xsmall' }, p.label)));
+  };
+  /* Feedback (61:5993): "Was this article helpful?" Yes / No · question · answered (yes | no) · onAnswer(yes|no) */
+  CS.Feedback = function Feedback(p) {
+    return h('div', { className: CS.cx('cs-feedback', p.className) }, h(T, { t: 'label-medium' }, p.answered ? 'Thanks for your feedback.' : (p.question || 'Was this article helpful?')),
+      p.answered ? null : h('div', { className: 'cs-feedback__btns' }, h(CS.PillButton, { label: 'Yes', onClick: function () { p.onAnswer && p.onAnswer('yes'); } }), h(CS.PillButton, { label: 'No', onClick: function () { p.onAnswer && p.onAnswer('no'); } })));
+  };
+})();
