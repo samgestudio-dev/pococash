@@ -50,6 +50,12 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **Upload tile · filled = a generic image placeholder** (owner 2026-12-21; component Upload tile 57:241, used on Your ID · step 2). The
+  app gets no thumbnail of the uploaded photo back from the server, so a filled tile never shows the photo: the grey box (bgTertiary,
+  radius200, 96 × 60) holds the `image` icon (32, content/tertiary) in its centre, with the check (circle-check, 20, content/positive)
+  pinned 4 from its top-left. Demo: `CS.UploadTile` (shared/cs-ui/form.js) + `.cs-upload__photo` (cs-ui.css). Figma: give the Upload tile's
+  Filled variant the image icon in the centre of the photo box; keep the check.
+
 - **2026-12-18 · ID in use and ID failed sheets redesigned** (owner: no art; ID failed loses its second CTA; ID in use has three ways out).
   **Figma to change**: ID in use — one line "It’s linked to another PocoCash account.", then three List rows (icon · title · sub · chevron,
   dividers), no Bottom bar: user · Log in to that account · "Use the number you signed up with"; smartphone · I can’t access that number ·

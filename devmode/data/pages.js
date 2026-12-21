@@ -374,7 +374,7 @@ window.DM_PAGES = (function () {
         'Nav "Verify your identity", step bar "Step 2 of 4 · Your ID".',
         'No ID type yet: only the ID type field and the notice; no photo tiles; Next disabled.',
         'Passport: one tile "Photo page". Every other type: "Front side" and "Back side" side by side.',
-        'A filled tile shows a check; tapping it again retakes that photo. Changing the ID type clears the photos.',
+        'A filled tile shows a generic image placeholder (image icon on bgTertiary) with a check in its corner, never the photo: the server sends no thumbnail back (owner 2026-12-21). Tapping it again retakes that photo. Changing the ID type clears the photos.',
         'Next is enabled once this type\'s photos are in (passport 1, others 2).',
         'A tile tap asks where the photo comes from (sheet "Add the front side" / "Add the back side" / "Add the photo page"): Take a photo (camera icon, "Use your camera now") · Choose from gallery (image icon, "Use a photo already on your phone"; fills the tile, toast "Photo added.").',
         'Take a photo asks for the camera the first time ("Allow camera access": Open Settings / Not now); the gallery needs no camera access.',

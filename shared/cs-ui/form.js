@@ -90,10 +90,11 @@
     return h(CS.m.button, Object.assign({ type: 'button', className: CS.cx('cs-option', p.on && 'is-on', p.className), 'aria-pressed': !!p.on, onClick: p.onClick }, CS.press()),
       h(T, { t: 'label-medium' }, p.title), p.detail ? h(T, { t: 'paragraph-xsmall', as: 'small' }, p.detail) : null, p.hint ? h(T, { t: 'paragraph-xsmall', as: 'em' }, p.hint) : null);
   };
-  /* UploadTile (57:241): label · filled · icon (camera) · onClick */
+  /* UploadTile (57:241): label · filled · icon (camera) · onClick
+     Filled shows a generic image placeholder with a check, never the photo itself: the server sends no thumbnail back (owner, 2026-12-21). */
   CS.UploadTile = function UploadTile(p) {
     return h(CS.m.button, Object.assign({ type: 'button', className: CS.cx('cs-upload', p.filled && 'is-filled', p.className), onClick: p.onClick }, CS.press()),
-      p.filled ? h('span', { className: 'cs-upload__photo' }, h(CS.Icon, { name: 'circle-check' })) : h(CS.Icon, { name: p.icon || 'camera' }),
+      p.filled ? h('span', { className: 'cs-upload__photo' }, h(CS.Icon, { name: 'image', className: 'cs-upload__ph' }), h(CS.Icon, { name: 'circle-check', className: 'cs-upload__ok' })) : h(CS.Icon, { name: p.icon || 'camera' }),
       h(T, { t: 'label-small' }, p.label));
   };
   /* FileRow (57:291): name · state: uploading | done | failed · progress (0–1) · size · onAction (cancel / delete / retry) */
