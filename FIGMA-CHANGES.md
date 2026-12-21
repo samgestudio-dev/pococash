@@ -54,18 +54,18 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
   app gets no thumbnail of the uploaded photo back from the server, so a filled tile never shows the photo: the grey box (bgTertiary,
   radius200, 96 × 60) holds the `image` icon (32, content/tertiary) in its centre, with the check (circle-check, 20, content/positive)
   pinned 4 from its bottom-right (owner 2026-12-21). The filled tile keeps the empty tile's border (border/strong, border-width-100), so both tiles look the same apart from what is inside (owner 2026-12-21). Demo: `CS.UploadTile` (shared/cs-ui/form.js) + `.cs-upload__photo` (cs-ui.css). Figma: give the Upload tile's
-  Filled variant the image icon in the centre of the photo box; keep the check.
+  Filled variant the image icon in the centre of the photo box; keep the check. Pushed 2026-12-21 in d681ff0 … 99a6550.
 
 - **2026-12-18 · ID in use and ID failed sheets redesigned** (owner: no art; ID failed loses its second CTA; ID in use has three ways out).
   **Figma to change**: ID in use — one line "It’s linked to another PocoCash account.", then three List rows (icon · title · sub · chevron,
   dividers), no Bottom bar: user · Log in to that account · "Use the number you signed up with"; smartphone · I can’t access that number ·
   "Change it with a selfie" (→ Change phone number, then Log in); id-card · Use a different ID · "Pick another government ID". ID failed —
   the reason line, three tip rows (id-card · Keep all four corners in view; sun · Avoid glare and shadows; eye · Make sure the text is
-  sharp; no trailing), one button "Retake photos". The manual details page has no way in now (kept).
+  sharp; no trailing), one button "Retake photos". The manual details page has no way in now (kept). Pushed 2026-12-21 in 2fe2f9c.
 - **2026-12-18 · Your ID (step 2): a photo can come from the gallery** (owner: "上传证件除了图片还支持相册上传"). Demo first — **Figma to draw**:
   a new sheet "Add the front side" / "Add the back side" / "Add the photo page" (Handle row + Sheet header, two List rows: camera · Take a photo ·
   "Use your camera now", divider; image · Choose from gallery · "Use a photo already on your phone"), and a new icon `image`. · Demo: `id-source`
-  in app/screens-apply.js; the tiles open it; the gallery fills the tile with toast "Photo added." (MOCK: the phone's photo picker).
+  in app/screens-apply.js; the tiles open it; the gallery fills the tile with toast "Photo added." (MOCK: the phone's photo picker). Pushed 2026-12-21 in 8c43b95.
 - **2026-12-18 · Popups: the second button is text only** (owner). **Figma to change**: in a sheet's Bottom bar with two buttons, the second
   is a text button (no fill, content/tertiary, 48 high), 4 under the main button, bar padding 8 at the foot. Pushed in c7bb2f8.
 - **2026-11-23 · Pay list: the sheet rises however short, and the bottom bar drags it** (owner: "是从底部栏上滑不能能拖动列表，列表不长时也
