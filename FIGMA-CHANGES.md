@@ -50,6 +50,25 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **2026-12-21 · Account rebuilt after Grab's Account page** (owner: reference Mobbin "Grab iOS Account"; "pococash的account是一级页面，所以没有返回的按钮").
+  **Figma to draw** (Account frames 49:3300 logged in · 49:3091 logged out), every value a token:
+  - Page: canvas (backgroundCanvas). Top: a tint (backgroundPromo — lime50 Light, gray900 Dark) from the top down to 56 (scale1400) above
+    the profile card's foot; on it the actions row, right-aligned, 8 apart (Contact us circle · theme switch) — no back button.
+  - **ProfileCard** (new component): backgroundPrimary, radius400, padding 16, Elevation/floating, 16 between head and chips. Head: Avatar 48
+    (new size, scale1200; icon 24) · 12 · masked number Heading/XSmall · Profile (PillButton secondary small → Manage account). Chips: two
+    outlined pills sharing the width, 8 apart, 40 high (scale1000), radiusFull, 1 px borderOpaque; icon 16 · value Label/Small Bold · label
+    Label/Small contentSecondary (banknote "0 Active loans" · mail "2 Messages"). Loading: the number and the two values as skeleton bars.
+    Logged out: "Welcome to PocoCash" + "Log in to see your limit and loans." (Paragraph/Small secondary) and a large primary "Log in" pill.
+  - Grey band (padding 16, 12 between): two **TileCards** (new): backgroundPrimary, radius400, padding 12, min height 96 (scale2400); title
+    Label/Medium, sub Paragraph/XSmall secondary, 4 apart; illustration 64 (scale1600) 4 from the bottom-right. "Grow your limit · Pay on
+    time" (art quick-repay → the limit FAQ) and "Help centre · FAQs and tips" (art no-articles → FAQs). Art is a stand-in until the tiles get
+    their own.
+  - White list (backgroundPrimary, padding 32 top, 12 bottom, 32 between sections): **LinkSection** (new) — title Heading/XSmall, 8 above
+    the rows; plain List rows, no icons, no dividers, title Label/Medium at Regular weight. Account: Change phone number · Manage account.
+    Help and support: FAQs · Contact us (8 AM – 8 PM) · About PocoCash (v1.0.0).
+  - Foot on the canvas (padding 16, 32 apart, 32 at the bottom): Follow us, Log out (unchanged).
+  - Removed: AccountHeader, StatCard, GroupCard / AccountRow and their skeletons.
+
 - **2026-12-21 · Popup titles are bold** (owner: "全局弹窗的title加字重"). Every sheet's title (Sheet header 30:231) keeps Label/Large's size
   (18 / 24) at Bold (`font/weight/bold`). Demo: `.cs-sheethead__title` (cs-ui.css). **Figma to change**: the Sheet header component's title
   — a Bold version of Label/Large (new text style, e.g. `Label/LargeBold`, or ask Sam), so every sheet follows.

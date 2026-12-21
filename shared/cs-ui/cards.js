@@ -1,5 +1,5 @@
 /* @handoff reference — rows, cards and their states (QRCard draws a fake code: see MOCK) */
-/* CashSaya UI — rows and cards: ListRow, AccountRow, GroupCard, LoanStatusCard, InfoCard, Notice, StatCard, MessageCard, PaymentRow,
+/* CashSaya UI — rows and cards: ListRow, AccountTop, ProfileCard, TileCard, LinkSection, LoanStatusCard, InfoCard, Notice, MessageCard, PaymentRow,
    ExpandableCard, EmptyState, Illustration, Banner, PromoTag, FooterStrip, SavingsStrip, Tile, ChatBubble, ReviewCard,
    ReviewPost, RatingSummary, QuickActionCard, WelcomeHero. Depends on core.js (and form.js for Toggle / Radio in rows). */
 (function () {
@@ -21,16 +21,42 @@
           : h(CS.Icon, { name: 'chevron-right', size: 16 })),
       p.divider ? h('span', { className: 'cs-row__divider' }) : null);
   };
-  /* AccountRow (181:2685): the Account page's rows — title · sub · icon · trailing: chevron | value · value · divider · onClick (icon ↔ text 12, owner) */
-  CS.AccountRow = function AccountRow(p) {
-    return h(CS.ListRow, Object.assign({}, p, { className: CS.cx('cs-row--account cs-row--card', p.className), trailing: p.value ? 'value' : (p.trailing || 'chevron') }));
+  /* Account (owner 2026-12-21, after Grab's Account page): AccountTop · ProfileCard · TileCard · LinkSection.
+     AccountTop: the tab's top — a soft tint (bgPromo) behind the actions row (right; no back button: Account is a tab) and the profile card,
+     which hangs half over what follows · actions (nodes) · children (the ProfileCard) */
+  CS.AccountTop = function AccountTop(p) {
+    return h('div', { className: CS.cx('cs-accttop', p.className) }, p.actions ? h('div', { className: 'cs-accttop__bar' }, p.actions) : null, p.children);
   };
-  /* GroupCard (94:477): a white card of AccountRows on the grey canvas · title · rows [AccountRow props] */
-  CS.GroupCard = function GroupCard(p) {
-    return h('div', { className: CS.cx('cs-group', p.className) }, p.title ? h(T, { t: 'heading-xsmall', className: 'cs-group__title' }, p.title) : null,
-      (p.rows || []).map(function (r, i) { return h(CS.AccountRow, Object.assign({ key: r.key || i }, r)); }), p.children);
+  /* ProfileCard: a white floating card (Elevation/floating) · title (the masked number — never the person's name, owner) · sub · action
+     ({ label, onClick }: a small secondary pill on the right) · chips [{ icon, value, label, onClick }] (outlined pills sharing the width:
+     value in Label/Small bold, then the label) · loading (the title and the chip values as bars, the rest real) · children (under the head:
+     the guest's Log in button) */
+  CS.ProfileCard = function ProfileCard(p) {
+    var ld = !!p.loading;
+    return h(ld ? CS.Placeholders : 'div', { className: CS.cx('cs-profile', p.className) },
+      h('div', { className: 'cs-profile__head' }, h(CS.Avatar, { size: 48 }),
+        h('div', { className: 'cs-profile__text' }, ld ? h(CS.SkText, { t: 'heading-xsmall', w: '70%' }) : h(T, { t: 'heading-xsmall' }, p.title),
+          p.sub ? h(T, { t: 'paragraph-small', className: 'cs-profile__sub' }, p.sub) : null),
+        p.action ? h(CS.PillButton, { label: p.action.label, onClick: p.action.onClick }) : null),
+      p.chips && p.chips.length ? h('div', { className: 'cs-profile__chips' }, p.chips.map(function (c, i) {
+        return h(CS.m.button, Object.assign({ key: i, type: 'button', className: 'cs-profile__chip', onClick: c.onClick }, CS.press()),
+          c.icon ? h(CS.Icon, { name: c.icon, size: 16 }) : null,
+          ld ? h(CS.Sk, { w: 'var(--space-500)', h: CS.skBar('label-small') }) : h(T, { t: 'label-small', className: 'cs-profile__val' }, c.value),
+          h(T, { t: 'label-small', className: 'cs-profile__lbl' }, c.label));
+      })) : null, p.children);
   };
-
+  /* TileCard: a small white card with an illustration in its corner (two side by side on a grey band) · title · sub · art (CS.Art name) · onClick */
+  CS.TileCard = function TileCard(p) {
+    return h(tag(p), Object.assign({ className: CS.cx('cs-tilecard', p.className) }, press(p)),
+      h('span', { className: 'cs-tilecard__text' }, h(T, { t: 'label-medium', className: 'cs-tilecard__title' }, p.title), p.sub ? h(T, { t: 'paragraph-xsmall', className: 'cs-tilecard__sub' }, p.sub) : null),
+      p.art ? h('span', { className: 'cs-tilecard__art' }, h(CS.Art, { name: p.art })) : null);
+  };
+  /* LinkSection: a titled list of plain rows on the white page — no icons, no dividers (Grab's "General") · title (Heading/XSmall) ·
+     rows [{ title, value, onClick }] */
+  CS.LinkSection = function LinkSection(p) {
+    return h('section', { className: CS.cx('cs-links', p.className) }, p.title ? h(T, { t: 'heading-xsmall', as: 'h2', className: 'cs-links__title' }, p.title) : null,
+      (p.rows || []).map(function (r, i) { return h(CS.ListRow, { key: r.key || i, title: r.title, value: r.value, trailing: r.value ? 'value' : 'chevron', onClick: r.onClick, className: 'cs-links__row' }); }));
+  };
   /* FollowUs (owner 2026-11-20, from PeraSure's Follow us 9351:20428; Figma 538:31680): a white card (radius400, 16 top and bottom) — "Follow us"
      (Label/Small) over a row of social links split by vertical lines (borderOpaque, 32 high, like the Stat card): each a 48 grey circle
      (bgSecondary) with the brand's own logo (28, its own colours in Light and Dark) over its name (Label/XSmall), 8 apart; the links share the
@@ -199,16 +225,6 @@
   CS.TextLink = function TextLink(p) {
     return h('div', { className: CS.cx('cs-tlink-row', p.className) }, h('button', { type: 'button', className: 'cs-tlink', onClick: p.onClick },
       h(T, { t: 'label-small', className: 'cs-tlink__label' }, p.label || p.children), p.chevron === false ? null : h(CS.Icon, { name: 'chevron-right', size: 16 })));
-  };
-  /* StatCard (94:308): stats [[value, label] ×3] · footer (text) · onFooter · onStat(i) */
-  CS.StatCard = function StatCard(p) {
-    var cells = []; (p.stats || []).forEach(function (s, i) {
-      if (i) cells.push(h('span', { key: 'd' + i, className: 'cs-stat__div' }));
-      cells.push(h(p.onStat ? 'button' : 'div', { key: i, type: p.onStat ? 'button' : undefined, className: 'cs-stat__cell', onClick: p.onStat ? function () { p.onStat(i); } : undefined },
-        h(T, { t: 'heading-xsmall' }, s[0]), h(T, { t: 'paragraph-xsmall', as: 'small' }, s[1])));
-    });
-    return h('div', { className: CS.cx('cs-stat', p.className) }, h('div', { className: 'cs-stat__row' }, cells),
-      p.footer ? h(CS.m.button, Object.assign({ type: 'button', className: 'cs-stat__foot', onClick: p.onFooter }, CS.press()), h(T, { t: 'label-small' }, p.footer), h(CS.Icon, { name: 'chevron-right', size: 16 })) : null);
   };
   /* MessageCard (39:344): meta · title · body · unread (blue dot, owner) · onClick */
   CS.MessageCard = function MessageCard(p) {
@@ -465,14 +481,6 @@
       (p.sections || []).map(function (x, i) { return h('section', { key: 's' + i, className: 'cs-article__sec' }, h(T, { t: 'heading-xsmall', as: 'h2' }, x[0]), h(T, { t: 'paragraph-medium', as: 'p' }, x[1])); }),
       p.note ? h(T, { t: 'paragraph-medium', as: 'p', style: { color: 'var(--content-' + (p.noteTone || 'negative') + ')' } }, p.note) : null, p.children);
   };
-  /* AccountHeader (49:3300): the Account tab's top line · title (the masked number, Heading/Small; never a name — owner) · sub · actions (nodes)
-     · big (logged out: Heading/XLarge "Welcome to CashSaya") */
-  CS.AccountHeader = function AccountHeader(p) {
-    return h('div', { className: CS.cx('cs-accthead', p.className) },
-      h('div', { className: 'cs-accthead__text' }, h(T, { t: p.big ? 'heading-xlarge' : 'heading-small' }, p.title), p.sub ? h(T, { t: 'paragraph-medium', className: 'cs-accthead__sub' }, p.sub) : null, p.children),
-      p.actions ? h('div', { className: 'cs-accthead__actions' }, p.actions) : null);
-  };
-
   /* Splash: shared/cs-ui/splash.js */
   /* BrandHead (63:5588 · App): the app's name and version, left-aligned, 4 between · name · sub */
   CS.BrandHead = function BrandHead(p) {

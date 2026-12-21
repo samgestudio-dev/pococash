@@ -298,7 +298,7 @@
   /* Divider (30:285): inset 0 | 16 | 64 · Band (30:278): the 8 px grey band between page sections */
   CS.Divider = function Divider(p) { return h('div', { className: CS.cx('cs-divider', p.inset && 'cs-divider--' + p.inset, p.className), role: 'separator' }); };
   CS.Band = function Band(p) { return h('div', { className: CS.cx('cs-band', p.className) }); };
-  /* Avatar (30:277): size 40 | 64 | 96 · icon (default user) — the app never shows the person's name (owner) */
+  /* Avatar (30:277): size 40 | 48 (Account's profile card) | 64 | 96 · icon (default user) — the app never shows the person's name (owner) */
   CS.Avatar = function Avatar(p) {
     return h('span', { className: CS.cx('cs-avatar', p.size && p.size !== 40 && 'cs-avatar--' + p.size, p.className) }, h(CS.Icon, { name: p.icon || 'user' }));
   };

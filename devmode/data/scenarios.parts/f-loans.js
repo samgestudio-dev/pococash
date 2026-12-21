@@ -17,7 +17,7 @@
       steps: [
         { id: 'home', page: 'home', state: 'Overdue · can’t borrow', cost: { inputs: 0 }, notes: [NL.parked] },
         { id: 'acc', page: 'account', state: 'Logged in', cost: { inputs: 0 }, action: tab('Account') },
-        { id: 'hist', page: 'history', state: 'With loans', cost: { inputs: 0 }, action: tap('Active loan', '（统计卡上的数字）', ' (the number on the stat card)'), notes: [NL.list, NL.ships] },
+        { id: 'hist', page: 'history', state: 'With loans', cost: { inputs: 0 }, action: tap('Active loan', '（个人卡上的胶囊）', ' (the chip on the profile card)'), notes: [NL.list, NL.ships] },
         { id: 'od', page: 'loan-record', state: 'Overdue', cost: { inputs: 0 }, action: t('点标着 "Overdue" 的那一笔', 'Tap the loan marked "Overdue"'),
           notes: [dev('金额下写 "Overdue since <日期> · late fee added"；底部 "Pay ₱1,886.00 now" 和 "A late fee is added from day 4. Borrowing is paused until this is paid."。', 'Under the amount: "Overdue since <date> · late fee added"; at the foot "Pay ₱1,886.00 now" and "A late fee is added from day 4. Borrowing is paused until this is paid."')] },
         { id: 'pay', page: 'repay', state: 'Overdue', cost: { inputs: 0 }, action: tap('Pay ₱1,886.00 now'),
@@ -43,7 +43,7 @@
         { id: 'home', page: 'home', state: 'Paying', cost: { inputs: 0 },
           notes: [dev('演示：Tune → Loan → "Paying · got it today (can cancel)"，再打开 Loan history。', 'Demo: Tune → Loan → "Paying · got it today (can cancel)", with Loan history on.')] },
         { id: 'acc', page: 'account', state: 'Logged in', cost: { inputs: 0 }, action: tab('Account') },
-        { id: 'hist', page: 'history', state: 'With loans', cost: { inputs: 0 }, action: tap('Active loan', '（统计卡上的数字）', ' (the number on the stat card)'), notes: [NL.parked] },
+        { id: 'hist', page: 'history', state: 'With loans', cost: { inputs: 0 }, action: tap('Active loan', '（个人卡上的胶囊）', ' (the chip on the profile card)'), notes: [NL.parked] },
         { id: 'rec', page: 'loan-record', state: 'Active', cost: { inputs: 0 }, action: t('点标着 "Active" 的那一笔（今天借的）', 'Tap the loan marked "Active" (taken today)'),
           notes: [NL.cancel24, dev('"Active · sent to GCash ••• 4057"；Details、Payment plan、Documents。', '"Active · sent to GCash ••• 4057"; Details, Payment plan, Documents.')] },
         { id: 'cancel', page: 'cancel-loan', cost: { inputs: 1 }, action: tap('Cancel my loan'),
@@ -63,7 +63,7 @@
       steps: [
         { id: 'home', page: 'home', state: 'Loan in review', cost: { inputs: 0 } },
         { id: 'acc', page: 'account', state: 'Logged in', cost: { inputs: 0 }, action: tab('Account') },
-        { id: 'hist', page: 'history', state: 'In review', cost: { inputs: 0 }, action: tap('Active loan', '（统计卡上的数字）', ' (the number on the stat card)'), notes: [NL.list] },
+        { id: 'hist', page: 'history', state: 'In review', cost: { inputs: 0 }, action: tap('Active loan', '（个人卡上的胶囊）', ' (the chip on the profile card)'), notes: [NL.list] },
         { id: 'loan', page: 'loan', state: 'In review', cost: { inputs: 0, wait: true }, action: t('点标着 "Under review" 的那一笔', 'Tap the loan marked "Under review"'),
           notes: [dev('审核中、放款中、放款失败的那一笔打开借款页的 Loan details（openLoan），不是借款记录详情。', 'A loan in review, being sent or failed opens Borrow’s Loan details (openLoan), not the loan record.')] },
         { id: 'card', page: 'loan', state: 'In review', from: 'home', cost: { inputs: 0, wait: true }, action: t('点 "Your loan" 卡片', 'Tap the "Your loan" card') }] },

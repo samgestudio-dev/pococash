@@ -5,7 +5,7 @@
    titles, tabs, section titles, bottom bar with its button disabled) and swap only the data for these.
    Primitives: Sk (a block) · SkText (a bar centred in a text style's line height) · SkLines (a paragraph) · SkCircle · Placeholders (the one
    role="status" region; blocks are aria-hidden). Shapes: SkPaymentRow · SkMessageCard · SkListRow · SkKV · SkArticle · SkChat · SkMethodList ·
-   SkLoanCard · SkTracker · SkAccountHeader · SkStatCard · SkAmountField · SkSteps · SkQRCard · SkSection. The look (bgTertiary, the 1.4 s sweep,
+   SkLoanCard · SkTracker · SkAmountField · SkSteps · SkQRCard · SkSection. The look (bgTertiary, the 1.4 s sweep,
    the reduced-motion breathing) is .cs-sk in cs-ui.css. Figma draws the resting state (no sweep). Depends on core.js. */
 (function () {
   'use strict';
@@ -134,20 +134,6 @@
   CS.SkTracker = function SkTracker() {
     return h('div', { className: 'cs-tracker' }, h(CS.SkText, { t: 'heading-small', w: '65%' }), h(CS.SkText, { t: 'paragraph-small', w: '45%' }),
       h(CS.Sk, { h: S(100), r: 'full' }), h(CS.SkText, { t: 'paragraph-xsmall', w: '70%' }));
-  };
-  /* SkAccountHeader (like AccountHeader 49:3300): the masked number as a bar; the actions stay real · actions (nodes) */
-  CS.SkAccountHeader = function SkAccountHeader(p) {
-    return h('div', { className: 'cs-accthead' }, h('div', { className: 'cs-accthead__text', style: { alignItems: 'stretch' } }, h(CS.SkText, { t: 'heading-small', w: '45%' })),
-      p.actions ? h('div', { className: 'cs-accthead__actions' }, p.actions) : null);
-  };
-  /* SkStatCard (like StatCard 94:308): the values as bars, the labels real · labels [text…] · footer (text: the blue strip, shown still) */
-  CS.SkStatCard = function SkStatCard(p) {
-    var cells = []; (p.labels || ['', '']).forEach(function (l, i) {
-      if (i) cells.push(h('span', { key: 'd' + i, className: 'cs-stat__div' }));
-      cells.push(h('div', { key: i, className: 'cs-stat__cell' }, h(CS.SkText, { t: 'heading-xsmall', w: S(900), align: 'center' }), l ? h(T, { t: 'paragraph-xsmall', as: 'small' }, l) : h(CS.SkText, { t: 'paragraph-xsmall', w: '50%', align: 'center' })));
-    });
-    return h(CS.Placeholders, { className: 'cs-stat' }, h('div', { className: 'cs-stat__row' }, cells),
-      p.footer ? h('div', { className: 'cs-stat__foot' }, h(T, { t: 'label-small' }, p.footer), h(CS.Icon, { name: 'chevron-right', size: 16 })) : null);
   };
   /* SkAmountField (like AmountField 34:329, display): label real, the amount as a big bar, the line under it as a bar · label · range (false: none) */
   CS.SkAmountField = function SkAmountField(p) {

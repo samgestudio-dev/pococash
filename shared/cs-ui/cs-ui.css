@@ -119,6 +119,8 @@ img { display: block; }
 .cs-avatar { display: grid; place-items: center; flex: none; width: var(--space-1000); height: var(--space-1000); border-radius: var(--radius-full);
   background: var(--bg-primary); color: var(--content-primary); box-shadow: inset 0 0 0 var(--border-width-150) var(--border-selected); }
 .cs-avatar .cs-icon { width: var(--space-700); height: var(--space-700); }
+.cs-avatar--48 { width: var(--space-1200); height: var(--space-1200); }
+.cs-avatar--48 .cs-icon { width: var(--space-800); height: var(--space-800); }
 .cs-avatar--64 { width: var(--space-1600); height: var(--space-1600); box-shadow: inset 0 0 0 var(--border-width-200) var(--border-selected); }
 .cs-avatar--64 .cs-icon { width: var(--space-900); height: var(--space-900); }
 .cs-avatar--96 { width: var(--space-2400); height: var(--space-2400); box-shadow: inset 0 0 0 var(--border-width-200) var(--border-selected); }
@@ -210,7 +212,6 @@ img { display: block; }
 .cs-row { position: relative; display: flex; align-items: center; gap: var(--space-800); width: 100%; min-height: var(--space-1400);
   padding: var(--space-500) var(--cs-page-x); background: var(--bg-primary); color: var(--content-primary); text-align: left; }
 .cs-row__lead { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: var(--space-700); }
-.cs-row--account .cs-row__lead { gap: var(--space-500); }
 .cs-row__text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-100); }
 .cs-row__title { color: var(--content-primary); }
 .cs-row__sub { color: var(--content-secondary); }
@@ -219,12 +220,7 @@ img { display: block; }
 .cs-row__trail > .cs-icon { width: var(--space-600); height: var(--space-600); }
 .cs-row__divider { position: absolute; left: calc(var(--cs-page-x) + var(--space-800) + var(--space-700)); right: 0; bottom: 0; height: var(--border-width-100); background: var(--bg-secondary); }
 .cs-row--plain .cs-row__divider { left: var(--cs-page-x); }
-.cs-row--card { background: transparent; }
 
-/* ------------------------------------------------------------------ Group card (94:477) */
-.cs-group { display: flex; flex-direction: column; gap: var(--space-100); padding: var(--space-600) 0 var(--space-100); border-radius: var(--radius-400); background: var(--bg-primary); }
-.cs-group__title { padding: 0 var(--space-600) var(--space-100); color: var(--content-primary); }
-.cs-group .cs-row { background: transparent; min-height: var(--space-1400); }
 
 /* ------------------------------------------------------------------ Navigation: Status bar, Nav bar, Sheet header, Section header (129:24, 26:121, 30:231, 26:136) */
 .cs-status { display: flex; align-items: center; justify-content: space-between; height: var(--cs-status); padding: 0 var(--space-600); flex: none;
@@ -435,14 +431,6 @@ img { display: block; }
 .cs-nstrip__text { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cs-nstrip__act { flex: none; position: relative; color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .cs-nstrip__act::after { content: ''; position: absolute; inset: calc(-1 * var(--space-500)) calc(-1 * var(--space-500)) calc(-1 * var(--space-500)) calc(-1 * var(--space-300)); }
-.cs-stat { display: flex; flex-direction: column; border-radius: var(--radius-400); background: var(--bg-primary); overflow: hidden; }
-.cs-stat__row { display: flex; align-items: center; padding: var(--space-600) 0; }
-.cs-stat__cell { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: var(--space-100); }
-.cs-stat__cell small { color: var(--content-secondary); }
-.cs-stat__div { width: var(--border-width-100); height: var(--space-900); background: var(--border-opaque); }
-.cs-stat__foot { display: flex; align-items: center; gap: var(--space-300); padding: var(--space-500) var(--space-600); background: var(--bg-accent-light); color: var(--content-accent); text-align: left; }
-.cs-stat__foot > span { flex: 1 1 auto; }
-.cs-stat__foot .cs-icon { width: var(--space-600); height: var(--space-600); }
 .cs-msg { display: flex; flex-direction: column; gap: var(--space-300); padding: var(--space-600); border-radius: var(--radius-400); background: var(--bg-primary);
   border: var(--border-width-100) solid var(--border-opaque); text-align: left; width: 100%; }   /* the line counts in the layout: 126 high (Figma) */
 .cs-msg__meta { display: flex; align-items: center; gap: var(--space-300); color: var(--content-tertiary); }
@@ -726,10 +714,6 @@ img { display: block; }
 .cs-article__meta { color: var(--content-tertiary); }
 .cs-article p { color: var(--content-primary); }   /* message 49:3749 and help 61:6014: content primary */
 .cs-article--quiet p { color: var(--content-secondary); }   /* legal documents 63:5870 */
-.cs-accthead { display: flex; align-items: flex-start; gap: var(--space-600); padding: 0 var(--cs-page-x); }   /* Figma 49:3300: no padding of its own (the page's 16 is above it) */
-.cs-accthead__text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-300); align-items: flex-start; }
-.cs-accthead__sub { color: var(--content-secondary); }
-.cs-accthead__actions { display: flex; gap: var(--space-300); flex: none; }
 .cs-pay__chev { color: var(--content-tertiary); }
 .cs-pay__amt--btn { gap: var(--space-100); display: inline-flex; align-items: center; margin: calc(-1 * var(--space-300)) 0; padding: var(--space-300) 0; cursor: pointer; touch-action: manipulation; }   /* a taller tap area, no change to the layout */
 /* pager dots (scam tips) · a KV row that copies when tapped */
@@ -997,6 +981,38 @@ img { display: block; }
 .cs-tabs__bar { position: absolute; left: var(--cs-page-x); bottom: 0; width: calc((100% - 2 * var(--cs-page-x)) / var(--cs-tabs-n, 1)); height: var(--space-100);
   background: var(--bg-inverse-primary); pointer-events: none; transform: translateX(calc(var(--cs-tabs-on, 0) * 100%));
   transition: transform var(--cs-dur-slide) var(--cs-ease-slide); }
+
+/* Account (owner 2026-12-21, after Grab's Account page): the page is canvas with a soft tint at the top (so a pull past either end shows the
+   right colour); AccountTop (the tint, the actions, the profile card hanging half over the grey band), the tile band, white LinkSections, then
+   Follow us and Log out on the canvas */
+.cs-page--account { background: linear-gradient(to bottom, var(--bg-promo) 50%, var(--bg-canvas) 50%); }
+.cs-page--account .cs-body { background: var(--bg-canvas); }
+.cs-accttop { position: relative; display: flex; flex-direction: column; gap: var(--space-300); padding: var(--space-300) var(--cs-page-x) 0; }
+.cs-accttop::before { content: ''; position: absolute; left: 0; right: 0; top: 0; bottom: var(--space-1400); background: var(--bg-promo); }
+.cs-accttop > * { position: relative; }
+.cs-accttop__bar { display: flex; justify-content: flex-end; gap: var(--space-300); }
+.cs-profile { display: flex; flex-direction: column; gap: var(--space-600); padding: var(--space-600); border-radius: var(--radius-400); background: var(--bg-primary); box-shadow: var(--elevation-floating); }
+.cs-profile__head { display: flex; align-items: center; gap: var(--space-500); }
+.cs-profile__text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-100); }
+.cs-profile__sub { color: var(--content-secondary); }
+.cs-profile__chips { display: flex; gap: var(--space-300); }
+.cs-profile__chip { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: var(--space-100); height: var(--space-1000); padding: 0 var(--space-500);
+  border-radius: var(--radius-full); background: transparent; box-shadow: inset 0 0 0 var(--border-width-100) var(--border-opaque); color: var(--content-primary); }
+.cs-profile__chip > .cs-icon { width: var(--space-600); height: var(--space-600); margin-right: var(--space-100); }
+.cs-profile__val { font-weight: var(--font-weight-bold); }
+.cs-profile__lbl { color: var(--content-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cs-acctband { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-500); padding: var(--space-600) var(--cs-page-x); }
+.cs-tilecard { position: relative; display: flex; flex-direction: column; align-items: flex-start; min-height: var(--space-2400); padding: var(--space-500); border-radius: var(--radius-400);
+  background: var(--bg-primary); color: var(--content-primary); text-align: left; overflow: hidden; }
+.cs-tilecard__text { display: flex; flex-direction: column; gap: var(--space-100); }
+.cs-tilecard__sub { color: var(--content-secondary); }
+.cs-tilecard__art { position: absolute; right: var(--space-100); bottom: var(--space-100); width: var(--space-1600); height: var(--space-1600); }
+.cs-tilecard__art .cs-art { width: 100%; height: 100%; object-fit: contain; }
+.cs-acctlist { display: flex; flex-direction: column; gap: var(--space-800); padding: var(--space-800) 0 var(--space-500); background: var(--bg-primary); }
+.cs-links { display: flex; flex-direction: column; }
+.cs-links__title { padding: 0 var(--cs-page-x) var(--space-300); color: var(--content-primary); }
+.cs-links__row .cs-row__title { font-weight: var(--font-weight-regular); }
+.cs-acctfoot { display: flex; flex-direction: column; gap: var(--space-800); padding: var(--space-600) var(--cs-page-x) var(--space-800); }
 
 /* FollowUs (Account, above Log out) · CardButton (Log out 95:9734) */
 .cs-follow { display: flex; flex-direction: column; align-items: center; gap: var(--space-500); padding: var(--space-600) 0; border-radius: var(--radius-400); background: var(--bg-primary); }
