@@ -43,13 +43,13 @@ dark in both themes sets `data-theme="light"` on itself.
 ### Primitive scales
 
 The raw palette (Figma collection *Primitives*, CSS `--color-<hue><step>`). Light uses the light end of a ramp for fills and 500–700
-for text; Dark flips to the 950–800 end. Also: `black` #000000 (text — kept pure black so text contrast never drops), `white` #FFFFFF, `gray975` #100D0C, and alpha colours for
+for text; Dark flips to the 950–800 end. Also: `black` #000000 (text — kept pure black so text contrast never drops), `white` #FFFFFF, `gray975` #0A0A0A, and alpha colours for
 the scrim, shadows and gradients.
 
 | Hue | 50 | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900 | 950 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | **orange** (brand, anchor 300 = #FF7700) | `#FFFBF9` | `#FEF4ED` | `#FABB92` | `#FF7700` | `#E06811` | `#C4570D` | `#A84809` | `#8C3A06` | `#712D04` | `#552105` | `#3B1604` |
-| **gray** (warm) | `#F6F3F1` | `#EBE8E5` | `#E0DDDA` | `#C9C6C3` | `#AAA5A3` | `#8A8682` | `#77716E` | `#625D5B` | `#4E4A48` | `#2A2726` | `#1B1817` |
+| **gray** (neutral) | `#F5F5F5` | `#E8E8E8` | `#DDDDDD` | `#C6C6C6` | `#A6A6A6` | `#878787` | `#727272` | `#5E5E5E` | `#4B4B4B` | `#282828` | `#121212` |
 | **blue** | `#EEF0FE` | `#DEE5FE` | `#C3D4FE` | `#9ABAFF` | `#6897FE` | `#4379F9` | `#255FED` | `#1C4DCD` | `#1B3EA5` | `#1B347F` | `#142152` |
 | **green** | `#E6F2ED` | `#ADDEC9` | `#66D19E` | `#06C167` | `#048848` | `#03703C` | `#03582F` | `#10462D` | `#0D3723` | `#0E2B1C` | `#081A10` |
 | **red** | `#FFEFED` | `#FED7D2` | `#F1998E` | `#E85C4A` | `#E11900` | `#AB1300` | `#870F00` | `#5A0A00` | `#470801` | `#360A04` | `#210503` |
@@ -61,15 +61,15 @@ the scrim, shadows and gradients.
 | Token (Figma) | CSS | Light | Dark | Use |
 |---|---|---|---|---|
 | `contentPrimary` | `--content-primary` | `black` #000000 | `white` #FFFFFF | Main text and icons |
-| `contentSecondary` | `--content-secondary` | `gray800` #4E4A48 | `gray300` #C9C6C3 | Supporting text, subtitles |
-| `contentTertiary` | `--content-tertiary` | `gray700` #625D5B | `gray500` #8A8682 | Hints, captions, placeholders |
-| `contentStateDisabled` | `--content-state-disabled` | `gray400` #AAA5A3 | `gray600` #77716E | Disabled text and icons |
+| `contentSecondary` | `--content-secondary` | `gray800` #4B4B4B | `gray300` #C6C6C6 | Supporting text, subtitles |
+| `contentTertiary` | `--content-tertiary` | `gray700` #5E5E5E | `gray500` #878787 | Hints, captions, placeholders |
+| `contentStateDisabled` | `--content-state-disabled` | `gray400` #A6A6A6 | `gray600` #727272 | Disabled text and icons |
 | `contentInversePrimary` | `--content-inverse-primary` | `white` #FFFFFF | `black` #000000 | Text on ink and dark tops |
-| `contentInverseSecondary` | `--content-inverse-secondary` | `gray300` #C9C6C3 | `gray700` #625D5B | Supporting text on dark |
+| `contentInverseSecondary` | `--content-inverse-secondary` | `gray300` #C6C6C6 | `gray700` #5E5E5E | Supporting text on dark |
 | `contentBrand` | `--content-brand` | `black` #000000 | `orange300` #FF7700 | Brand text — ink in Light, orange in Dark |
 | `contentOnBrand` | `--content-on-brand` | `white` #FFFFFF | `white` #FFFFFF | Text on brand orange (the orange button, pills, badges, bottom-nav pill, splash) |
 | `contentOnBrandSurface` | `--content-on-brand-surface` | `white` #FFFFFF | `white` #FFFFFF | Text and icons on a brand top (white on the orange top, white on the Dark top) |
-| `contentOnBrandSurfaceSecondary` | `--content-on-brand-surface-secondary` | `white` #FFFFFF | `gray300` #C9C6C3 | Secondary text on a brand top |
+| `contentOnBrandSurfaceSecondary` | `--content-on-brand-surface-secondary` | `white` #FFFFFF | `gray300` #C6C6C6 | Secondary text on a brand top |
 | `contentOnBrandSurfaceButton` | `--content-on-brand-surface-button` | `black` #000000 | `white` #FFFFFF | Label on the On brand button |
 | `contentOnColor` | `--content-on-color` | `black` #000000 | `black` #000000 | Text on bright fixed fills |
 | `contentAccent` | `--content-accent` | `blue600` #255FED | `blue300` #9ABAFF | Info text and icons |
@@ -82,20 +82,20 @@ the scrim, shadows and gradients.
 
 | Token (Figma) | CSS | Light | Dark | Use |
 |---|---|---|---|---|
-| `backgroundPrimary` | `--bg-primary` | `white` #FFFFFF | `gray950` #1B1817 | Pages, sheets, cards |
-| `backgroundSecondary` | `--bg-secondary` | `gray50` #F6F3F1 | `gray900` #2A2726 | Fields, chips, quiet cards |
-| `backgroundTertiary` | `--bg-tertiary` | `gray100` #EBE8E5 | `gray850` #3B3735 | Pressed states, tracks, the handle |
-| `backgroundCanvas` | `--bg-canvas` | `gray50` #F6F3F1 | `gray975` #100D0C | Canvas behind grouped cards |
-| `backgroundStateDisabled` | `--bg-state-disabled` | `gray50` #F6F3F1 | `gray900` #2A2726 | Disabled fills |
-| `backgroundInversePrimary` | `--bg-inverse-primary` | `gray950` #1B1817 | `white` #FFFFFF | Primary button, dark pills, toasts |
-| `backgroundInverseSecondary` | `--bg-inverse-secondary` | `gray900` #2A2726 | `gray100` #EBE8E5 | Secondary dark fills |
+| `backgroundPrimary` | `--bg-primary` | `white` #FFFFFF | `gray950` #121212 | Pages, sheets, cards |
+| `backgroundSecondary` | `--bg-secondary` | `gray50` #F5F5F5 | `gray900` #282828 | Fields, chips, quiet cards |
+| `backgroundTertiary` | `--bg-tertiary` | `gray100` #E8E8E8 | `gray850` #383838 | Pressed states, tracks, the handle |
+| `backgroundCanvas` | `--bg-canvas` | `gray50` #F5F5F5 | `gray975` #0A0A0A | Canvas behind grouped cards |
+| `backgroundStateDisabled` | `--bg-state-disabled` | `gray50` #F5F5F5 | `gray900` #282828 | Disabled fills |
+| `backgroundInversePrimary` | `--bg-inverse-primary` | `gray950` #121212 | `white` #FFFFFF | Primary button, dark pills, toasts |
+| `backgroundInverseSecondary` | `--bg-inverse-secondary` | `gray900` #282828 | `gray100` #E8E8E8 | Secondary dark fills |
 | `backgroundInverseTertiary` | `--bg-inverse-tertiary` | `whiteAlpha10` #FFFFFF 10% | `blackAlpha8` #000000 8% | Glass circles on dark tops |
 | `backgroundAlwaysDark` | `--bg-always-dark` | `black` #000000 | `black` #000000 | Home and Borrow tops, camera — same in both modes |
 | `backgroundOverlay` | `--bg-overlay` | `overlay` #000000 50% | `overlayDark` #000000 70% | Scrim behind sheets |
 | `backgroundBrand` | `--bg-brand` | `orange300` #FF7700 | `orange300` #FF7700 | Main action on dark, chips that are on |
 | `backgroundBrandStrong` | `--bg-brand-strong` | `orange400` #E06811 | `orange400` #E06811 | Strong / pressed brand |
-| `backgroundBrandSurface` | `--bg-brand-surface` | `orange300` #FF7700 | `gray975` #100D0C | Brand page tops (Home, Pay): orange in Light, warm near-black in Dark |
-| `backgroundBrandSurfaceRaised` | `--bg-brand-surface-raised` | `white` #FFFFFF | `gray850` #3B3735 | Raised things on a brand top — Pay (calendar button off, Today pill, selected day), Home (bell), Borrow (back / edit circles, slider rail and knob ring, term chips off): stand out on orange and on black alike (owner 2026-11-23) |
+| `backgroundBrandSurface` | `--bg-brand-surface` | `orange300` #FF7700 | `gray975` #0A0A0A | Brand page tops (Home, Pay): orange in Light, warm near-black in Dark |
+| `backgroundBrandSurfaceRaised` | `--bg-brand-surface-raised` | `white` #FFFFFF | `gray850` #383838 | Raised things on a brand top — Pay (calendar button off, Today pill, selected day), Home (bell), Borrow (back / edit circles, slider rail and knob ring, term chips off): stand out on orange and on black alike (owner 2026-11-23) |
 | `backgroundBrandSurfaceButton` | `--bg-brand-surface-button` | `white` #FFFFFF | `orange300` #FF7700 | The main button on a brand top (Button Variant=On brand) |
 | `backgroundPromo` | `--bg-promo` | `orange50` #FFFBF9 | `amber950` #291F0E | Promo pages (submitting) |
 | `backgroundAccentLight` | `--bg-accent-light` | `blue50` #EEF0FE | `blue950` #142152 | Info notices |
@@ -106,18 +106,18 @@ the scrim, shadows and gradients.
 | `backgroundNegative` | `--bg-negative` | `red400` #E11900 | `red400` #E11900 | Error fills |
 | `backgroundWarningLight` | `--bg-warning-light` | `amber50` #FFFAF0 | `amber950` #291F0E | Warning notices |
 | `backgroundWarning` | `--bg-warning` | `amber400` #FFC043 | `amber400` #FFC043 | Warning fills |
-| `backgroundGradientTop` | `--bg-gradient-top` | `orange100` #FEF4ED | `gray950` #1B1817 | Tab-page gradient · top stop |
-| `backgroundGradientMid` | `--bg-gradient-mid` | `orange100Alpha55` #FEF4ED 55% | `gray950Alpha55` #1B1817 55% | Tab-page gradient · middle stop |
-| `backgroundGradientBottom` | `--bg-gradient-bottom` | `orange100Alpha0` #FEF4ED 0% | `gray950Alpha0` #1B1817 0% | Tab-page gradient · end stop |
+| `backgroundGradientTop` | `--bg-gradient-top` | `orange100` #FEF4ED | `gray950` #121212 | Tab-page gradient · top stop |
+| `backgroundGradientMid` | `--bg-gradient-mid` | `orange100Alpha55` #FEF4ED 55% | `gray950Alpha55` #121212 55% | Tab-page gradient · middle stop |
+| `backgroundGradientBottom` | `--bg-gradient-bottom` | `orange100Alpha0` #FEF4ED 0% | `gray950Alpha0` #121212 0% | Tab-page gradient · end stop |
 
 ### Border — strokes
 
 | Token (Figma) | CSS | Light | Dark | Use |
 |---|---|---|---|---|
-| `borderOpaque` | `--border-opaque` | `gray100` #EBE8E5 | `gray850` #3B3735 | Dividers, card strokes |
-| `borderHairline` | `--border-hairline` | `gray50` #F6F3F1 | `gray900` #2A2726 | Faint separators |
-| `borderStrong` | `--border-strong` | `gray300` #C9C6C3 | `gray600` #77716E | Field strokes |
-| `borderSelected` | `--border-selected` | `gray950` #1B1817 | `white` #FFFFFF | Selected option |
+| `borderOpaque` | `--border-opaque` | `gray100` #E8E8E8 | `gray850` #383838 | Dividers, card strokes |
+| `borderHairline` | `--border-hairline` | `gray50` #F5F5F5 | `gray900` #282828 | Faint separators |
+| `borderStrong` | `--border-strong` | `gray300` #C6C6C6 | `gray600` #727272 | Field strokes |
+| `borderSelected` | `--border-selected` | `gray950` #121212 | `white` #FFFFFF | Selected option |
 | `borderBrand` | `--border-brand` | `orange500` #C4570D | `orange400` #E06811 | Brand outline |
 | `borderAccent` | `--border-accent` | `blue200` #C3D4FE | `blue400` #6897FE | Info outline |
 | `borderPositive` | `--border-positive` | `green200` #66D19E | `green300` #06C167 | Success outline |

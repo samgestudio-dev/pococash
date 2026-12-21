@@ -1,7 +1,7 @@
 # PocoCash: app prototype and developer handoff
 
 > **PocoCash** started on 2026-12-18 as a copy of CashSaya branch `theme/orange` (`cf99c53`), re-skinned to the PocoCash VI v1.0:
-> Ink `#121212`, Lime `#CDF131`, Paper `#F6F7F1` (+ White). The main CTA is Lime with Ink text, other buttons are Ink with Paper text,
+> Ink `#121212`, Lime `#CDF131`, Paper `#F5F5F5` (neutral, 2026-12-21) (+ White). The main CTA is Lime with Ink text, other buttons are Ink with Paper text,
 > brand tops and the splash are Ink, and Lime appears on Ink (or as a filled shape with Ink on it) — never as text or a logo on white.
 > Logo files: `shared/cs-ui/assets/brand/` (from the logo kit, use as is — `CS.BrandLogo`). The text below still describes CashSaya
 > (Figma file, hosted links, Dev Mode) until those move over.
