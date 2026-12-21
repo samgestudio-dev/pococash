@@ -50,6 +50,10 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **2026-12-21 · Popup titles are bold** (owner: "全局弹窗的title加字重"). Every sheet's title (Sheet header 30:231) keeps Label/Large's size
+  (18 / 24) at Bold (`font/weight/bold`). Demo: `.cs-sheethead__title` (cs-ui.css). **Figma to change**: the Sheet header component's title
+  — a Bold version of Label/Large (new text style, e.g. `Label/LargeBold`, or ask Sam), so every sheet follows.
+
 - **2026-12-21 · Greys: a neutral OKLCH ramp** (owner: "填资对话框偏绿的灰底、页面分割的band不要用绿色色阶的灰色，用中性灰" · "改色可以但是色阶本身是需要oklch是成立的").
   The rebrand had tinted every grey toward Paper (a green cast) and the steps were uneven. Now chroma 0 and one lightness rule (DESIGN.md →
   Primitives): L 50 0.970 · 100 0.935 · 200 0.887 · 300 0.822 · 400 0.731 · 500 0.639 · 600 0.548 · 700 0.456 · 800 0.365 · 850 0.319 · 900 0.273 · 950 0.182 · 975 0.145.

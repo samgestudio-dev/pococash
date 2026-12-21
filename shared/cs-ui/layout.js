@@ -68,7 +68,7 @@
         p.action ? h('button', { type: 'button', className: 'cs-navbar__btn cs-t-label-medium', onClick: p.onAction }, p.action)
           : p.actionIcon ? h(CS.m.button, Object.assign({ type: 'button', className: 'cs-navbar__btn', 'aria-label': p.actionLabel || p.actionIcon, onClick: p.onAction }, CS.press(true)), h(CS.Icon, { name: p.actionIcon })) : null));
   };
-  /* SheetHeader (30:231): title · type: centered | close · onClose */
+  /* SheetHeader (30:231): title · type: centered | close · onClose. Title Label/Large at bold weight (owner 2026-12-21) */
   CS.SheetHeader = function SheetHeader(p) {
     return h('header', { className: CS.cx('cs-sheethead', p.className) },
       h('div', { className: 'cs-sheethead__side' }, p.type === 'close' ? h(CS.m.button, Object.assign({ type: 'button', 'aria-label': 'Close', onClick: p.onClose }, CS.press(true)), h(CS.Icon, { name: 'x' })) : null),

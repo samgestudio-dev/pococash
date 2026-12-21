@@ -153,7 +153,7 @@ Regular, headings and amounts Bold. `Annotation/*` styles are for Figma canvas n
 | `Heading/Medium` | `.cs-t-heading-medium` | Nunito Sans Bold 700 | 28 / 36 | -1 % | Page heads on secondary pages |
 | `Heading/Small` | `.cs-t-heading-small` | Nunito Sans Bold 700 | 24 / 32 | -1 % | Card titles, status tops |
 | `Heading/XSmall` | `.cs-t-heading-xsmall` | Nunito Sans Bold 700 | 20 / 28 | 0 | Section headers, app name |
-| `Label/Large` | `.cs-t-label-large` | Nunito Sans Medium 500 | 18 / 24 | 0 | Buttons, nav bar and sheet titles |
+| `Label/Large` | `.cs-t-label-large` | Nunito Sans Medium 500 | 18 / 24 | 0 | Buttons, nav bar and sheet titles (sheet titles and the main buttons at Bold 700, owner 2026-12-21) |
 | `Label/Medium` | `.cs-t-label-medium` | Nunito Sans Medium 500 | 16 / 20 | 0 | Row titles, totals |
 | `Label/Small` | `.cs-t-label-small` | Nunito Sans Medium 500 | 14 / 16 | 0 | Pills, chips, links, small labels |
 | `Label/XSmall` | `.cs-t-label-xsmall` | Nunito Sans Medium 500 | 12 / 16 | 0 | Eyebrows (uppercase), badges, tab labels |
