@@ -982,11 +982,10 @@ img { display: block; }
   background: var(--bg-inverse-primary); pointer-events: none; transform: translateX(calc(var(--cs-tabs-on, 0) * 100%));
   transition: transform var(--cs-dur-slide) var(--cs-ease-slide); }
 
-/* Account (owner 2026-12-21, after Grab's Account page): the page is canvas with a soft tint at the top (so a pull past either end shows the
-   right colour); AccountTop (the tint, the actions, the profile card hanging half over the grey band), the tile band, white LinkSections, then
-   Follow us and Log out on the canvas */
-.cs-page--account { background: linear-gradient(to bottom, var(--bg-promo) 50%, var(--bg-canvas) 50%); }
-.cs-page--account .cs-body { background: var(--bg-canvas); }
+/* Account (owner 2026-12-21, after Grab's Account page): a soft tint at the top (so a pull past the top shows it), AccountTop (the tint, the
+   actions, the profile card hanging half over the white page — the only card), then plain-row LinkSections split by grey bands (CS.Band) */
+.cs-page--account { background: linear-gradient(to bottom, var(--bg-promo) 50%, var(--bg-primary) 50%); }
+.cs-page--account .cs-body { background: var(--bg-primary); }
 .cs-accttop { position: relative; display: flex; flex-direction: column; gap: var(--space-300); padding: var(--space-300) var(--cs-page-x) 0; }
 .cs-accttop::before { content: ''; position: absolute; left: 0; right: 0; top: 0; bottom: var(--space-1400); background: var(--bg-promo); }
 .cs-accttop > * { position: relative; }
@@ -1001,29 +1000,13 @@ img { display: block; }
 .cs-profile__chip > .cs-icon { width: var(--space-600); height: var(--space-600); margin-right: var(--space-100); }
 .cs-profile__val { font-weight: var(--font-weight-bold); }
 .cs-profile__lbl { color: var(--content-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cs-acctband { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-500); padding: var(--space-600) var(--cs-page-x); }
-.cs-tilecard { position: relative; display: flex; flex-direction: column; align-items: flex-start; min-height: var(--space-2400); padding: var(--space-500); border-radius: var(--radius-400);
-  background: var(--bg-primary); color: var(--content-primary); text-align: left; overflow: hidden; }
-.cs-tilecard__text { display: flex; flex-direction: column; gap: var(--space-100); }
-.cs-tilecard__sub { color: var(--content-secondary); }
-.cs-tilecard__art { position: absolute; right: var(--space-100); bottom: var(--space-100); width: var(--space-1600); height: var(--space-1600); }
-.cs-tilecard__art .cs-art { width: 100%; height: 100%; object-fit: contain; }
-.cs-acctlist { display: flex; flex-direction: column; gap: var(--space-800); padding: var(--space-800) 0 var(--space-500); background: var(--bg-primary); }
-.cs-links { display: flex; flex-direction: column; }
+.cs-acctlist { display: flex; flex-direction: column; padding-top: var(--space-300); }
+.cs-links { display: flex; flex-direction: column; padding: var(--space-600) 0 var(--space-300); }
+.cs-links--bare { padding: var(--space-300) 0; }
 .cs-links__title { padding: 0 var(--cs-page-x) var(--space-300); color: var(--content-primary); }
 .cs-links__row .cs-row__title { font-weight: var(--font-weight-regular); }
-.cs-acctfoot { display: flex; flex-direction: column; gap: var(--space-800); padding: var(--space-600) var(--cs-page-x) var(--space-800); }
+.cs-links__row--negative .cs-row__title { color: var(--content-negative); }
 
-/* FollowUs (Account, above Log out) · CardButton (Log out 95:9734) */
-.cs-follow { display: flex; flex-direction: column; align-items: center; gap: var(--space-500); padding: var(--space-600) 0; border-radius: var(--radius-400); background: var(--bg-primary); }
-.cs-follow__title { color: var(--content-secondary); }
-.cs-follow__row { display: flex; align-items: center; width: 100%; }
-.cs-follow__div { flex: none; width: var(--border-width-100); height: var(--space-900); background: var(--border-opaque); }
-.cs-follow__item { display: flex; flex-direction: column; align-items: center; gap: var(--space-300); flex: 1 1 0; min-width: 0; padding: 0; border: 0; background: none; color: var(--content-secondary); font: inherit; cursor: pointer; }
-.cs-follow__logo { display: flex; align-items: center; justify-content: center; width: var(--space-1200); height: var(--space-1200); border-radius: var(--radius-full); background: var(--bg-secondary); }
-.cs-follow__logo .cs-logo { width: var(--space-850); height: var(--space-850); }
-.cs-cardbtn { display: flex; align-items: center; justify-content: center; width: 100%; padding: var(--space-600); border: 0; border-radius: var(--radius-400); background: var(--bg-primary); color: var(--content-primary); cursor: pointer; }
-.cs-cardbtn--negative { color: var(--content-negative); }
 
 /* CrossFade (CS.CrossFade): the old content lies over the new one (absolute, not clickable) and leaves; the new one comes in a beat later.
    Transform + opacity only. --cs-xf-x / --cs-xf-y: where the new one comes from (the old one leaves the other way). */

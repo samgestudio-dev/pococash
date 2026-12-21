@@ -85,16 +85,14 @@ Generated 2026-11-19 from `shared/gallery.js` and the doc comments; 115 componen
 | Component | Purpose | Gallery entry (group) | Figma node |
 |---|---|---|---|
 | `CS.ListRow` | List row (min 56): icon or logo, title, subtitle, trailing chevron / value / toggle / radio / pill; disabled state. | `ListRow` (Rows and cards) | `26:94` |
-| `CS.AccountRow` | The Account page's rows. | `AccountRow · GroupCard` (Rows and cards) | `181:2685` |
-| `CS.GroupCard` | A white card of AccountRows on the grey canvas. | `AccountRow · GroupCard` (Rows and cards) | `94:477` |
-| `CS.FollowUs` | Follow us: Instagram, Facebook, YouTube logos in grey circles in a white card, split by vertical lines (Account, above Log out). | `FollowUs` (Rows and cards) | Figma `Follow us` (Components) |
-| `CS.CardButton` | A full-width white block button on the grey canvas (Log out). | `CardButton` (Rows and cards) | `95:9734` |
+| `CS.AccountTop` | The Account tab's top: a soft tint with the actions (no back button) over the profile card. | `AccountTop · ProfileCard` (Rows and cards) | — |
+| `CS.ProfileCard` | The only card on Account: the masked number (never a name), Profile, Active loans / Messages chips; loading and logged-out states. | `AccountTop · ProfileCard` (Rows and cards) | — |
+| `CS.LinkSection` | Plain rows under a title, split from the next section by a grey band (Account: no cards). Rows can carry a brand logo (Follow us) or no chevron (Log out). | `LinkSection` (Rows and cards) | — |
 | `CS.LoanStatusCard` | The one payment Home shows: amount, badge, due date, "Pay now". | `LoanStatusCard` (Rows and cards) | `34:263` |
 | `CS.InfoCard` | Card with a title, text and an action (small pill or large button). | `InfoCard` (Rows and cards) | `68:479` |
 | `CS.PageDots` | Dots under paged content. | `Pager · PageDots` (Rows and cards) | `342:25445` |
 | `CS.Pager` | Paged content: the pages follow the finger and snap; Next scrolls. | `Pager · PageDots` (Rows and cards) | — |
 | `CS.Notice` | One line of help or warning in a tone. | `Notice` (Rows and cards) | `34:310` |
-| `CS.StatCard` | Three numbers and a footer link. | `StatCard` (Rows and cards) | `94:308` |
 | `CS.MessageCard` | An inbox message; unread has a blue dot. | `MessageCard` (Rows and cards) | `39:344` |
 | `CS.PaymentRow` | A payment to tick on the Pay tab, with a detail button. | `PaymentRow` (Rows and cards) | `39:332` |
 | `CS.ExpandableCard` | A card that opens. | `ExpandableCard` (Rows and cards) | `57:329` |
@@ -123,8 +121,7 @@ Generated 2026-11-19 from `shared/gallery.js` and the doc comments; 115 componen
 | `CS.RailList` | SideRail beside a list of groups: tap to jump, scroll to follow (Choose how to pay). | `RailList` (Rows and cards) | `48:2981` |
 | `CS.Steps` | A numbered how-to. | `ListLabel · Steps` (Rows and cards) | `48:3202` |
 | `CS.QRCard` | The QR code to scan (drawn from a seed in the demo: mock). | `QRCard` (Rows and cards) | `48:3301` |
-| `CS.Article` | A message or help / legal article with optional headed sections. | `Article · AccountHeader` (Rows and cards)<br>`PageHead · icon · Article · sections` (Rows and cards) | `49:3722`, `61:5993`, `63:5850` |
-| `CS.AccountHeader` | The Account tab's top line: the masked number, never a name. | `Article · AccountHeader` (Rows and cards) | `49:3300` |
+| `CS.Article` | A message or help / legal article with optional headed sections. | `Article` (Rows and cards)<br>`PageHead · icon · Article · sections` (Rows and cards) | `49:3722`, `61:5993`, `63:5850` |
 | `CS.Splash` | The opening screen. | `Splash · BrandHead` (Rows and cards) | `63:6274` |
 | `CS.BrandHead` | App name and version on About. | `Splash · BrandHead` (Rows and cards) | `63:5588` |
 | `CS.CopyRow` | A number to copy. | `CopyRow · ImageSlot · Feedback` (Rows and cards) | `63:5753` |
@@ -155,8 +152,6 @@ Shown while a page's first read is out (`APP.useLoad`); Tune → Network → "St
 | `CS.SkLoanCard` | A loan card while it loads: due (Home) or review (Loan details). | `SkLoanCard · SkTracker · SkSection` (Loading (skeletons)) | — |
 | `CS.SkTracker` | The loan tracker while it loads. | `SkLoanCard · SkTracker · SkSection` (Loading (skeletons)) | — |
 | `CS.SkSection` | A section whose title comes from the server: the title as a bar. | `SkLoanCard · SkTracker · SkSection` (Loading (skeletons)) | — |
-| `CS.SkAccountHeader` | Account header while B1 loads: the number a bar, actions real. | `SkAccountHeader · SkStatCard` (Loading (skeletons)) | — |
-| `CS.SkStatCard` | Account stat card while B1 loads: values as bars, labels real. | `SkAccountHeader · SkStatCard` (Loading (skeletons)) | — |
 | `CS.SkQRCard` | The QR card while H3 loads: the code a 200 block. | `SkQRCard` (Loading (skeletons)) | — |
 
 ## home.js · Home and Borrow tops

@@ -50,6 +50,16 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **2026-12-21 · Account: lists and bands only, no cards under the profile** (owner: "account不要卡片+列表混合，统一用列表+band 除了顶部profile头").
+  Replaces the tile band, the Follow us card and the Log out block button in the entry below. **Figma to draw** (Account 49:3300 / 49:3091):
+  - Under AccountTop the page is backgroundPrimary (the tint stops 56 above the card's foot, as before). The ProfileCard is the only card.
+  - Then LinkSections (padding 16 top, 8 bottom; title Heading/XSmall, 8 above the rows; plain List rows, no dividers), each split from the
+    next by a Section band (CS.Band, 8 high, backgroundSecondary): **Account** (Grow your limit → the limit FAQ · Change phone number ·
+    Manage account) · **Help and support** (FAQs · Contact us 8 AM – 8 PM · About PocoCash v1.0.0) · **Follow us** (Instagram, Facebook,
+    YouTube: rows with the 24 brand logo, chevron) · **Log out** (a lone row, no title, no chevron; 8 above and below).
+  - Logged out: the profile card (Log in), then Help and support · band · Follow us.
+  - Removed components: TileCard, FollowUs (538:31680), CardButton (95:9734).
+
 - **2026-12-21 · Account rebuilt after Grab's Account page** (owner: reference Mobbin "Grab iOS Account"; "pococash的account是一级页面，所以没有返回的按钮").
   **Figma to draw** (Account frames 49:3300 logged in · 49:3091 logged out), every value a token:
   - Page: canvas (backgroundCanvas). Top: a tint (backgroundPromo — lime50 Light, gray900 Dark) from the top down to 56 (scale1400) above

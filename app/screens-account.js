@@ -27,42 +27,40 @@
   APP.unread = function () { return messages().filter(function (m) { return m.unread; }).length; };
 
   /* Account (owner 2026-12-21, after Grab's Account page — a tab, so no back button): a soft tint with the actions (Contact us, the theme
-     switch) over the profile card (the masked number, Profile → Manage account, two chips: active loans and messages); a grey band with two
-     tiles (Grow your limit, Help centre); white plain-row sections (Account, Help and support); Follow us and Log out on the grey canvas.
-     Logged out: the card welcomes and holds Log in; only Help and support and Follow us follow. */
+     switch) over the profile card (the masked number, Profile → Manage account, two chips: active loans and messages) — the only card; under
+     it plain-row sections split by grey bands (owner: lists and bands, no cards): Account, Help and support, Follow us, Log out.
+     Logged out: the card welcomes and holds Log in; Help and support and Follow us follow. */
   APP.tabs.account = function Account(p) {
     // MOCK(delay): the masked number and the chip values are a skeleton until B1 returns
     var s = p.s, dark = s.theme === 'dark', ready = APP.useLoad('account'), guest = s.user === 'guest';
     var actions = [h(CS.CircleButton, { key: 'c', icon: 'headset', look: 'floating', label: 'Contact us', onClick: function () { APP.go('contact'); } }),
       h(CS.ThemeToggle, { key: 't', dark: dark, onChange: function (d) { APP.setTheme(d ? 'dark' : 'light'); } })];
-    var help = h(CS.LinkSection, { title: 'Help and support', rows: [
+    var help = h(CS.LinkSection, { key: 'help', title: 'Help and support', rows: [
       { title: 'FAQs', onClick: function () { APP.go('faqs'); } },
       { title: 'Contact us', value: '8 AM – 8 PM', onClick: function () { APP.go('contact'); } },
       { title: 'About PocoCash', value: 'v1.0.0', onClick: function () { APP.go('about'); } }] });
     /* Follow us (owner 2026-11-20: Instagram, Facebook, YouTube) above Log out */
-    var follow = h(CS.FollowUs, { onOpen: function (x) { APP.toast('This opens ' + x.label + '.'); } });
+    var follow = h(CS.LinkSection, { key: 'follow', title: 'Follow us', rows: CS.SOCIAL.map(function (x) {
+      return { title: x.label, logo: x.logo, onClick: function () { APP.toast('This opens ' + x.label + '.'); } }; }) });
+    function list(kids) { var out = []; kids.forEach(function (k, i) { if (i) out.push(h(CS.Band, { key: 'b' + i })); out.push(k); }); return h('div', { className: 'cs-acctlist' }, out); }
     if (guest) return h(CS.Page, { bg: 'account' },
       h(CS.AccountTop, { actions: actions }, h(CS.ProfileCard, { title: 'Welcome to PocoCash', sub: 'Log in to see your limit and loans.' },
         h(CS.PillButton, { label: 'Log in', variant: 'primary', size: 'large', onClick: function () { APP.go('login'); } }))),
-      h('div', { className: 'cs-acctlist', style: { marginTop: 'var(--space-600)' } }, help),
-      h('div', { className: 'cs-acctfoot' }, follow));
+      list([help, follow]));
     var unread = APP.unread(), loans = D.loan || D.pending ? 1 : 0;
     function openLoans() { if (APP.hasHistory()) APP.go('history'); else if (D.loan) APP.tab('repay'); else if (D.pending) APP.go('loan', { id: 'pending' }); }
-    /* loading (owner 2026-11-21): the masked number and the chip values are bars; the actions, labels, tiles and sections stay real */
+    /* loading (owner 2026-11-21): the masked number and the chip values are bars; the actions, labels and every row stay real */
     return h(CS.Page, { bg: 'account' },
       h(CS.AccountTop, { actions: actions }, h(CS.ProfileCard, { loading: !ready, title: D.phoneMasked,
         action: { label: 'Profile', onClick: function () { APP.go('manage'); } },
         chips: [{ icon: 'banknote', value: String(loans), label: loans === 1 ? 'Active loan' : 'Active loans', onClick: openLoans },
           { icon: 'mail', value: String(unread), label: unread === 1 ? 'Message' : 'Messages', onClick: function () { APP.go('inbox'); } }] })),
-      h('div', { className: 'cs-acctband' },
-        // MOCK(sample): art picked from the existing set until the tiles get their own (FIGMA-CHANGES)
-        h(CS.TileCard, { title: 'Grow your limit', sub: 'Pay on time', art: 'quick-repay', onClick: function () { APP.go('faq', { id: 'limit' }); } }),
-        h(CS.TileCard, { title: 'Help centre', sub: 'FAQs and tips', art: 'no-articles', onClick: function () { APP.go('faqs'); } })),
-      h('div', { className: 'cs-acctlist' },
-        h(CS.LinkSection, { title: 'Account', rows: [{ title: 'Change phone number', onClick: function () { APP.go('phone-old'); } },
+      list([
+        h(CS.LinkSection, { key: 'acct', title: 'Account', rows: [{ title: 'Grow your limit', onClick: function () { APP.go('faq', { id: 'limit' }); } },
+          { title: 'Change phone number', onClick: function () { APP.go('phone-old'); } },
           { title: 'Manage account', onClick: function () { APP.go('manage'); } }] }),
-        help),
-      h('div', { className: 'cs-acctfoot' }, follow, h(CS.CardButton, { label: 'Log out', onClick: function () { APP.open('logout'); } })));
+        help, follow,
+        h(CS.LinkSection, { key: 'out', rows: [{ title: 'Log out', trailing: 'none', onClick: function () { APP.open('logout'); } }] })]));
   };
 
   APP.sheets.logout = APP.sheet(function () {

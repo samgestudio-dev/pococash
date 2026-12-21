@@ -1,5 +1,5 @@
 /* @handoff reference — rows, cards and their states (QRCard draws a fake code: see MOCK) */
-/* CashSaya UI — rows and cards: ListRow, AccountTop, ProfileCard, TileCard, LinkSection, LoanStatusCard, InfoCard, Notice, MessageCard, PaymentRow,
+/* CashSaya UI — rows and cards: ListRow, AccountTop, ProfileCard, LinkSection, LoanStatusCard, InfoCard, Notice, MessageCard, PaymentRow,
    ExpandableCard, EmptyState, Illustration, Banner, PromoTag, FooterStrip, SavingsStrip, Tile, ChatBubble, ReviewCard,
    ReviewPost, RatingSummary, QuickActionCard, WelcomeHero. Depends on core.js (and form.js for Toggle / Radio in rows). */
 (function () {
@@ -21,7 +21,8 @@
           : h(CS.Icon, { name: 'chevron-right', size: 16 })),
       p.divider ? h('span', { className: 'cs-row__divider' }) : null);
   };
-  /* Account (owner 2026-12-21, after Grab's Account page): AccountTop · ProfileCard · TileCard · LinkSection.
+  /* Account (owner 2026-12-21, after Grab's Account page): AccountTop · ProfileCard · LinkSection — the profile top is the only card;
+     everything under it is plain rows split by grey bands.
      AccountTop: the tab's top — a soft tint (bgPromo) behind the actions row (right; no back button: Account is a tab) and the profile card,
      which hangs half over what follows · actions (nodes) · children (the ProfileCard) */
   CS.AccountTop = function AccountTop(p) {
@@ -45,37 +46,18 @@
           h(T, { t: 'label-small', className: 'cs-profile__lbl' }, c.label));
       })) : null, p.children);
   };
-  /* TileCard: a small white card with an illustration in its corner (two side by side on a grey band) · title · sub · art (CS.Art name) · onClick */
-  CS.TileCard = function TileCard(p) {
-    return h(tag(p), Object.assign({ className: CS.cx('cs-tilecard', p.className) }, press(p)),
-      h('span', { className: 'cs-tilecard__text' }, h(T, { t: 'label-medium', className: 'cs-tilecard__title' }, p.title), p.sub ? h(T, { t: 'paragraph-xsmall', className: 'cs-tilecard__sub' }, p.sub) : null),
-      p.art ? h('span', { className: 'cs-tilecard__art' }, h(CS.Art, { name: p.art })) : null);
-  };
-  /* LinkSection: a titled list of plain rows on the white page — no icons, no dividers (Grab's "General") · title (Heading/XSmall) ·
-     rows [{ title, value, onClick }] */
+  /* LinkSection: a list of plain rows on the white page — no dividers (Grab's "General"); sections are split by grey bands (CS.Band), never
+     cards (owner 2026-12-21) · title (Heading/XSmall; none for a lone row like Log out) · rows [{ title, value, logo (a brand logo, 24 —
+     Follow us), trailing ('none': no chevron), tone ('negative'), onClick }] */
   CS.LinkSection = function LinkSection(p) {
-    return h('section', { className: CS.cx('cs-links', p.className) }, p.title ? h(T, { t: 'heading-xsmall', as: 'h2', className: 'cs-links__title' }, p.title) : null,
-      (p.rows || []).map(function (r, i) { return h(CS.ListRow, { key: r.key || i, title: r.title, value: r.value, trailing: r.value ? 'value' : 'chevron', onClick: r.onClick, className: 'cs-links__row' }); }));
+    return h('section', { className: CS.cx('cs-links', !p.title && 'cs-links--bare', p.className) }, p.title ? h(T, { t: 'heading-xsmall', as: 'h2', className: 'cs-links__title' }, p.title) : null,
+      (p.rows || []).map(function (r, i) {
+        return h(CS.ListRow, { key: r.key || i, title: r.title, value: r.value, logo: r.logo, logoSize: r.logo ? 24 : undefined, trailing: r.trailing || (r.value ? 'value' : 'chevron'),
+          onClick: r.onClick, className: CS.cx('cs-links__row', r.tone && 'cs-links__row--' + r.tone) });
+      }));
   };
-  /* FollowUs (owner 2026-11-20, from PeraSure's Follow us 9351:20428; Figma 538:31680): a white card (radius400, 16 top and bottom) — "Follow us"
-     (Label/Small) over a row of social links split by vertical lines (borderOpaque, 32 high, like the Stat card): each a 48 grey circle
-     (bgSecondary) with the brand's own logo (28, its own colours in Light and Dark) over its name (Label/XSmall), 8 apart; the links share the
-     width (owner 2026-11-20: "用白卡包裹，纵向分割线分割"). · title · items [{ logo, label, onClick }] (default Instagram, Facebook, YouTube) */
-  var SOCIAL = [{ logo: 'instagram', label: 'Instagram' }, { logo: 'facebook', label: 'Facebook' }, { logo: 'youtube', label: 'YouTube' }];
-  CS.FollowUs = function FollowUs(p) {
-    var cells = []; (p.items || SOCIAL).forEach(function (x, i) {
-      if (i) cells.push(h('span', { key: 'd' + i, className: 'cs-follow__div' }));
-      cells.push(h(CS.m.button, Object.assign({ key: x.label, type: 'button', className: 'cs-follow__item', onClick: x.onClick || p.onOpen && function () { p.onOpen(x); } }, CS.press()),
-        h('span', { className: 'cs-follow__logo' }, h(CS.Logo, { name: x.logo })), h(T, { t: 'label-xsmall' }, x.label)));
-    });
-    return h('div', { className: CS.cx('cs-follow', p.className) }, h(T, { t: 'label-small', className: 'cs-follow__title' }, p.title || 'Follow us'),
-      h('div', { className: 'cs-follow__row' }, cells));
-  };
-  /* CardButton (Figma Account · Log out 95:9734): a full-width white block button on the grey canvas — radius400, Label/Medium centred, 16
-     padding (52 high) · label · tone: default | negative · onClick */
-  CS.CardButton = function CardButton(p) {
-    return h(CS.m.button, Object.assign({ type: 'button', className: CS.cx('cs-cardbtn', 'cs-t-label-medium', p.tone === 'negative' && 'cs-cardbtn--negative', p.className), onClick: p.onClick }, CS.press()), p.label || p.children);
-  };
+  /* The social accounts (owner 2026-11-20: Instagram, Facebook, YouTube), as Account's Follow us rows */
+  CS.SOCIAL = [{ logo: 'instagram', label: 'Instagram' }, { logo: 'facebook', label: 'Facebook' }, { logo: 'youtube', label: 'YouTube' }];
 
   /* AmountSummary (Figma Pay · Overdue summary, owner 2026-11-21): a page-top summary without a card — a label row (icon · label, Label/XSmall
      caps), the amount (Mono/DisplayMedium), the reason (Paragraph/Small, secondary). · icon · tone (negative: the icon in the negative colour) ·

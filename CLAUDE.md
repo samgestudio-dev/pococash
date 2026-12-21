@@ -164,11 +164,11 @@ back to an older Figma frame. A Figma comparison or layout review checks this li
   height so nothing jumps), static words, cards, tabs and the bottom bar stay real (button disabled); a soft band sweeps over each
   block (1.4 s, transform only), breathing under reduced motion. A spinner is for waiting on an action's result, not on content. Cached
   reads (banks, cities, dropdown lists, company) get none. Tune → Network → Stuck loading (`net=hold`) to look at them.
-- Account: Follow us (Instagram, Facebook, YouTube — `CS.FollowUs`, a white card with vertical lines between the links) sits above Log out, which is a white block button (`CS.CardButton`);
-  Follow us is no longer on About (2026-11-20).
-- Account rebuilt after Grab's Account page (owner 2026-12-21): a tab, so no back button. A soft tint (`bgPromo`) with the actions (Contact us,
-  theme switch) over a floating `CS.ProfileCard` (masked number, Profile → Manage account, chips Active loans / Messages); a grey band of two
-  `CS.TileCard`s; white `CS.LinkSection`s (plain rows, no icons); Follow us and Log out on the canvas.
+- Account (owner 2026-12-21, after Grab's Account page): a tab, so no back button. A soft tint (`bgPromo`) with the actions (Contact us,
+  theme switch) over a floating `CS.ProfileCard` (masked number, Profile → Manage account, chips Active loans / Messages) — the only card.
+  Under it only plain-row `CS.LinkSection`s split by grey bands (`CS.Band`), no cards: Account (Grow your limit, Change phone number,
+  Manage account), Help and support, Follow us (Instagram, Facebook, YouTube rows with logos; Follow us left About 2026-11-20), then Log out
+  as a lone row with no chevron.
 - Home's loan card and the "Your loan" arrow open the Pay tab's list; "Pay now" opens Choose how to pay, then the method's pay page (2026-11-20).
 - Loan history (history, a loan's record, cancel → return → cancelled) may not ship: kept, parked on its own Figma page, off in the demo
   unless Tune → Loan history is on (`APP.hasHistory()`); with it off nothing links to it (2026-11-20).
