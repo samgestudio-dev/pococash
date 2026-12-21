@@ -56,12 +56,12 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
   Primitives: `color/gray50` 50 #F5F5F5 · 100 #E9E9E9 · 200 #DADADA · 300 #C5C5C5 · 400 #A8A8A8 · 500 #8C8C8C · 600 #717171 · 700 #575757 · 800 #3E3E3E · 850 #323232 · 900 #272727 (950 #121212 = Ink,
   975 #0A0A0A unchanged); `color/paper` #F5F5F5 (= gray50; paperAlpha55 / paperAlpha0 follow). Semantic tokens unchanged, so fields, canvas
   bands, borders, disabled fills and Dark surfaces all follow. Demo: tokens/figma-vars.json → tools/build-tokens.py. **Figma to change**: the
-  same values on the Primitives collection.
+  same values on the Primitives collection. Pushed 2026-12-21 in a0869be, 5954f47.
 - **2026-12-21 · Gender: no "Prefer not to say"** (owner). The Gender list is Female · Male only. **Figma to change**: any Gender pick
-  sheet / list frame drops the "Prefer not to say" row.
+  sheet / list frame drops the "Prefer not to say" row. Pushed 2026-12-21 in 9d98016.
 - **2026-12-21 · Select date: no Cancel** (owner: "select date 弹窗组件删掉cancel 的btn"). The date sheet's Bottom bar has one button,
   Confirm, on the days and on the month / year wheel; ✕ or a swipe down closes. **Figma to change**: KYC · sheet · date (58:4173), month
-  (87:9026) and year (461:30765) — remove the Cancel button from the Bottom bar.
+  (87:9026) and year (461:30765) — remove the Cancel button from the Bottom bar. Pushed 2026-12-21 in ff14540.
 
 - **Upload tile · filled = a generic image placeholder** (owner 2026-12-21; component Upload tile 57:241, used on Your ID · step 2). The
   app gets no thumbnail of the uploaded photo back from the server, so a filled tile never shows the photo: the grey box (bgTertiary,
