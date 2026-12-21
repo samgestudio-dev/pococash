@@ -33,7 +33,7 @@
     marital: ['Marital status', ['Single', 'Married', 'Separated', 'Widowed']],
     jobTime: ['Time in current job', ['Less than 6 months', '6–12 months', '1–2 years', '2–5 years', 'More than 5 years']],
     payroll: ['Payroll period', ['Weekly', 'Every 2 weeks', 'Twice a month', 'Monthly']],
-    gender: ['Gender', ['Female', 'Male', 'Prefer not to say']],
+    gender: ['Gender', ['Female', 'Male']],
     idType: ['ID type', ['PhilSys National ID', 'UMID', 'Driver’s License', 'Passport', 'SSS ID', 'PRC ID', 'Postal ID', 'Voter’s ID', 'TIN ID']]
   };
   /* the ID's photos: a passport needs its photo page, every other ID its front and back (owner, 2026-11-19 — 476:30521 · 476:30600) */
