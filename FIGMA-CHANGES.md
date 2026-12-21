@@ -53,7 +53,7 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 - **Upload tile · filled = a generic image placeholder** (owner 2026-12-21; component Upload tile 57:241, used on Your ID · step 2). The
   app gets no thumbnail of the uploaded photo back from the server, so a filled tile never shows the photo: the grey box (bgTertiary,
   radius200, 96 × 60) holds the `image` icon (32, content/tertiary) in its centre, with the check (circle-check, 20, content/positive)
-  pinned 4 from its top-left. Demo: `CS.UploadTile` (shared/cs-ui/form.js) + `.cs-upload__photo` (cs-ui.css). Figma: give the Upload tile's
+  pinned 4 from its bottom-right (owner 2026-12-21). Demo: `CS.UploadTile` (shared/cs-ui/form.js) + `.cs-upload__photo` (cs-ui.css). Figma: give the Upload tile's
   Filled variant the image icon in the centre of the photo box; keep the check.
 
 - **2026-12-18 · ID in use and ID failed sheets redesigned** (owner: no art; ID failed loses its second CTA; ID in use has three ways out).
