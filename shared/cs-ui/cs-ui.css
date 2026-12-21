@@ -485,7 +485,9 @@ img { display: block; }
 .cs-upload.is-filled { box-shadow: none; }
 .cs-upload__photo { position: relative; display: grid; place-items: center; width: var(--space-2400); height: 3.75rem; border-radius: var(--radius-200); background: var(--bg-tertiary); }
 .cs-upload__photo .cs-upload__ph { width: var(--space-800); height: var(--space-800); color: var(--content-tertiary); }
-.cs-upload__photo .cs-upload__ok { position: absolute; right: var(--space-100); bottom: var(--space-100); width: var(--space-700); height: var(--space-700); color: var(--content-positive); }
+.cs-upload__ok { position: absolute; right: var(--space-100); bottom: var(--space-100); display: grid; place-items: center; width: var(--space-700); height: var(--space-700);
+  border-radius: var(--radius-full); background: var(--bg-primary); box-shadow: 0 0 0 var(--border-width-200) var(--bg-primary); color: var(--content-positive); }
+.cs-upload__ok .cs-icon { width: var(--space-700); height: var(--space-700); }
 .cs-file { display: flex; align-items: center; gap: var(--space-500); }
 .cs-file__thumb { display: grid; place-items: center; width: var(--space-1000); height: var(--space-1000); border-radius: var(--radius-300); background: var(--bg-secondary); flex: none; }
 .cs-file__text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-100); }
