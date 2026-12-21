@@ -60,6 +60,8 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
   new art in the Illustrations page components and set the Empty state / Result art size to 200.
   Then (owner: "不要每个背景都用草丛+云什么的"): the 14 full-body scenes redrawn with a background that fits each meaning (bookshelf, city,
   beach, street, water, doorway…) and framed larger (samples 48:2–48:15); only hero-borrow keeps the bushes and clouds. ART_V 20261221b.
+  Offline (owner: "背景太小了，右边可以再延伸些，留白不用加东西"): its pale-lime panel widened to the right in the image itself (the person
+  is untouched; the Figma sample 48:6 still has the narrow pillar). ART_V 20261221c.
 
 - **2026-12-21 · Account: lists and bands only, no cards under the profile** (owner: "account不要卡片+列表混合，统一用列表+band 除了顶部profile头").
   Replaces the tile band, the Follow us card and the Log out block button in the entry below. **Figma to draw** (Account 49:3300 / 49:3091):
