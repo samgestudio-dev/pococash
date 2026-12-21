@@ -50,13 +50,13 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
-- **2026-12-21 · Greys are neutral, not green-tinted** (owner: "填资对话框偏绿的灰底、页面分割的band不要用绿色色阶的灰色，用中性灰"). The
-  rebrand had tinted every grey toward Paper (a green cast). Primitives now neutral at the same lightness: `color/gray50` #F5F5F5 · 100
-  #E8E8E8 · 200 #DDDDDD · 300 #C6C6C6 · 400 #A6A6A6 · 500 #878787 · 600 #727272 · 700 #5E5E5E · 800 #4B4B4B · 850 #383838 · 900 #282828
-  (950 #121212, 975 #0A0A0A unchanged), and `color/paper` #F5F5F5 (paperAlpha55 / paperAlpha0 follow). Semantic tokens unchanged, so fields,
-  canvas bands, borders, disabled fills and Dark surfaces all follow. Demo: tokens/figma-vars.json → tools/build-tokens.py. **Figma to
-  change**: the same values on the Primitives collection.
-
+- **2026-12-21 · Greys: a neutral OKLCH ramp** (owner: "填资对话框偏绿的灰底、页面分割的band不要用绿色色阶的灰色，用中性灰" · "改色可以但是色阶本身是需要oklch是成立的").
+  The rebrand had tinted every grey toward Paper (a green cast) and the steps were uneven. Now chroma 0 and one lightness rule (DESIGN.md →
+  Primitives): L 50 0.970 · 100 0.935 · 200 0.887 · 300 0.822 · 400 0.731 · 500 0.639 · 600 0.548 · 700 0.456 · 800 0.365 · 850 0.319 · 900 0.273 · 950 0.182 · 975 0.145.
+  Primitives: `color/gray50` 50 #F5F5F5 · 100 #E9E9E9 · 200 #DADADA · 300 #C5C5C5 · 400 #A8A8A8 · 500 #8C8C8C · 600 #717171 · 700 #575757 · 800 #3E3E3E · 850 #323232 · 900 #272727 (950 #121212 = Ink,
+  975 #0A0A0A unchanged); `color/paper` #F5F5F5 (= gray50; paperAlpha55 / paperAlpha0 follow). Semantic tokens unchanged, so fields, canvas
+  bands, borders, disabled fills and Dark surfaces all follow. Demo: tokens/figma-vars.json → tools/build-tokens.py. **Figma to change**: the
+  same values on the Primitives collection.
 - **2026-12-21 · Gender: no "Prefer not to say"** (owner). The Gender list is Female · Male only. **Figma to change**: any Gender pick
   sheet / list frame drops the "Prefer not to say" row.
 - **2026-12-21 · Select date: no Cancel** (owner: "select date 弹窗组件删掉cancel 的btn"). The date sheet's Bottom bar has one button,
