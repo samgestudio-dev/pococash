@@ -62,7 +62,7 @@
      tapping the month or the year opens its one-column wheel. Props: value (Date) · min · max (Dates) · onPick(Date) · start (Date: the month
      first shown) · mode days | month | year · onMode · view ({ y, m }: the month shown) · onView · wheel (the wheel's choice, not applied yet:
      a month 0–11 or a year) · onWheel. Each pair is controlled when its on… is given, else kept inside. In a sheet, Confirm applies the
-     wheel (onView with the new month / year, then mode days) and Cancel only goes back to days; tapping the open wheel's name applies it. */
+     wheel (onView with the new month / year, then mode days; no Cancel, owner 2026-12-21); tapping the open wheel's name applies it. */
   var MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   function sameDay(a, b) { return a && b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
   function dayNo(d) { return d.getFullYear() * 10000 + d.getMonth() * 100 + d.getDate(); }

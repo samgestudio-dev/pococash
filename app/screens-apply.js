@@ -49,11 +49,10 @@
   APP.sheets['pick-date'] = APP.sheet(function (p) {
     var key = p.params.key, birth = key === 'dob', v = R.useState(K()[key] || (birth ? new Date(1995, 0, 1) : null)), start = v[0] || D.today;
     var view = R.useState({ y: start.getFullYear(), m: start.getMonth() }), mode = R.useState('days'), wheel = R.useState(null), days = mode[0] === 'days';
-    /* the month / year wheel (87:9026 · 461:30765): Confirm applies its choice and goes back to the days, Cancel just goes back */
-    function back(apply) { if (apply && wheel[0] != null) view[1](mode[0] === 'month' ? { y: view[0].y, m: wheel[0] } : { y: wheel[0], m: view[0].m }); mode[1]('days'); }
+    /* the month / year wheel (87:9026 · 461:30765): Confirm applies its choice and goes back to the days. One button only, no Cancel (owner, 2026-12-21): the header's ✕ or a swipe down closes */
+    function back() { if (wheel[0] != null) view[1](mode[0] === 'month' ? { y: view[0].y, m: wheel[0] } : { y: wheel[0], m: view[0].m }); mode[1]('days'); }
     return { header: { title: 'Select date' }, footer: { buttons: [
-        { label: 'Confirm', disabled: days && !v[0], onClick: days ? function () { var o = {}; o[key] = v[0]; put(o); APP.close(); } : function () { back(true); } },
-        { label: 'Cancel', variant: 'secondary', onClick: days ? APP.close : function () { back(false); } }] },
+        { label: 'Confirm', disabled: days && !v[0], onClick: days ? function () { var o = {}; o[key] = v[0]; put(o); APP.close(); } : back }] },
       body: h('div', { style: { padding: 'var(--space-300) 0 var(--space-600)' } }, h(CS.Calendar, { value: v[0], onPick: v[1], view: view[0], onView: view[1], mode: mode[0], onMode: mode[1],
         wheel: wheel[0], onWheel: wheel[1], min: birth ? new Date(1940, 0, 1) : D.today, max: birth ? D.today : D.add(D.today, 62) })) };
   });

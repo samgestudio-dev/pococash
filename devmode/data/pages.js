@@ -338,18 +338,18 @@ window.DM_PAGES = (function () {
     'pick-date': {
       purpose: 'A calendar for Next payday and Date of birth.',
       entry: ['Basic info → Next payday', 'Check the details → Date of birth'],
-      exits: ['Confirm saves the day and closes', 'Cancel or swipe down closes without a change'],
+      exits: ['Confirm saves the day and closes', '✕ or swipe down closes without a change (no Cancel button, owner 2026-12-21)'],
       rules: [
         '"‹ Month › ‹ Year ›" over the days; ‹ › step within the allowed range.',
         'Payday: today to today + 62 days. Birth: Jan 1, 1940 to today, opening on January 1995 when empty.',
         'Days outside the range cannot be picked; Confirm is disabled until a day is picked.',
-        'Tapping the month or the year opens a one-column wheel: there Confirm applies it and returns to the days, Cancel returns without applying.'],
+        'Tapping the month or the year opens a one-column wheel: there Confirm applies it and returns to the days; tapping the open wheel\'s name applies it too.'],
       states: [['Payday', 'APP.open("pick-date", {key: "payday"})'], ['Birth date', 'key dob'], ['Month / year wheel', 'tap the month or the year']],
       data: ['None. The ranges could move to P1.'],
       edge: ['"Today" is Asia/Manila, not the phone\'s time zone.', 'The wheel reads its value when the scroll settles; a fast flick must not save a half-way value.'],
       a11y: ['Days are buttons labelled with the full date; disabled days are aria-disabled.', 'The wheel works with a screen reader (adjustable) and a keyboard.'],
       boundary: ['Production-ready: CS.Calendar (stepper, days, wheel).'],
-      accept: ['Payday cannot be before today or after +62 days; birth cannot be after today.', 'Confirm is off until a day is picked; then the field shows e.g. "Nov 30, 2026".', 'Wheel Confirm changes the month shown; wheel Cancel does not.', 'Light and Dark match.'] },
+      accept: ['Payday cannot be before today or after +62 days; birth cannot be after today.', 'Confirm is off until a day is picked; then the field shows e.g. "Nov 30, 2026".', 'Wheel Confirm changes the month shown.', 'The footer has one button, Confirm; no Cancel.', 'Light and Dark match.'] },
     'pick-city': {
       purpose: 'Pick a city: browse region → province → city, search every city, or use the current location.',
       entry: ['Basic info → Work city / province', 'Check the details → City / province'],

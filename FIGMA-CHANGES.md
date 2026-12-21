@@ -50,6 +50,12 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **2026-12-21 · Gender: no "Prefer not to say"** (owner). The Gender list is Female · Male only. **Figma to change**: any Gender pick
+  sheet / list frame drops the "Prefer not to say" row.
+- **2026-12-21 · Select date: no Cancel** (owner: "select date 弹窗组件删掉cancel 的btn"). The date sheet's Bottom bar has one button,
+  Confirm, on the days and on the month / year wheel; ✕ or a swipe down closes. **Figma to change**: KYC · sheet · date (58:4173), month
+  (87:9026) and year (461:30765) — remove the Cancel button from the Bottom bar.
+
 - **Upload tile · filled = a generic image placeholder** (owner 2026-12-21; component Upload tile 57:241, used on Your ID · step 2). The
   app gets no thumbnail of the uploaded photo back from the server, so a filled tile never shows the photo: the grey box (bgTertiary,
   radius200, 96 × 60) holds the `image` icon (32, content/tertiary) in its centre, with the check (circle-check, 20, content/positive)
