@@ -161,7 +161,7 @@
      one transparent file that works in Light and Dark. Only the older quick-* tiles still have a Dark artwork (<name>-dark.webp): both are
      drawn and the theme shows one (--cs-art-light / --cs-art-dark, so a nested data-theme wins); the hidden one is lazy, so it only loads
      when shown. ART_V changes when the files are redrawn, so a phone that cached the old art loads the new one. */
-  var ART_V = '20261221c';
+  var ART_V = '20261221d';
   var ART_DARK = {};
   'quick-history quick-repay'
     .split(' ').forEach(function (n) { ART_DARK[n] = 1; });

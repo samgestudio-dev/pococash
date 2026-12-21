@@ -62,6 +62,8 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
   beach, street, water, doorway…) and framed larger (samples 48:2–48:15); only hero-borrow keeps the bushes and clouds. ART_V 20261221b.
   Offline (owner: "背景太小了，右边可以再延伸些，留白不用加东西"): its pale-lime panel widened to the right in the image itself (the person
   is untouched; the Figma sample 48:6 still has the narrow pillar). ART_V 20261221c.
+  Nothing to pay (owner: "有两个右手，保留拿咖啡的手，去掉托头的"): the arm behind the head painted out in the image, the chair canvas
+  shown in its place and the shoulder redrawn; the hand with the coffee stays (Figma sample 48:10 still has both). ART_V 20261221d.
 
 - **2026-12-21 · Account: lists and bands only, no cards under the profile** (owner: "account不要卡片+列表混合，统一用列表+band 除了顶部profile头").
   Replaces the tile band, the Follow us card and the Log out block button in the entry below. **Figma to draw** (Account 49:3300 / 49:3091):
