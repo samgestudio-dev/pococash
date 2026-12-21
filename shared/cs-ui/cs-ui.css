@@ -40,6 +40,10 @@ img { display: block; }
 [data-theme="dark"] { --cs-art-light: none; --cs-art-dark: block; }
 .cs-art--light { display: var(--cs-art-light, block); }
 .cs-art--dark { display: var(--cs-art-dark, none); }
+/* IsoArt: the isometric illustrations draw larger than the pictures, so their parts still read on a phone (owner 2026-12-21, trial) */
+:root { --cs-art-iso: 12.5rem; }               /* 200, the large art size */
+.cs-art--iso, .cs-art--iso.cs-empty__art, .cs-art--iso.cs-result__art { width: var(--cs-art-iso); height: var(--cs-art-iso); }
+.cs-art--iso .iso-svg { width: 100%; height: 100%; }
 
 /* ------------------------------------------------------------------ Button (10:42) */
 .cs-btn { display: flex; align-items: center; justify-content: center; gap: var(--space-300); width: 100%; height: var(--space-1400);

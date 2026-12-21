@@ -167,10 +167,23 @@
   'caught-up error hero-permissions hero-welcome no-articles no-banks no-loans no-messages nothing-to-repay offline page-missing payments-locked quick-history quick-repay scams sending-code submitting'
     .split(' ').forEach(function (n) { ART_DARK[n] = 1; });
   CS.Art = function Art(p) {
+    if (window.CS_ISO && window.CS_ISO[p.name]) return h(CS.IsoArt, p);
     var img = function (n, cls, hide) { return h('img', { key: n, className: CS.cx('cs-art', cls, p.className), src: CS.asset('art/' + n + '.webp?v=' + ART_V), alt: hide ? '' : (p.alt || ''),
       'aria-hidden': hide || undefined, draggable: false, loading: 'lazy', decoding: 'async', style: p.style }); };
     if (!ART_DARK[p.name]) return img(p.name);
     return [img(p.name, 'cs-art--light'), img(p.name + '-dark', 'cs-art--dark', true)];
+  };
+  /* IsoArt (owner 2026-12-21, trial): an isometric illustration drawn as SVG and played on its own — a real, detailed object built with the
+     anatomy kit (tools/iso-art, shared/cs-ui/assets/iso/<name>.js + iso.css), coloured with the illustration tokens (--illo-*: lime first,
+     others where the object needs them). It follows [data-theme] itself, so one drawing serves Light and Dark. It moves only while on
+     screen and stays still under reduced motion. CS.Art shows it instead of the picture whenever a figure with that name is loaded.
+     name · className · style · alt */
+  var isoSeq = 0;
+  CS.IsoArt = function IsoArt(p) {
+    var fig = window.CS_ISO[p.name], ref = R.useRef(null), id = R.useMemo(function () { return '-' + (++isoSeq); }, []);
+    R.useEffect(function () { return fig.start(ref.current); }, [p.name]);
+    return h('div', { ref: ref, className: CS.cx('iso', 'cs-art', 'cs-art--iso', p.className), style: p.style, role: 'img', 'aria-label': p.alt || fig.label,
+      dangerouslySetInnerHTML: { __html: fig.svg.replace(/__ID__/g, id) } });
   };
   /* Text: a text style from Figma (tokens: .cs-t-*) · as (tag) · t (style, e.g. 'label-medium', 'mono-display-large') · className · children */
   CS.Text = function Text(p) {

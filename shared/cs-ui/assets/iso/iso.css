@@ -1,0 +1,116 @@
+/* @handoff reference — styles for the isometric illustrations (CS.IsoArt): the anatomy kit's drawing rules and the illustration colour tokens; made by tools/iso-art/build.mjs, do not edit by hand */
+.iso{
+  --anatomy-page:#0b0b0b;--anatomy-card:#131313;--anatomy-text:#a3a3a3;--anatomy-strong:#e6e6e6;--anatomy-muted:#6e6e6e;
+  --anatomy-paper:#131313;--anatomy-face:#1b1b1b;--anatomy-top:#1c1c1c;
+  --anatomy-shade-0:#0f0f0f;--anatomy-shade-1:#121212;--anatomy-shade-2:#151515;--anatomy-shade-3:#181818;
+  --anatomy-lit-top:#262626;--anatomy-lit-shade:#1d1d1d;
+  --anatomy-hi:#d4d4d4;--anatomy-mid:#6a6a6a;--anatomy-lo:#3e3e3e;--anatomy-faint:#2a2a2a;--anatomy-lit:#ffffff;
+  --anatomy-halo:#050505;--anatomy-halo-opacity:.9;--anatomy-dot:#e6e6e6;
+  --anatomy-red:#ff6b6b;--anatomy-green:#6be0a0;--anatomy-blue:#6b9bff;
+  --anatomy-weight:.6px;--anatomy-ease:cubic-bezier(.32,.72,0,1);
+  --anatomy-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --anatomy-lift:inset 0 1px 0 0 #ffffff0a,inset 0 0 0 1px #ffffff06,0 0 0 1px #00000026,0 1px 1px -.5px #00000014,0 3px 3px -1.5px #00000014,0 6px 6px -3px #00000014,0 12px 12px -6px #00000014;
+}
+[data-theme="light"] .iso{
+  --anatomy-page:#f2f2ef;--anatomy-card:#fbfbfa;--anatomy-text:#57575a;--anatomy-strong:#18181a;--anatomy-muted:#8c8c90;
+  --anatomy-paper:#fbfbfa;--anatomy-face:#ffffff;--anatomy-top:#ffffff;
+  --anatomy-shade-0:#dcdcd9;--anatomy-shade-1:#e5e5e2;--anatomy-shade-2:#ededea;--anatomy-shade-3:#f4f4f1;
+  --anatomy-lit-top:#ffffff;--anatomy-lit-shade:#eeeeeb;
+  --anatomy-hi:#26262a;--anatomy-mid:#8a8a8f;--anatomy-lo:#b4b4b8;--anatomy-faint:#d4d4d6;--anatomy-lit:#000000;
+  --anatomy-halo:#8a8a80;--anatomy-halo-opacity:.32;--anatomy-dot:#3a3a3e;
+  --anatomy-red:#e5484d;--anatomy-green:#30a46c;--anatomy-blue:#3e63dd;
+  --anatomy-lift:inset 0 1px 0 0 #ffffff,0 0 0 1px #0000000f,0 1px 1px -.5px #0000000a,0 3px 3px -1.5px #0000000a,0 6px 6px -3px #0000000a,0 12px 12px -6px #0000000a;
+}
+.iso-svg{display:block;width:100%;height:auto;overflow:visible}
+.iso-svg path,.iso-svg circle{vector-effect:non-scaling-stroke}
+.iso-fill{fill:var(--anatomy-paper);stroke:none}
+.iso-solid[data-lit]>.iso-fill{fill:var(--anatomy-face)}
+.iso-shade,.iso-top{stroke:none}
+.iso-shade[data-shade="0"]{fill:var(--anatomy-shade-0)}
+.iso-shade[data-shade="1"]{fill:var(--anatomy-shade-1)}
+.iso-shade[data-shade="2"]{fill:var(--anatomy-shade-2)}
+.iso-shade[data-shade="3"]{fill:var(--anatomy-shade-3)}
+.iso-top{fill:var(--anatomy-top)}
+.iso-solid[data-lit]>.iso-top{fill:var(--anatomy-lit-top)}
+.iso-solid[data-lit]>.iso-shade{fill:var(--anatomy-lit-shade)}
+.iso-solid[data-seamless]>.iso-shade,.iso-solid[data-seamless]>.iso-top{stroke-width:.4;stroke-linejoin:round}
+.iso-solid[data-seamless]>.iso-shade[data-shade="0"]{stroke:var(--anatomy-shade-0)}
+.iso-solid[data-seamless]>.iso-shade[data-shade="1"]{stroke:var(--anatomy-shade-1)}
+.iso-solid[data-seamless]>.iso-shade[data-shade="2"]{stroke:var(--anatomy-shade-2)}
+.iso-solid[data-seamless]>.iso-shade[data-shade="3"]{stroke:var(--anatomy-shade-3)}
+.iso-solid[data-seamless]>.iso-top{stroke:var(--anatomy-top)}
+.iso-solid[data-seamless][data-lit]>.iso-top{stroke:var(--anatomy-lit-top)}
+.iso-solid[data-seamless][data-lit]>.iso-shade{stroke:var(--anatomy-lit-shade)}
+.iso-solid[data-lit]>.iso-edge{stroke:var(--anatomy-lit)}
+.iso-halo{fill:var(--anatomy-halo);stroke:none;filter:blur(9px);opacity:var(--anatomy-halo-opacity);transform:translateY(3px)}
+.iso-line{fill:none;stroke:var(--anatomy-lo);stroke-width:var(--anatomy-weight);stroke-linecap:round;stroke-linejoin:round}
+.iso-line[data-tone="hi"]{stroke:var(--anatomy-hi)}
+.iso-line[data-tone="mid"]{stroke:var(--anatomy-mid)}
+.iso-line[data-tone="lo"]{stroke:var(--anatomy-lo)}
+.iso-line[data-tone="faint"]{stroke:var(--anatomy-faint)}
+.iso-line[data-tone="lit"]{stroke:var(--anatomy-lit)}
+.iso-line[data-tone="red"]{stroke:var(--anatomy-red)}
+.iso-line[data-tone="green"]{stroke:var(--anatomy-green)}
+.iso-line[data-tone="blue"]{stroke:var(--anatomy-blue)}
+.iso-line[data-dotted]{stroke-dasharray:.01 3.5;stroke-width:1}
+.iso-line[data-dashed]{stroke-dasharray:3 3}
+.iso-line[data-flow]{stroke-dasharray:2 6}
+.iso-wire-end{fill:var(--anatomy-paper);stroke:var(--anatomy-lo);stroke-width:var(--anatomy-weight)}
+.iso-wire[data-tone="hi"] .iso-wire-end{stroke:var(--anatomy-hi)}
+.iso-wire[data-tone="mid"] .iso-wire-end{stroke:var(--anatomy-mid)}
+.iso-wire[data-tone="faint"] .iso-wire-end{stroke:var(--anatomy-faint)}
+.iso-wire[data-tone="lit"] .iso-wire-end{stroke:var(--anatomy-lit)}
+.iso-dots circle{fill:var(--anatomy-dot);stroke:none;opacity:.32}
+.iso-dots[data-tone="hi"] circle{opacity:.85}
+.iso-dots[data-tone="mid"] circle{opacity:.45}
+.iso-dots[data-tone="lo"] circle{opacity:.22}
+.iso-dots[data-tone="faint"] circle{opacity:.12}
+.iso-face-text{fill:var(--anatomy-mid);font-family:var(--anatomy-mono);letter-spacing:.04em}
+.iso-face-text[data-tone="hi"]{fill:var(--anatomy-hi)}
+.iso-face-text[data-tone="lo"]{fill:var(--anatomy-lo)}
+.iso-face-text[data-tone="faint"]{fill:var(--anatomy-faint)}
+.tb-body{fill:var(--anatomy-shade-2);stroke:none}
+.tb-shine{fill:var(--anatomy-top);stroke:none}
+.tb-shade{fill:var(--anatomy-shade-0);stroke:none}
+.tb-ring{fill:none;stroke:var(--anatomy-lo);stroke-width:.45;stroke-linecap:butt;stroke-linejoin:round}
+.tb-ring[data-tone="mid"]{stroke:var(--anatomy-mid)}
+.tb-ring[data-tone="faint"]{stroke:var(--anatomy-faint)}
+.tb-ring[data-tone="hi"]{stroke:var(--anatomy-hi)}
+@keyframes iso-flow{to{stroke-dashoffset:-32}}
+@keyframes iso-pulse{0%,100%{opacity:.18}12%{opacity:1}40%{opacity:.18}}
+.iso-line[data-flow]{animation:iso-flow 1600ms linear infinite}
+.iso-dots circle[data-pulse]{animation:iso-pulse 1600ms steps(1,end) infinite;animation-delay:var(--pulse-at,0ms)}
+@media (prefers-reduced-motion:reduce){.iso-line[data-flow],.iso-dots circle[data-pulse]{animation:none}}
+/* Illustration colour tokens (their own collection, beside the brand tokens). Each material has a top and four side
+   tones (3 lightest … 0 darkest), plus line tones tinted to the material so grooves and seams don't read grey on colour.
+   Dark is the kit's default theme; light overrides it. A part takes a material with class="illo-<name>". */
+.iso{
+  --illo-steel-top:#c4c4c8;--illo-steel-3:#b2b2b6;--illo-steel-2:#a0a0a4;--illo-steel-1:#8e8e92;--illo-steel-0:#78787c;--illo-steel-line:#46464a;--illo-steel-faint:#8a8a8e;
+  --illo-ink-top:#3a3a3e;--illo-ink-3:#333337;--illo-ink-2:#2c2c30;--illo-ink-1:#252529;--illo-ink-0:#1e1e22;--illo-ink-line:#5a5a60;--illo-ink-faint:#45454a;
+  --illo-lime-top:#cdf131;--illo-lime-3:#c2e624;--illo-lime-2:#b3d612;--illo-lime-1:#9fbe0c;--illo-lime-0:#86a206;--illo-lime-line:#5c7004;--illo-lime-faint:#9ab80e;
+  --illo-sand-top:#b8895a;--illo-sand-3:#a97c50;--illo-sand-2:#9a6f47;--illo-sand-1:#8a623e;--illo-sand-0:#785535;--illo-sand-line:#4c3420;--illo-sand-faint:#8d6640;
+  --illo-coral-top:#ff7a66;--illo-coral-3:#f56a56;--illo-coral-2:#e85a47;--illo-coral-1:#d44b39;--illo-coral-0:#bd3d2d;--illo-coral-line:#7d2318;--illo-coral-faint:#d65544;
+  --illo-sky-top:#6fb3ff;--illo-sky-3:#5ea5f7;--illo-sky-2:#4d95ea;--illo-sky-1:#3e84d8;--illo-sky-0:#3072c2;--illo-sky-line:#1b4780;--illo-sky-faint:#4a8ad6;
+}
+[data-theme="light"] .iso{
+  --illo-steel-top:#ffffff;--illo-steel-3:#f4f4f1;--illo-steel-2:#ededea;--illo-steel-1:#e3e3e0;--illo-steel-0:#d6d6d3;--illo-steel-line:#a8a8ad;--illo-steel-faint:#d0d0d3;
+  --illo-ink-top:#6b6b72;--illo-ink-3:#5d5d64;--illo-ink-2:#505057;--illo-ink-1:#44444b;--illo-ink-0:#38383e;--illo-ink-line:#26262a;--illo-ink-faint:#5a5a61;
+  --illo-lime-top:#e6fb8f;--illo-lime-3:#ddfa82;--illo-lime-2:#d4f55c;--illo-lime-1:#cdf131;--illo-lime-0:#b8dd0a;--illo-lime-line:#6f8a05;--illo-lime-faint:#a9c814;
+  --illo-sand-top:#fbe9cf;--illo-sand-3:#f6dcb6;--illo-sand-2:#efcf9f;--illo-sand-1:#e6c08a;--illo-sand-0:#d8ad72;--illo-sand-line:#a37843;--illo-sand-faint:#d9b47f;
+  --illo-coral-top:#ffc2b8;--illo-coral-3:#ffab9c;--illo-coral-2:#ff9482;--illo-coral-1:#f97d69;--illo-coral-0:#ea6652;--illo-coral-line:#b4412f;--illo-coral-faint:#f08a77;
+  --illo-sky-top:#cfe6ff;--illo-sky-3:#b4d7ff;--illo-sky-2:#99c8ff;--illo-sky-1:#7fb7fb;--illo-sky-0:#62a2f2;--illo-sky-line:#2f6fbf;--illo-sky-faint:#86b9f5;
+}
+.illo-lime,.illo-sand,.illo-coral,.illo-sky,.illo-steel,.illo-ink{
+  --anatomy-paper:var(--m-2);--anatomy-face:var(--m-top);--anatomy-top:var(--m-top);--anatomy-lit-top:var(--m-top);--anatomy-lit-shade:var(--m-2);
+  --anatomy-shade-0:var(--m-0);--anatomy-shade-1:var(--m-1);--anatomy-shade-2:var(--m-2);--anatomy-shade-3:var(--m-3);
+  --anatomy-lo:var(--m-line);--anatomy-faint:var(--m-faint);--anatomy-dot:var(--m-line);
+}
+.illo-lime{--m-top:var(--illo-lime-top);--m-3:var(--illo-lime-3);--m-2:var(--illo-lime-2);--m-1:var(--illo-lime-1);--m-0:var(--illo-lime-0);--m-line:var(--illo-lime-line);--m-faint:var(--illo-lime-faint)}
+.illo-sand{--m-top:var(--illo-sand-top);--m-3:var(--illo-sand-3);--m-2:var(--illo-sand-2);--m-1:var(--illo-sand-1);--m-0:var(--illo-sand-0);--m-line:var(--illo-sand-line);--m-faint:var(--illo-sand-faint)}
+.illo-coral{--m-top:var(--illo-coral-top);--m-3:var(--illo-coral-3);--m-2:var(--illo-coral-2);--m-1:var(--illo-coral-1);--m-0:var(--illo-coral-0);--m-line:var(--illo-coral-line);--m-faint:var(--illo-coral-faint)}
+.illo-sky{--m-top:var(--illo-sky-top);--m-3:var(--illo-sky-3);--m-2:var(--illo-sky-2);--m-1:var(--illo-sky-1);--m-0:var(--illo-sky-0);--m-line:var(--illo-sky-line);--m-faint:var(--illo-sky-faint)}
+.illo-steel{--m-top:var(--illo-steel-top);--m-3:var(--illo-steel-3);--m-2:var(--illo-steel-2);--m-1:var(--illo-steel-1);--m-0:var(--illo-steel-0);--m-line:var(--illo-steel-line);--m-faint:var(--illo-steel-faint)}
+.illo-ink{--m-top:var(--illo-ink-top);--m-3:var(--illo-ink-3);--m-2:var(--illo-ink-2);--m-1:var(--illo-ink-1);--m-0:var(--illo-ink-0);--m-line:var(--illo-ink-line);--m-faint:var(--illo-ink-faint)}
+
+/* the drawing's paper is the page it sits on */
+.iso.cs-art--iso { --anatomy-paper: var(--bg-primary); }
