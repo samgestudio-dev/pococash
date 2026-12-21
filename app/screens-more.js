@@ -80,7 +80,7 @@
   };
   APP.screens['loan-cancelled'] = function LoanCancelled(p) {
     return h(CS.Page, { top: h(CS.NavBar, { title: 'Cancel my loan', onBack: false }), bottom: h(CS.BottomBar, { buttons: [{ label: 'Done', onClick: function () { APP.home(); } }] }) },
-      h('div', { className: 'cs-center' }, h(CS.Result, { art: 'no-loans', title: 'Your loan is cancelled', body: 'We received ' + P2(p.params.amount || 10000) + '. No interest or fees were charged.' })));
+      h('div', { className: 'cs-center' }, h(CS.Result, { art: 'loan-cancelled', title: 'Your loan is cancelled', body: 'We received ' + P2(p.params.amount || 10000) + '. No interest or fees were charged.' })));
   };
 
   /* ——— Help ——— */

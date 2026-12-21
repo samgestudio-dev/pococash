@@ -34,7 +34,7 @@
     // MOCK(delay): a fixed 1.6 s; production moves on when A1 returns (and shows its error if it fails)
     R.useEffect(function () { var t = setTimeout(function () { APP.set(function (s) { var st = s.stack.slice(0, -1); return { stack: st.concat([{ name: p.params.next || 'otp', key: 'otp-' + Date.now(), params: {} }]) }; }); }, 1600); return function () { clearTimeout(t); }; }, []);
     return h(CS.Page, { top: h(CS.NavBar, { title: 'Log in', onBack: APP.back }) },
-      h('div', { className: 'cs-center' }, h(CS.Result, { art: 'sending-code', artSize: 96, title: 'Sending your code…', body: 'This may take a few seconds.' })));
+      h('div', { className: 'cs-center' }, h(CS.Result, { art: 'sending-code', artSize: 160, title: 'Sending your code…', body: 'This may take a few seconds.' })));
   };
   /* Verification code (43:1275 · error 43:1377 · resent 43:1465 · too many tries 187:1613) */
   APP.screens.otp = function Otp(p) {

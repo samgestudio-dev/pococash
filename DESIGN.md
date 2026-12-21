@@ -247,21 +247,27 @@ Borrow top in both themes.
   corners, the Handle row first. The scrim fades with the sheet.
 - **One shadow**: `Elevation/floating` (CSS `--elevation-floating`: 0 4 16 `shadowFloating`) — for the floating pill and toasts only.
 
-### Illustrations (PocoCash, 2026-12-18)
+### Illustrations (PocoCash, 2026-12-21)
 
-Realistic 3D renders (`CS.Art`, `shared/cs-ui/assets/art/`), one calm object per screen, lit like the Trading 212 card ad.
+Flat character scenes (`CS.Art`, `shared/cs-ui/assets/art/`), made with Figma image generation (samples file `XgBka7Ri1oeGnGwV6caSbQ`).
+One recurring man does what the screen means.
 
 | Rule | What it means |
 |---|---|
-| **Coloured object** | Glossy lime (`#CDF131`) glaze with off-white details; never a plain black object. |
-| **Quiet light** | A few thin mint-cyan (`#9DF2D4`) lines on the edges, two small glints, a soft glow below. No particles, haze or big bloom. |
-| **No money, nothing corporate** | No coins, notes, wallets or piggy banks; no folders, documents or payment cards; no glass look; no marketing feel. |
-| **Light and Dark** | `<name>.webp` on a white studio background, `<name>-dark.webp` on black with the glow; both transparent, same pixel size as before. |
+| **One character** | A young man with a full dark purple beard, small round black sunglasses, a mustard-orange beanie, an oversized deep purple jacket over a white tee, mustard wide trousers, purple boots. Skin is plain white with no outline (read from the glasses, beard and beanie). |
+| **He does the screen's meaning** | Empty states: his action plus a coral `?`. A step to unlock (log in, permissions): him doing that step. Errors: a coral `!`. Done: a coral check. |
+| **Bust or scene** | No object, only an action → half-body on a pale-lime blob with coral plus signs. With an object → full body in the scene: a big pale-lime disc with thin coral hills and lollipop trees, lime clouds, lime/olive bushes, a ground line. |
+| **Palette** | White, pale lime `#DDFA82`, lime `#CDF131`, olive `#8FA81E`, deep purple `#4A1F5C`, mustard `#FFD27F`, coral `#F07A5A`, near-black. Flat colours, no gradients. No illustration tokens: these are picture colours. |
+| **No money, no text** | No coins, notes or logos; no letters or numbers in the art. |
+| **One file, Light and Dark** | `<name>.webp`, transparent, works on white and on black. Squares 520 × 520, heroes 1440 × 800. Empty states and results draw it at 200 (sending code 160). |
 
-Objects: hero-borrow gauge · hero-welcome paper plane · hero-permissions toggle switch · caught-up check badge · no-messages empty
-mailbox · no-articles magnifier · no-banks question mark · no-loans empty box · nothing-to-repay sunglasses · offline unplugged plug ·
-page-missing puzzle · error traffic cone · payments-locked padlock · scams shield · sending-code chat bubble · submitting hourglass ·
-quick-repay lightning bolt · quick-history calendar.
+Scenes: no-loans looking around + ? · payments-locked filling in a sign-in form on a giant phone · loan-cancelled paper with a coral X,
+OK sign · request-sent envelope into a post box · caught-up leaning back + check · no-messages empty envelope + ? · error hand on
+forehead + ! · offline phone held up, crossed-out Wi-Fi · page-missing map with a torn-out piece + ? · no-articles magnifier over a blank
+page + ? · no-banks magnifier over small bank buildings + ? · nothing-to-repay deck chair, blank calendar · payment-received phone with a
+big check · scams shield against a chat bubble on a fishing hook · sending-code phone with a dotted bubble · submitting form into a slot,
+hourglass · hero-permissions switching toggles on a giant phone · hero-welcome waving beside a giant phone · hero-borrow walking with a
+phone. The older 3D quick-repay / quick-history tiles stay as they are (Light + Dark files).
 
 ---
 

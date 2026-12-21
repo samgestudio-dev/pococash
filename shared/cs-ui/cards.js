@@ -230,10 +230,10 @@
         h(CS.CircleButton, { icon: p.open ? 'minus' : 'plus', label: p.open ? 'Close' : 'Open', onClick: p.onToggle })),
       h(CS.AP, { initial: false }, p.open ? h(CS.m.div, { key: 'b', className: 'cs-expand__body', initial: { height: 0, opacity: 0 }, animate: { height: 'auto', opacity: 1, transition: MT.PAGE }, exit: { height: 0, opacity: 0, transition: MT.FADE } }, p.children) : null));
   };
-  /* EmptyState (34:340): art (Art name) · title · body · action (pill label) · onAction · artSize (96 | 120 | 160 | 200; default 120 — system pages,
-     help, pay and history all use 120) · big (the old large art, = artSize 200) — no invented actions (owner) */
+  /* EmptyState (34:340): art (Art name) · title · body · action (pill label) · onAction · artSize (96 | 120 | 160 | 200; default 200 since the character scenes, owner 2026-12-21 —
+     the scene needs the room; big is the same)  — no invented actions (owner) */
   CS.EmptyState = function EmptyState(p) {
-    var as = p.artSize || (p.big ? 200 : 120);
+    var as = p.artSize || 200;
     return h('div', { className: CS.cx('cs-empty', p.action && 'cs-empty--action', p.className) },
       p.art ? h(CS.Art, { name: p.art, className: CS.cx('cs-empty__art', as !== 120 && 'cs-empty__art--' + as) }) : null,
       h(T, { t: 'heading-xsmall' }, p.title), p.body ? h(T, { t: 'paragraph-medium', as: 'p' }, p.body) : null,
@@ -353,10 +353,10 @@
       (p.rows || []).map(function (r, i) { return h('div', { key: i, className: 'cs-submit__row' }, h('span', { className: 'cs-circle cs-circle--filled' }, h(CS.Icon, { name: r[0] })), h(T, { t: 'paragraph-medium' }, r[1])); }),
       h(CS.ProgressSteps, { filled: p.filled, of: p.of }), p.note ? h(T, { t: 'paragraph-xsmall', className: 'cs-submit__note' }, p.note) : null);
   };
-  /* Result: a full-page outcome — art · title · body · artSize (160 default: payment result, borrow done, loan cancelled | 96: sending code
-     43:1259 | 120 | 200). Placed in .cs-center, which centres it between the bars as Figma does. */
+  /* Result: a full-page outcome — art · title · body · artSize (200 default since the character scenes, 2026-12-21 | 160: sending code
+     43:1259 | 96 | 120). Placed in .cs-center, which centres it between the bars as Figma does. */
   CS.Result = function Result(p) {
-    var as = p.artSize || 160;
+    var as = p.artSize || 200;
     return h('div', { className: CS.cx('cs-result', p.className) }, p.art ? h(CS.Art, { name: p.art, className: CS.cx('cs-result__art', as !== 160 && 'cs-result__art--' + as) }) : null,
       h(T, { t: 'heading-small' }, p.title), p.body ? h(T, { t: 'paragraph-medium', as: 'p' }, p.body) : null, p.children);
   };

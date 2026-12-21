@@ -50,6 +50,15 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **2026-12-21 · Illustrations redrawn as flat character scenes** (owner: flat fashion-style character reference; "可以放人，之前所有空状态、
+  锁之类的全部推倒重新做" · "空状态是人的动作加问号，登录看不到还款则是引导登录" · "不要盒子" · "没有物品、纯任务动作 → 半身像，背景换一下" ·
+  "还是用原来的" (the bearded look) · "接着做别的然后替换。另外之前给illustration增加的token都删掉"). Generated in the samples file
+  `XgBka7Ri1oeGnGwV6caSbQ` (no-loans 45:7, payments-locked 45:3, the rest 46:2–46:18); not yet placed in CashSaya Core's Illustrations
+  page. The 3D trial and its `--illo-*` illustration tokens are removed (0982cff). Demo: 19 `art/*.webp` replaced, one transparent file each
+  (those names' `-dark` files deleted; only quick-* keep Dark art); new names loan-cancelled (Result after cancelling), request-sent (Borrow
+  submitted), payment-received (payment result); EmptyState and Result art 200 by default, sending code 160. **To do in Figma:** place the
+  new art in the Illustrations page components and set the Empty state / Result art size to 200.
+
 - **2026-12-21 · Account: lists and bands only, no cards under the profile** (owner: "account不要卡片+列表混合，统一用列表+band 除了顶部profile头").
   Replaces the tile band, the Follow us card and the Log out block button in the entry below. **Figma to draw** (Account 49:3300 / 49:3091):
   - Under AccountTop the page is backgroundPrimary (the tint stops 56 above the card's foot, as before). The ProfileCard is the only card.

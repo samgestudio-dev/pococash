@@ -156,15 +156,14 @@
       var i = new Image(); i.decoding = 'async'; i.src = CS.asset('logos/' + s + '.svg'); if (i.decode) i.decode().catch(function () {}); }); };
     if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 1500 }); else setTimeout(run, 300);
   };
-  /* Art: an illustration (owner 2026-12-18, PocoCash: a realistic 3D render of one coloured object, lit like the Trading 212 card ad;
-     never money; DESIGN.md → Illustrations) · name (e.g. no-loans,
-     hero-borrow, quick-repay) · className · alt. Most have a Dark artwork (<name>-dark.webp, on black with the glow): both are drawn and the
-     theme shows one (--cs-art-light / --cs-art-dark, so a nested data-theme wins); the hidden one is lazy, so it only loads when shown.
-     hero-borrow has one file: it sits on Home's brand top (Ink in both themes). ART_V changes when the files are redrawn, so a phone
-     that cached the old art loads the new one. */
-  var ART_V = '20261218';
+  /* Art: an illustration (owner 2026-12-21: flat character scenes, one bearded man in a purple jacket doing what the screen means;
+     never money; DESIGN.md → Illustrations) · name (e.g. no-loans, hero-borrow, quick-repay) · className · alt. The character art is
+     one transparent file that works in Light and Dark. Only the older quick-* tiles still have a Dark artwork (<name>-dark.webp): both are
+     drawn and the theme shows one (--cs-art-light / --cs-art-dark, so a nested data-theme wins); the hidden one is lazy, so it only loads
+     when shown. ART_V changes when the files are redrawn, so a phone that cached the old art loads the new one. */
+  var ART_V = '20261221';
   var ART_DARK = {};
-  'caught-up error hero-permissions hero-welcome no-articles no-banks no-loans no-messages nothing-to-repay offline page-missing payments-locked quick-history quick-repay scams sending-code submitting'
+  'quick-history quick-repay'
     .split(' ').forEach(function (n) { ART_DARK[n] = 1; });
   CS.Art = function Art(p) {
     var img = function (n, cls, hide) { return h('img', { key: n, className: CS.cx('cs-art', cls, p.className), src: CS.asset('art/' + n + '.webp?v=' + ART_V), alt: hide ? '' : (p.alt || ''),

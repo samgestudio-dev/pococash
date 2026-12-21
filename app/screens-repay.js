@@ -288,7 +288,7 @@
       return function () { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); clearTimeout(t4); }; }, []);
     var next = payments()[a.n || 1];
     var R0 = { wait: [null, null, null, 'Back to home'],
-      ok: ['nothing-to-repay', 'Payment received', a.ret ? 'You returned ' + P2(a.amount) + '. Your loan is cancelled, with no interest or fees.' : 'You paid ' + P2(a.amount) + ' for ' + a.n + (a.n > 1 ? ' payments.' : ' payment.') + (next ? ' Your next payment is ' + P2(next.amount) + ' on ' + D.short(next.row.date) + '.' : ''), 'Done'],
+      ok: ['payment-received', 'Payment received', a.ret ? 'You returned ' + P2(a.amount) + '. Your loan is cancelled, with no interest or fees.' : 'You paid ' + P2(a.amount) + ' for ' + a.n + (a.n > 1 ? ' payments.' : ' payment.') + (next ? ' Your next payment is ' + P2(next.amount) + ' on ' + D.short(next.row.date) + '.' : ''), 'Done'],
       fail: ['error', 'Your payment didn’t go through', 'No money was taken. Try again, or choose another way to pay.', 'Try again'] }[s];
     function act() { if (s === 'fail') { APP.back(); APP.tab('repay'); return; } APP.home(); }
     var wait = s === 'wait';

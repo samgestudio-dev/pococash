@@ -526,7 +526,7 @@ img { display: block; }
 .cs-pay__text small { color: var(--content-secondary); }
 .cs-pay--overdue .cs-pay__text small { color: var(--content-negative); }
 /* Empty state (34:340): art → title 24 and body → pill 24 (gap 8 + 8 spacer + gap 8). With no pill the spacer stays: 16 under the last line
-   (48:2591 is 244 high, 48:2497 with its pill 264). Art 120; artSize 96 | 160 | 200 (big = 200, the old large art) */
+   (48:2591 is 244 high, 48:2497 with its pill 264). Art 200 by default (character scenes, 2026-12-21: the component asks for --200); artSize 96 | 120 | 160 */
 .cs-empty { display: flex; flex-direction: column; align-items: center; gap: var(--space-300); text-align: center; padding: 0 var(--cs-page-x) var(--space-600); }
 .cs-empty__art { width: 7.5rem; height: 7.5rem; margin-bottom: var(--space-600); }
 .cs-empty__art--96 { width: var(--space-2400); height: var(--space-2400); }
@@ -676,7 +676,7 @@ img { display: block; }
 .cs-submit__row { display: flex; align-items: center; gap: var(--space-500); }
 .cs-submit__note { color: var(--content-tertiary); }
 .cs-result { display: flex; flex-direction: column; align-items: center; gap: var(--space-300); padding: 0 var(--cs-page-x); text-align: center; }
-/* art → title 24 (Figma: gap 8 + 8 spacer + gap 8); the art is 160 (results, 48:… / borrow done) or 96 (sending code 43:1259) — artSize */
+/* art → title 24 (Figma: gap 8 + 8 spacer + gap 8); the art is 200 by default (character scenes, 2026-12-21), 160 for sending code — artSize */
 .cs-result__art { width: 10rem; height: 10rem; margin-bottom: var(--space-600); }
 .cs-result__art--96 { width: var(--space-2400); height: var(--space-2400); }
 .cs-result__art--120 { width: 7.5rem; height: 7.5rem; }

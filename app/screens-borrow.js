@@ -102,7 +102,7 @@
     // MOCK(tune): saves the loan state into Tune and reloads; production refreshes B2 and asks for a rating only if P1 rating.askAfterBorrow
     function done() { APP.set({ loan: 'review' }); try { sessionStorage.setItem(KEEP, JSON.stringify({ amount: amt, term: term, method: APP.S.order.method || null })); } catch (e) {} try { var t = JSON.parse(localStorage.getItem('pococash.app.tune') || '{}'); t.loan = 'review'; localStorage.setItem('pococash.app.tune', JSON.stringify(t)); } catch (e) {} var q = new URLSearchParams(location.search); q.delete('page'); q.delete('params'); q.set('sheet', 'rating'); q.set('loan', 'review'); location.replace(location.pathname + '?' + q.toString()); }
     return h(CS.Page, { top: h(CS.NavBar, { title: 'Borrow', onBack: false }), bottom: h(CS.BottomBar, { buttons: [{ label: 'Done', onClick: done }] }) },
-      h('div', { className: 'cs-center' }, h(CS.Result, { art: 'caught-up', title: 'Your loan request has been submitted', body: 'We’ll review it and send ' + P(amt) + ' to ' + to.name + ' ending in ' + to.last + '. Most requests are done within 2 hours.' })));
+      h('div', { className: 'cs-center' }, h(CS.Result, { art: 'request-sent', title: 'Your loan request has been submitted', body: 'We’ll review it and send ' + P(amt) + ' to ' + to.name + ' ending in ' + to.last + '. Most requests are done within 2 hours.' })));
   };
   /* the code sheet's success goes to submitting */
   APP.submit = function (o) { APP.go('borrow-submitting', o); };
