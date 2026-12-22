@@ -254,6 +254,31 @@
     return h(tag(p), Object.assign({ className: CS.cx('cs-banner', p.className) }, press(p)),
       p.src ? h('img', { src: p.src, alt: p.alt || '', style: { width: '100%', height: '100%', objectFit: 'cover' } }) : h(T, { t: 'label-xsmall' }, 'Banner image · 656×240 @2x'));
   };
+  /* WebEmbed (owner, 2026-12-22): a web page shown inside a page (an iframe), as tall as it says it is · src (https) · title (for screen readers) ·
+     placeholder (what the grey box says until the page is ready; without it nothing shows) · onOpen(url) (default: a new tab).
+     The page talks to us with postMessage: { type: 'diversion:ready' | 'diversion:resize', height } sets the height (0 hides it),
+     { type: 'diversion:product-click', url } asks us to open a link. Only messages from this iframe and its own address count, only https links open.
+     The page's server must allow our address (its frame-ancestors, and the address it posts to); until then the browser blocks it, it never says
+     ready, and the frame stays hidden. Its cards are white with no line, so it sits on a grey ground. */
+  CS.WebEmbed = function WebEmbed(p) {
+    var ref = R.useRef(null), height = R.useState(null), open = R.useRef(null), H = height[0];
+    open.current = p.onOpen || function (url) { window.open(url, '_blank', 'noopener'); };
+    R.useEffect(function () {
+      var origin = new URL(p.src, location.href).origin;
+      function on(e) {
+        var d = e.data;
+        if (!ref.current || e.source !== ref.current.contentWindow || e.origin !== origin || !d) return;
+        if ((d.type === 'diversion:ready' || d.type === 'diversion:resize') && isFinite(d.height) && d.height >= 0) height[1](Math.min(Math.ceil(d.height), 10000));
+        else if (d.type === 'diversion:product-click' && /^https:\/\//i.test(d.url)) open.current(String(d.url));
+      }
+      height[1](null); window.addEventListener('message', on);
+      return function () { window.removeEventListener('message', on); };
+    }, [p.src]);
+    return h('div', { className: CS.cx('cs-embed', H && 'is-on', p.className) },
+      H === null && p.placeholder ? h('div', { className: 'cs-embed__wait' }, h(T, { t: 'label-xsmall' }, p.placeholder)) : null,
+      h('iframe', { ref: ref, src: p.src, title: p.title, className: 'cs-embed__frame', sandbox: 'allow-scripts allow-same-origin', tabIndex: H ? undefined : -1, 'aria-hidden': H ? undefined : true,
+        style: { height: (H || 0) + 'px' } }));   /* px: the page measures itself in px */
+  };
   /* PromoTag (103:11041): text · icon (percent) — the blue tag for the early-settlement waiver (owner) */
   CS.PromoTag = function PromoTag(p) { return h('div', { className: CS.cx('cs-promo', p.className) }, h(CS.Icon, { name: p.icon || 'percent' }), h(T, { t: 'label-small' }, p.text)); };
   /* PromoTicker (Figma Promo ticker 561:31374, owner 2026-11-21): items [{ text, icon }] · interval (ms, 3500) · label — PromoTags in one box

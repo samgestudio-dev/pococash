@@ -1,7 +1,7 @@
   /* ================= Declined & limit on hold (d-declined) ================= */
   /* notes used on more than one step here */
   var NDecl = {
-    forYou: dev('首页 For you 只有横幅；LoadCash 合作方卡片已隐藏（负责人 2026-12-22）。', 'Home’s For you holds only the banner; the LoadCash partner card is hidden (owner, 2026-12-22).'),
+    forYou: dev('被拒的首页在 For you 下面嵌入一个网页（其他贷款选择，CS.WebEmbed，负责人 2026-12-22）：网页用 postMessage 报高度，点产品时让 App 打开链接。对方服务器目前只允许 mx-web5-hk.starklotus.com 嵌入，放行我们的域名之前演示里是灰色占位，正式 App 里不显示。首页 For you 只有横幅；LoadCash 合作方卡片已隐藏（负责人 2026-12-22）。', 'Not approved: a web page of other loan offers sits under For you (CS.WebEmbed, owner, 2026-12-22); it reports its height with postMessage and asks the app to open a tapped offer. Its server only lets mx-web5-hk.starklotus.com embed it: until our address is allowed the demo shows a grey box and the real app shows nothing. Home’s For you holds only the banner; the LoadCash partner card is hidden (owner, 2026-12-22).'),
     dates: dev('MOCK(B1)：顶部的日期（可重新申请日、到期日、解锁日）来自 B1 的 declined / expired / hold，不写在页面里。', 'MOCK(B1): the dates in the top (reapply, expired, unlock) come from B1 declined / expired / hold, never typed into the screen.'),
     questionsFirst: dev('"Your payments" 总在面板最上面，"Questions about …" 提示紧跟其后（负责人 2026-12-22，原来在第一项）；"Chat" 打开在线客服。', '"Your payments" is always first in Home’s sheet and the "Questions about …" notice comes right after it (owner, 2026-12-22; it used to be first); "Chat" opens the chat.'),
     payNow: dev('"Pay now" 打开 Choose how to pay，金额是卡片上那一期，选一种方式进它的还款页（负责人 2026-11-20）。', '"Pay now" opens Choose how to pay for the amount the card shows; a method opens its pay page (owner 2026-11-20).'),

@@ -85,6 +85,9 @@
   D.MIN = 500; D.STEP = 500;
   // MOCK(I2): what each finished applying step adds (owner, 2026-12-22: ₱500, from ₱0); the server sends the amounts
   D.STEP_ADD = 500;
+  /* the web page under Home when an application isn't approved (owner, 2026-12-22): a list of other loan offers */
+  // MOCK(P1): the address comes from the server
+  D.OFFERS_URL = 'https://marketing.mexicash.com/p/68bb542d2e722674af59';
   var onLoan = /review|sending|failed/.test(loanState) ? 10000 : D.loans.reduce(function (t, l) { return t + l.principal; }, 0);
   D.credit = { limit: D.LIMIT, temp: D.TEMP, total: D.LIMIT + D.TEMP, onLoan: onLoan };
   D.credit.available = Math.max(0, D.credit.total - onLoan);

@@ -50,6 +50,9 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **2026-12-22 · Home, not approved: an embedded web page at the bottom** (owner: "在被拒页面下方嵌入一个iframe"). Already in the demo. **Figma to add** (Not approved, Light and Dark):
+  under For you, scale800 below the banner, a full-width box (radius400, backgroundSecondary, padding scale500) that holds the web page.
+
 - **2026-12-22 · Applying: the amount grows after each step** (owner: "填资每完成一步需要一个仪式感小动画告知用户增加了多少额度" → "用 B 圆环满屏"; "You could borrow 这copy删掉").
   Already in the demo. **Figma to add** (always the Ink top, Light and Dark):
   - New component `Step reward` (step 1–5): backgroundBrandSurface, a 176 ring of five pieces (12 thick, round ends; on backgroundBrand, off the faint white), the amount in the

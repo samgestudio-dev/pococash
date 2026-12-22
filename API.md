@@ -170,7 +170,7 @@ The unread count is in B1 (Account stat card). The message note "borrowing is pa
 
 | Id | Method + path | Accepts → returns (key fields) | Screens | When |
 |---|---|---|---|---|
-| P1 | `GET /config` *public* | `{ minVersion, latestVersion, forceUpdate, storeUrl, maintenance: { on, message }, features: { loanEstimate }, rating: { askAfterBorrow, storeUrl }, otp: { resendSeconds, channels }, placesVersion, listsVersion, channelsVersion, rules: { maxLoans, graceDays: 3, cancelHours: 24 } }` | splash (and every app start), system-missing ("Update CashSaya") | Cache, refresh on app start |
+| P1 | `GET /config` *public* | `{ minVersion, latestVersion, forceUpdate, storeUrl, maintenance: { on, message }, offersUrl (the web page under Home when not approved), features: { loanEstimate }, rating: { askAfterBorrow, storeUrl }, otp: { resendSeconds, channels }, placesVersion, listsVersion, channelsVersion, rules: { maxLoans, graceDays: 3, cancelHours: 24 } }` | splash (and every app start), system-missing ("Update CashSaya") | Cache, refresh on app start |
 | P2 | `GET /banners?placement=home\|loan-waiting\|declined` *public* | `[{ id, imageUrl (656×240 @2x), alt, link }]` | home ("For you"), loan ("While you wait") | Open (inside B2 for home) |
 | P3 | `POST /feedback/app-rating` | `{ answer: like\|dislike, source: after_borrow }` | rating, rating-good, rating-bad sheets | Action. Optional |
 | P4 | `GET /partner-offers?placement=home` | Not used now: the partner card on Home is hidden (owner, 2026-12-22) | — | — |

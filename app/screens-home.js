@@ -55,6 +55,11 @@
   /* For you: the banner. The partner offers (CS.PartnerCard) and the ratings (CS.RatingSummary, CS.ReviewPost) are off Home (owner, 2026-12-22);
      the components stay in the library */
   function ForYou() { return h(CS.Section, { title: 'For you', gap: 500 }, h(CS.Banner)); }
+  /* not approved: a web page of other loan offers, last on the page (owner, 2026-12-22) */
+  function Offers() {
+    // MOCK(sample): the grey box marks the place in the demo until the page allows our address; the real app leaves placeholder out, so nothing shows
+    return h('div', { className: 'cs-pad' }, h(CS.WebEmbed, { src: D.OFFERS_URL, title: 'Other loan offers', placeholder: 'Web page · ' + new URL(D.OFFERS_URL).host }));
+  }
   /* "Your payments" ("Your loan" while one is being reviewed or sent); the arrow opens the Pay tab's list or the loan (owner 2026-11-20) */
   function Payments(p) {
     var on = /approved|expired|hold/.test(p.user), pend = on && D.pending, L = on && D.loan;
@@ -72,7 +77,7 @@
     var ask = function (text) { return h('div', { key: 'n', className: 'cs-pad' }, h(CS.Notice, { text: text, action: 'Chat', onAction: function () { APP.go('chat'); } })); };
     if (u === 'guest' || u === 'new') sheet = [h(Why, { key: 'w' }), legalNote];   /* guest, new and review: no payments card (owner, 2026-12-22) */
     else if (u === 'review') sheet = [ask('Questions about your application? Chat with our team, 8 AM – 8 PM.'), forYou, legalNote];
-    else if (u === 'declined') sheet = [pay, ask('Questions about this decision? Chat with our team.'), forYou, legalNote];
+    else if (u === 'declined') sheet = [pay, ask('Questions about this decision? Chat with our team.'), forYou, h(Offers, { key: 'o' }), legalNote];
     else if (u === 'hold') sheet = [pay, ask('Questions about the pause? Chat with our team.'), forYou, legalNote];
     else sheet = [pay, forYou, legalNote]; /* no Pay / History row (owner, 2026-11-18) */
     /* loading (owner 2026-11-21): the App bar real; the top's label, amount, line and button area, and a loan card under a section title, as

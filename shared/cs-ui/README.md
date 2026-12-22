@@ -98,6 +98,7 @@ Generated 2026-11-19 from `shared/gallery.js` and the doc comments; 115 componen
 | `CS.ExpandableCard` | A card that opens. | `ExpandableCard` (Rows and cards) | `57:329` |
 | `CS.EmptyState` | Empty state: art, title, one line; no invented actions. | `EmptyState · Result` (Rows and cards) | `34:340` |
 | `CS.Illustration` | Placeholder box for art not drawn yet. | `Banner · Illustration` (Rows and cards) | `34:170` |
+| `CS.WebEmbed` | A web page inside a page (iframe), as tall as it reports; hidden, or a grey box, until ready. | `WebEmbed` (Rows and cards) | not in Figma yet |
 | `CS.Banner` | Promo banner (placeholder without an image). | `Banner · Illustration` (Rows and cards) | `68:1320` |
 | `CS.PromoTag` | Blue tag for the early-settlement waiver. | `PromoTag · FooterStrip · SavingsStrip` (Rows and cards) | `103:11041` |
 | `CS.FooterStrip` | The blue strip at a card's foot. | `PromoTag · FooterStrip · SavingsStrip` (Rows and cards) | `136:67` |

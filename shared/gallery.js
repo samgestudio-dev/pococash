@@ -161,6 +161,8 @@
       { name: 'PromoTicker', desc: 'Promo lines in one fixed-height box (48), the next slides up every 3.5 s (Figma Promo ticker 561:31374, Borrow page).', props: 'items [{ text, icon }] · interval · label',
         states: [['Borrow', function () { return h(CS.PromoTicker, { items: [{ icon: 'hand-coins', text: 'Pay on time to borrow a bigger amount next time.' }, { text: 'Settle early and we waive 100% of the final payment’s interest & fees.' }] }); }],
           ['One line', function () { return h(CS.PromoTicker, { items: [{ icon: 'hand-coins', text: 'Pay on time to borrow a bigger amount next time.' }] }); }]] },
+      { name: 'WebEmbed', desc: 'A web page inside a page (an iframe): as tall as the page says it is, hidden until it is ready (owner, 2026-12-22).', props: 'src · title · placeholder · onOpen(url)',
+        states: [['Waiting', function () { return h(CS.WebEmbed, { src: 'about:blank', title: 'Web page', placeholder: 'Web page · example.com' }); }]] },
       { name: 'Banner · Illustration', desc: 'Banner (68:1320) and an illustration box (34:170).', props: 'Banner: src · alt — Illustration: size 96 | 120 | hero | card · name',
         states: [['Banner', function () { return h(CS.Banner); }], ['Illustration', function () { return h(CS.Illustration, { size: 120, name: 'no-loans' }); }]] },
       { name: 'ChatBubble', desc: 'Chat bubble (34:389).', props: 'side out | in · children', states: [['In · Out', function () { return h(CS.Stack, { gap: 300 }, h(CS.ChatBubble, { side: 'in' }, 'Hi! How can I help you today?'), h(CS.ChatBubble, null, 'If I pay early, do the fees go down?')); }]] },
