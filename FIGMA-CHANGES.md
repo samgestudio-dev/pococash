@@ -55,7 +55,6 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
   - New component `Step reward` (step 1–5): backgroundBrandSurface, a 176 ring of five pieces (12 thick, round ends; on backgroundBrand, off the faint white), the amount in the
     middle (Heading/Large), then a lime pill "+₱500" (Label/Medium), the title (Heading/XSmall: Details added · ID added · Selfie added · Contacts added · All 5 steps done)
     and "Final amount after review" (Paragraph/Small). The last step: a closed ring.
-  - Step bar: an amount pill at the right of the label (20 high, Label/XSmall, lime on Ink; on backgroundTertiary in Dark), hidden at ₱0.
 - **2026-12-22 · Home, application in review** (owner: "等待审核中的时候也不要显示还款卡"; "把进度条和Checking your details放在黑背景里，文字下面"). Already in the demo.
   **Figma to change** (Light and Dark): delete "Your payments" from the in-review frame; move the progress steps and "Checking your details" into the brand top, 16 under
   the text, 8 between them: steps on = backgroundBrand (lime), off = the faint white. The sheet starts with the "Questions about your application?" notice.

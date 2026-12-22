@@ -130,8 +130,7 @@
   CS.StepBar = function StepBar(p) {
     var n = p.of || 4;
     return h('div', { className: CS.cx('cs-stepbar', p.className) }, h(CS.ProgressSteps, { filled: p.filled, of: n }),
-      h('div', { className: 'cs-stepbar__row' }, h(T, { t: 'paragraph-xsmall', className: 'cs-stepbar__label' }, 'Step ' + p.filled + ' of ' + n + (p.label ? ' · ' + p.label : '')),
-        p.amount ? h(T, { t: 'label-xsmall', num: true, className: 'cs-stepbar__amount' }, h('span', { className: 'cs-reward__say' }, (p.amountLabel || '') + ' '), p.amount) : null));
+      h(T, { t: 'paragraph-xsmall', className: 'cs-stepbar__label' }, 'Step ' + p.filled + ' of ' + n + (p.label ? ' · ' + p.label : '')));
   };
 
   /* ChatComposer (187:15104): type a message and send · value · placeholder · onChange · onSend · disabled (while the thread loads: nothing can be

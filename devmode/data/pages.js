@@ -303,7 +303,7 @@ window.DM_PAGES = (function () {
       entry: ['Home (new user) → Check your limit, or Loan estimate → Continue to apply', 'Home (limit expired) → "Reapply now" → the same page titled "Reapply" (kyc-reapply)'],
       exits: ['Next (all checks pass) → Your ID, step 2', 'Back arrow → previous page (answers are kept for this visit)', 'Marital status → its option list'],
       rules: [
-        'When the step is done the full-screen ring shows "+₱500" and the new total (CS.StepReward, about 1.7 s, a tap skips it; once per step), and the next page is there when it leaves; the total stays at the right of the step bar (CSD.STEP_ADD, from I2).',
+        'When the step is done the full-screen ring shows "+₱500" and the new total (CS.StepReward, about 1.7 s, a tap skips it; once per step), and the next page is there when it leaves (CSD.STEP_ADD, from I2).',
         'The nav bar ("Basic information", or "Reapply") and the step bar "Step 1 of 5 · About you" stay fixed above the scroll.',
         'Two fields: Email and Marital status. Work and income were removed (owner, 2026-12-22).',
         'Email: once "@" and part of a domain are typed, suggestions (gmail.com, yahoo.com, outlook.com, icloud.com, hotmail.com) show under the field; tapping one fills it.',
@@ -408,7 +408,7 @@ window.DM_PAGES = (function () {
       entry: ['Your ID → Next (check passed)', 'Manual: no way in since 2026-12-18 (the ID failed sheet lost "Enter details myself"); kept for a later decision'],
       exits: ['Next (checks pass) → Selfie, step 3', 'Back arrow → Your ID', 'Select fields → their sheets'],
       rules: [
-        'When the step is done the full-screen ring shows "+₱500" and the new total (CS.StepReward, about 1.7 s, a tap skips it; once per step), and the next page is there when it leaves; the total stays at the right of the step bar (CSD.STEP_ADD, from I2).',
+        'When the step is done the full-screen ring shows "+₱500" and the new total (CS.StepReward, about 1.7 s, a tap skips it; once per step), and the next page is there when it leaves (CSD.STEP_ADD, from I2).',
         'Step bar "Step 2 of 5 · Your ID". Intro: "We read these from your ID. Fix anything that’s wrong." — manual: "We couldn’t read your ID. Enter your details exactly as they appear on it."',
         'Read from ID: ID type, ID number, Gender, Date of birth, Address, City arrive filled. Manual: empty except the ID type.',
         'Next checks: ID number at least 4 letters, numbers or dashes · date of birth chosen · 18 or older ("You need to be 18 or older to apply.").',
@@ -425,7 +425,7 @@ window.DM_PAGES = (function () {
       entry: ['Check the details → Next'],
       exits: ['Check passes → Two trusted contacts, step 4', 'Back arrow → Check the details'],
       rules: [
-        'When the step is done the full-screen ring shows "+₱500" and the new total (CS.StepReward, about 1.7 s, a tap skips it; once per step), and the next page is there when it leaves; the total stays at the right of the step bar (CSD.STEP_ADD, from I2).',
+        'When the step is done the full-screen ring shows "+₱500" and the new total (CS.StepReward, about 1.7 s, a tap skips it; once per step), and the next page is there when it leaves (CSD.STEP_ADD, from I2).',
         'Full-screen face camera, dark in both themes: back button and "Confirm your identity" on top, an oval, a hint under it. No step bar.',
         'Take: "Keep your face inside the oval" and the shutter.',
         'Review: "Make sure your face and eyes are uncovered", "Take again" (back to Take) and "Next".',
@@ -445,7 +445,7 @@ window.DM_PAGES = (function () {
       entry: ['The selfie check passes'],
       exits: ['Next (all checks pass) → Your account, step 5', 'Back arrow → Selfie'],
       rules: [
-        'When the step is done the full-screen ring shows "+₱500" and the new total (CS.StepReward, about 1.7 s, a tap skips it; once per step), and the next page is there when it leaves; the total stays at the right of the step bar (CSD.STEP_ADD, from I2).',
+        'When the step is done the full-screen ring shows "+₱500" and the new total (CS.StepReward, about 1.7 s, a tap skips it; once per step), and the next page is there when it leaves (CSD.STEP_ADD, from I2).',
         'Nav "Add two trusted contacts", step bar "Step 4 of 5 · Trusted contacts"; intro "We’ll only contact them if we can’t reach you."; small print on SEC rules.',
         'Two blocks, "First contact" and "Second contact", each with a full name and a mobile number. A green check shows by the title once a block is complete.',
         'A number has 10 to 12 digits; one that starts with 0 has exactly 11. A pasted +63 is taken off. Emojis are taken out of the name.',

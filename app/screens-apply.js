@@ -82,11 +82,9 @@
   }
   /* the nav bar + the steps, fixed above the scroll (owner, 2026-11-19: always visible) — five steps (owner, 2026-12-22): about you → ID → selfie → two trusted contacts → the account the loan goes to */
   var STEPS = 5;
-  function stepTop(nav, n, label) { return [R.cloneElement(nav, { key: 'nav' }), h(CS.StepBar, { key: 'steps', filled: n, of: STEPS, label: label,
-    amount: earned(n) ? P(earned(n) * D.STEP_ADD) : null, amountLabel: 'So far' })]; }
+  function stepTop(nav, n, label) { return [R.cloneElement(nav, { key: 'nav' }), h(CS.StepBar, { key: 'steps', filled: n, of: STEPS, label: label })]; }
   /* A finished step adds to the amount (owner, 2026-12-22): once per step in an application (K().earned is the highest step already shown), so going back and
      tapping Next again just goes on. Only a promise until the review, so it says "Final amount after review". */
-  function earned(n) { return Math.max(K().earned || 0, n - 1); }
   function stepDone(n, title, next, after) {
     if ((K().earned || 0) >= n) { next(); if (after) after(); return; }
     APP.reward({ show: { step: n, of: STEPS, from: P((n - 1) * D.STEP_ADD), to: P(n * D.STEP_ADD), add: '+' + P(D.STEP_ADD), title: title, note: 'Final amount after review' },

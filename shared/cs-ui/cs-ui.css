@@ -946,10 +946,7 @@ img { display: block; }
 .cs-contact__head h2 { margin: 0; }
 .cs-contact__check { display: inline-grid; color: var(--content-positive); opacity: 0; transition: opacity var(--cs-dur-color); }   /* a contact is complete (CS.ContactFields) */
 .cs-contact__check.is-on { opacity: 1; }
-.cs-stepbar__row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-500); }
 .cs-stepbar__label { display: block; color: var(--content-secondary); }
-.cs-stepbar__amount { flex: none; display: flex; align-items: center; height: var(--space-700); padding: 0 var(--space-300); border-radius: var(--radius-full); background: var(--color-ink); color: var(--color-lime300); }   /* what the finished steps added up to (CS.StepReward): as high as the label, so the bar stays 60 */
-[data-theme="dark"] .cs-stepbar__amount { background: var(--bg-tertiary); }   /* ink on an ink page would leave only the text */
 /* StepReward (reward.js): the ink screen between two applying steps. The ring is artwork (176) */
 .cs-reward { position: absolute; inset: 0; z-index: 44; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-800); padding: var(--space-800) var(--cs-page-x); background: var(--bg-brand-surface); color: var(--content-on-brand-surface); text-align: center; outline: none; overflow: hidden; }
 .cs-reward__say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* for screen readers only */
