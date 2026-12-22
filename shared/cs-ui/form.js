@@ -111,7 +111,7 @@
   CS.SelfieViewfinder = function SelfieViewfinder(p) {
     var st = p.state || 'live';
     return h('div', { className: CS.cx('cs-selfie', 'is-' + st, p.className) },
-      h(CS.m.div, { className: 'cs-selfie__ring', animate: st === 'uploading' && !CS.reduce ? { opacity: [1, 0.6, 1] } : { opacity: 1 }, transition: st === 'uploading' ? { duration: 1.2, repeat: Infinity } : MT.FADE }, h(CS.Icon, { name: 'scan-face' })),
+      h(CS.m.div, { className: 'cs-selfie__ring', animate: st === 'uploading' && !CS.reduce ? { opacity: [1, 0.6, 1] } : { opacity: 1 }, transition: st === 'uploading' ? Object.assign({ repeat: Infinity }, CS.MT.PULSE) : MT.FADE }, h(CS.Icon, { name: 'scan-face' })),
       h(T, { t: 'label-small', as: 'small' }, p.note || (st === 'uploading' ? 'Uploading…' : st === 'failed' ? 'Failed. Try again in good light.' : 'Fit your face in the circle')));
   };
   /* ProgressSteps (34:372): of (steps, 4) · filled (how many are done) */

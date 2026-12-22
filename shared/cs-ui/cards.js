@@ -266,7 +266,7 @@
     /* on the copy of the first line, jump back to the real one with no slide once the slide (0.4 s) is over — at once under reduced motion */
     R.useEffect(function () {
       if (i < n || n < 2) return;
-      var t = setTimeout(function () { sn[1](true); set(0); }, CS.reduce ? 0 : 450);
+      var t = setTimeout(function () { sn[1](true); set(0); }, CS.reduce ? 0 : CS.MT.TICKER.duration * 1000 + 50);
       return function () { clearTimeout(t); };
     }, [i]);
     R.useEffect(function () {

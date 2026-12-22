@@ -108,7 +108,9 @@ tools/                  build-tokens.py, devmode-index.py, devmode-mcp-data.mjs,
   `CS.MT` (core.js) — page push 0.28 s tween; springs are react-motion's presets (owner, 2026-11-18: noWobble 170/26 for sheets and
   sliding indicators, stiff 210/20 for toasts; `CS.MT.spring(name)`; Tune → Springs compares them), press scale 0.97, content rises in (`CS.Rise`). A sliding selection (side rail, segmented, bottom nav) is a `CS.MaskTrack`: a clipped copy
   in the selected colours slides like a mask, so a label never changes colour before the box reaches it (owner, 2026-11-19). Use the tokens, don't
-  invent new curves in a page.
+  invent new curves in a page. **One look for the same effect** (owner, 2026-12-22): every time and curve is in `CS.MT`, nowhere else — core.js writes them
+  to CSS as `--cs-*`; never type a duration or a curve in cs-ui.css, a component or a page, add a token. Every page change is the same push
+  (a replaced page too), every pop-up is `CS.Sheet`; the exceptions are Home ↔ Borrow and the splash.
 - **Motion must be cheap** (owner, 2026-11-19: most phones in the Philippines are low-end; see reviews/audit-as-perf-eng.md): animate only
   `transform` and `opacity`. With Motion, move things with a `transform` string (`transform: 'translateX(100%)'`), not `x` / `y` / `scale` —
   Motion runs those in JavaScript every frame. Give a big moving surface `will-change` only while it moves. Press feedback is `CS.press()`

@@ -30,7 +30,9 @@
      RISE   content that arrives on a page lifts 8 px and fades in, one block after another
      PRESS  anything pressable shrinks a touch while held
      TOAST  drops in from the top */
-  var EASE = [0.2, 0, 0, 1], EASE_OUT = [0.4, 0, 1, 1];
+  var EASE = [0.2, 0, 0, 1], EASE_OUT = [0.4, 0, 1, 1],
+    EASE_SOFT = [0.22, 0.61, 0.36, 1],                         /* what CSS plays beside the MORPH spring (PeraSure's ENTER curve) */
+    EASE_PRESS = [0.42, 0, 0.58, 1];                           /* Motion's default ease-in-out, for the press */
   /* Springs: react-motion's (github.com/chenglou/react-motion, src/presets.js) — owner, 2026-11-18. Same physics as Motion's spring
      (mass 1, stiffness, damping). noWobble is react-motion's default. Tune → Springs can put every spring on one preset to compare them on a phone.
      When a spring stops: Motion's own rest thresholds (no restDelta / restSpeed given) — it stops a move in pixels within half a pixel at under
@@ -42,7 +44,7 @@
     return { type: 'spring', stiffness: p[0], damping: p[1], mass: 1 }; }
   var MT = CS.MT = {
     RM: RM, spring: rm,
-    EASE: EASE,
+    EASE: EASE, EASE_OUT: EASE_OUT, EASE_SOFT: EASE_SOFT, EASE_PRESS: EASE_PRESS,
     PAGE: { type: 'tween', duration: 0.28, ease: EASE },
     PAGE_BACK: { type: 'tween', duration: 0.24, ease: EASE },
     PAGE_UNDER: 0.25,                                          /* how far the page below moves, of the width */
@@ -55,7 +57,6 @@
     SHEET_IN: { type: 'tween', duration: 0.3, ease: EASE },      /* pop-up sheets: fixed times (owner, 2026-11-18) */
     SHEET_OUT: { type: 'tween', duration: 0.2, ease: EASE_OUT },
     SHEET_BACK: { type: 'tween', duration: 0.25, ease: EASE },
-    SCRIM: { duration: 0.2 },
     SCRIM_IN: { duration: 0.3, ease: 'linear' },               /* a sheet's scrim: alpha 0 → 100 % with the sheet opening (0.3 s) */
     SCRIM_OUT: { duration: 0.2, ease: 'linear' },              /* … and 100 % → 0 with it closing (0.2 s) — owner, 2026-11-18 */
     FADE: { duration: 0.16, ease: 'linear' },
@@ -63,12 +64,34 @@
        frames before the old is gone, so the screen is never empty — over IN (BACK on the way back), on EASE */
     SWAP: { OUT: 80, AT: 48, IN: 200, BACK: 160 },
     SLOW: Math.max(1, +(new URLSearchParams(location.search).get('slow')) || 1),   /* ?slow=10: the morphs 10× slower, for checking */
-    RISE: function (i) { return { duration: 0.24, delay: Math.min(i || 0, 8) * 0.03, ease: EASE }; }, RISE_Y: 8,
-    PRESS: { duration: 0.1 }, PRESS_SCALE: 0.97, PRESS_SCALE_ICON: 0.9,
+    RISE: { duration: 0.24, ease: EASE, step: 0.03 }, RISE_Y: 8,   /* step: each block after the one before (8 steps at most, CS.rise) */
+    PRESS: { duration: 0.1, ease: EASE_PRESS }, PRESS_SCALE: 0.97, PRESS_SCALE_ICON: 0.9,
     TOAST: rm('stiff'),
     LAYOUT: rm('noWobble'),                                   /* indicators that move between options (tab bar, segments) */
-    COLOR: 0.15
+    COLOR: { duration: 0.15 },                                /* a colour or border that changes state (buttons, chips, fields, dots) */
+    STEP: { duration: 0.3 },                                  /* a progress step filling (submitting, confirming a payment) */
+    /* CROSS (ms): CS.CrossFade, content that changes in place with a direction (the calendar's month and day): old out, new in from AT; EASE */
+    CROSS: { OUT: 200, AT: 40, IN: 280 },
+    /* beside the MORPH spring, in CSS: a button's colour (the spring's 95 %), and the calendar's weeks, row after row */
+    MORPH_COLOR: { duration: 0.29, ease: EASE_SOFT },
+    MORPH_ROWS: { duration: 0.34, ease: EASE_SOFT, delay: 0.055, step: 0.032 },
+    PICK: { duration: 0.24, ease: [0.3, 1.4, 0.55, 1] },      /* a picked calendar day pops */
+    TICKER: { duration: 0.4, ease: EASE },                    /* the Borrow page's offers: the next line slides up */
+    PULSE: { duration: 1.2 }                                  /* the face check breathing, loops */
   };
+  CS.bezier = function (e) { return 'cubic-bezier(' + e.join() + ')'; };
+  /* the same tokens for cs-ui.css, written from MT so a value lives in one place only: change MT, never a number in the CSS. (Loops that only
+     CSS plays — spinner, skeleton band, caret — are named in cs-ui.css; the splash keeps its own set at the top of splash.js.) */
+  (function () {
+    var s = document.documentElement.style, ms = function (n) { return Math.round(n * 1000) + 'ms'; }, v = {
+      'ease': CS.bezier(EASE), 'ease-soft': CS.bezier(EASE_SOFT),
+      'dur-slide': ms(MT.PAGE.duration), 'dur-fade': ms(MT.FADE.duration), 'dur-color': ms(MT.COLOR.duration), 'dur-step': ms(MT.STEP.duration),
+      'dur-rise': ms(MT.RISE.duration), 'rise-step': ms(MT.RISE.step), 'rise-y': CS.rem(MT.RISE_Y),
+      'cross-out': MT.CROSS.OUT + 'ms', 'cross-at': MT.CROSS.AT + 'ms', 'cross-in': MT.CROSS.IN + 'ms',
+      'dur-morph-color': ms(MT.MORPH_COLOR.duration), 'dur-rows': ms(MT.MORPH_ROWS.duration), 'rows-at': ms(MT.MORPH_ROWS.delay), 'rows-step': ms(MT.MORPH_ROWS.step),
+      'dur-pick': ms(MT.PICK.duration), 'ease-pick': CS.bezier(MT.PICK.ease), 'dur-ticker': ms(MT.TICKER.duration), 'dur-pulse': ms(MT.PULSE.duration) };
+    Object.keys(v).forEach(function (k) { s.setProperty('--cs-' + k, v[k]); });
+  })();
   /* Press (performance pass, 2026-11-19): CS.press(icon) only marks the element (data-press, "icon" for icon buttons); one listener on the
      page does the shrinking for every marked element. Same look as before: 0.97 (icons 0.9) over MT.PRESS (0.1 s) while the finger is down,
      back the same way on release, with Motion's own default curve for a timed move (ease-in-out, which whileTap used). It is a Web Animation
@@ -77,7 +100,6 @@
      replace those. Only the innermost marked element under the finger shrinks; disabled ones and the phone's reduced-motion setting don't.
      Works on plain elements and on CS.m.* alike; merge it with Object.assign as before. */
   CS.press = function (icon) { return { 'data-press': icon ? 'icon' : '' }; };
-  var PRESS_EASE = 'cubic-bezier(0.42, 0, 0.58, 1)';   /* Motion's default ease-in-out (what whileTap used with MT.PRESS) — not a new curve */
   if (!CS._pressOn && document.addEventListener) {
     CS._pressOn = true;
     var held = null;   /* the element being pressed */
@@ -97,7 +119,7 @@
       if (a) { if (a.playbackRate < 0) a.reverse(); return; }   /* pressed again while it was still growing back */
       var s = el.getAttribute('data-press') === 'icon' ? MT.PRESS_SCALE_ICON : MT.PRESS_SCALE;
       a = el._csPress = el.animate([{ transform: 'scale(1)' }, { transform: 'scale(' + s + ')' }],
-        { duration: MT.PRESS.duration * 1000, easing: PRESS_EASE, fill: 'forwards' });
+        { duration: MT.PRESS.duration * 1000, easing: CS.bezier(MT.PRESS.ease), fill: 'forwards' });
       a.onfinish = function () { if (a.playbackRate < 0) { a.cancel(); if (el._csPress === a) el._csPress = null; } };   /* back to normal: drop it */
     }, { capture: true, passive: true });
     ['pointerup', 'pointercancel'].forEach(function (t) { document.addEventListener(t, release, { capture: true, passive: true }); });
@@ -336,7 +358,7 @@
     kids.current = p.children;
     R.useEffect(function () {
       if (!s.prev) return;
-      var t = setTimeout(function () { st[1](function (o) { return o.n === s.n ? Object.assign({}, o, { prev: null }) : o; }); }, 320);
+      var t = setTimeout(function () { st[1](function (o) { return o.n === s.n ? Object.assign({}, o, { prev: null }) : o; }); }, MT.CROSS.AT + MT.CROSS.IN);
       return function () { clearTimeout(t); };
     }, [s.n]);
     return h('div', { className: CS.cx('cs-xf', 'cs-xf--' + s.dir, p.className) },

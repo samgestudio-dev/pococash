@@ -71,8 +71,11 @@
      plain mode: no 'popLayout', which measured the old tab and added a style tag to the page on every switch. */
   function Tabs(p) {
     var Tab = APP.tabs[p.s.tab] || APP.tabs.home || Missing;
+    /* a tab that changes under a page (permissions → Home, "Try again" → Pay) is simply there when the page slides off: no crossfade beside it */
+    var k = p.s.tab + p.s.user, was = R.useRef({ k: k, deep: false, n: 0 }).current;
+    if (was.k !== k) { if (was.deep) was.n++; was.k = k; } was.deep = p.s.stack.length > 0;
     return h(CS.Page, { bottom: h(CS.BottomNav, { on: p.s.tab, onChange: APP.tab }), className: 'cs-tabs-page' },
-      h(CS.AP, { initial: false }, h(CS.m.div, Object.assign({ key: p.s.tab + (p.s.user), style: { position: 'absolute', inset: 0 } }, CS.fade()), h(Tab, { s: p.s }))));
+      h(CS.AP, { key: was.n, initial: false }, h(CS.m.div, Object.assign({ key: k, style: { position: 'absolute', inset: 0 } }, CS.fade()), h(Tab, { s: p.s }))));
   }
 
   function App() {

@@ -9,7 +9,7 @@
   --cs-status: 2rem;                            /* the Android status bar the design draws (Status bar, 32) */
   --cs-tap: 2.75rem;                            /* smallest tap target */
   --cs-brand-surface-ghost: var(--color-whiteAlpha10);   /* a faint white fill for buttons on the Ink brand top (owner 2026-12-18) */
-  --cs-dur-color: 150ms;
+  /* motion (--cs-ease*, --cs-dur-*, --cs-cross-*, --cs-rise-*, --cs-rows-*) comes from CS.MT: core.js sets it on <html>. Never type a time or a curve here */
   --cs-sysbars: calc(var(--cs-status) + var(--space-800));   /* status bar 32 + gesture bar 24: drawn in Figma's 800 frame, not on the demo's screen (.cs-center) */
   --cs-bottombar-h: calc(var(--space-1400) + 2 * var(--space-600));   /* Bottom bar with one button, 88 (30:250) */
   --cs-pay-row: 4.5rem;                         /* Payment row, a fixed 72 (39:332): no scale token */
@@ -65,7 +65,7 @@ img { display: block; }
 .cs-pill[disabled] { background: var(--bg-state-disabled); color: var(--content-state-disabled); cursor: default; }
 
 /* ------------------------------------------------------------------ Circle button (10:110) */
-.cs-circle { display: inline-grid; place-items: center; flex: none; width: var(--space-950); height: var(--space-950); border-radius: var(--radius-full); transition: background-color 290ms cubic-bezier(0.22, 0.61, 0.36, 1), color 290ms cubic-bezier(0.22, 0.61, 0.36, 1); }   /* ≈ the morph spring's 95 % */
+.cs-circle { display: inline-grid; place-items: center; flex: none; width: var(--space-950); height: var(--space-950); border-radius: var(--radius-full); transition: background-color var(--cs-dur-morph-color) var(--cs-ease-soft), color var(--cs-dur-morph-color) var(--cs-ease-soft); }
 .cs-circle--48 { width: var(--space-1200); height: var(--space-1200); }
 .cs-circle--56 { width: var(--space-1400); height: var(--space-1400); }
 .cs-circle--filled { background: var(--bg-secondary); color: var(--content-primary); }
@@ -325,11 +325,12 @@ img { display: block; }
 .cs-amtsum--negative .cs-amtsum__label .cs-icon { color: var(--content-negative); }
 .cs-amtsum__text { color: var(--content-secondary); }
 /* rise: label, amount, reason in turn (transform/opacity only) */
-.cs-amtsum--rise > * { animation: cs-rise 280ms var(--cs-ease-slide) both; animation-delay: 40ms; }
-.cs-amtsum--rise > :nth-child(2) { animation-delay: 90ms; }
-.cs-amtsum--rise > :nth-child(3) { animation-delay: 140ms; }                       /* submitting (46:2132): cream in Light … */
+.cs-amtsum--rise > * { animation: cs-rise var(--cs-dur-rise) var(--cs-ease) both; }
+.cs-amtsum--rise > :nth-child(2) { animation-delay: var(--cs-rise-step); }
+.cs-amtsum--rise > :nth-child(3) { animation-delay: calc(2 * var(--cs-rise-step)); }                       /* submitting (46:2132): cream in Light … */
 [data-theme="dark"] .cs-page--promo, .cs-page--promo[data-theme="dark"] { background: var(--bg-primary); } /* … the normal page in Dark (209:16552) */
 .cs-page--promo .cs-navbar { background: transparent; }
+.cs-page--fadebg { transition: background-color var(--cs-dur-fade) linear; }   /* the payment result: the cream fades to white with its content (FADE) */
 .cs-scroll { position: relative; flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
 /* every page and every list can be pulled past its ends (the phone's own bounce / stretch), even when its content is short (owner, 2026-11-19:
    "只要是有列表的都可以"): a zero-width float one pixel taller than the scroller makes it scrollable without moving the content (its bottom
@@ -449,7 +450,7 @@ img { display: block; }
    WebKit); the lines inside are square, so no notches show where two lines meet mid-slide (owner, 2026-11-21) */
 .cs-ticker { --cs-ticker-h: var(--space-1200); height: var(--cs-ticker-h); overflow: hidden; overflow: clip; border-radius: var(--radius-300);
   clip-path: inset(0 round var(--radius-300)); background: var(--bg-accent-light); }
-.cs-ticker__track { transition: transform 0.4s cubic-bezier(0.2, 0, 0, 1); }
+.cs-ticker__track { transition: transform var(--cs-dur-ticker) var(--cs-ease); }
 .cs-ticker__track.is-snap { transition: none; }
 .cs-ticker__item { display: flex; height: var(--cs-ticker-h); }
 .cs-ticker__item .cs-promo { flex: 1; min-width: 0; border-radius: 0; }
@@ -460,7 +461,7 @@ img { display: block; }
 .cs-savings { display: flex; align-items: center; gap: var(--space-300); min-height: 2.75rem; padding: 0 var(--cs-page-x); background: var(--bg-promo); color: var(--content-primary); }
 .cs-savings .cs-icon { width: var(--space-600); height: var(--space-600); }
 .cs-steps { display: flex; gap: var(--space-100); height: var(--space-100); }
-.cs-steps i { flex: 1 1 0; border-radius: var(--radius-full); background: var(--bg-tertiary); transition: background-color 300ms; }
+.cs-steps i { flex: 1 1 0; border-radius: var(--radius-full); background: var(--bg-tertiary); transition: background-color var(--cs-dur-step); }
 .cs-steps i.is-on { background: var(--bg-inverse-primary); }
 .cs-expand { display: flex; flex-direction: column; gap: var(--space-500); padding: var(--space-600); border-radius: var(--radius-400); background: var(--bg-primary);
   box-shadow: inset 0 0 0 var(--border-width-100) var(--border-opaque); }
@@ -725,7 +726,7 @@ img { display: block; }
 .cs-pager__track.is-drag { scroll-snap-type: none; cursor: grabbing; }   /* mouse drag: moved by hand, snapped on release */
 .cs-pager__page { flex: none; width: 100%; scroll-snap-align: start; scroll-snap-stop: always; }
 .cs-dots { display: flex; justify-content: center; gap: var(--space-300); padding-top: var(--space-600); }
-.cs-dots i { width: var(--space-300); height: var(--space-300); border-radius: var(--radius-full); background: var(--bg-tertiary); transition: background 150ms; }
+.cs-dots i { width: var(--space-300); height: var(--space-300); border-radius: var(--radius-full); background: var(--bg-tertiary); transition: background-color var(--cs-dur-color); }
 .cs-dots i.is-on { background: var(--bg-inverse-primary); }
 .cs-kvbtn { all: unset; display: block; cursor: pointer; touch-action: manipulation; }
 
@@ -802,7 +803,7 @@ img { display: block; }
 .cs-camera--face.is-review .cs-camera__oval, .cs-camera--face.is-checking .cs-camera__oval { background: var(--bg-tertiary); }
 .cs-camera--face.is-failed .cs-camera__oval { border-color: var(--border-negative); }
 .cs-camera__oval .cs-icon { width: var(--space-2400); height: var(--space-2400); }
-.cs-camera--face.is-checking .cs-camera__oval .cs-icon { animation: cs-pulse 1.2s ease-in-out infinite; }
+.cs-camera--face.is-checking .cs-camera__oval .cs-icon { animation: cs-pulse var(--cs-dur-pulse) ease-in-out infinite; }
 .cs-camera__hint { flex: none; margin: 0; max-width: 20.5rem; height: calc(2 * var(--font-line-height-20)); text-align: center; color: var(--content-primary); }
 .cs-camera--face.is-failed .cs-camera__hint { color: var(--content-negative); }
 /* bottom: the Shutter row (16 / 24) or the two pills (28 / 36, 16 between) */
@@ -813,7 +814,7 @@ img { display: block; }
 .cs-camera__shutter:focus-visible { outline: var(--border-width-200) solid var(--border-accent); outline-offset: var(--border-width-200); }
 .cs-camera__btns { flex: none; display: flex; align-items: flex-start; gap: var(--space-600); padding: var(--space-850) var(--space-600) calc(var(--space-950) + env(safe-area-inset-bottom)); }
 .cs-camera__btns > * { flex: 1 1 0; min-width: 0; }
-.cs-camera__in { animation: cs-camera-in 0.28s ease-out both; }
+.cs-camera__in { animation: cs-camera-in var(--cs-dur-slide) var(--cs-ease) both; }
 @keyframes cs-camera-in { from { opacity: 0; } }
 /* Calendar (2026-11-19): Date stepper 461:30267 (36 high, halves split the width, 16 apart; 24 chevrons, 8 to the value) · weekday row 24 ·
    Calendar day 461:30266 (40 high, selected = 36 brand circle) · Wheel picker Columns=1 461:30342 (5 rows of 44, band behind the middle) */
@@ -918,7 +919,6 @@ img { display: block; }
 
 /* MaskTrack (owner, 2026-11-19): the options twice — the track, and a copy in the selected colours inside a window that slides like a mask.
    Only transforms move (the window one way, the copy inside it the other way), so it runs on the compositor: no repaint per frame. */
-:root { --cs-dur-slide: 280ms; --cs-ease-slide: cubic-bezier(0.2, 0, 0, 1); }   /* = MT.PAGE: 0.28 s, MT.EASE */
 .cs-mtrack { position: relative; }
 .cs-mtrack__base { position: relative; }
 .cs-mtrack__item { position: relative; border: 0; background: none; font: inherit; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -926,8 +926,8 @@ img { display: block; }
 .cs-mtrack__win { position: absolute; top: 0; left: 0; overflow: hidden; pointer-events: none; user-select: none; -webkit-user-select: none;
   will-change: transform; contain: layout paint style; transform: translate3d(0, 0, 0); }
 .cs-mtrack__copy { position: absolute; top: 0; left: 0; will-change: transform; }
-.cs-mtrack__win.is-anim { transition: transform var(--cs-dur-slide) var(--cs-ease-slide), width var(--cs-dur-slide) var(--cs-ease-slide), height var(--cs-dur-slide) var(--cs-ease-slide); }
-.cs-mtrack__win.is-anim > .cs-mtrack__copy { transition: transform var(--cs-dur-slide) var(--cs-ease-slide); }
+.cs-mtrack__win.is-anim { transition: transform var(--cs-dur-slide) var(--cs-ease), width var(--cs-dur-slide) var(--cs-ease), height var(--cs-dur-slide) var(--cs-ease); }
+.cs-mtrack__win.is-anim > .cs-mtrack__copy { transition: transform var(--cs-dur-slide) var(--cs-ease); }
 .cs-mtrack__win.is-none { visibility: hidden; }
 .cs-mtrack--drag .cs-mtrack__base > .is-on { touch-action: none; }
 @media (prefers-reduced-motion: reduce) { .cs-mtrack__win.is-anim, .cs-mtrack__win.is-anim > .cs-mtrack__copy { transition: none; } }
@@ -950,15 +950,12 @@ img { display: block; }
 
 /* add to the :root block at the top of cs-ui.css */
 :root {
-  --cs-dur-rise: 240ms;                         /* = MT.RISE duration 0.24 s */
-  --cs-rise-step: 30ms;                         /* = MT.RISE: each block 0.03 s after the one before (index capped at 8 in core.js) */
-  --cs-rise-y: 0.5rem;                          /* = MT.RISE_Y, 8 */
   --cs-dur-spin: 900ms;                         /* the Spinner: one turn per 0.9 s, linear */
 }
 
-/* Rise (CS.Rise / CS.rise(i)): lifts 8 px and fades in, on MT.EASE (--cs-ease-slide is the same curve, cubic-bezier(0.2, 0, 0, 1)).
+/* Rise (CS.Rise / CS.rise(i)): lifts 8 px and fades in, on MT.EASE (--cs-ease).
    "backwards" holds the start (hidden, 8 px down) during the stagger delay; once it ends nothing stays applied, so no lasting layer. */
-.cs-rise { animation: cs-rise var(--cs-dur-rise) var(--cs-ease-slide) backwards; animation-delay: calc(var(--cs-rise-i, 0) * var(--cs-rise-step)); }
+.cs-rise { animation: cs-rise var(--cs-dur-rise) var(--cs-ease) backwards; animation-delay: calc(var(--cs-rise-i, 0) * var(--cs-rise-step)); }
 @keyframes cs-rise { from { opacity: 0; transform: translateY(var(--cs-rise-y)); } }
 
 /* Spinner: the ring turns forever (replaces Motion's rotate repeat: Infinity) — append to the existing .cs-spinner rule or keep as its own rule */
@@ -979,7 +976,7 @@ img { display: block; }
 .cs-tabs { position: relative; }
 .cs-tabs__bar { position: absolute; left: var(--cs-page-x); bottom: 0; width: calc((100% - 2 * var(--cs-page-x)) / var(--cs-tabs-n, 1)); height: var(--space-100);
   background: var(--bg-inverse-primary); pointer-events: none; transform: translateX(calc(var(--cs-tabs-on, 0) * 100%));
-  transition: transform var(--cs-dur-slide) var(--cs-ease-slide); }
+  transition: transform var(--cs-dur-slide) var(--cs-ease); }
 
 /* Account (owner 2026-12-21, after Grab's Account page): a soft tint at the top (so a pull past the top shows it), AccountTop (the tint, the
    actions, the profile card hanging half over the white page — the only card), then plain-row LinkSections split by grey bands (CS.Band) */
@@ -1014,8 +1011,8 @@ img { display: block; }
 .cs-xf--up { --cs-xf-x: 0px; --cs-xf-y: 0.75rem; }
 .cs-xf--next { --cs-xf-x: 1.5rem; --cs-xf-y: 0px; }
 .cs-xf--prev { --cs-xf-x: -1.5rem; --cs-xf-y: 0px; }
-.cs-xf__out { position: absolute; left: 0; right: 0; top: 0; pointer-events: none; animation: cs-xf-out 200ms var(--cs-ease-slide) forwards; }
-.cs-xf__in { animation: cs-xf-in 280ms var(--cs-ease-slide) both; animation-delay: var(--cs-xf-delay, 40ms); }
+.cs-xf__out { position: absolute; left: 0; right: 0; top: 0; pointer-events: none; animation: cs-xf-out var(--cs-cross-out) var(--cs-ease) forwards; }
+.cs-xf__in { animation: cs-xf-in var(--cs-cross-in) var(--cs-ease) both; animation-delay: var(--cs-xf-delay, var(--cs-cross-at)); }
 /* --cs-xf-x0: where a swipe left the old content (the calendar's month swipe); 0 otherwise */
 @keyframes cs-xf-out { from { transform: translateX(var(--cs-xf-x0, 0px)); } to { opacity: 0; transform: translate(calc(var(--cs-xf-x0, 0px) + var(--cs-xf-x) * -0.6), calc(var(--cs-xf-y) * -0.6)) scale(0.98); } }
 @keyframes cs-xf-in { from { opacity: 0; transform: translate(var(--cs-xf-x), var(--cs-xf-y)); } }
@@ -1023,14 +1020,14 @@ img { display: block; }
    arrive with their row, not on their own (owner 2026-11-21); a day picked afterwards pops (.cs-cday--picked) */
 /* the weeks are secondary content (PeraSure morph): each plays the same 0.34 s entrance (ENTER curve, rise 8, no blur), started
    when the switch's progress reaches ≈ 0.2 (≈ 55 ms on MT.MORPH), one row after another */
-.cs-mcal--intro .cs-mcal__week { animation: cs-sec-in 340ms cubic-bezier(0.22, 0.61, 0.36, 1) both; animation-delay: calc(var(--cs-wk, 0) * 32ms + 55ms); }
+.cs-mcal--intro .cs-mcal__week { animation: cs-sec-in var(--cs-dur-rows) var(--cs-ease-soft) both; animation-delay: calc(var(--cs-wk, 0) * var(--cs-rows-step) + var(--cs-rows-at)); }
 @keyframes cs-sec-in { from { opacity: 0; transform: translate3d(0, 0.5rem, 0); } to { opacity: 1; transform: none; } }
 /* Morph layers: the live one in flow, the other laid over it from the top */
 .cs-morph { position: relative; display: flex; flex-direction: column; }
 .cs-morph__layer { flex: 1 0 auto; }
 .cs-morph__layer--off { position: absolute; left: 0; right: 0; top: 0; pointer-events: none; }
 .cs-morph--panes > .cs-morph__layer { will-change: transform, opacity; }   /* kept-mounted panes stay on their layers, painted, ready to fade */
-.cs-cday--picked { animation: cs-cday-pick 240ms cubic-bezier(0.3, 1.4, 0.55, 1); }
+.cs-cday--picked { animation: cs-cday-pick var(--cs-dur-pick) var(--cs-ease-pick); }
 @keyframes cs-cday-pick { from { transform: scale(0.82); } }
 @media (prefers-reduced-motion: reduce) {
   .cs-xf__in { animation-name: cs-fade-in; } .cs-xf__out { animation-name: cs-fade-out; }

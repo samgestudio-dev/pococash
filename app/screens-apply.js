@@ -308,6 +308,7 @@
   APP.screens['phone-new'] = function PhoneNew(p) {
     var v = R.useState(''), e = R.useState(null), sent = R.useState(!!p.params.code), code = R.useState(''), way = R.useState(0), left = R.useState(59), sec = left[0];
     var old = APP.S.oldPhone || '9171236789';
+    var first = R.useRef(true); R.useEffect(function () { first.current = false; }, []);
     function send() { if (!/^9\d{9}$/.test(v[0])) { e[1]('Enter your 10-digit mobile number, starting with 9.'); return; } if (v[0] === old) { e[1]('This is your previous number. Enter the new one.'); return; } left[1](59); sent[1](true); }
     /* Resend counts down from 0:59 once the code is sent, and turns on at 0:00 */
     R.useEffect(function () { if (!sent[0]) return; var id = setInterval(function () { left[1](function (x) { return Math.max(0, x - 1); }); }, 1000); return function () { clearInterval(id); }; }, [sent[0]]);
@@ -327,7 +328,8 @@
     var shown = '+63 ••• ••• ' + (v[0] || '9171231234').slice(-4);
     return h(CS.Page, { top: h(CS.NavBar, { title: 'Change phone number', onBack: APP.back }), bottom: sent[0] ? null : h(CS.BottomBar, { buttons: [{ label: 'Send code', onClick: send }] }) },
       /* code (186:38): one Heading/Medium line, then the code, resend line, pills (12 apart) and "another way" (label → chips 8), 16 apart */
-      sent[0] ? h(CS.Stack, { gap: 600, style: { padding: 'var(--space-600) 0 var(--space-800)' } },
+      /* the number → the code fades in (FADE), at once so the code field can open the keyboard from the tap */
+      h(CS.m.div, { key: sent[0] ? 'code' : 'number', initial: first.current ? false : { opacity: 0 }, animate: { opacity: 1, transition: CS.MT.FADE } }, sent[0] ? h(CS.Stack, { gap: 600, style: { padding: 'var(--space-600) 0 var(--space-800)' } },
           h(CS.PageHead, { title: 'Enter the 6-digit code sent to your new number ' + shown, size: 'medium' }),
           h(CS.Stack, { pad: true, gap: 600 }, h(CS.OTP, { value: code[0], onChange: code[1], autoFocus: !AUTO }),
             h(T, { t: 'paragraph-xsmall', style: { color: 'var(--content-tertiary)' } }, 'Didn’t get it? Resend in 0:' + String(sec).padStart(2, '0')),
@@ -335,6 +337,6 @@
             h(CS.Stack, { gap: 300 }, h(T, { t: 'label-medium', style: { color: 'var(--content-primary)' } }, 'Get the code another way'),
               h('div', { className: 'cs-chips' }, ['SMS', 'Call', 'Viber', 'WhatsApp'].map(function (x, i) { return h(CS.Chip, { key: x, label: x, on: way[0] === i, onClick: function () { way[1](i); resend(x); } }); })))))
         : phoneBody('Your new phone number', 'We’ll send a verification code to this number.', 600,
-          pad(phoneField('New mobile number', v[0], function (x) { v[1](x); e[1](null); }, e[0], { autoFocus: !AUTO }))));
+          pad(phoneField('New mobile number', v[0], function (x) { v[1](x); e[1](null); }, e[0], { autoFocus: !AUTO })))));
   };
 })();

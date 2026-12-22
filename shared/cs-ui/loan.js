@@ -71,7 +71,7 @@
     R.useEffect(function () {
       var el = sw.current; if (!el) return;
       var g = null, clr = null;
-      var put = function (x, ease) { el.style.transition = ease ? 'transform 200ms var(--cs-ease-slide)' : 'none'; el.style.transform = x ? 'translateX(' + x + 'px)' : ''; };
+      var put = function (x, ease) { el.style.transition = ease ? 'transform var(--cs-cross-out) var(--cs-ease)' : 'none'; el.style.transform = x ? 'translateX(' + x + 'px)' : ''; };
       var start = function (x, y) { g = { x0: x, y0: y, on: false, off: 0, t: performance.now(), lx: x, v: 0 }; };
       var step = function (x, y, e) {
         if (!g) return; var dx = x - g.x0, dy = y - g.y0;
@@ -85,7 +85,7 @@
         var dx = (x == null ? q.lx : x) - q.x0, go = Math.abs(dx) > 40 || Math.abs(q.v) > 0.4 ? (dx < 0 ? 1 : -1) : 0;
         if (!go || !monRef.current) { put(0, true); return; }
         el.style.setProperty('--cs-xf-x0', q.off + 'px'); put(0, false); monRef.current(go);
-        clearTimeout(clr); clr = setTimeout(function () { el.style.removeProperty('--cs-xf-x0'); }, 340);
+        clearTimeout(clr); clr = setTimeout(function () { el.style.removeProperty('--cs-xf-x0'); }, CS.MT.CROSS.AT + CS.MT.CROSS.IN + 20);
       };
       var ts = function (e) { if (e.touches.length !== 1) { g = null; return; } start(e.touches[0].clientX, e.touches[0].clientY); };
       var tm = function (e) { step(e.touches[0].clientX, e.touches[0].clientY, e); };
@@ -107,7 +107,7 @@
       for (var w = 0; w < cells.length; w += 7) weeks.push(cells.slice(w, w + 7)); }
     var title = first.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
     var step = function (k) { var f = wk ? p.onStep : p.onMonth; if (f) f(k); };
-    var head = h(CS.CrossFade, { k: cur, dir: dir === 'up' ? 'up' : dir, className: 'cs-mcal__title', delay: 40 }, h(T, { t: 'heading-xsmall', as: 'h2', style: { margin: 0 } }, title));
+    var head = h(CS.CrossFade, { k: cur, dir: dir === 'up' ? 'up' : dir, className: 'cs-mcal__title' }, h(T, { t: 'heading-xsmall', as: 'h2', style: { margin: 0 } }, title));
     return h('div', { className: CS.cx('cs-mcal', it[0] && 'cs-mcal--intro', view !== 'month' && 'cs-mcal--' + view, p.className) },
       h('div', { className: 'cs-mcal__head' }, p.onToggle
           /* the title opens the whole month / folds back to the week (small screens) */
@@ -119,7 +119,7 @@
         h('button', { type: 'button', className: 'cs-mcal__nav', 'aria-label': wk ? 'Next week' : 'Next month', onClick: function () { step(1); } }, h(CS.Icon, { name: 'chevron-right' })),
         h(CS.PillButton, { label: 'Today', variant: 'white', onClick: p.onToday })),
       h('div', { className: 'cs-mcal__wd', 'aria-hidden': true }, ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(function (x) { return h(T, { key: x, t: 'label-xsmall' }, x); })),
-      h('div', { ref: sw, className: 'cs-mcal__swipe' }, h(CS.CrossFade, { k: ck, dir: dir, delay: 40 }, h('div', { className: 'cs-mcal__grid', role: 'grid', 'aria-label': title }, weeks.map(function (row, wi) {
+      h('div', { ref: sw, className: 'cs-mcal__swipe' }, h(CS.CrossFade, { k: ck, dir: dir }, h('div', { className: 'cs-mcal__grid', role: 'grid', 'aria-label': title }, weeks.map(function (row, wi) {
         return h('div', { key: wi, className: 'cs-mcal__week', role: 'row', style: { '--cs-wk': wi } }, row.map(function (dt, di) {
           if (!dt) return h('span', { key: di, role: 'gridcell' });
           var key = ymd(dt), m = marks[key], sel = key === p.selected;

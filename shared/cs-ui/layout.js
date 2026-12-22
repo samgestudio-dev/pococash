@@ -26,13 +26,16 @@
      browser (WAAPI) and it runs off the main thread; a page gets its own layer (will-change) only while it moves.
      Pages below the second stay mounted but hidden (not painted, no taps, no exit animation): pushing a third page doesn't touch the
      bottom one, and going back shows it as it was (no remount, same scroll and state).
+     A page that takes another's place (APP.reset(name), sending your code → the code, submitting → submitted) plays the same push: the new one
+     slides in over the old one, which moves a quarter left and goes (owner 2026-12-22: one look for every page change; it used to slide out to
+     the right at the same time, like Back, with the page below showing between the two).
      An entry with fade: true (the splash) doesn't slide away: it fades out where it is, over the page below, which already sits in place.
      An entry with morph: true (Borrow, opened from Home) doesn't slide either: see PageMorph. */
   var PAGE_ON = 'translateX(0%)', PAGE_OFF = 'translateX(100%)', PAGE_UNDER = 'translateX(' + (-MT.PAGE_UNDER * 100) + '%)';
   function PageWrap(p) {   /* one page of the stack: the moving box; will-change on while Motion moves it, off when it stops */
-    var ref = R.useRef(null);
+    var ref = R.useRef(null), here = M.useIsPresent();
     var layer = function (on) { if (ref.current) ref.current.style.willChange = on ? 'transform' : ''; };
-    return h(CS.m.div, Object.assign({ ref: ref, className: 'cs-pagewrap', onAnimationStart: function () { layer(true); }, onAnimationComplete: function () { layer(false); } }, p.motion), p.children);
+    return h(CS.m.div, Object.assign({ ref: ref, className: 'cs-pagewrap', 'data-leaving': here ? undefined : '', onAnimationStart: function () { layer(true); }, onAnimationComplete: function () { layer(false); } }, p.motion), p.children);
   }
   /* PageMorph (owner 2026-12-22: Home → Borrow without a page turn — "黑色背景的内容渐隐渐显，然后下面的白色窗口动画到正确位置"; reworked the same day
      after three motion reviews): both pages have a brand top and a white sheet (CS.HomeStage), so the two read as one screen that changes.
@@ -46,14 +49,14 @@
      Back (and Home) is the same the other way. Interrupting it carries on from what is on screen: sheet and opacities are read before the old
      animations are dropped. Web Animations on transform and opacity only, everything measured once at the start. Pages pushed over it slide
      as usual. Reduced motion: only the fade. */
-  var morphing = [], OLD = '.cs-hhead__bar, .cs-hhead__art, .cs-hhead__content > :not(.cs-hhead__amount), .cs-hhead__amount > :not(.cs-hhead__row), .cs-hhead__row > :not(:first-child), .cs-hstage__scroll, .cs-bottombar > *, .cs-bnav';
-  function bezier(e) { return 'cubic-bezier(' + e.join() + ')'; }
+  var morphing = [], OLD = '.cs-tip, .cs-hhead__bar, .cs-hhead__art, .cs-hhead__content > :not(.cs-hhead__amount), .cs-hhead__amount > :not(.cs-hhead__row), .cs-hhead__row > :not(:first-child), .cs-hstage__scroll, .cs-bottombar > *, .cs-bnav';
   function stageOf(el) { var a = el ? el.querySelectorAll('.cs-hstage') : [], s = a[a.length - 1]; return s && s.csRest ? { el: s, sheet: s.querySelector('.cs-hstage__sheet'), rest: s.csRest, amount: s.querySelector('.cs-hhead__amount > .cs-hhead__row > :first-child') } : null; }
   function sheetY(s) { var m = getComputedStyle(s.sheet).transform; return m === 'none' ? 0 : new DOMMatrix(m).m42; }
   function opacity(el) { return +getComputedStyle(el).opacity; }
   function morph(wrap, back, done) {
     var under = wrap.previousElementSibling, leaving = null, n = MT.SLOW, SW = MT.SWAP;
-    while (under && under.hasAttribute('data-gone')) { leaving = under; under = under.previousElementSibling; }   /* Borrow again while the last one is still going: Home is the old page */
+    /* pages still on their way out don't count, the old page is under them: the last Borrow (opened again at once), or one sliding away */
+    while (under && (under.hasAttribute('data-gone') || under.hasAttribute('data-leaving'))) { if (under.hasAttribute('data-gone')) leaving = under; under = under.previousElementSibling; }
     var H = stageOf(under), B = stageOf(wrap), move = H && B && !CS.reduce;
     /* what is on screen now, read before the running animations are dropped */
     var from = move && sheetY(back ? B : H), to = move && (back ? H : B).rest(), shown = back ? opacity(wrap) : 0, half = back && shown < 0.99, seen = leaving ? 1 - opacity(leaving) : 1;
@@ -65,15 +68,15 @@
     if (move) {
       var pg = back ? MT.PAGE_BACK : MT.PAGE, D = pg.duration * 1000;
       [H, B].forEach(function (s) {
-        s.sheet.csMorph = play(s.sheet, [{ transform: 'translateY(' + from + 'px)' }, { transform: 'translateY(' + to + 'px)' }], { duration: D, easing: bezier(pg.ease), fill: back && s === B ? 'forwards' : 'none' });
+        s.sheet.csMorph = play(s.sheet, [{ transform: 'translateY(' + from + 'px)' }, { transform: 'translateY(' + to + 'px)' }], { duration: D, easing: CS.bezier(pg.ease), fill: back && s === B ? 'forwards' : 'none' });
       });
       parts.forEach(function (x) {
         if (half) play(x.el, [{ opacity: x.o }, { opacity: 1 }], { duration: SW.OUT });                       /* back before Borrow was in: Home's content returns from where it was */
         else play(x.el, [{ opacity: x.o }, { opacity: 0, offset: SW.OUT / D }, { opacity: 0 }], { duration: D, fill: back ? 'forwards' : 'none' });   /* out, and out until the move is over */
       });
     }
-    var f = back ? play(wrap, [{ opacity: shown }, { opacity: 0 }], { duration: SW.BACK * (half ? shown : 1), delay: move && !half ? SW.AT : 0, easing: bezier(MT.EASE), fill: 'both' })
-      : play(wrap, [{ opacity: 0 }, { opacity: 1 }], { duration: SW.IN, delay: move ? SW.AT : 0, easing: bezier(MT.EASE), fill: 'backwards' });
+    var f = back ? play(wrap, [{ opacity: shown }, { opacity: 0 }], { duration: SW.BACK * (half ? shown : 1), delay: move && !half ? SW.AT : 0, easing: CS.bezier(MT.EASE), fill: 'both' })
+      : play(wrap, [{ opacity: 0 }, { opacity: 1 }], { duration: SW.IN, delay: move ? SW.AT : 0, easing: CS.bezier(MT.EASE), fill: 'backwards' });
     /* while it fades in, only Back takes taps: a double tap on "Borrow" must not land on a term chip */
     wrap.classList.add('is-morphing');
     f.onfinish = f.oncancel = function () { wrap.classList.remove('is-morphing'); if (done) done(); };
@@ -94,17 +97,28 @@
   CS.Pages = function Pages(p) {
     var list = p.entries || [], n = list.length;
     var first = R.useRef(true); R.useEffect(function () { first.current = false; }, []);
-    return h(CS.AP, { initial: false, custom: n },
+    /* swap: the key of the old top page when a new one takes its place; kept until the stack changes again (a render mid-way must not turn it round) */
+    var seen = R.useRef({ sig: null, keys: [], swap: null }), keys = list.map(function (e) { return e.key; }), sig = keys.join('|');
+    if (seen.current.sig !== sig) {
+      var was = seen.current.keys, fresh = n > 1 && was.length > 1 && was.indexOf(keys[n - 1]) < 0, old = was[was.length - 1];
+      seen.current = { sig: sig, keys: keys, swap: fresh && keys.indexOf(old) < 0 ? old : null };
+    }
+    return h(CS.AP, { initial: false, custom: { n: n, swap: seen.current.swap } },
       list.map(function (e, i) {
         var depth = n - 1 - i, hidden = depth > 1, under = depth && !list[i + 1].fade && !list[i + 1].morph;
         if (e.morph) return h(PageMorph, { key: e.key, enter: !first.current, top: !depth, motion: { initial: false,
-          style: { position: 'absolute', inset: 0, zIndex: i + 1, pointerEvents: depth ? 'none' : 'auto', visibility: hidden ? 'hidden' : undefined },
+          style: { position: 'absolute', inset: 0, zIndex: 2 * i + 2, pointerEvents: depth ? 'none' : 'auto', visibility: hidden ? 'hidden' : undefined },
           animate: { transform: under ? PAGE_UNDER : PAGE_ON }, transition: moveT(MT.PAGE) } }, e.el);
         return h(PageWrap, { key: e.key, motion: {
-          style: { position: 'absolute', inset: 0, zIndex: i + 1, pointerEvents: depth ? 'none' : 'auto', visibility: hidden ? 'hidden' : undefined },
+          style: { position: 'absolute', inset: 0, zIndex: 2 * i + 2, pointerEvents: depth ? 'none' : 'auto', visibility: hidden ? 'hidden' : undefined },
           initial: i === 0 || CS.reduce ? false : { transform: PAGE_OFF }, animate: { transform: under ? PAGE_UNDER : PAGE_ON },
-          /* a hidden page that leaves the stack (e.g. back to Home from three deep) just goes: no slide nobody can see */
-          exit: hidden ? { transform: PAGE_UNDER, transition: { type: false } } : e.fade ? { opacity: 0, transition: MT.FADE, zIndex: n + 1 } : { transform: PAGE_OFF, transition: moveT(MT.PAGE_BACK), zIndex: n + 1 },
+          exit: 'gone', variants: { gone: function (c) {
+            /* a hidden page that leaves the stack (e.g. back to Home from three deep) just goes: no slide nobody can see */
+            if (hidden) return { transform: PAGE_UNDER, transition: { type: false } };
+            if (c && c.swap && c.swap !== e.key) return { opacity: 0, transition: { type: false } };
+            if (c && c.swap) return { transform: PAGE_UNDER, zIndex: 2 * c.n - 1, transition: Object.assign({ zIndex: { type: false } }, moveT(MT.PAGE)) };
+            return e.fade ? { opacity: 0, transition: MT.FADE, zIndex: 2 * n + 1 } : { transform: PAGE_OFF, transition: moveT(MT.PAGE_BACK), zIndex: 2 * n + 1 };
+          } },
           transition: moveT(MT.PAGE) } }, e.el);
       }));
   };

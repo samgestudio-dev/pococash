@@ -233,7 +233,7 @@
     }, []);
 
     /* where the sheet rests now, for a page change that carries the sheet over (PageMorph in layout.js) */
-    R.useLayoutEffect(function () { stage.current.csRest = function () { return y.get(); }; }, []);
+    R.useLayoutEffect(function () { stage.current.csRest = function () { return openRef.current ? posRef.current.open : posRef.current.rest; }; }, []);
 
     /* a finger that lands while a page change is still moving the sheet (PageMorph) takes it from where it is drawn */
     var grabMorph = function () {

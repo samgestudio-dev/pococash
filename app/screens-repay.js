@@ -88,7 +88,7 @@
         h(CS.ListLabel, { key: 'l', text: view === 'week' ? 'Payments on ' + dayDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : 'Payments on this day', space: 'flush' })].concat(onDay.length
           ? onDay.map(function (x) { return row(x); })   /* the same Payment row as the list, ticked from the same selection (owner 2026-11-21) */
           : [h('div', { key: 'e', className: 'cs-pad' }, h(T, { t: 'paragraph-small', style: { color: 'var(--content-secondary)' } }, 'No payments on this day.'))]);
-      return h(CS.CrossFade, { k: day, dir: dayDir, innerClass: 'cs-stack cs-gap-600', delay: 40 }, calDay);
+      return h(CS.CrossFade, { k: day, dir: dayDir, innerClass: 'cs-stack cs-gap-600' }, calDay);
     }, [day, view, listKey, selKey]);
     var od = list.filter(function (x) { return x.overdue; }), up = list.filter(function (x) { return !x.overdue; });
     /* Figma 48:2670 / 81:7340: on the yellow, the CashSaya title row, then the overdue summary (when something is overdue; its lines rise in turn); 16 between
@@ -292,7 +292,7 @@
       fail: ['error', 'Your payment didn’t go through', 'No money was taken. Try again, or choose another way to pay.', 'Try again'] }[s];
     function act() { if (s === 'fail') { APP.back(); APP.tab('repay'); return; } APP.home(); }
     var wait = s === 'wait';
-    return h(CS.Page, { bg: wait ? 'promo' : undefined, top: h(CS.NavBar, { title: 'Payment', onBack: false }), bottom: h(CS.BottomBar, { buttons: [{ label: R0[3], onClick: act }] }) },
+    return h(CS.Page, { bg: wait ? 'promo' : undefined, className: 'cs-page--fadebg', top: h(CS.NavBar, { title: 'Payment', onBack: false }), bottom: h(CS.BottomBar, { buttons: [{ label: R0[3], onClick: act }] }) },
       h(CS.AP, { mode: 'wait', initial: false }, wait
         ? h(CS.m.div, Object.assign({ key: 'wait', className: 'cs-pinbottom' }, CS.fade()),
             h(CS.Art, { name: 'submitting', style: { width: '100%', maxWidth: '20rem', margin: '0 auto', aspectRatio: '1' } }),
