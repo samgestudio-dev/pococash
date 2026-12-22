@@ -141,6 +141,13 @@
       { id: 'delete', title: 'How do I delete my account?', body: ['Go to Account → Manage account → Delete my account. You can delete it once you have no loan to pay off and no application in progress.'] }] }
   ];
 
+  /* the phone's own contacts, one row per number as the phone's list shows them: [name, number, label] */
+  // MOCK(sample): the phone's contact list; production opens the system contact picker, which returns only the chosen name and number
+  D.phoneContacts = [['Ana Reyes', '0917 555 0123', 'Mobile'], ['Ate Joy 💕', '+63 918 555 0144', 'Mobile'], ['Barangay Hall', '(02) 8555 0100', 'Work'], ['Carlo Mendoza', '0927 555 0166', 'Mobile'],
+    ['Carlo Mendoza', '(02) 8555 0177', 'Home'], ['Dr. Liza Tan', '0939 555 0188', 'Work'], ['Jose Cruz', '0908 555 0111', 'Mobile'], ['Kuya Ben', '0995 555 0132', 'Mobile'],
+    ['Maria Santos', '+63 917 555 0199', 'Mobile'], ['Nanay', '0921 555 0155', 'Mobile'], ['Paolo Garcia', '0916 555 0170', 'Mobile'], ['Rosa Villanueva', '0949 555 0122', 'Mobile'],
+    ['Sari-sari Store', '0906 555 0184', 'Mobile'], ['Tito Ramon', '0928 555 0136', 'Mobile']];
+
   /* legal documents (Figma 63:5850): the page title follows the document */
   // MOCK(M1): legal texts and versions come from M1 (E2 / G4 for a loan's own documents)
   D.docs = {

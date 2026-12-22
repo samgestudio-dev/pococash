@@ -949,6 +949,8 @@ img { display: block; }
 /* StepBar: the applying steps, fixed under the nav bar */
 .cs-stepbar { flex: none; display: flex; flex-direction: column; gap: var(--space-300); margin-top: var(--space-100); padding: var(--space-600) var(--cs-page-x) var(--space-500); background: var(--bg-primary); }   /* Figma 455:30180: 4 under the nav bar, 16 / 12 inside: 60 high */
 .cs-contact__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-300); }
+.cs-contact__title { display: flex; align-items: center; gap: var(--space-300); min-width: 0; }
+.cs-contact__head .cs-pill { flex: none; }
 .cs-contact__head h2 { margin: 0; }
 .cs-contact__check { display: inline-grid; color: var(--content-positive); opacity: 0; transition: opacity var(--cs-dur-color); }   /* a contact is complete (CS.ContactFields) */
 .cs-contact__check.is-on { opacity: 1; }

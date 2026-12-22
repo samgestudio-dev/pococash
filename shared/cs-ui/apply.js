@@ -200,12 +200,16 @@
   CS.phoneKey = function (x) { return CS.phoneDigits(x).slice(-10); };
 
   /* ContactFields (owner, 2026-12-22: two trusted contacts on one page): one contact — a title with a green check once it is complete, the full name and
-     the mobile number · title · done · name · phone (digits) · nameError · phoneError · onName(text) · onPhone(digits). Emojis never get in. */
+     the mobile number · title · done · name · phone (digits) · nameError · phoneError · onName(text) · onPhone(digits) ·
+     onChoose (shows "From contacts": opens the phone's own contact list). Emojis never get in: CS.contactName cleans a name, CS.contactPhone a number from the phone (+63 917 … → 0917 …). */
   var EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}\u{E0020}-\u{E007F}]/gu;
+  CS.contactName = function (x) { return String(x || '').replace(EMOJI, '').replace(/\s+/g, ' ').trim(); };
+  CS.contactPhone = function (x) { return CS.phoneDigits(String(x || '').replace(/\D/g, '').replace(/^(?:00)?63(?=9\d{9}$)/, '0')); };
   CS.ContactFields = function ContactFields(p) {
     return h('section', { className: CS.cx('cs-stack', 'cs-gap-600', p.className) },
-      h('div', { className: 'cs-contact__head' }, h(T, { t: 'heading-xsmall', as: 'h2' }, p.title),
+      h('div', { className: 'cs-contact__head' }, h('div', { className: 'cs-contact__title' }, h(T, { t: 'heading-xsmall', as: 'h2' }, p.title),
         h('span', { className: CS.cx('cs-contact__check', p.done && 'is-on'), role: 'img', 'aria-label': 'Complete', 'aria-hidden': !p.done }, h(CS.Icon, { name: 'circle-check', size: 20 }))),
+        p.onChoose ? h(CS.PillButton, { icon: 'users', label: 'From contacts', onClick: p.onChoose }) : null),
       h(CS.TextField, { label: 'Full name', placeholder: 'e.g. Ana Reyes', value: p.name || '', error: !!p.nameError, helper: p.nameError || null,
         onChange: function (x) { p.onName && p.onName(x.replace(EMOJI, '')); } }),
       h(CS.TextField, { label: 'Mobile number', placeholder: '0917 123 4567', inputMode: 'numeric', value: CS.phoneShow(p.phone), error: !!p.phoneError, helper: p.phoneError || null,

@@ -25,10 +25,10 @@
           ? h('button', { type: 'button', className: 'cs-field__clear', 'aria-label': 'Clear', onMouseDown: function (e) { e.preventDefault(); }, onClick: function () { p.onChange && p.onChange(''); } }, h(CS.Icon, { name: 'circle-x' })) : null)),
       p.helper ? h(T, { t: 'paragraph-xsmall', className: 'cs-field__help' }, p.helper) : null);
   };
-  /* after a failed check: the first field with an error comes into view, ready to type · root = the form's element (owner, 2026-12-22) */
-  CS.toFirstError = function (root) {
+  /* after a failed check: the first field with an error comes into view, ready to type · root = the form's element (owner, 2026-12-22) · still: only shown, no cursor in it (no keyboard) */
+  CS.toFirstError = function (root, still) {
     var el = root && root.querySelector('.cs-field.is-error'); if (!el) return;
-    el.scrollIntoView({ block: 'center', behavior: CS.reduce ? 'auto' : 'smooth' }); var i = el.querySelector('input'); if (i) i.focus({ preventScroll: true });
+    el.scrollIntoView({ block: 'center', behavior: CS.reduce ? 'auto' : 'smooth' }); if (still) return; var i = el.querySelector('input'); if (i) i.focus({ preventScroll: true });
   };
   /* SelectField (57:229): label · value · placeholder (Select) · helper · state: empty | filled | error · onClick (opens the list) */
   CS.SelectField = function SelectField(p) {

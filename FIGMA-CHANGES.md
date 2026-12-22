@@ -50,6 +50,10 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **2026-12-22 · Trusted contacts: choose from the phone's contacts** (owner: "紧急联系人支持从手机通讯录选择"). Already in the demo. **Figma to change** (Light and Dark):
+  `ContactFields` gets a Pill button (small, secondary, icon users 16, "From contacts") at the right of the title row; the green check moves next to the title (gap scale300). New error under
+  Mobile number: "Choose a mobile number, like 0917 123 4567.". Small print adds "If you choose from your phone, we only see the contact you pick.". The list itself is the phone's own (iOS / Android), not drawn.
+
 - **2026-12-22 · Applying, step 3: a guide before the camera** (owner: "填资第三步缺一个引导页"). Already in the demo. **Figma to add** (Light and Dark), before KYC · selfie 59:4710:
   Nav bar "Take a selfie", step bar 3 of 5 · "Selfie", Paragraph/Medium "We’ll compare your face with the photo on your ID to make sure it’s you.", Selfie viewfinder (57:374) as a new
   `Size=Small` variant (ring scale3200 (128), icon scale1400, no line under it); the ring's stroke is borderStrong (grey) in both sizes, not lime / black (owner: "icon圆框勾边用灰色"; also Phone · selfie 60:4757), the four tips from the tips sheet (84:8047) as List rows, button "Open camera". The tips sheet itself is no longer used.

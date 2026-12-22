@@ -70,7 +70,8 @@
   function useErrs() {
     var s = R.useState({}), k = K();
     return { get: function (key) { var x = s[0][key]; return x && x.v === k[key] ? x.msg : null; },
-      set: function (x) { var o = {}; Object.keys(x).forEach(function (key) { o[key] = { msg: x[key], v: K()[key] }; }); s[1](o); } };
+      set: function (x) { var o = {}; Object.keys(x).forEach(function (key) { o[key] = { msg: x[key], v: K()[key] }; }); s[1](o); },
+      add: function (key, msg) { s[1](function (o) { var n = Object.assign({}, o); n[key] = { msg: msg, v: K()[key] }; return n; }); } };
   }
   function fmtDate(d) { return d ? D.date(d) : ''; }
   function select(key, label, err, extra) {
@@ -277,31 +278,57 @@
      however they are written; the person's own number is not checked (field list 028). Next shows every error at once and goes to the first one. */
   function badPhone(d) { return !/^\d{10,12}$/.test(d) || (d[0] === '0' && d.length !== 11); }
   APP.screens['kyc-contact'] = function Contact() {
-    var k = K(), E = useErrs(), body = R.useRef(null), jump = R.useState(0);
-    var no = [k.contact1No || '', k.contact2No || ''], same = !badPhone(no[0]) && !badPhone(no[1]) && CS.phoneKey(no[0]) === CS.phoneKey(no[1]);
+    var k = K(), E = useErrs(), body = R.useRef(null), jump = R.useState(0), pick = R.useState(null), see = R.useState(0);
+    var BAD = 'Enter 10 to 12 digits, like 0917 123 4567.', SAME = 'Use a different number from your first contact.', no = [k.contact1No || '', k.contact2No || ''], same = !badPhone(no[0]) && !badPhone(no[1]) && CS.phoneKey(no[0]) === CS.phoneKey(no[1]);
     function next() {
       var x = {};
       [1, 2].forEach(function (i) {
         if (!(k['contact' + i + 'Name'] || '').trim()) x['contact' + i + 'Name'] = 'Enter your contact’s full name.';
-        if (badPhone(no[i - 1])) x['contact' + i + 'No'] = 'Enter 10 to 12 digits, like 0917 123 4567.';
+        if (badPhone(no[i - 1])) x['contact' + i + 'No'] = BAD;
       });
-      if (same) x.contact2No = 'Use a different number from your first contact.';
+      if (same) x.contact2No = SAME;
       E.set(x); if (Object.keys(x).length) { jump[1](function (n) { return n + 1; }); APP.toast('Check the highlighted fields.'); return; }
       stepDone(4, 'Contacts added', function () { APP.go('kyc-account'); });
     }
     /* to the first field with an error, ready to type */
     R.useEffect(function () { if (jump[0]) CS.toFirstError(body.current); }, [jump[0]]);
+    /* from the phone's contacts (owner, 2026-12-22): fills the name and the number, both can still be changed. A number that can't be used (a landline, or
+       the other contact's) says so at once */
+    function choose(i) {
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      APP.open('phone-contacts', { onPick: function (c) { var o = {}; o['contact' + i + 'Name'] = CS.contactName(c.name); o['contact' + i + 'No'] = CS.contactPhone(c.number); put(o); pick[1]({ i: i }); } });
+    }
+    R.useEffect(function () {
+      if (!pick[0]) return; var i = pick[0].i;
+      if (badPhone(no[i - 1])) E.add('contact' + i + 'No', no[i - 1].length < 10 || no[i - 1][0] === '0' ? 'Choose a mobile number, like 0917 123 4567.' : BAD); else if (same) E.add('contact2No', SAME); else return;
+      see[1](function (n) { return n + 1; });
+    }, [pick[0]]);
+    R.useEffect(function () { if (see[0]) CS.toFirstError(body.current, true); }, [see[0]]);   /* seen, but no keyboard: the person didn't type */
     function one(i, title) {
       var nk = 'contact' + i + 'Name', pk = 'contact' + i + 'No', set = function (key) { return function (x) { var o = {}; o[key] = x; put(o); }; };
-      return h(CS.ContactFields, { title: title, name: k[nk], phone: k[pk], nameError: E.get(nk), phoneError: i === 2 && !same && !badPhone(no[1]) ? null : E.get(pk), onName: set(nk), onPhone: set(pk),
+      return h(CS.ContactFields, { title: title, name: k[nk], phone: k[pk], nameError: E.get(nk), phoneError: i === 2 && !same && !badPhone(no[1]) ? null : E.get(pk), onName: set(nk), onPhone: set(pk), onChoose: function () { choose(i); },
         done: !!(k[nk] || '').trim() && !badPhone(no[i - 1]) && !(i === 2 && same) });
     }
     return h(CS.Page, { top: stepTop(h(CS.NavBar, { title: 'Add two trusted contacts', onBack: APP.back }), 4, 'Trusted contacts'), bottom: h(CS.BottomBar, { buttons: [{ label: 'Next', onClick: next }] }) },
       h('div', { ref: body, className: 'cs-pad cs-stack cs-gap-800', style: { paddingTop: 'var(--space-100)', paddingBottom: 'var(--space-800)' } },
         h(T, { t: 'paragraph-medium', style: { color: 'var(--content-secondary)' } }, 'We’ll only contact them if we can’t reach you.'),
         one(1, 'First contact'), one(2, 'Second contact'),
-        h(T, { t: 'paragraph-xsmall', style: { color: 'var(--content-tertiary)' } }, 'SEC rules ask us for emergency contacts. We never share your loan details with them.')));
+        h(T, { t: 'paragraph-xsmall', style: { color: 'var(--content-tertiary)' } }, 'SEC rules ask us for emergency contacts. We never share your loan details with them. If you choose from your phone, we only see the contact you pick.')));
   };
+
+  /* The phone's contact list, standing in for the system's own picker */
+  // MOCK(sample): production opens the system contact picker (iOS CNContactPickerViewController, Android ACTION_PICK on phone numbers): no permission to ask for,
+  // no list in the app, only the chosen name and number come back
+  APP.sheets['phone-contacts'] = APP.sheet(function (p) {
+    var q = R.useState(''), s = q[0].trim().toLowerCase(), d = s.replace(/\D/g, ''), last = '';
+    var list = D.phoneContacts.filter(function (c) { return CS.contactName(c[0]).toLowerCase().indexOf(s) >= 0 || (d && c[1].replace(/\D/g, '').indexOf(d) >= 0); });
+    return { size: 'full', header: { title: 'Choose a contact' },
+      body: h('div', { style: { paddingBottom: 'var(--space-600)' } },
+        h('div', { className: 'cs-sheet__search' }, h(CS.SearchField, { value: q[0], placeholder: 'Search name or number', onChange: q[1] })),
+        list.length ? h(CS.Stack, { gap: 300 }, list.map(function (c, i) { var L = c[0][0], head = L !== last; last = L; return h(R.Fragment, { key: c[1] }, head ? h(CS.LetterHeader, { letter: L }) : null,
+          h(CS.ListRow, { icon: 'user', title: c[0], sub: c[2] + ' · ' + c[1], trailing: 'none', onClick: function () { APP.close(); p.params.onPick && p.params.onPick({ name: c[0], number: c[1] }); } })); }))
+          : h('div', { style: { paddingTop: 'var(--space-1600)' } }, h(CS.EmptyState, { art: 'no-articles', title: 'No matching contacts', body: 'Try another name or number, or type the details yourself.' }))) };
+  });
 
   /* Step 5 · The account the loan is sent to (owner, 2026-12-22: added here, no longer while borrowing) → submitted. The Borrow page shows it and can still change it. */
   APP.screens['kyc-account'] = function Account() {
