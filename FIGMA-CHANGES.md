@@ -68,6 +68,7 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
     every digit.", then a new component `AccountCheck` (backgroundSecondary, radius400, padding and gap scale600: logo scale1200 (48), name Label/Medium, "E-wallet" or "Bank account"
     Paragraph/Small, a borderOpaque line, "Account number", the whole number Heading/Small in groups). Buttons "Confirm and submit" and text-only "Edit". E-wallet and bank variants.
   - Withdrawal method: the e-wallet field is "Account number" (no +63), "09171234567", helper "Use the mobile number linked to your GCash account."; bank placeholder "8–16 digits".
+  - Bank logos (owner: "logo需要有圆角裁切"): Isla Bank, Philippine Business Bank, PBCOM (on a red square) and Quezon Capital get the rounded tile the other square logos have (radius 8 at 32).
   - Lists no longer used: job type, time in job, payroll period; the payday calendar.
 - **2026-12-22 · Home in two fixed parts** (owner: "主页借款和还款两个模块要固定，给用户心智"; "Your payments 不要在未登录和用户未完成填资的首页出现"). Already in the demo.
   **Figma to change** (Light and Dark):
