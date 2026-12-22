@@ -59,7 +59,7 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
   Home, which is already there (no sideways slide). Still loading: the ring makes a full turn (1.1 s), rests 0.7 s; when loading ends the last turn
   finishes at the same speed before the fade (owner: "最后一圈不要加速").
   While it turns the ring is four equal quarters (owner: "圈只有两个黑线，每次转的时候感觉重心不稳" · "转的速度没问题"): the kit's left half is cut
-  at 9 o'clock too, hidden behind the stem at rest, so the logo itself doesn't change — no Figma change for this.
+  at 9 o'clock too, only once the logo is in (not while it draws in: "左侧的黑线…只有转的时候才能看到"), hidden behind the stem at rest, so the logo itself doesn't change — no Figma change for this.
 
 - **2026-12-21 · Illustrations redrawn as flat character scenes** (owner: flat fashion-style character reference; "可以放人，之前所有空状态、
   锁之类的全部推倒重新做" · "空状态是人的动作加问号，登录看不到还款则是引导登录" · "不要盒子" · "没有物品、纯任务动作 → 半身像，背景换一下" ·

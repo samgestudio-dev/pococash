@@ -12,7 +12,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-22 · PocoCash
 
-- Splash, redesigned: only the logo and the product name — the pattern band is gone. The symbol draws in alone in the middle, shrinks and slides left, and the name's letters fade in (horizontal logo, 15rem wide, centred; ~1.7 s with a short hold), then the splash fades out in place over Home. Still loading: the symbol's ring (cut into four equal quarters, so it stays balanced) makes a slow full turn now and then. **Breaking**: `CS.Splash` drops `legal`, and `onReady` is now `onDone` (called once the logo is in, loading has ended and the ring is at rest) (`CS.Splash`, page `splash`).
+- Splash, redesigned: only the logo and the product name — the pattern band is gone. The symbol draws in alone in the middle, shrinks and slides left, and the name's letters fade in (horizontal logo, 15rem wide, centred; ~1.7 s with a short hold), then the splash fades out in place over Home. Still loading: the symbol's ring (cut into four equal quarters only then, so it stays balanced) makes a slow full turn now and then. **Breaking**: `CS.Splash` drops `legal`, and `onReady` is now `onDone` (called once the logo is in, loading has ended and the ring is at rest) (`CS.Splash`, page `splash`).
 - Page stack: an entry with `fade: true` (set on a screen as `APP.screens.x.fade`) fades out over the page below instead of sliding; only the splash uses it (`CS.Pages`).
 
 ## 2026-12-18 · PocoCash

@@ -15,6 +15,7 @@
   // the symbol (pococash-symbol-*.svg, 256 box): the bowl is a ring round (128,106); in the lockup it sits at SYM_AT
   var SYM = {
     right: 'M210.26 112.25 Q213.77 112.25 213.45 115.73 A86 86 0 0 1 137.73 191.45 Q134.25 191.77 134.25 188.26 L134.25 157.12 Q134.25 153.59 137.7 153.01 A48 48 0 0 0 175.01 115.7 Q175.59 112.25 179.12 112.25 Z',
+    left: 'M121.75 188.26 Q121.75 191.77 118.27 191.45 A86 86 0 0 1 118.27 20.55 Q121.75 20.23 121.75 23.74 L121.75 54.88 Q121.75 58.41 118.3 58.99 A48 48 0 0 0 118.3 153.01 Q121.75 153.59 121.75 157.12 Z',
     stem: 'M42 28 A6 6 0 0 1 48 22 L74 22 A6 6 0 0 1 80 28 L80 217 A19 19 0 0 1 42 217 Z',
     lime: 'M134.25 23.74 Q134.25 20.23 137.73 20.55 A86 86 0 0 1 213.45 96.27 Q213.77 99.75 210.26 99.75 L179.12 99.75 Q175.59 99.75 175.01 96.3 A48 48 0 0 0 137.7 58.99 Q134.25 58.41 134.25 54.88 Z'
   };
@@ -37,9 +38,11 @@
   var SLIDE = LW / 2 - SX;                       // from the middle of the screen to its place in the logo
   var PUSH = SLIDE + SW / 2 * (BIG - 1);         // how far the symbol's right edge travels; the name keeps its distance to it
   // the ring's pieces, clockwise from 12 o'clock (SVG angles: 0 = 3 o'clock): [shape, from, to, colour, mirrored left to right].
-  // Four equal quarters (owner 2026-12-22: with the kit's one-piece left half the turning ring looked off balance). The extra cut, at
-  // 9 o'clock, is behind the stem when the ring is at rest; NOTCH, drawn with the stem, fills the sliver of it that would show beside it.
-  var RING = [['lime', 270, 360, 'lime'], ['right', 360, 450], ['right', 450, 540, null, true], ['lime', 540, 630, null, true]];
+  // RING: the kit's three pieces, for the entrance — the left half is whole, so no cut shows at 9 o'clock before the stem is there (owner
+  // 2026-12-22). TURNING: four equal quarters, once the logo is in, so the turning ring is balanced (owner 2026-12-22); at rest the
+  // extra cut is behind the stem, and NOTCH, drawn with the stem, fills the sliver of it that would show beside it.
+  var RING = [['lime', 270, 360, 'lime'], ['right', 360, 450], ['left', 450, 630]];
+  var TURNING = [['lime', 270, 360, 'lime'], ['right', 360, 450], ['right', 450, 540, null, true], ['lime', 540, 630, null, true]];
   var NOTCH = 'M79 95 L81.27 95 A48 48 0 0 0 81.27 117 L79 117 Z';
   // the beats (ms)
   var DRAW_AT = 100, DRAW = 580, STEM_AT = 500, STEM = 280, OPEN_AT = 780, OPEN = 560, LETTER_AT = 900, LETTER = 240, STEP = 30, HOLD = 300, TURN = 1100, REST = 700;
@@ -89,7 +92,7 @@
     }, [ready, p.loading]);
     R.useEffect(function () { var u = run.current; return function () { clearTimeout(u.t); if (u.turn) { u.turn.onfinish = null; u.turn.cancel(); } }; }, []);
 
-    var sym = { viewBox: '0 0 ' + SW + ' ' + LH, 'aria-hidden': 'true' };
+    var ring = ready ? TURNING : RING, sym = { viewBox: '0 0 ' + SW + ' ' + LH, 'aria-hidden': 'true' };
     return h('div', { ref: box, className: CS.cx('cs-splash', p.className), 'data-theme': 'light' },
       h('div', { className: 'cs-splash__status', role: 'status' }, ready && p.loading ? 'Loading' : ''),
       h('div', { className: 'cs-splash__logo', role: 'img', 'aria-label': 'PocoCash' },
@@ -97,15 +100,15 @@
         // laid out at its big size and scaled down, so it stays sharp when it is large
         h('div', { className: 'cs-splash__symbol', style: { left: pct(SX - SW * BIG / 2, LW), top: pct((1 - BIG) * CY / LH, 1), width: pct(SW * BIG, LW), height: pct(BIG, 1), transformOrigin: '50% ' + pct(CY, LH), transform: 'scale(' + 1 / BIG + ')' } },
           h('svg', Object.assign({ className: 'cs-splash__ring', style: { transformOrigin: pct(CX, SW) + ' ' + pct(CY, LH) } }, sym),
-            h('defs', null, RING.map(function (g, i) {   // a half-plane through the ring's centre covering the angles [θ − 180, θ]
+            h('defs', null, ring.map(function (g, i) {   // a half-plane through the ring's centre covering the angles [θ − 180, θ]
               return h('clipPath', { key: i, id: id.current + '-' + i }, h('rect', { 'data-edge': i, x: 128, y: -294, width: 400, height: 800,
                 style: { transformBox: 'view-box', transformOrigin: '128px 106px', transform: rot(g[2] - 90) } }));
             })),
-            h('g', { transform: SYM_AT }, RING.map(function (g, i) {
+            h('g', { transform: SYM_AT }, ring.map(function (g, i) {
               return h('g', { key: i, clipPath: 'url(#' + id.current + '-' + i + ')' }, h('path', { d: SYM[g[0]], className: g[3] ? 'is-' + g[3] : undefined, transform: g[4] ? 'matrix(-1 0 0 1 256 0)' : undefined }));
             }))),
           h('svg', Object.assign({ className: 'cs-splash__stem' }, sym),
             h('defs', null, h('clipPath', { id: id.current + '-stem' }, h('rect', { x: 30, y: 22, width: 60, height: 220 }))),
-            h('g', { transform: SYM_AT }, h('g', { clipPath: 'url(#' + id.current + '-stem)' }, h('path', { d: SYM.stem + ' ' + NOTCH })))))));
+            h('g', { transform: SYM_AT }, h('g', { clipPath: 'url(#' + id.current + '-stem)' }, h('path', { d: SYM.stem + (ready ? ' ' + NOTCH : '') })))))));
   };
 })();
