@@ -186,6 +186,7 @@ Shown while a page's first read is out (`APP.useLoad`); Tune → Network → "St
 | `CS.CameraView` | Full camera screen for the ID (front, back, passport) and the face check; dark in both themes. | `CameraView` (Applying) | `461:30436`, `461:30368`, `461:30402`, `476:31306` |
 | `CS.Calendar` | Date picker with month / year steppers. | `Calendar` (Applying) | `58:4173`, `461:30267`, `461:30266`, `87:9026` |
 | `CS.Suggestions` | Finishes an email address as it is typed. | `Suggestions` (Applying) | `84:8169` |
+| `CS.AccountCheck` | The account the money goes to, read back before sending: logo, name, kind, the whole number in groups. | `AccountCheck` | not in Figma yet |
 | `CS.PlacePicker` | Region → province → city, or search; locate button. | `PlacePicker` (Applying) | `58:4029`, `87:9228`, `87:9407` |
 
 ## tune.js · tune.css · the Tune panel (demo-only)

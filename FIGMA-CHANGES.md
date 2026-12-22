@@ -64,6 +64,9 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
   - Trusted contact (59:4985 · error 84:7987): "Add two trusted contacts", two blocks ("First contact", "Second contact": a Label title with a positive check when
     complete, full name, mobile number), button "Next", step bar 4 of 5 · "Trusted contacts". Make the block a component first (`ContactFields`).
   - New page, step 5 "Add your account": the Withdrawal method content under step bar 5 of 5 · "Withdrawal method", button "Submit application".
+  - New sheet over step 5, "Is this account correct?" (owner: "填完银行卡信息需要有一个确认弹窗"): Handle row, Sheet header, Paragraph/Medium "Your loan will be sent here, so check
+    every digit.", then a new component `AccountCheck` (backgroundSecondary, radius400, padding and gap scale600: logo scale900 (32), name Label/Medium, "E-wallet" or "Bank account"
+    Paragraph/Small, a borderOpaque line, "Account number", the whole number Heading/Small in groups). Buttons "Confirm and submit" and text-only "Edit". E-wallet and bank variants.
   - Withdrawal method: the e-wallet field is "Account number" (no +63), "09171234567", helper "Use the mobile number linked to your GCash account."; bank placeholder "8–16 digits".
   - Lists no longer used: job type, time in job, payroll period; the payday calendar.
 - **2026-12-22 · Home in two fixed parts** (owner: "主页借款和还款两个模块要固定，给用户心智"; "Your payments 不要在未登录和用户未完成填资的首页出现"). Already in the demo.

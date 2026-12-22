@@ -144,7 +144,9 @@ window.DM_PAGES = (function () {
         { name: '空白', en: 'Empty', q: 'user=new' },
         { name: '有错误', en: 'Errors', q: 'user=new', js: "setTimeout(function(){document.querySelector('.cs-bottombar .cs-btn').click()},300)" },
         { name: '号码重复', en: 'Same number', q: 'user=new', js: "APP.set({kyc:{contact1Name:'Maria Santos',contact1No:'09175550123',contact2Name:'Jose Cruz',contact2No:'9175550123'}}); setTimeout(function(){document.querySelector('.cs-bottombar .cs-btn').click()},300)" }] },
-      { id: 'kyc-account', name: '收款账户 · 第 5 步', en: 'Your account · step 5', q: 'user=new', page: 'kyc-account' }] },
+      { id: 'kyc-account', name: '收款账户 · 第 5 步', en: 'Your account · step 5', q: 'user=new', page: 'kyc-account', states: [
+        { name: '填写', en: 'Empty', q: 'user=new' },
+        { name: '确认账户', en: 'Confirm account', q: 'user=new', js: sheet('account-check', { method: { kind: 'bank', name: 'BDO Unibank', no: '001234567890' } }) }] }] },
     { id: 'loans', name: '借款记录（搁置 · 可能不上，Tune 默认关）', en: 'Loans (parked · may not ship; off in Tune by default)', pages: [
       { id: 'history', name: '借款记录', en: 'Loan history', q: 'history=on', page: 'history', states: [
         { name: '有记录', en: 'With loans', q: A + '&history=on' },
@@ -462,19 +464,20 @@ window.DM_PAGES = (function () {
     'kyc-account': {
       purpose: 'Step 5 of 5: the account the loan is sent to, then submit the application.',
       entry: ['Two trusted contacts → Next'],
-      exits: ['"Submit application" → Home (application in review) with a toast', 'Back arrow → Two trusted contacts', 'Bank name → Choose your bank sheet'],
+      exits: ['"Submit application" → "Is this account correct?" sheet → "Confirm and submit" → Home (application in review) with a toast', '"Edit", the close button or a drag down → the form, as it was', 'Back arrow → Two trusted contacts', 'Bank name → Choose your bank sheet'],
       rules: [
+        'A valid account is read back before anything is sent (owner, 2026-12-22): a sheet with the logo, the name, E-wallet or Bank account, and the whole number in groups (CS.AccountCheck), never masked. Only "Confirm and submit" sends it.',
         'After I8 succeeds the last ring closes ("All 5 steps done", ₱2,500, about 2.4 s, a tap skips it), then Home in review with the toast (CS.StepReward).',
         'Moved here from borrowing (owner, 2026-12-22). The same form as Withdrawal method: E-wallet | Online bank, see borrow-method.',
         'Nav "Add your account", step bar "Step 5 of 5 · Withdrawal method".',
         'The account is saved for the loan: Borrow shows it under "Send money to" and can still change it.',
         'After submit: account state becomes in review, the answers are cleared, Home opens with "Your application is in. We’ll let you know within 2 hours."'],
-      states: [['Empty', TUNE + 'user=new, ?page=kyc-account'], ['Errors', 'empty the number, or no bank, then Submit application']],
+      states: [['Empty', TUNE + 'user=new, ?page=kyc-account'], ['Confirm account', 'a valid account, then Submit application'], ['Errors', 'empty the number, or no bank, then Submit application']],
       data: ['F1 channels · F3 POST account, then I8 POST /kyc/application/submit → userState review; then refresh Home (B2).'],
       edge: ['Double tap on Submit: one F3 and one I8 (Idempotency-Key); the button is off while it runs.', 'Network fails: stay, keep the answers, toast with Retry.', 'After submit Back cannot return to the form (the stack is reset to Home).'],
       a11y: ['As Withdrawal method.'],
       boundary: ['Mock: APP.wait(1200) then APP.set({user: "review"}) — replace with F3 and I8.', 'Production-ready: APP.useMethodForm (shared with Withdrawal method), StepBar, BottomBar.'],
-      accept: ['Step bar shows Step 5 of 5.', 'A bad number, no bank, or a short account number shows its error and Submit does not leave.', 'A valid account lands on Home in review with the toast.', 'The same account shows on Borrow later.', 'Light and Dark match.'],
+      accept: ['Step bar shows Step 5 of 5.', 'A bad number, no bank, or a short account number shows its error and Submit does not leave.', 'A valid account opens the sheet with the same name and number; Edit keeps what was typed.', 'Confirm and submit lands on Home in review with the toast; a double tap submits once.', 'The same account shows on Borrow later.', 'Light and Dark match.'],
       questions: ['The toast promises "within 2 hours"; Home in review says "a few minutes". Which?', 'Coins.ph says "Supports loans of ₱50,000 and up", above the ₱40,000 maximum. Hide it?'] },
 
     /* ——— Change phone number ——— */

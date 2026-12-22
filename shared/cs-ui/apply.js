@@ -212,6 +212,17 @@
         onChange: function (x) { p.onPhone && p.onPhone(CS.phoneDigits(x)); } }));
   };
 
+  /* AccountCheck (owner, 2026-12-22: "填完银行卡信息需要有一个确认弹窗"): the account the money goes to, to read back before sending it — the logo, the name, its
+     kind, and the whole number, large and in groups (never masked: it is there to be checked) · name · kind: wallet | bank · number (as typed) */
+  CS.AccountCheck = function AccountCheck(p) {
+    var d = String(p.number || '').replace(/\D/g, ''), logo = CS.logoFor(p.name), bank = p.kind === 'bank';
+    return h('div', { className: CS.cx('cs-acheck', p.className) },
+      h('div', { className: 'cs-acheck__head' }, logo ? h(CS.Logo, { name: logo }) : h(CS.Icon, { name: bank ? 'landmark' : 'wallet' }),
+        h('div', { className: 'cs-acheck__who' }, h(T, { t: 'label-medium' }, p.name), h(T, { t: 'paragraph-small', className: 'cs-acheck__sub' }, bank ? 'Bank account' : 'E-wallet'))),
+      h('div', { className: 'cs-acheck__no' }, h(T, { t: 'paragraph-small', className: 'cs-acheck__sub' }, 'Account number'),
+        h(T, { t: 'heading-small', num: true }, bank ? d.replace(/(\d{4})(?=\d)/g, '$1 ') : CS.phoneShow(d))));
+  };
+
   /* PlacePicker: region → province → city, or search all cities · places ([[region, [[province, [cities]]]]]) · onPick({ city, province, region })
      · start ({ region, province }: opens on the city list) · onLocate (owner, 2026-11-19 — 58:4029): the locate icon at the right of the search
      field; returns a Promise of { city, province, region } (picked at once) or null (nothing found — the screen says why) */

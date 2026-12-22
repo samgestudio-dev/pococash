@@ -112,7 +112,7 @@ The server should check the "pay in order" rule too (the Pay tab ticks earlier p
 | I5 | `POST /kyc/id/check` | `{ idType, frontPhotoId, backPhotoId }` → `{ result: pass\|in_use\|failed, fields: { idNo, gender, dob, address, city } }` (OCR) | kyc-id (Next) → kyc-details, or the id-inuse / id-failed sheets | Action |
 | I6 | `PUT /kyc/application/identity` | `{ idType, idNo, gender, dob, address, city, source: ocr\|manual }` → field errors (server checks 18+) | kyc-details (Next) | Action |
 | I7 | `POST /kyc/selfie` (multipart) | Selfie + liveness data → `{ result: pass\|fail, reason }` | kyc-selfie (uploading → failed / next) | Action |
-| I8 | `POST /kyc/application/submit` | `{ trustedContacts: [{ name, mobile }, { name, mobile }], accountId (F3) }` → `{ userState: review }`; the two numbers must differ | kyc-account ("Submit application") | Action |
+| I8 | `POST /kyc/application/submit` | `{ trustedContacts: [{ name, mobile }, { name, mobile }], accountId (F3) }` → `{ userState: review }`; the two numbers must differ | kyc-account ("Submit application" → "Confirm and submit") | Action |
 
 ### J · Places
 

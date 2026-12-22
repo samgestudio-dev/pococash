@@ -947,6 +947,12 @@ img { display: block; }
 .cs-contact__check { display: inline-grid; color: var(--content-positive); opacity: 0; transition: opacity var(--cs-dur-color); }   /* a contact is complete (CS.ContactFields) */
 .cs-contact__check.is-on { opacity: 1; }
 .cs-stepbar__label { display: block; color: var(--content-secondary); }
+/* AccountCheck: the account to read back before sending money to it */
+.cs-acheck { display: flex; flex-direction: column; gap: var(--space-600); padding: var(--space-600); border-radius: var(--radius-400); background: var(--bg-secondary); }
+.cs-acheck__head { display: flex; align-items: center; gap: var(--space-500); padding-bottom: var(--space-600); border-bottom: var(--border-width-100) solid var(--border-opaque); }
+.cs-acheck__who { display: flex; flex-direction: column; gap: var(--space-100); min-width: 0; }
+.cs-acheck__no { display: flex; flex-direction: column; gap: var(--space-100); overflow-wrap: anywhere; }
+.cs-acheck__sub { color: var(--content-secondary); }
 /* StepReward (reward.js): the ink screen between two applying steps. The ring is artwork (176) */
 .cs-reward { position: absolute; inset: 0; z-index: 44; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-800); padding: var(--space-800) var(--cs-page-x); background: var(--bg-brand-surface); color: var(--content-on-brand-surface); text-align: center; outline: none; overflow: hidden; }
 .cs-reward__say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* for screen readers only */

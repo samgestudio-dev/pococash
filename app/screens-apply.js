@@ -289,14 +289,28 @@
   /* Step 5 · The account the loan is sent to (owner, 2026-12-22: added here, no longer while borrowing) → submitted. The Borrow page shows it and can still change it. */
   APP.screens['kyc-account'] = function Account() {
     var f = APP.useMethodForm(APP.S.order.method), once = useOnce();
+    /* the account is read back first (owner, 2026-12-22): Confirm sends the application, Edit goes back to the form as it was */
     function submit() {
       var m = f.check(); if (!m) return;
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();   /* the keyboard goes before the sheet comes */
+      APP.open('account-check', { method: m, onConfirm: function () { APP.close(); send(m); } });
+    }
+    function send(m) {
       // MOCK(F3, I8): saves the account with F3, then submits the application with I8; userState review comes back from it
       once.run(function () { return APP.wait(1200).then(function () { stepDone(5, 'All 5 steps done',
         function () { APP.saveMethod(m); APP.set({ user: 'review', kyc: {} }); APP.home(); }, function () { APP.toast('Your application is in. We’ll let you know within 2 hours.'); }); }); });
     }
-    return h(CS.Page, { top: stepTop(h(CS.NavBar, { title: 'Add your account', onBack: APP.back }), 5, 'Withdrawal method'), bottom: h(CS.BottomBar, { buttons: [{ label: 'Submit application', disabled: once.busy, onClick: submit }] }) }, f.body);
+    return h(CS.Page, { top: stepTop(h(CS.NavBar, { title: 'Add your account', onBack: APP.back }), 5, 'Withdrawal method'), bottom: h(CS.BottomBar, { buttons: [{ label: once.busy ? 'Submitting…' : 'Submit application', disabled: once.busy, onClick: submit }] }) }, f.body);
   };
+
+  APP.sheets['account-check'] = APP.sheet(function (p) {
+    var m = p.params.method || {};
+    return { header: { title: 'Is this account correct?' },
+      footer: { buttons: [{ label: 'Confirm and submit', onClick: p.params.onConfirm || APP.close }, { label: 'Edit', variant: 'secondary', onClick: APP.close }] },
+      body: h(CS.Stack, { pad: true, gap: 600, style: { padding: 'var(--space-300) var(--cs-page-x) var(--space-600)' } },
+        h(T, { t: 'paragraph-medium', style: { color: 'var(--content-secondary)' } }, 'Your loan will be sent here, so check every digit.'),
+        h(CS.AccountCheck, { name: m.name, kind: m.kind, number: m.kind === 'bank' ? m.no : '0' + m.no })) };
+  });
 
   /* ——— Change phone number ——— */
   function phoneField(label, val, set, err, extra) {
