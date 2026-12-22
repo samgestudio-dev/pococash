@@ -950,6 +950,7 @@ img { display: block; }
 /* AccountCheck: the account to read back before sending money to it */
 .cs-acheck { display: flex; flex-direction: column; gap: var(--space-600); padding: var(--space-600); border-radius: var(--radius-400); background: var(--bg-secondary); }
 .cs-acheck__head { display: flex; align-items: center; gap: var(--space-500); padding-bottom: var(--space-600); border-bottom: var(--border-width-100) solid var(--border-opaque); }
+.cs-acheck .cs-logo { width: var(--space-1200); height: var(--space-1200); }   /* 48 (owner, 2026-12-22): larger than in a list, it is what people check first */
 .cs-acheck__who { display: flex; flex-direction: column; gap: var(--space-100); min-width: 0; }
 .cs-acheck__no { display: flex; flex-direction: column; gap: var(--space-100); overflow-wrap: anywhere; }
 .cs-acheck__sub { color: var(--content-secondary); }
