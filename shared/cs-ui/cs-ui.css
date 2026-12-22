@@ -735,18 +735,14 @@ img { display: block; }
 .cs-pagehead__icon { display: grid; place-items: center; width: var(--space-1200); height: var(--space-1200); border-radius: var(--radius-full); background: var(--bg-positive-light); color: var(--content-positive); }
 .cs-article__sec { display: flex; flex-direction: column; gap: inherit; }   /* the same gap as the article: every line equally apart (legal 63:5850 · help 61:5993) */
 .cs-article__sec h2 { margin: 0; }
-/* Splash (63:6274 · splash.js): Ink, the pattern grows into the stacked logo, the band stays at the bottom; the shapes are artwork (px, set in
-   splash.js); colours from the tokens */
-.cs-splash { position: absolute; inset: 0; overflow: hidden; background: var(--bg-brand-surface); color: var(--content-on-brand-surface); }
-.cs-splash__layer { position: absolute; inset: 0; }
-.cs-splash__tile { position: absolute; }
-.cs-splash__tile svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.cs-splash__tile path, .cs-splash__mark path { fill: var(--content-on-brand-surface); transform-box: view-box; }
-.cs-splash__tile path.is-lime, .cs-splash__mark path.is-lime { fill: var(--bg-brand); }
-.cs-splash__mark, .cs-splash__word { position: absolute; z-index: 2; overflow: visible; }
-.cs-splash__word { clip-path: inset(75.3% 0 0 0); }   /* the stacked lockup cut to its wordmark */
-.cs-splash__word img { display: block; width: 100%; }
-.cs-splash__legal { position: absolute; z-index: 2; left: var(--cs-page-x); right: var(--cs-page-x); text-align: center; color: var(--content-on-brand-surface-secondary); }
+/* Splash (63:6274 · splash.js): the horizontal colour logo in the middle of Ink; the shapes are artwork (% of the logo, set in splash.js);
+   colours from the tokens */
+.cs-splash { position: absolute; inset: 0; overflow: hidden; background: var(--bg-brand-surface); }
+.cs-splash__logo { position: absolute; inset: 0; margin: auto; width: 15rem; aspect-ratio: 995.74 / 256; }
+.cs-splash__symbol { position: absolute; }
+.cs-splash svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
+.cs-splash path { fill: var(--content-on-brand-surface); }
+.cs-splash path.is-lime { fill: var(--bg-brand); }
 .cs-brandlogo { display: block; width: auto; flex: none; }
 .cs-appname { flex: 1 1 auto; display: flex; align-items: center; }   /* the lockup in a title row (32 high → 124 wide, VI minimum 120) */
 .cs-brandhead__icon { align-self: flex-start; margin-bottom: var(--space-300); }   /* the app icon above the name on About */

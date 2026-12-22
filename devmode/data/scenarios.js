@@ -70,8 +70,8 @@ window.DM_SCENARIOS = (function () {
   /* ================= New users & log in (drafted from app/screens-auth.js, app/screens-home.js, app/screens-more.js) ================= */
   /* notes used on more than one step of this part */
   var NEW = {
-    splash: dev('演示打开时不经过启动页（只有 ?page=splash 才显示）。启动页：Logo 分 3 期出现：绿色 1/4、剩下的 3/4 圆环一笔扫完、最后 p 的竖线和文字一起出来（像分期进度环，约 1.6 秒，CS.Splash），P1 读完且 Logo 出来后进入首页；演示里 P1 固定 1.2 秒。正式 App 在 P1 读完后离开（先处理强制更新 / 维护）。',
-      'The demo does not open on the splash (only ?page=splash shows it). The splash: the logo comes in three instalments: the lime quarter, the rest of the ring in one sweep, then the p’s stem together with the wordmark (like an instalment progress ring, about 1.6 s, CS.Splash); it moves to Home once P1 has loaded and the logo is in; in the demo P1 takes a fixed 1.2 s. The real app leaves once P1 has loaded (force update / maintenance first).'),
+    splash: dev('演示打开时不经过启动页（只有 ?page=splash 才显示）。启动页只有 Logo 和产品名：图形在屏幕中间一笔画出（绿色先出），缩小左移，产品名逐个字母淡入，最后是横版 Logo（约 1.7 秒，含短暂停留，CS.Splash），P1 读完且 Logo 出来后进入首页；演示里 P1 固定 1.2 秒。正式 App 在 P1 读完后离开（先处理强制更新 / 维护）。',
+      'The demo does not open on the splash (only ?page=splash shows it). The splash: only the logo and the product name: the symbol draws in with one sweep in the middle of the screen (lime first), shrinks and slides left, and the name’s letters fade in one after another, ending as the horizontal logo (about 1.7 s with a short hold, CS.Splash); it moves to Home once P1 has loaded and the logo is in; in the demo P1 takes a fixed 1.2 s. The real app leaves once P1 has loaded (force update / maintenance first).'),
     sending: dev('演示：发送页固定 1.6 秒后进入输入验证码；正式 App 在 A1 返回后进入，发送失败时显示 A1 的错误（还没设计）。',
       'Demo: the sending page moves on after a fixed 1.6 s; the real app moves on when A1 returns, and shows its error if sending fails (not designed yet).'),
     otpMock: dev('演示：服务器校验验证码（A2：WRONG_CODE { triesLeft } / LOCKED { retryIn }）由 Tune → Verification code → Wrong first 或输入 000000 来模拟；第 5 次错误后锁定。',
@@ -156,8 +156,8 @@ window.DM_SCENARIOS = (function () {
           notes: [ask('首页一直加载时多久算超时？超时后显示 “Something went wrong” 页，还是在首页里给重试？现在没有设计。',
             'How long can Home stay loading before it counts as a timeout? After that, the “Something went wrong” page, or a retry on Home itself? Not designed yet.')] },
         { id: 'slow', page: 'splash', state: 'Still loading', from: 'splash', cost: { inputs: 0, wait: true }, exception: 'timeout', action: t('网络慢：Logo 出来时 P1 还没读完', 'A slow network: P1 has not loaded when the logo is in'),
-          notes: [dev('Logo 出来后底部图案往后倒成地面，一直往前流，直到 P1 读完再进入首页（Tune → Network → Slow / Stuck loading 可看）。',
-            'Once the logo is in, a tile here and there turns now and then (at random) until P1 has loaded, then Home opens (Tune → Network → Slow / Stuck loading shows it).'),
+          notes: [dev('Logo 出来后，图形的圆环每隔一会儿慢慢转一圈，直到 P1 读完再进入首页（Tune → Network → Slow / Stuck loading 可看）。',
+            'Once the logo is in, the symbol’s ring makes a slow full turn now and then until P1 has loaded, then Home opens (Tune → Network → Slow / Stuck loading shows it).'),
             ask('启动页最多等多久算超时？超时后进 “Something went wrong” 页还是断网页？现在没有设计。', 'How long can the splash wait before it counts as a timeout? After that, the “Something went wrong” page or the offline page? Not designed yet.')] },
         { id: 'offline', page: 'system-offline', from: 'splash', cost: { inputs: 0 }, exception: 'offline', action: t('打开 App 时没有网络', 'No connection when the app opens'),
           notes: [dev('演示里断网页只能用地址打开（?page=system-offline），App 不会自己进入；"Try again" 等 0.9 秒后回到上一页或首页。正式 App 重做失败的请求。',

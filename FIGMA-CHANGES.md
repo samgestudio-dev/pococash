@@ -50,6 +50,13 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **2026-12-22 · Splash: only the logo and the product name** (owner: "开屏动画重新设计，聚焦于logo和产品名，不要下面的内容了，pm说太花了"). The
+  quarter-ring pattern band at the bottom is gone. **Figma to change** (Splash 63:6274, Light and Dark): delete the pattern band; replace the
+  stacked logo with the horizontal colour-on-ink logo (kit `03-lockup-horizontal`), 240 wide, centred on the screen both ways, on
+  backgroundBrandSurface (Ink in both themes); nothing else on the screen. Motion: the symbol alone, twice as large, draws in at the centre with
+  one clockwise sweep (lime first) while the stem drops (0.6 s); it shrinks and slides left as the name's 8 letters fade in one after another
+  (0.56 s; the name is never clipped — owner: "h被切掉了"); a 0.3 s hold; then Home. Still loading: the ring makes a full turn (1.1 s), rests 0.7 s.
+
 - **2026-12-21 · Illustrations redrawn as flat character scenes** (owner: flat fashion-style character reference; "可以放人，之前所有空状态、
   锁之类的全部推倒重新做" · "空状态是人的动作加问号，登录看不到还款则是引导登录" · "不要盒子" · "没有物品、纯任务动作 → 半身像，背景换一下" ·
   "还是用原来的" (the bearded look) · "接着做别的然后替换。另外之前给illustration增加的token都删掉"). Generated in the samples file

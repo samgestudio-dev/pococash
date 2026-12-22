@@ -210,7 +210,7 @@ static, with some server data or one call; "No" = nothing from the server.
 | `otp` Verification code | Yes | `resendIn`, tries left, lock time | A2 verify; A1 Resend / other channel | 6 boxes, countdown display |
 | `permission` Permissions | Partly | — | A5 (permissions consent), A6 device snapshot | OS permission prompts, the list of reasons |
 | `contact` Contact us | Partly | Hours, hotline, email, WhatsApp (M2) | — | Call, copy, open WhatsApp |
-| `splash` Splash | Partly | P1 (force update, maintenance), legal line (M2) | — | Logo, tagline |
+| `splash` Splash | Partly | P1 (force update, maintenance) | — | Logo |
 | `system-error` Something went wrong | No | — | "Try again" repeats the call that failed | Static |
 | `system-offline` You're offline | No | — | — | Phone's connection state |
 | `system-missing` Page isn't in the app yet | Partly | P1 `storeUrl` / `minVersion` for "Update CashSaya" | — | Static |
@@ -307,7 +307,7 @@ Typed into the demo today, but likely to change without an app release. Suggeste
 
 | What | Where in the demo | Suggest |
 |---|---|---|
-| Legal entity: "[Company name], Inc.", SEC Reg. No., Certificate of Authority No., head office, TIN, BIR seal no. and image, "© 2026 …" | `D.legal`, splash, sec, bir, about, home "Why CashSaya" | M2 |
+| Legal entity: "[Company name], Inc.", SEC Reg. No., Certificate of Authority No., head office, TIN, BIR seal no. and image, "© 2026 …" | `D.legal`, sec, bir, about, home "Why CashSaya" | M2 |
 | Support: hotline (02) 8000 0000, help@cashsaya.ph, WhatsApp, hours "8 AM – 8 PM", "Usually replies in a few minutes", agent name in chat | contact, account, faqs, home notices, chat | M2 / L5 |
 | Social links ("Follow us") | account (guest), about | M2 |
 | FAQ topics and articles (some still speak of a credit limit — see PRODUCT.md "Still to look at") | `D.help` | L1 / L2 (a CMS) |

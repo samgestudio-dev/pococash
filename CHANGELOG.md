@@ -10,6 +10,10 @@ Each entry links to the commit. Page specs are in Dev Mode (https://samge.studio
 How to add an entry: one line under today's date, `area: what changed (pages · components)`, commit id at the end; mark **Breaking** when
 it applies; when a `ready` page changes, also set it to `changed` in `devmode/data/status.js`.
 
+## 2026-12-22 · PocoCash
+
+- Splash, redesigned: only the logo and the product name — the pattern band is gone. The symbol draws in alone in the middle, shrinks and slides left, and the name's letters fade in (horizontal logo, 15rem wide, centred; ~1.7 s with a short hold before `onReady`). Still loading: the symbol's ring makes a slow full turn now and then. **Breaking**: `CS.Splash` drops `legal` (`CS.Splash`, page `splash`).
+
 ## 2026-12-18 · PocoCash
 
 - Borrow's top: the term chips that are off are faint white with white text (`--cs-brand-surface-ghost`), not solid white; the chosen one stays Lime.

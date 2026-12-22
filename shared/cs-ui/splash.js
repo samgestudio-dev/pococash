@@ -1,157 +1,101 @@
-/* @handoff reference — the splash and its motion; pattern and logo shapes come from the brand kit (shared/cs-ui/assets/brand) */
-/* PocoCash UI — Splash (owner 2026-12-18):
-   1 · the logo is paid in three instalments with a short pause between (owner 2026-12-18): the lime quarter (from 12 o'clock, landing
-       with a small pop), the rest of the bowl in one clockwise sweep, then the p's stem drops in as the wordmark rises (one beat) —
-       the bowl fills like a pie-chart progress, no track is drawn before. Under it the pattern band turns into place. ~1.6 s.
-   2 · while the app is still loading (loading), the band shows it's busy (owner 2026-12-18): now and then a tile here and there, picked
-       at random, turns a quarter — never the whole band at once (owner: a full wave felt crowded) — until loading ends.
-   Motion is Web Animations, transform and opacity only (each quarter is uncovered by a rotating half-plane clip; each tile turns on its
-   own layer). Reduced motion: the end state at once, no waves. The pattern and the logo are artwork: plain px. */
+/* @handoff reference — the splash and its motion; the logo shapes come from the brand kit (shared/cs-ui/assets/brand) */
+/* PocoCash UI — Splash (owner 2026-12-22: only the logo and the product name; the pattern band is gone — the PM found it too busy):
+   1 · the symbol, alone and large in the middle of the Ink screen, draws in one clockwise sweep from 12 o'clock (lime first) while the
+       p's stem drops in;
+   2 · it shrinks and slides left, and the product name follows it in, its letters fading in one after another, so the pair ends as the
+       horizontal logo in the middle of the screen (the same logo as Home's App bar). ~1.35 s, then a short hold so the name can be
+       read. The name is never clipped (owner 2026-12-22: the h looked cut off while it was being uncovered).
+   3 · while the app is still loading (loading), the symbol's ring makes a slow full turn behind the stem, rests, and turns again; it
+       always ends as the logo.
+   Motion is Web Animations: transform and opacity only (the ring is uncovered by rotating half-plane clips). Reduced motion: the end state at once, no turns. The logo is artwork: numbers are the kit's units
+   (horizontal lockup, 995.74 × 256), drawn in % of the lockup, whose width is in cs-ui.css. */
 (function () {
-  var R = window.React, CS = window.CS, h = CS.h, T = CS.Text;
-  var NS = 'http://www.w3.org/2000/svg', XH = 'http://www.w3.org/1999/xhtml', uid = 0;
-  // the two quarter rings of one 128 tile (pococash-pattern-ink.svg): one round the top-left corner, one round the bottom-right
-  var P_TL = 'M79.79 5.82 Q83.19 5.82 82.89 9.2 A83.39 83.39 0 0 1 9.2 82.89 Q5.82 83.19 5.82 79.79 L5.82 47.65 Q5.82 44.22 9.16 43.65 A44.61 44.61 0 0 0 43.65 9.16 Q44.22 5.82 47.65 5.82 Z';
-  var P_BR = 'M48.21 122.18 Q44.81 122.18 45.11 118.8 A83.39 83.39 0 0 1 118.8 45.11 Q122.18 44.81 122.18 48.21 L122.18 80.35 Q122.18 83.78 118.84 84.35 A44.61 44.61 0 0 0 84.35 118.84 Q83.78 122.18 80.35 122.18 Z';
-  // the brand pattern's period (6 rows × 10): 0 = TL+BR, 1 = turned 90°; a lime piece: 'a' = the TL one, 'b' = the BR one
-  var VI = ['0 0 0b 0a 0 0 1 0 0 1', '1 0a 1 1 1 1 1 0 0b 1', '1 1 1 1a 1 0 0 0a 0 1', '1 1 0 0 0 0a 0 1 1b 1', '0 1ab 0 0a 0b 1 0 0 0 0', '1b 1 1a 1 0 1 0 1 1 1b']
-    .map(function (r) { return r.split(' ').map(function (c) { return { o: +c[0], la: c.indexOf('a') > 0, lb: c.indexOf('b') > 0 }; }); });
-  // the symbol (pococash-symbol-*.svg, 256 box): the bowl is a ring round (128,106), outer 86 / inner 48 — the pattern's ring
+  var R = window.React, CS = window.CS, h = CS.h, uid = 0;
+  // the symbol (pococash-symbol-*.svg, 256 box): the bowl is a ring round (128,106); in the lockup it sits at SYM_AT
   var SYM = {
     right: 'M210.26 112.25 Q213.77 112.25 213.45 115.73 A86 86 0 0 1 137.73 191.45 Q134.25 191.77 134.25 188.26 L134.25 157.12 Q134.25 153.59 137.7 153.01 A48 48 0 0 0 175.01 115.7 Q175.59 112.25 179.12 112.25 Z',
     left: 'M121.75 188.26 Q121.75 191.77 118.27 191.45 A86 86 0 0 1 118.27 20.55 Q121.75 20.23 121.75 23.74 L121.75 54.88 Q121.75 58.41 118.3 58.99 A48 48 0 0 0 118.3 153.01 Q121.75 153.59 121.75 157.12 Z',
     stem: 'M42 28 A6 6 0 0 1 48 22 L74 22 A6 6 0 0 1 80 28 L80 217 A19 19 0 0 1 42 217 Z',
     lime: 'M134.25 23.74 Q134.25 20.23 137.73 20.55 A86 86 0 0 1 213.45 96.27 Q213.77 99.75 210.26 99.75 L179.12 99.75 Q175.59 99.75 175.01 96.3 A48 48 0 0 0 137.7 58.99 Q134.25 58.41 134.25 54.88 Z'
   };
-  var TILE = 56, LOGO_Y = 0.36, WORD_GAP = 16,   // WORD_GAP: extra room between the symbol and the wordmark (owner 2026-12-18)
-      BAND = 0.64, EVERY = 450, TURN_MS = 560;   // loading: 1–3 random tiles turn every EVERY ms, each turn TURN_MS
-  // the bowl's quarters in the order they are paid, clockwise from 12 o'clock, lime first (SVG angles: 0 = 3 o'clock, 90 = 6): [shape, from, to]
-  var PAID = [['lime', 270, 360], ['right', 0, 90], ['left', 90, 270]], SWEEP = 300, GAP = 120, START = 350;
-  // the beats: which pieces of PAID one sweep uncovers, the angles it sweeps, and its length (the long sweep takes longer, same speed feel)
-  var BEATS = [{ parts: [0], from: 270, to: 360, dur: SWEEP }, { parts: [1, 2], from: 0, to: 270, dur: SWEEP * 1.7 }];
-  var TURN = 'cubic-bezier(.65,0,.35,1)', OUT = 'cubic-bezier(.2,.9,.1,1)';
-
-  function mk(tag, attrs, parent, css) {
-    var e = document.createElementNS(tag === 'div' || tag === 'img' ? XH : NS, tag);
-    for (var k in attrs) e.setAttribute(k, attrs[k]);
-    if (css) e.style.cssText = css;
-    if (parent) parent.appendChild(e);
-    return e;
-  }
+  var SYM_AT = 'translate(-38.52 8.97) scale(0.93)';
+  // the product name, in the lockup's units, one path per letter
+  var NAME = [   // p o c o c a s h
+    'M224.59 64.11C224.59 62.59 225.83 61.35 227.35 61.35H242.99C244.52 61.35 245.75 62.59 245.75 64.11V67.83C252.45 63.37 260.34 60.56 268.85 59.99V79.41C255.83 81.11 245.75 92.97 245.75 107.35C245.75 121.73 255.83 133.59 268.85 135.29V154.71C260.34 154.15 252.45 151.33 245.75 146.87V179.57C245.75 185.41 241.02 190.15 235.17 190.15C229.33 190.15 224.59 185.41 224.59 179.57ZM275.29 135.29C288.3 133.59 298.38 121.73 298.38 107.35C298.38 92.97 288.3 81.11 275.29 79.41V59.99C300 61.64 319.54 82.21 319.54 107.35C319.54 132.49 300 153.06 275.29 154.71V135.29Z',
+    'M327.82 107.35C327.82 81.13 349.07 59.88 375.29 59.88C401.51 59.88 422.76 81.13 422.76 107.35C422.76 133.57 401.51 154.82 375.29 154.82C349.07 154.82 327.82 133.57 327.82 107.35ZM348.98 107.35C348.98 122.9 360.76 135.5 375.29 135.5C389.82 135.5 401.6 122.9 401.6 107.35C401.6 91.8 389.82 79.2 375.29 79.2C360.76 79.2 348.98 91.8 348.98 107.35Z',
+    'M430.12 107.35C430.12 81.13 451.38 59.88 477.59 59.88C499.6 59.88 518.11 74.85 523.49 95.16H501.32C497.07 85.72 488.04 79.2 477.59 79.2C463.06 79.2 451.28 91.8 451.28 107.35C451.28 122.9 463.06 135.5 477.59 135.5C488.04 135.5 497.07 128.98 501.32 119.54H523.49C518.11 139.85 499.6 154.82 477.59 154.82C451.38 154.82 430.12 133.57 430.12 107.35Z',
+    'M531.51 107.35C531.51 81.13 552.76 59.88 578.98 59.88C605.2 59.88 626.45 81.13 626.45 107.35C626.45 133.57 605.2 154.82 578.98 154.82C552.76 154.82 531.51 133.57 531.51 107.35ZM552.67 107.35C552.67 122.9 564.45 135.5 578.98 135.5C593.51 135.5 605.29 122.9 605.29 107.35C605.29 91.8 593.51 79.2 578.98 79.2C564.45 79.2 552.67 91.8 552.67 107.35Z',
+    'M633.81 107.35C633.81 81.13 655.06 59.88 681.28 59.88C703.29 59.88 721.79 74.85 727.17 95.16H705.01C700.76 85.72 691.73 79.2 681.28 79.2C666.75 79.2 654.97 91.8 654.97 107.35C654.97 122.9 666.75 135.5 681.28 135.5C691.73 135.5 700.76 128.98 705.01 119.54H727.17C721.79 139.85 703.29 154.82 681.28 154.82C655.06 154.82 633.81 133.57 633.81 107.35Z',
+    'M786.81 135.29C799.82 133.59 809.9 121.73 809.9 107.35C809.9 92.97 799.82 81.11 786.81 79.41V59.99C795.31 60.56 803.2 63.37 809.9 67.83V64.11C809.9 62.59 811.13 61.35 812.66 61.35H828.3C829.82 61.35 831.06 62.59 831.06 64.11V150.59C831.06 152.11 829.82 153.35 828.3 153.35H812.66C811.13 153.35 809.9 152.11 809.9 150.59V146.87C803.2 151.33 795.31 154.15 786.81 154.71V135.29ZM736.11 107.35C736.11 82.21 755.65 61.64 780.37 59.99V79.41C767.35 81.11 757.27 92.97 757.27 107.35C757.27 121.73 767.35 133.59 780.37 135.29V154.71C755.65 153.06 736.11 132.49 736.11 107.35Z',
+    'M885.17 87.35Q884.31 84.1 880.26 81.96Q875.32 79.36 869.4 80.38Q863.86 81.33 861.07 84.82Q859.06 87.34 859.75 89.99Q860.3 92.09 862.29 93.79L890.11 102.01Q890.49 102.13 890.85 102.27Q891.22 102.41 891.58 102.58Q891.93 102.74 892.27 102.94Q892.62 103.14 892.94 103.36Q904.1 110.96 905.43 123.31Q906.79 135.94 897.11 145.3Q888.34 153.79 875.18 154.73Q862.18 155.65 851.98 148.7Q842.78 142.43 840.17 132.47L859.75 127.35Q860.44 129.97 863.37 131.97Q867.76 134.96 873.75 134.54Q879.56 134.12 883.04 130.76Q885.61 128.27 885.31 125.48Q885.04 122.95 882.64 120.91L854.81 112.69Q854.43 112.57 854.06 112.43Q853.69 112.29 853.34 112.13Q852.98 111.96 852.64 111.76Q852.3 111.57 851.98 111.34Q842.78 105.08 840.17 95.12Q836.9 82.64 845.27 72.18Q852.85 62.7 865.95 60.43Q878.67 58.24 889.71 64.06Q901.64 70.35 904.75 82.23Z',
+    'M951.12 79.48C941.47 81.16 934.1 90.28 934.1 101.28V150.59C934.1 152.11 932.86 153.35 931.34 153.35H915.7C914.17 153.35 912.94 152.11 912.94 150.59V23.63C912.94 22.11 914.17 20.87 915.7 20.87H931.34C932.86 20.87 934.1 22.11 934.1 23.63V65.15C939.2 62.29 944.97 60.47 951.12 60V79.48ZM974.58 101.28C974.58 90.28 967.21 81.16 957.56 79.48V60C978.92 61.64 995.74 79.5 995.74 101.28V150.59C995.74 152.11 994.5 153.35 992.98 153.35H977.34C975.81 153.35 974.58 152.11 974.58 150.59Z'
+  ];
+  var LW = 995.74, LH = 256;
+  var BIG = 2;                                   // the symbol alone is twice its size in the logo
+  var SX = 80.27, SW = 161;                      // the symbol in the lockup: its middle, its width
+  var SLIDE = LW / 2 - SX;                       // from the middle of the screen to its place in the logo
+  var PUSH = SLIDE + SW / 2 * (BIG - 1);         // how far the symbol's right edge travels; the name keeps its distance to it
+  // the ring's pieces, clockwise from 12 o'clock (SVG angles: 0 = 3 o'clock): [shape, from, to]
+  var RING = [['lime', 270, 360], ['right', 360, 450], ['left', 450, 630]];
+  // the beats (ms)
+  var DRAW_AT = 100, DRAW = 580, STEM_AT = 360, STEM = 360, OPEN_AT = 780, OPEN = 560, LETTER_AT = 900, LETTER = 240, STEP = 30, HOLD = 300, TURN = 1100, REST = 700;
+  var OUT = 'cubic-bezier(.2,.9,.1,1)', MOVE = 'cubic-bezier(.6,0,.1,1)', INOUT = 'cubic-bezier(.65,0,.35,1)';
+  function pct(n, of) { return (n / of * 100).toFixed(3) + '%'; }
   function rot(d) { return 'rotate(' + d + 'deg)'; }
-  function at(r, c) { return VI[((r % 6) + 6) % 6][((c % 10) + 10) % 10]; }
-  // the stacked logo placed so its bowl is exactly one ring of a TILE tile (logo kit: symbol at scale 1.72 in a 773.14 × 570.65 box,
-  // bowl centre at 395.04, 148.11); V = the bowl's centre on screen
-  function geo(W, H) {
-    var s = (83.39 / 128 * TILE) / (86 * 1.72), w = 773.14 * s, hh = 570.65 * s, left = W / 2 - w / 2, top = H * LOGO_Y - hh / 2;
-    return { w: w, h: hh, left: left, top: top, k: 1.72 * s, Vx: left + 395.04 * s, Vy: top + 148.11 * s };
-  }
-  function build(box, W, H) {
-    var g = geo(W, H), S = { W: W, H: H, anims: [] };
-    // the grid is placed so one of its vertices is the bowl's centre
-    var c0 = Math.ceil(g.Vx / TILE), r0 = Math.ceil(g.Vy / TILE), x0 = g.Vx - c0 * TILE, y0 = g.Vy - r0 * TILE;
-    var cols = Math.ceil((W - x0) / TILE), rows = Math.ceil((H - y0) / TILE), band = Math.ceil((H * BAND - y0) / TILE), bandTop = y0 + band * TILE;
-    // the band: its tiles a quarter turn short (a wave puts them right)
-    var field = S.field = mk('div', { class: 'cs-splash__layer' }, box);
-    S.tiles = []; S.V = { x: g.Vx, y: g.Vy };
-    for (var r = band; r < rows; r++) for (var c = 0; c < cols; c++) {
-      var v = at(r, c), x = x0 + c * TILE, y = y0 + r * TILE;
-      var d = mk('div', { class: 'cs-splash__tile' }, field, 'left:' + x + 'px;top:' + y + 'px;width:' + TILE + 'px;height:' + TILE + 'px;transform:' + rot(v.o * 90 - 90));
-      var svg = mk('svg', { viewBox: '0 0 128 128', 'aria-hidden': 'true' }, d);
-      mk('path', { d: P_TL, class: v.la ? 'is-lime' : '' }, svg); mk('path', { d: P_BR, class: v.lb ? 'is-lime' : '' }, svg);
-      S.tiles.push({ el: d, rot: v.o * 90 - 90, dist: Math.hypot(x + TILE / 2 - W / 2, y + TILE / 2 - g.Vy) / TILE, x: x, y: y - bandTop });
-    }
+  function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
 
-    // the mark: the bowl's quarters (each uncovered by a half-plane clip turning round the bowl's centre), the stem
-    var m = mk('svg', { viewBox: '0 0 256 256', class: 'cs-splash__mark', 'aria-hidden': 'true' }, box,
-      'left:' + (g.Vx - 128 * g.k) + 'px;top:' + (g.Vy - 106 * g.k) + 'px;width:' + 256 * g.k + 'px;height:' + 256 * g.k + 'px');
-    var n = ++uid, defs = mk('defs', {}, m);
-    S.paid = PAID.map(function (q, i) {
-      var cp = mk('clipPath', { id: 'cs-splash-q' + n + '-' + i }, defs);
-      // a half-plane through the centre covering the angles [θ − 180, θ]; at θ = from nothing of the quarter shows, at θ = to all of it
-      var edge = mk('rect', { x: 128, y: -294, width: 400, height: 800 }, cp, 'transform-box:view-box;transform-origin:128px 106px;transform:rotate(' + (q[1] - 90) + 'deg)');
-      var grp = mk('g', { 'clip-path': 'url(#cs-splash-q' + n + '-' + i + ')' }, m, 'transform-box:view-box;transform-origin:128px 106px');
-      mk('path', { d: SYM[q[0]], class: q[0] === 'lime' ? 'is-lime' : '' }, grp);
-      return { edge: edge, grp: grp, from: q[1], to: q[2] };
-    });
-    var id = 'cs-splash-stem' + n, cp = mk('clipPath', { id: id }, defs); mk('rect', { x: 30, y: 22, width: 60, height: 220 }, cp);
-    S.stem = mk('path', { d: SYM.stem }, mk('g', { 'clip-path': 'url(#' + id + ')' }, m), 'transform-box:view-box;transform:translateY(-220px)');
-    // the wordmark: the stacked logo cut to its lower part, so it sits exactly where the lockup puts it
-    S.word = mk('div', { class: 'cs-splash__word' }, box, 'left:' + g.left + 'px;top:' + (g.top + WORD_GAP) + 'px;width:' + g.w + 'px;height:' + g.h + 'px;opacity:0');
-    mk('img', { src: CS.asset('brand/pococash-stacked-color-on-ink.svg'), alt: 'PocoCash' }, S.word);
-    S.logoBottom = g.top + g.h + WORD_GAP;
-
-    S.bandH = H - bandTop;
-    return S;
-  }
-
-  function play(S, a, frames, o) { var x = a.animate(frames, Object.assign({ fill: 'both' }, o)); S.anims.push(x); return x; }
-  // 1 · the entrance; resolves when everything has settled
-  function entrance(S) {
-    var list = [], at = START;
-    function io(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }   // ease in-out (cubic)
-    // one sweep over several pieces: each piece's edge follows the same eased angle, held at its own start / end
-    BEATS.forEach(function (b) {
-      b.parts.forEach(function (i) {
-        var q = S.paid[i], kf = [];
-        for (var k = 0; k <= 16; k++) kf.push({ transform: rot(Math.min(q.to, Math.max(q.from, b.from + (b.to - b.from) * io(k / 16))) - 90) });
-        list.push(play(S, q.edge, kf, { duration: b.dur, delay: at, easing: 'linear' }));
-      });
-      at += b.dur + GAP;
-    });
-    var stemAt = at, end = stemAt + SWEEP;   // beat 3: the stem; the lime quarter (the first) lands with a small pop
-    list.push(play(S, S.paid[0].grp, [{ transform: 'scale(1)' }, { transform: 'scale(1.1)', offset: 0.4 }, { transform: 'scale(1)' }], { duration: 360, delay: START + SWEEP - 80, easing: 'cubic-bezier(.3,0,.2,1)' }));
-    list.push(play(S, S.stem, [{ transform: 'translateY(-220px)' }, { transform: 'translateY(0)' }], { duration: SWEEP + 60, delay: stemAt, easing: OUT }));
-    list.push(play(S, S.word, [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: SWEEP + 60, delay: stemAt, easing: OUT }));
-    if (S.legal) list.push(play(S, S.legal, [{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: stemAt + 160 }));
-    S.tiles.forEach(function (t) {   // the band turns into place, rippling out from the middle while the bowl fills
-      list.push(play(S, t.el, [{ transform: rot(t.rot) }, { transform: rot(t.rot + 90) }], { duration: 560, delay: 250 + t.dist * 70, easing: TURN }));
-    });
-    if (CS.reduce || S.still) list.forEach(function (x) { x.finish(); });
-    return Promise.all(list.map(function (x) { return x.finished; }));
-  }
-  // 2 · loading: now and then 1–3 tiles somewhere in the band, picked at random, turn a quarter; a tile that has just
-  // turned sits out a while, so the turns stay scattered
-  function turnOne(S, t) {
-    var from = t.cur, to = from + 90;
-    t.cur = to; t.busy = true; t.el.style.willChange = 'transform';
-    var x = t.el.animate([{ transform: rot(from) }, { transform: rot(to) }], { duration: TURN_MS, easing: TURN });
-    x.onfinish = function () { t.el.style.transform = rot(to); t.el.style.willChange = ''; x.cancel(); setTimeout(function () { t.busy = false; }, EVERY * 6); };
-  }
-  function spin(S) {
-    if (S.spinOn || CS.reduce || S.still) return;
-    S.spinOn = true;
-    S.anims = S.anims.filter(function (x) { if (S.field.contains(x.effect.target)) { x.cancel(); return false; } return true; });   // the entrance's turns hand over
-    S.tiles.forEach(function (t) { t.cur = t.rot + 90; t.el.style.transform = rot(t.cur); });
-    function tick() {
-      var free = S.tiles.filter(function (t) { return !t.busy; }), n = 1 + Math.floor(Math.random() * 3);   // 1, 2 or 3 tiles, at random (owner 2026-12-18)
-      for (var k = 0; k < n && free.length; k++) turnOne(S, free.splice(Math.floor(Math.random() * free.length), 1)[0]);
-    }
-    S.timer = setTimeout(function loop() { tick(); S.timer = setTimeout(loop, EVERY * (0.6 + Math.random() * 0.8)); }, 200);
-  }
-  // loading has ended while the splash still shows: no new turns (one already turning finishes)
-  function unspin(S) { S.spinOn = false; clearTimeout(S.timer); }
-
-  /* Splash (63:6274 · PocoCash VI: Ink, the stacked colour logo, the pattern band) · legal (small print under the logo)
-     · loading (the app is still loading: after the logo, a random tile here and there turns now and then, until it is false) · still (the end state, no motion)
-     · onReady() once the logo is in (at once with reduced motion or still) */
+  /* Splash (63:6274 · PocoCash VI: Ink, the colour logo) · loading (the app is still loading: once the logo is in, its ring turns now and
+     then, until it is false) · still (the end state, no motion) · onReady() once the logo is in and has been shown for a moment (at once
+     with reduced motion or still) */
   CS.Splash = function Splash(p) {
-    var box = R.useRef(null), sRef = R.useRef(null), last = R.useRef(p), legal = R.useRef(null);
+    var id = R.useRef(null), box = R.useRef(null), last = R.useRef(p), st = R.useState(false), ready = st[0];
+    if (!id.current) id.current = 'cs-splash' + (++uid);
     last.current = p;
+    // 1–2 · the entrance
     R.useEffect(function () {
-      var el = box.current, alive = true, S = build(el, el.clientWidth, el.clientHeight);
-      S.still = !!p.still; S.legal = legal.current; sRef.current = S;
-      if (S.legal) { S.legal.style.top = Math.round(S.logoBottom + 24) + 'px'; S.legal.style.opacity = 0; }
-      entrance(S).then(function () {
-        if (!alive) return;
-        S.ready = true;
-        if (last.current.loading) spin(S);
-        if (last.current.onReady) last.current.onReady();
-      }, function () {});
-      return function () { alive = false; clearTimeout(S.timer); S.anims.forEach(function (x) { x.cancel(); }); Array.prototype.slice.call(el.childNodes).forEach(function (n) { if (n !== legal.current) n.remove(); }); };
+      var alive = true, q = function (s) { return box.current.querySelector(s); }, list = [];
+      function done() { if (!alive) return; st[1](true); if (last.current.onReady) last.current.onReady(); }
+      if (CS.reduce || p.still) { done(); return function () { alive = false; }; }
+      function play(el, frames, dur, delay, easing) { list.push(el.animate(frames, { duration: dur, delay: delay, easing: easing || 'linear', fill: 'backwards' })); }
+      RING.forEach(function (g, i) {   // one sweep: each piece's edge follows the same eased angle, held at its own start / end
+        var kf = [];
+        for (var k = 0; k <= 24; k++) kf.push({ transform: rot(Math.min(g[2], Math.max(g[1], 270 + 360 * ease(k / 24))) - 90) });
+        play(q('[data-edge="' + i + '"]'), kf, DRAW, DRAW_AT);
+      });
+      play(q('.cs-splash__stem path'), [{ transform: 'translateY(-220px)' }, { transform: 'translateY(0)' }], STEM, STEM_AT, OUT);
+      play(q('.cs-splash__symbol'), [{ transform: 'translateX(' + pct(SLIDE, SW * BIG) + ') scale(1)' }, { transform: 'translateX(0%) scale(' + 1 / BIG + ')' }], OPEN, OPEN_AT, MOVE);
+      play(q('.cs-splash__name'), [{ transform: 'translateX(' + pct(PUSH, LW) + ')' }, { transform: 'translateX(0%)' }], OPEN, OPEN_AT, MOVE);
+      box.current.querySelectorAll('.cs-splash__name path').forEach(function (el, i) { play(el, [{ opacity: 0 }, { opacity: 1 }], LETTER, LETTER_AT + i * STEP, 'ease-out'); });
+      var t, end = Promise.all(list.map(function (x) { return x.finished; }));
+      end.then(function () { if (alive) t = setTimeout(done, HOLD); }, function () {});
+      return function () { alive = false; clearTimeout(t); list.forEach(function (x) { x.cancel(); }); };
     }, []);
-    R.useEffect(function () { var S = sRef.current; if (S && S.ready) (p.loading ? spin : unspin)(S); }, [p.loading]);
+    // 3 · still loading: a full turn, a rest, again; when loading ends the turn under way finishes and no new one starts
+    R.useEffect(function () {
+      if (!ready || !p.loading || CS.reduce || p.still) return;
+      var on = true, t, ring = box.current.querySelector('.cs-splash__ring');
+      (function turn() {
+        ring.animate([{ transform: rot(0) }, { transform: rot(360) }], { duration: TURN, easing: INOUT }).onfinish = function () { if (on) t = setTimeout(turn, REST); };
+      })();
+      return function () { on = false; clearTimeout(t); };
+    }, [ready, p.loading]);
+
+    var sym = { viewBox: '0 0 ' + SW + ' ' + LH, 'aria-hidden': 'true' };
     return h('div', { ref: box, className: CS.cx('cs-splash', p.className), 'data-theme': 'light' },
-      p.legal ? h('div', { className: 'cs-splash__legal', ref: legal }, h(T, { t: 'paragraph-xsmall' }, p.legal)) : null);
+      h('div', { className: 'cs-splash__logo', role: 'img', 'aria-label': 'PocoCash' },
+        h('svg', { className: 'cs-splash__name', viewBox: '0 0 ' + LW + ' ' + LH, 'aria-hidden': 'true' }, NAME.map(function (d, i) { return h('path', { key: i, d: d }); })),
+        // laid out at its big size and scaled down, so it stays sharp when it is large
+        h('div', { className: 'cs-splash__symbol', style: { left: pct(SX - SW * BIG / 2, LW), top: pct((1 - BIG) / 2, 1), width: pct(SW * BIG, LW), height: pct(BIG, 1), transform: 'scale(' + 1 / BIG + ')' } },
+          h('svg', Object.assign({ className: 'cs-splash__ring', style: { transformOrigin: pct(80.52, SW) + ' ' + pct(107.55, LH) } }, sym),
+            h('defs', null, RING.map(function (g, i) {   // a half-plane through the ring's centre covering the angles [θ − 180, θ]
+              return h('clipPath', { key: i, id: id.current + '-' + i }, h('rect', { 'data-edge': i, x: 128, y: -294, width: 400, height: 800,
+                style: { transformBox: 'view-box', transformOrigin: '128px 106px', transform: rot(g[2] - 90) } }));
+            })),
+            h('g', { transform: SYM_AT }, RING.map(function (g, i) {
+              return h('g', { key: i, clipPath: 'url(#' + id.current + '-' + i + ')' }, h('path', { d: SYM[g[0]], className: g[0] === 'lime' ? 'is-lime' : undefined }));
+            }))),
+          h('svg', Object.assign({ className: 'cs-splash__stem' }, sym),
+            h('defs', null, h('clipPath', { id: id.current + '-stem' }, h('rect', { x: 30, y: 22, width: 60, height: 220 }))),
+            h('g', { transform: SYM_AT }, h('g', { clipPath: 'url(#' + id.current + '-stem)' }, h('path', { d: SYM.stem })))))));
   };
 })();
