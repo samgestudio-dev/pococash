@@ -168,6 +168,13 @@ img { display: block; }
 .cs-field__clear .cs-icon { width: var(--space-700); height: var(--space-700); }
 .cs-field__help { color: var(--content-tertiary); }
 .cs-field.is-error .cs-field__help { color: var(--content-negative); }
+.cs-field--row { gap: 0; padding: var(--space-500) 0 var(--space-300); }
+.cs-field--row + .cs-field--row { border-top: var(--border-width-100) solid var(--border-opaque); }
+.cs-field--row .cs-field__label { color: var(--content-secondary); }
+.cs-field--row .cs-field__box { height: var(--space-950); padding: 0; border-radius: 0; background: transparent; }
+.cs-field--row .cs-field__box:focus-within { background: transparent; box-shadow: inset 0 calc(var(--border-width-200) * -1) 0 var(--border-selected); }
+.cs-field--row.is-error .cs-field__box { box-shadow: inset 0 calc(var(--border-width-200) * -1) 0 var(--content-negative); }
+.cs-field--row .cs-field__help { padding-top: var(--space-300); }
 .cs-field.is-disabled .cs-field__label, .cs-field.is-disabled .cs-field__input { color: var(--content-state-disabled); }
 .cs-field--select .cs-field__box { padding: 0 var(--space-500) 0 var(--space-600); }
 .cs-field--select .cs-icon { width: var(--space-700); height: var(--space-700); color: var(--content-primary); }
@@ -948,8 +955,9 @@ img { display: block; }
 
 /* StepBar: the applying steps, fixed under the nav bar */
 .cs-stepbar { flex: none; display: flex; flex-direction: column; gap: var(--space-300); margin-top: var(--space-100); padding: var(--space-600) var(--cs-page-x) var(--space-500); background: var(--bg-primary); }   /* Figma 455:30180: 4 under the nav bar, 16 / 12 inside: 60 high */
-.cs-contact__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-300); }
-.cs-contact__title { display: flex; align-items: center; gap: var(--space-300); min-width: 0; }
+.cs-contact { padding: var(--space-600) var(--space-600) var(--space-300); border-radius: var(--radius-400); background: var(--bg-secondary); }   /* CS.ContactFields: one block per person (owner, 2026-12-22, option B) */
+.cs-contact__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-300); padding-bottom: var(--space-100); }
+.cs-contact__title { display: flex; align-items: center; gap: var(--space-100); min-width: 0; }
 .cs-contact__head .cs-pill { flex: none; }
 .cs-contact__head h2 { margin: 0; }
 .cs-contact__check { display: inline-grid; color: var(--content-positive); opacity: 0; transition: opacity var(--cs-dur-color); }   /* a contact is complete (CS.ContactFields) */

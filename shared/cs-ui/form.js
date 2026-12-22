@@ -7,6 +7,7 @@
 
   /* TextField (18:70): label · value · placeholder · helper · prefix (+63) · state: empty | filled | focused | error | disabled (default from value)
      · type · inputMode · maxLength · onChange(value) · onFocus · onBlur · clear (show ✕ when filled) · autoFocus · readOnly · onClick (a field that opens a picker)
+     · row (no box of its own: a line in a grey block that holds several fields, a small label over the text; the line under it shows focus and error — ContactFields)
      Text that does not fit ends in "…" (owner). */
   CS.TextField = function TextField(p) {
     var f = R.useState(false), focus = f[0];
@@ -16,8 +17,8 @@
       : h('input', { className: 'cs-field__input cs-t-paragraph-medium', value: p.value || '', placeholder: p.placeholder, type: p.type || 'text', inputMode: p.inputMode,
           maxLength: p.maxLength, disabled: st === 'disabled', autoFocus: p.autoFocus, autoComplete: 'off',
           onChange: function (e) { p.onChange && p.onChange(e.target.value); }, onFocus: function () { f[1](true); p.onFocus && p.onFocus(); }, onBlur: function () { f[1](false); p.onBlur && p.onBlur(); } });
-    return h('label', { className: CS.cx('cs-field', 'is-' + st, p.className), onClick: p.onClick },
-      p.label ? h(T, { t: 'label-medium', className: 'cs-field__label' }, p.label) : null,
+    return h('label', { className: CS.cx('cs-field', p.row && 'cs-field--row', 'is-' + st, p.className), onClick: p.onClick },
+      p.label ? h(T, { t: p.row ? 'paragraph-small' : 'label-medium', className: 'cs-field__label' }, p.label) : null,
       h('div', { className: 'cs-field__box' },
         p.prefix ? h(T, { t: 'paragraph-medium', className: 'cs-field__prefix' }, p.prefix) : null,
         input,

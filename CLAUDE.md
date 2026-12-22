@@ -191,7 +191,7 @@ back to an older Figma frame. A Figma comparison or layout review checks this li
   payments (it used to be first), then For you: only the banner. Not approved: an embedded web page of other offers comes last (`CS.WebEmbed`). Hidden: ratings and reviews, the Partner card (LoadCash). A loan open or on
   its way: the top shows its amount and Borrow is off (a faint white pill on the brand top). Frozen: "Borrowing paused for · 30 days".
 - One loan at a time, no temporary credit (owner 2026-12-22, `MAX_LOANS`, `TEMP` in data.js; docs/decisions/0015).
-- Applying (owner 2026-12-22): five steps; no work or income; two trusted contacts on one page (`CS.ContactFields`), typed or chosen "From contacts" (the system picker:
+- Applying (owner 2026-12-22): five steps; no work or income; two trusted contacts on one page, one grey block each with the fields typed right in it (`CS.ContactFields`, option B; no sheet or card to open: too many taps), typed or chosen "From contacts" (the system picker:
   never ask for the contacts permission or read the whole list); the withdrawal account is
   step 5 (`kyc-account`, the same form as `borrow-method`: `APP.useMethodForm`). Each finished step adds ₱500 from ₱0 (`D.STEP_ADD`) on a full ink screen: a five-piece ring
   (`CS.StepReward`, `APP.reward`, option B), once per step, skippable, only the note "Final amount after review" (no "You could borrow"); the step bar shows no amount. E-wallets and banks both say "Account number". Step 3 opens on a guide (`kyc-selfie-guide`: why, four tips) before

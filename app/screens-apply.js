@@ -322,10 +322,10 @@
       return h(CS.ContactFields, { title: title, name: k[nk], phone: k[pk], nameError: E.get(nk), phoneError: i === 2 && !same && !badPhone(no[1]) ? null : E.get(pk), onName: set(nk), onPhone: set(pk), onChoose: function () { choose(i); },
         done: !!(k[nk] || '').trim() && !badPhone(no[i - 1]) && !(i === 2 && same) });
     }
-    return h(CS.Page, { top: stepTop(h(CS.NavBar, { title: 'Add two trusted contacts', onBack: APP.back }), 4, 'Trusted contacts'), bottom: h(CS.BottomBar, { buttons: [{ label: 'Next', onClick: next }] }) },
-      h('div', { ref: body, className: 'cs-pad cs-stack cs-gap-800', style: { paddingTop: 'var(--space-100)', paddingBottom: 'var(--space-800)' } },
+    return h(CS.Page, { top: stepTop(h(CS.NavBar, { title: 'Add two contacts', onBack: APP.back }), 4, 'Trusted contacts'), bottom: h(CS.BottomBar, { buttons: [{ label: 'Next', onClick: next }] }) },
+      h('div', { ref: body, className: 'cs-pad cs-stack cs-gap-600', style: { paddingTop: 'var(--space-100)', paddingBottom: 'var(--space-800)' } },
         h(T, { t: 'paragraph-medium', style: { color: 'var(--content-secondary)' } }, 'We’ll only contact them if we can’t reach you.'),
-        one(1, 'First contact'), one(2, 'Second contact'),
+        h(CS.Stack, { gap: 500 }, one(1, 'First contact'), one(2, 'Second contact')),
         h(T, { t: 'paragraph-xsmall', style: { color: 'var(--content-tertiary)' } }, 'SEC rules ask us for emergency contacts. We never share your loan details with them. If you choose from your phone, we only see the contact you pick.')));
   };
 

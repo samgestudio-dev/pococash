@@ -470,8 +470,8 @@ window.DM_PAGES = (function () {
       exits: ['Next (all checks pass) → Your account, step 5', 'Back arrow → Selfie'],
       rules: [
         'When the step is done the full-screen ring shows "+₱500" and the new total (CS.StepReward, about 1.7 s, a tap skips it; once per step), and the next page is there when it leaves (CSD.STEP_ADD, from I2).',
-        'Nav "Add two trusted contacts", step bar "Step 4 of 5 · Trusted contacts"; intro "We’ll only contact them if we can’t reach you."; small print on SEC rules.',
-        'Two blocks, "First contact" and "Second contact", each with a full name and a mobile number. A green check shows by the title once a block is complete.',
+        'Nav "Add two contacts", step bar "Step 4 of 5 · Trusted contacts"; intro "We’ll only contact them if we can’t reach you."; small print on SEC rules.',
+        'Two grey blocks, one per person (owner, 2026-12-22, option B): "First contact" and "Second contact", each with a full name and a mobile number typed right in the block (no sheet, no extra tap). The two fields are lines split by a divider; the line under a field turns black on focus and red on an error. A green check shows by the title once a block is complete.',
         '"From contacts" by each title opens the phone\'s own (system) contact picker, never a list drawn by the app (owner, 2026-12-22); the chosen name and number fill the block, replacing what was there, and can still be changed. Closing it changes nothing.',
         'A chosen number is tidied (+63 917 … → 0917 …) and emojis leave the name. A landline shows "Choose a mobile number, like 0917 123 4567." at once, the other contact\'s number the "different number" error.',
         'A number has 10 to 12 digits; one that starts with 0 has exactly 11. A pasted +63 is taken off. Emojis are taken out of the name.',

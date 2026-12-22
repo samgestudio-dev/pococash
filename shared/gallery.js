@@ -41,7 +41,7 @@
       { name: 'Spinner', desc: 'The loader ring.', props: 'size', states: [['Spinner', function () { return h(CS.Spinner); }]] }
     ] },
     { id: 'forms', title: 'Forms', items: [
-      { name: 'TextField', desc: 'Text field (18:70). Text that does not fit ends in "…" (owner).', props: 'label · value · placeholder · helper · prefix · state empty | filled | focused | error | disabled · onChange · onClick (opens a picker)',
+      { name: 'TextField', desc: 'Text field (18:70). Text that does not fit ends in "…" (owner).', props: 'label · value · placeholder · helper · prefix · state empty | filled | focused | error | disabled · row (a line in a grey block, no box) · onChange · onClick (opens a picker)',
         states: [['Empty', function () { return h(CS.TextField, { label: 'Mobile number', prefix: '+63', placeholder: '917 123 4567', helper: 'We will text you a code' }); }],
           ['Filled', function () { return h(CS.TextField, { label: 'Mobile number', prefix: '+63', value: '917 123 4567', state: 'filled' }); }],
           ['Focused', function () { return h(CS.TextField, { label: 'Mobile number', prefix: '+63', value: '917 123', state: 'focused' }); }],
@@ -240,7 +240,7 @@
           ['Year wheel', live(function (p) { return full(h(CS.Calendar, { value: p.v, mode: 'year', min: new Date(1940, 0, 1), max: new Date(2028, 11, 31), onPick: p.set })); }, new Date(2026, 11, 15))]] },
       { name: 'Suggestions', desc: 'Finishes an email address as it is typed (84:8169).', props: 'items · onPick',
         states: [['Email', function () { return h(CS.Suggestions, { items: ['jdc2024@gmail.com', 'jdc2024@yahoo.com', 'jdc2024@outlook.com'] }); }]] },
-      { name: 'ContactFields', desc: 'One trusted contact: a title with a green check once complete, the full name and the mobile number (owner, 2026-12-22).', props: 'title · done · name · phone · nameError · phoneError · onName · onPhone · onChoose (shows From contacts)',
+      { name: 'ContactFields', desc: 'One trusted contact as one grey block: a title with a green check once complete, the full name and the mobile number as two lines (TextField row) (owner, 2026-12-22, option B).', props: 'title · done · name · phone · nameError · phoneError · onName · onPhone · onChoose (shows From contacts)',
         states: [['Empty', function () { return pad(h(CS.ContactFields, { title: 'First contact', onChoose: function () {} })); }], ['Without From contacts', function () { return pad(h(CS.ContactFields, { title: 'First contact' })); }], ['Complete', function () { return pad(h(CS.ContactFields, { title: 'First contact', name: 'Ana Reyes', phone: '09171234567', done: true, onChoose: function () {} })); }],
           ['Errors', function () { return pad(h(CS.ContactFields, { title: 'Second contact', onChoose: function () {}, phone: '0917123', nameError: 'Enter your contact’s full name.', phoneError: 'Enter 10 to 12 digits, like 0917 123 4567.' })); }]] },
       { name: 'AccountCheck', desc: 'The account the money goes to, read back before it is sent: logo, name, kind and the whole number in groups (owner, 2026-12-22).', props: 'name · kind: wallet | bank · number',

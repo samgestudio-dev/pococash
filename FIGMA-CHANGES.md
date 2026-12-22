@@ -50,8 +50,15 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **2026-12-22 · Trusted contacts: one block per person** (owner: "trusted contacts布局重构", picked "B 每人一个整块"; cards with a sheet were tried and dropped: too many taps). Already in the demo.
+  **Figma to change** (Light and Dark), Trusted contact (59:4985 · error 84:7987):
+  - Nav bar title "Add two contacts" (the old one was cut off at 360). Gap intro → blocks → small print scale600, between the two blocks scale500.
+  - `ContactFields` = one block: background/secondary, radius400, padding scale600 (bottom scale300). Title row: Label/Large, positive check 20 (gap scale100), Pill button small **white** (background/primary),
+    icon users, "From contacts", at the right.
+  - New Text field variant `Row` (18:70): no box; label Paragraph/Small content/secondary over the input (scale950 (36) high, no side padding), padding top scale500, bottom scale300; a borderOpaque divider
+    between two rows. Focus: a 2 px line (border200) under the input in border/selected; Error: the same line in content/negative, message under it (gap scale300).
 - **2026-12-22 · Trusted contacts: choose from the phone's contacts** (owner: "紧急联系人支持从手机通讯录选择"). Already in the demo. **Figma to change** (Light and Dark):
-  `ContactFields` gets a Pill button (small, secondary, icon users 16, "From contacts") at the right of the title row; the green check moves next to the title (gap scale300). New error under
+  `ContactFields` gets a Pill button (small, icon users 16, "From contacts") at the right of the title row; the green check moves next to the title. New error under
   Mobile number: "Choose a mobile number, like 0917 123 4567.". Small print adds "If you choose from your phone, we only see the contact you pick.". The list itself is the phone's own (iOS / Android), not drawn.
 
 - **2026-12-22 · Applying, step 3: a guide before the camera** (owner: "填资第三步缺一个引导页"). Already in the demo. **Figma to add** (Light and Dark), before KYC · selfie 59:4710:
@@ -78,7 +85,7 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 - **2026-12-22 · Applying in five steps** (owner: "第一步删掉work和income…第四部要两个紧急联系人…第五步把下单时的增加收款银行卡挪到这里"; "ewallet 也用account
   number"). Already in the demo. **Figma to change** (Light and Dark):
   - Basic info (58:3545 · errors 58:3688 · reapply 186:1166): only Email and Marital status; step bar 1 of 5 · "About you". Every other step bar becomes "of 5".
-  - Trusted contact (59:4985 · error 84:7987): "Add two trusted contacts", two blocks ("First contact", "Second contact": a Label title with a positive check when
+  - Trusted contact (59:4985 · error 84:7987): two blocks (look and title: the entry "one block per person" above; "First contact", "Second contact": a Label title with a positive check when
     complete, full name, mobile number), button "Next", step bar 4 of 5 · "Trusted contacts". Make the block a component first (`ContactFields`).
   - New page, step 5 "Add your account": the Withdrawal method content under step bar 5 of 5 · "Withdrawal method", button "Submit application".
   - Withdrawal method: the e-wallet field is "Account number" (no +63), "09171234567", helper "Use the mobile number linked to your GCash account."; bank placeholder "8–16 digits".
