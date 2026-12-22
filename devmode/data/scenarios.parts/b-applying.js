@@ -11,8 +11,8 @@
       'Demo: the selfie and liveness go to I7, faked by a 1.5 s wait and Tune → Selfie check (Fails first: the visit’s first check fails). The liveness SDK is not chosen yet and may bring its own camera screen.'),
     submit: dev('提交后（I8）账户变成审核中，填过的答案清空，页面栈重置到首页，返回回不到表单；首页弹出 “Your application is in. We’ll let you know within 2 hours.”。连点只提交一次。',
       'After submitting (I8) the account is in review, the answers are cleared and the stack resets to Home, so Back cannot return to the form; Home shows “Your application is in. We’ll let you know within 2 hours.”. A double tap submits once.'),
-    account: dev('收款账户从借款时移到这里（负责人 2026-12-22）：和 “Withdrawal method” 是同一个表单，电子钱包和银行卡都叫 “Account number”；电子钱包默认带入本人手机号，银行卡号 8–16 位。借款页仍显示这个账户，也能改。点 “Submit application” 后先弹窗核对账户（完整号码，不打码），点 “Confirm and submit” 才提交（负责人 2026-12-22）。',
-      'The account moved here from borrowing (owner, 2026-12-22): the same form as “Withdrawal method”; e-wallets and banks both ask for an “Account number”; an e-wallet’s starts with the person’s own mobile number, a bank’s is 8–16 digits. Borrow still shows the account and can change it. “Submit application” first opens a sheet to check the account (the whole number, not masked); only “Confirm and submit” sends it (owner, 2026-12-22).'),
+    account: dev('收款账户从借款时移到这里（负责人 2026-12-22）：和 “Withdrawal method” 是同一个表单，电子钱包和银行卡都叫 “Account number”；电子钱包默认带入本人手机号，银行卡号 8–16 位。借款页仍显示这个账户，也能改。点 “Submit application” 直接提交，不弹确认；之后更改账户才会弹窗核对（负责人 2026-12-22）。',
+      'The account moved here from borrowing (owner, 2026-12-22): the same form as “Withdrawal method”; e-wallets and banks both ask for an “Account number”; an e-wallet’s starts with the person’s own mobile number, a bank’s is 8–16 digits. Borrow still shows the account and can change it. “Submit application” sends it at once, with no confirmation; only changing the account later asks (owner, 2026-12-22).'),
     contacts: dev('两个联系人在同一页：各填姓名和手机号，填好一位标题旁出现绿勾。号码 10–12 位（0 开头要正好 11 位），两个号码不能相同（0917… 和 917… 算同一个）。点 "Next" 一次标出所有错误，并滚到第一个。',
       'Two contacts on one page: a name and a mobile number each, with a green check by the title once one is complete. A number has 10–12 digits (exactly 11 when it starts with 0) and the two must differ (0917… and 917… are the same). "Next" flags every error at once and scrolls to the first.')
   };
@@ -53,8 +53,9 @@
             'The fields read from the ID arrive filled (MOCK: the FROM_ID sample; production uses I5’s OCR), keeping the ID type the person chose. "Next" checks the ID number (at least 4 letters, numbers or dashes), the date of birth and age 18 or older.'),
             dev('演示按 18 × 365.25 天算年龄；服务器要按日历日期判断。', 'The demo counts 18 × 365.25 days; the server must check by calendar date.'),
             ask('性别、地址和城市是必填吗？演示不检查。', 'Are gender, address and city required? The demo does not check them.')] },
-        { id: 'selfie', page: 'kyc-selfie', state: 'Take', cost: { inputs: 1 }, action: tap('Next'),
-          notes: [ask('第 3 步是全屏相机，没有步骤条，这是有意的吗？', 'Step 3 is a full-screen camera with no step bar; is that intended?')] },
+        { id: 'guide', page: 'kyc-selfie-guide', cost: { inputs: 1 }, action: tap('Next'),
+          notes: [dev('打开相机前的引导页（负责人 2026-12-22）：步骤条第 3 步，说明为什么要自拍，加 4 条拍摄技巧。', 'A guide before the camera (owner, 2026-12-22): step 3 on the step bar, why a selfie is needed, and four tips.')] },
+        { id: 'selfie', page: 'kyc-selfie', state: 'Take', cost: { inputs: 0 }, action: tap('Open camera') },
         { id: 'review', page: 'kyc-selfie', state: 'Review', cost: { inputs: 0 }, action: t('点快门（"Take photo"）', 'Tap the shutter ("Take photo")') },
         { id: 'checking', page: 'kyc-selfie', state: 'Checking', cost: { inputs: 0, wait: true }, action: tap('Next'), notes: [APPLY.selfieMock] },
         { id: 'contact', page: 'kyc-contact', state: 'Empty', cost: { inputs: 4 }, action: auto('自拍核验通过后进入第 4 步', 'step 4 opens once the selfie passes'),
@@ -62,8 +63,7 @@
         { id: 'contact-err', page: 'kyc-contact', state: 'Errors', cost: { inputs: 4 }, exception: 'fail', action: tap('Next', '（还没填）', ' (nothing filled in)') },
         { id: 'contact-same', page: 'kyc-contact', state: 'Same number', from: 'contact', cost: { inputs: 1 }, exception: 'fail', action: t('两位填同一个号码，点 "Next"', 'Give both the same number, tap "Next"') },
         { id: 'account', page: 'kyc-account', state: 'Empty', from: 'contact', cost: { inputs: 1 }, action: t('填好两位联系人，点 "Next"', 'Fill in both contacts, tap "Next"'), notes: [APPLY.account] },
-        { id: 'account-check', page: 'kyc-account', state: 'Confirm account', cost: { inputs: 1 }, action: tap('Submit application', '（账户已填好）', ' (with the account filled in)') },
-        { id: 'sent', page: 'home', state: 'Application in review', cost: { inputs: 0, wait: true }, action: tap('Confirm and submit'), notes: [APPLY.submit] }] },
+        { id: 'sent', page: 'home', state: 'Application in review', cost: { inputs: 0, wait: true }, action: tap('Submit application', '（账户已填好）', ' (with the account filled in)'), notes: [APPLY.submit] }] },
 
     { id: 'pc-apply-step-1', group: 'applying',
       title: t('填写第 1 步：邮箱和婚姻状况', 'Fill in step 1: email and marital status'),
@@ -96,7 +96,7 @@
             'The locate icon in the search field finds the current city (MOCK: San Fernando City, Pampanga after 0.9 s; with Tune → Location → Location off a toast says “Location is off…” and the sheet stays). From 2 characters, search looks through every city.')] },
         { id: 'cities', page: 'pick-city', state: 'Cities', cost: { inputs: 1 }, action: t('点一个大区，再点一个省份（例如 Central Luzon → Pampanga）', 'Tap a region, then a province (e.g. Central Luzon → Pampanga)'),
           notes: [dev('点一个城市，保存为 “City, Province” 并关闭；点顶部更前面的标签回到那一层。', 'A city saves “City, Province” and closes; tapping an earlier tab at the top goes back to that level.')] },
-        { id: 'selfie', page: 'kyc-selfie', state: 'Take', from: 'details', cost: { inputs: 1 }, action: tap('Next') }] },
+        { id: 'guide', page: 'kyc-selfie-guide', from: 'details', cost: { inputs: 1 }, action: tap('Next') }] },
 
     { id: 'pc-apply-passport', group: 'applying',
       title: t('用护照申请', 'Apply with a passport'),
@@ -145,7 +145,9 @@
       na: [{ exception: 'empty', why: t('自拍相机没有列表，不会出现空状态。', 'The selfie camera holds no list, so there is no empty state.') }],
       steps: [
         { id: 'details', page: 'kyc-details', state: 'Read from ID', cost: { inputs: 0 } },
-        { id: 'take', page: 'kyc-selfie', state: 'Take', cost: { inputs: 1 }, action: tap('Next'),
+        { id: 'guide', page: 'kyc-selfie-guide', cost: { inputs: 1 }, action: tap('Next'),
+          notes: [dev('打开相机前的引导页（负责人 2026-12-22）：步骤条第 3 步，说明为什么要自拍，加 4 条拍摄技巧。', 'A guide before the camera (owner, 2026-12-22): step 3 on the step bar, why a selfie is needed, and four tips.')] },
+        { id: 'take', page: 'kyc-selfie', state: 'Take', cost: { inputs: 0 }, action: tap('Open camera'),
           notes: [dev('全屏人脸相机，两种主题都是深色：左上返回、标题 “Confirm your identity”、椭圆框，下方提示 “Keep your face inside the oval”。提示是 live region，每个状态都会读出来。',
             'A full-screen face camera, dark in both themes: back at the top left, “Confirm your identity”, the oval, and “Keep your face inside the oval” under it. The hint is a live region, so each state is read out.')] },
         { id: 'review', page: 'kyc-selfie', state: 'Review', cost: { inputs: 0 }, action: t('点快门（"Take photo"）', 'Tap the shutter ("Take photo")') },
@@ -155,7 +157,7 @@
             'While checking both buttons are off, with “Checking your photo…” and the oval pulsing (no pulse with reduced motion); Back now drops the result.')] },
         { id: 'failed', page: 'kyc-selfie', state: 'Failed', cost: { inputs: 1 }, exception: 'fail', action: auto('核验没通过', 'the check fails'),
           notes: [dev('椭圆框变红，提示 “We couldn’t confirm it’s you. Try again in good light, without glasses or a mask.”；快门重新拍。', 'The oval turns red with “We couldn’t confirm it’s you. Try again in good light, without glasses or a mask.”; the shutter takes a new photo.'),
-            opp(2, '“Tips for a good selfie”（4 条技巧）已经做好，但页面上没有入口。失败时给一个链接，用户第二次更容易通过。', '“Tips for a good selfie” (four tips) is built but nothing on the screen opens it. A link from Failed would help the second try pass.'),
+            opp(2, '失败时只有一行提示。加一个回到引导页 4 条技巧的入口，用户第二次更容易通过。', 'A failed check shows one line only. A way back to the guide’s four tips would help the second try pass.'),
             ask('失败几次之后停止，或转人工审核？', 'How many failed tries before the person is stopped or sent to manual review?')] },
         { id: 'review2', page: 'kyc-selfie', state: 'Review', cost: { inputs: 0 }, action: t('点快门（"Take photo"）重拍', 'Tap the shutter ("Take photo") to take it again') },
         { id: 'checking2', page: 'kyc-selfie', state: 'Checking', cost: { inputs: 0, wait: true }, action: tap('Next') },
@@ -175,8 +177,7 @@
           notes: [pain(2, '第 1 步保留了上次的资料，但证件、核对信息、自拍和联系人都从头再来，虽然这个人上次已经核验过。', 'Step 1 keeps last time’s answers, but the ID, the details, the selfie and the contact all start from scratch, though this person was verified last time.')] },
         { id: 'contact', page: 'kyc-contact', state: 'Empty', cost: { inputs: 4 }, action: t('重新拍证件、核对信息、自拍（同「申请额度」）', 'Photograph the ID, check the details and take the selfie again (as in “Apply for a limit”)') },
         { id: 'account', page: 'kyc-account', state: 'Empty', cost: { inputs: 1 }, action: t('填好两位联系人，点 "Next"', 'Fill in both contacts, tap "Next"'), notes: [APPLY.account] },
-        { id: 'account-check', page: 'kyc-account', state: 'Confirm account', cost: { inputs: 1 }, action: tap('Submit application', '（账户已填好）', ' (with the account filled in)') },
-        { id: 'sent', page: 'home', state: 'Application in review', cost: { inputs: 0, wait: true }, action: tap('Confirm and submit'), notes: [APPLY.submit] }] },
+        { id: 'sent', page: 'home', state: 'Application in review', cost: { inputs: 0, wait: true }, action: tap('Submit application', '（账户已填好）', ' (with the account filled in)'), notes: [APPLY.submit] }] },
 
     { id: 'pc-wait-for-review', group: 'applying',
       title: t('提交后等待审核结果', 'Wait for the review after applying'),
@@ -184,8 +185,7 @@
       goal: t('知道申请在审核中，之后看到结果', 'Know the application is in review, then see the outcome'),
       steps: [
         { id: 'account', page: 'kyc-account', state: 'Empty', cost: { inputs: 1 } },
-        { id: 'account-check', page: 'kyc-account', state: 'Confirm account', cost: { inputs: 1 }, action: tap('Submit application', '（账户已填好）', ' (with the account filled in)') },
-        { id: 'review', page: 'home', state: 'Application in review', cost: { inputs: 0, wait: true }, action: tap('Confirm and submit'),
+        { id: 'review', page: 'home', state: 'Application in review', cost: { inputs: 0, wait: true }, action: tap('Submit application', '（账户已填好）', ' (with the account filled in)'),
           notes: [APPLY.submit, dev('审核中的首页：状态 “In review · Application in progress”，进度条和 “Checking your details” 在黑色顶部的文字下面；白色窗口里是 “Questions about your application?” 提示和 "Chat"，然后 For you。审核中不显示 “Your payments”（负责人 2026-12-22）。',
             'Home in review: “In review · Application in progress”; the progress steps and “Checking your details” sit in the black top under the text; the sheet has the “Questions about your application?” notice with "Chat", then For you. No “Your payments” while in review (owner, 2026-12-22).'),
             ask('提交后的提示说 “within 2 hours”，审核中的首页说 “a few minutes”，以哪个为准？', 'The toast after submitting says “within 2 hours”; Home in review says “a few minutes”. Which is right?')] },
@@ -200,5 +200,4 @@
           notes: [ask('结果出来时怎么通知？首页说 “We’ll text you when it’s done”，要不要同时发 App 推送和 Inbox 消息？', 'How is the outcome told? Home says “We’ll text you when it’s done”; should a push and an Inbox message go out too?')] }] });
 
   unreachable.push(
-    { page: 'kyc-details', state: 'Manual', why: t('识别失败弹层去掉了 “Enter details myself”（负责人 2026-12-18），手动填写页暂时没有入口，代码保留，等以后决定。', 'The ID failed sheet lost “Enter details myself” (owner, 2026-12-18), so the manual details page has no way in for now; the code stays for a later decision.') },
-    { page: 'kyc-selfie', state: 'Tips', why: t('“Tips for a good selfie” 弹层已做好，但自拍页上没有任何入口（旧布局的技巧按钮已去掉），只能用 APP.open(\'selfie-tips\') 打开。', '“Tips for a good selfie” is built, but nothing on the selfie screen opens it (the tips chip went with the old layout); only APP.open(\'selfie-tips\') shows it.') });
+    { page: 'kyc-details', state: 'Manual', why: t('识别失败弹层去掉了 “Enter details myself”（负责人 2026-12-18），手动填写页暂时没有入口，代码保留，等以后决定。', 'The ID failed sheet lost “Enter details myself” (owner, 2026-12-18), so the manual details page has no way in for now; the code stays for a later decision.') });

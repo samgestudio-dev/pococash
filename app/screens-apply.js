@@ -3,7 +3,7 @@
    Applying: your loan estimate (58:3453) → basic info, step 1 (58:3545 · errors 58:3688 · email suggestions 84:8169 · reapply 186:1166) → your ID,
    step 2 (59:4081 · chosen 476:30521 · passport 476:30600 · passport added 476:30668 · added 59:4161) with the ID camera (59:4437 front · back
    461:31242 · passport 476:31306 · camera access 186:1087) → check the details (59:4587 · manual 84:7762 ·
-   errors 84:7891) → selfie, step 3 (face camera: 59:4710 · review 463:30975 · uploading 59:4797 · failed 59:4893 · tips 84:8047) → two trusted contacts, step 4 (59:4985 · error 84:7987,
+   errors 84:7891) → selfie, step 3 (the guide with four tips, from 84:8047, then the face camera: 59:4710 · review 463:30975 · uploading 59:4797 · failed 59:4893) → two trusted contacts, step 4 (59:4985 · error 84:7987,
    both drawn with one contact) → the account the loan goes to, step 5 (the Withdrawal method form) → submitted (home, application in review).
    Lists open as sheets (marital status 186:126, gender 186:489, ID type 59:4243), dates in a calendar (58:4173 · 87:9026), places region → province → city (58:4029 · 87:9228 · 87:9407).
    Tune → ID check: passes | ID already in use (59:4482) | fails (59:4542, → enter details myself). Tune → Selfie check: fails the first time.
@@ -218,7 +218,7 @@
       if (!k.dob) x.dob = 'Select your date of birth.';
       else if (D.add(k.dob, 18 * 365.25) > D.today) x.dob = 'You need to be 18 or older to apply.';
       E.set(x); if (Object.keys(x).length) { APP.toast('Check the highlighted fields.'); return; }
-      stepDone(2, 'ID added', function () { APP.go('kyc-selfie'); });
+      stepDone(2, 'ID added', function () { APP.go('kyc-selfie-guide'); });
     }
     return h(CS.Page, { top: stepTop(h(CS.NavBar, { title: 'Check the details', onBack: APP.back }), 2, 'Your ID'), bottom: h(CS.BottomBar, { buttons: [{ label: 'Next', onClick: next }] }) },
       h(CS.Stack, { gap: 700, style: { padding: 'var(--space-100) 0 var(--space-800)' } }, h(CS.Stack, { pad: true, gap: 700 },
@@ -242,20 +242,23 @@
       h(CS.CameraView, { mode: 'face', state: s, onBack: APP.back, onShoot: function () { st[1]('review'); }, onRetake: function () { st[1]('take'); }, onNext: check }));
   }
 
+  /* Step 3 · the guide before the camera (owner, 2026-12-22): why a selfie, and four tips (they were a sheet, 84:8047, that nothing opened) → the camera */
+  var SELFIE_TIPS = [['sun', 'Find good light', 'Face a window or a lamp. Avoid light behind you.'], ['scan-face', 'Show your whole face', 'Take off glasses, masks and hats.'],
+    ['eye', 'Look straight ahead', 'Hold the phone at eye level and keep still.'], ['user', 'Only you in the photo', 'Make sure no one else is in the frame.']];
+  APP.screens['kyc-selfie-guide'] = function SelfieGuide() {
+    return h(CS.Page, { top: stepTop(h(CS.NavBar, { title: 'Take a selfie', onBack: APP.back }), 3, 'Selfie'), bottom: h(CS.BottomBar, { buttons: [{ label: 'Open camera', onClick: function () { APP.go('kyc-selfie'); } }] }) },
+      h(CS.Stack, { gap: 700, style: { padding: 'var(--space-100) 0 var(--space-800)' } },
+        pad(h(T, { t: 'paragraph-medium', style: { color: 'var(--content-secondary)' } }, 'We’ll compare your face with the photo on your ID to make sure it’s you.')),
+        h(CS.SelfieViewfinder, { size: 'small' }),
+        h('div', null, SELFIE_TIPS.map(function (x) { return h(CS.ListRow, { key: x[1], icon: x[0], title: x[1], sub: x[2], trailing: 'none' }); }))));
+  };
+
   /* Step 3 · Selfie: KYC · selfie 59:4710 (take) · review 463:30975 · uploading 59:4797 (checking) · failed 59:4893 — the face camera fills the screen
      (the step bar, tips chips and bottom bar went with the old layout) */
   var selfieTries = { n: 0 };
   APP.screens['kyc-selfie'] = function Selfie(p) {
     return h(FaceCheck, { state: { live: 'take', uploading: 'checking' }[p.params.state] || p.params.state, tries: selfieTries, onPass: function () { stepDone(3, 'Selfie added', function () { APP.go('kyc-contact'); }); } });
   };
-  APP.sheets['selfie-tips'] = APP.sheet(function () {
-    var tips = [['sun', 'Find good light', 'Face a window or a lamp. Avoid light behind you.'], ['scan-face', 'Show your whole face', 'Take off glasses, masks and hats.'],
-      ['eye', 'Look straight ahead', 'Hold the phone at eye level and keep still.'], ['user', 'Only you in the photo', 'Make sure no one else is in the frame.']];
-    return { header: { title: 'Tips for a good selfie' }, footer: { buttons: [{ label: 'Got it', onClick: APP.close }] },
-      body: h(CS.Stack, { pad: true, gap: 600, style: { padding: 'var(--space-300) var(--cs-page-x) var(--space-600)' } },   /* body p8/16/16/16, rows 16 apart (84:8086) */
-        tips.map(function (x) { return h(CS.ListRow, { key: x[1], icon: x[0], title: x[1], sub: x[2], trailing: 'none' }); })) };
-  });
-
   /* Step 4 · Two trusted contacts (owner, 2026-12-22), both on one page. A number has 10 to 12 digits (11 when it starts with 0) and the two differ,
      however they are written; the person's own number is not checked (field list 028). Next shows every error at once and goes to the first one. */
   function badPhone(d) { return !/^\d{10,12}$/.test(d) || (d[0] === '0' && d.length !== 11); }
@@ -289,28 +292,15 @@
   /* Step 5 · The account the loan is sent to (owner, 2026-12-22: added here, no longer while borrowing) → submitted. The Borrow page shows it and can still change it. */
   APP.screens['kyc-account'] = function Account() {
     var f = APP.useMethodForm(APP.S.order.method), once = useOnce();
-    /* the account is read back first (owner, 2026-12-22): Confirm sends the application, Edit goes back to the form as it was */
+    /* sent at once, no confirmation (owner, 2026-12-22): only changing the account later asks (borrow-method) */
     function submit() {
       var m = f.check(); if (!m) return;
-      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();   /* the keyboard goes before the sheet comes */
-      APP.open('account-check', { method: m, onConfirm: function () { APP.close(); send(m); } });
-    }
-    function send(m) {
       // MOCK(F3, I8): saves the account with F3, then submits the application with I8; userState review comes back from it
       once.run(function () { return APP.wait(1200).then(function () { stepDone(5, 'All 5 steps done',
         function () { APP.saveMethod(m); APP.set({ user: 'review', kyc: {} }); APP.home(); }, function () { APP.toast('Your application is in. We’ll let you know within 2 hours.'); }); }); });
     }
     return h(CS.Page, { top: stepTop(h(CS.NavBar, { title: 'Add your account', onBack: APP.back }), 5, 'Withdrawal method'), bottom: h(CS.BottomBar, { buttons: [{ label: once.busy ? 'Submitting…' : 'Submit application', disabled: once.busy, onClick: submit }] }) }, f.body);
   };
-
-  APP.sheets['account-check'] = APP.sheet(function (p) {
-    var m = p.params.method || {};
-    return { header: { title: 'Is this account correct?' },
-      footer: { buttons: [{ label: 'Confirm and submit', onClick: p.params.onConfirm || APP.close }, { label: 'Edit', variant: 'secondary', onClick: APP.close }] },
-      body: h(CS.Stack, { pad: true, gap: 600, style: { padding: 'var(--space-300) var(--cs-page-x) var(--space-600)' } },
-        h(T, { t: 'paragraph-medium', style: { color: 'var(--content-secondary)' } }, 'Your loan will be sent here, so check every digit.'),
-        h(CS.AccountCheck, { name: m.name, kind: m.kind, number: m.kind === 'bank' ? m.no : '0' + m.no })) };
-  });
 
   /* ——— Change phone number ——— */
   function phoneField(label, val, set, err, extra) {

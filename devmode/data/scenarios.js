@@ -181,8 +181,8 @@ window.DM_SCENARIOS = (function () {
       'Demo: the selfie and liveness go to I7, faked by a 1.5 s wait and Tune → Selfie check (Fails first: the visit’s first check fails). The liveness SDK is not chosen yet and may bring its own camera screen.'),
     submit: dev('提交后（I8）账户变成审核中，填过的答案清空，页面栈重置到首页，返回回不到表单；首页弹出 “Your application is in. We’ll let you know within 2 hours.”。连点只提交一次。',
       'After submitting (I8) the account is in review, the answers are cleared and the stack resets to Home, so Back cannot return to the form; Home shows “Your application is in. We’ll let you know within 2 hours.”. A double tap submits once.'),
-    account: dev('收款账户从借款时移到这里（负责人 2026-12-22）：和 “Withdrawal method” 是同一个表单，电子钱包和银行卡都叫 “Account number”；电子钱包默认带入本人手机号，银行卡号 8–16 位。借款页仍显示这个账户，也能改。点 “Submit application” 后先弹窗核对账户（完整号码，不打码），点 “Confirm and submit” 才提交（负责人 2026-12-22）。',
-      'The account moved here from borrowing (owner, 2026-12-22): the same form as “Withdrawal method”; e-wallets and banks both ask for an “Account number”; an e-wallet’s starts with the person’s own mobile number, a bank’s is 8–16 digits. Borrow still shows the account and can change it. “Submit application” first opens a sheet to check the account (the whole number, not masked); only “Confirm and submit” sends it (owner, 2026-12-22).'),
+    account: dev('收款账户从借款时移到这里（负责人 2026-12-22）：和 “Withdrawal method” 是同一个表单，电子钱包和银行卡都叫 “Account number”；电子钱包默认带入本人手机号，银行卡号 8–16 位。借款页仍显示这个账户，也能改。点 “Submit application” 直接提交，不弹确认；之后更改账户才会弹窗核对（负责人 2026-12-22）。',
+      'The account moved here from borrowing (owner, 2026-12-22): the same form as “Withdrawal method”; e-wallets and banks both ask for an “Account number”; an e-wallet’s starts with the person’s own mobile number, a bank’s is 8–16 digits. Borrow still shows the account and can change it. “Submit application” sends it at once, with no confirmation; only changing the account later asks (owner, 2026-12-22).'),
     contacts: dev('两个联系人在同一页：各填姓名和手机号，填好一位标题旁出现绿勾。号码 10–12 位（0 开头要正好 11 位），两个号码不能相同（0917… 和 917… 算同一个）。点 "Next" 一次标出所有错误，并滚到第一个。',
       'Two contacts on one page: a name and a mobile number each, with a green check by the title once one is complete. A number has 10–12 digits (exactly 11 when it starts with 0) and the two must differ (0917… and 917… are the same). "Next" flags every error at once and scrolls to the first.')
   };
@@ -223,8 +223,9 @@ window.DM_SCENARIOS = (function () {
             'The fields read from the ID arrive filled (MOCK: the FROM_ID sample; production uses I5’s OCR), keeping the ID type the person chose. "Next" checks the ID number (at least 4 letters, numbers or dashes), the date of birth and age 18 or older.'),
             dev('演示按 18 × 365.25 天算年龄；服务器要按日历日期判断。', 'The demo counts 18 × 365.25 days; the server must check by calendar date.'),
             ask('性别、地址和城市是必填吗？演示不检查。', 'Are gender, address and city required? The demo does not check them.')] },
-        { id: 'selfie', page: 'kyc-selfie', state: 'Take', cost: { inputs: 1 }, action: tap('Next'),
-          notes: [ask('第 3 步是全屏相机，没有步骤条，这是有意的吗？', 'Step 3 is a full-screen camera with no step bar; is that intended?')] },
+        { id: 'guide', page: 'kyc-selfie-guide', cost: { inputs: 1 }, action: tap('Next'),
+          notes: [dev('打开相机前的引导页（负责人 2026-12-22）：步骤条第 3 步，说明为什么要自拍，加 4 条拍摄技巧。', 'A guide before the camera (owner, 2026-12-22): step 3 on the step bar, why a selfie is needed, and four tips.')] },
+        { id: 'selfie', page: 'kyc-selfie', state: 'Take', cost: { inputs: 0 }, action: tap('Open camera') },
         { id: 'review', page: 'kyc-selfie', state: 'Review', cost: { inputs: 0 }, action: t('点快门（"Take photo"）', 'Tap the shutter ("Take photo")') },
         { id: 'checking', page: 'kyc-selfie', state: 'Checking', cost: { inputs: 0, wait: true }, action: tap('Next'), notes: [APPLY.selfieMock] },
         { id: 'contact', page: 'kyc-contact', state: 'Empty', cost: { inputs: 4 }, action: auto('自拍核验通过后进入第 4 步', 'step 4 opens once the selfie passes'),
@@ -232,8 +233,7 @@ window.DM_SCENARIOS = (function () {
         { id: 'contact-err', page: 'kyc-contact', state: 'Errors', cost: { inputs: 4 }, exception: 'fail', action: tap('Next', '（还没填）', ' (nothing filled in)') },
         { id: 'contact-same', page: 'kyc-contact', state: 'Same number', from: 'contact', cost: { inputs: 1 }, exception: 'fail', action: t('两位填同一个号码，点 "Next"', 'Give both the same number, tap "Next"') },
         { id: 'account', page: 'kyc-account', state: 'Empty', from: 'contact', cost: { inputs: 1 }, action: t('填好两位联系人，点 "Next"', 'Fill in both contacts, tap "Next"'), notes: [APPLY.account] },
-        { id: 'account-check', page: 'kyc-account', state: 'Confirm account', cost: { inputs: 1 }, action: tap('Submit application', '（账户已填好）', ' (with the account filled in)') },
-        { id: 'sent', page: 'home', state: 'Application in review', cost: { inputs: 0, wait: true }, action: tap('Confirm and submit'), notes: [APPLY.submit] }] },
+        { id: 'sent', page: 'home', state: 'Application in review', cost: { inputs: 0, wait: true }, action: tap('Submit application', '（账户已填好）', ' (with the account filled in)'), notes: [APPLY.submit] }] },
 
     { id: 'pc-apply-step-1', group: 'applying',
       title: t('填写第 1 步：邮箱和婚姻状况', 'Fill in step 1: email and marital status'),
@@ -266,7 +266,7 @@ window.DM_SCENARIOS = (function () {
             'The locate icon in the search field finds the current city (MOCK: San Fernando City, Pampanga after 0.9 s; with Tune → Location → Location off a toast says “Location is off…” and the sheet stays). From 2 characters, search looks through every city.')] },
         { id: 'cities', page: 'pick-city', state: 'Cities', cost: { inputs: 1 }, action: t('点一个大区，再点一个省份（例如 Central Luzon → Pampanga）', 'Tap a region, then a province (e.g. Central Luzon → Pampanga)'),
           notes: [dev('点一个城市，保存为 “City, Province” 并关闭；点顶部更前面的标签回到那一层。', 'A city saves “City, Province” and closes; tapping an earlier tab at the top goes back to that level.')] },
-        { id: 'selfie', page: 'kyc-selfie', state: 'Take', from: 'details', cost: { inputs: 1 }, action: tap('Next') }] },
+        { id: 'guide', page: 'kyc-selfie-guide', from: 'details', cost: { inputs: 1 }, action: tap('Next') }] },
 
     { id: 'pc-apply-passport', group: 'applying',
       title: t('用护照申请', 'Apply with a passport'),
@@ -315,7 +315,9 @@ window.DM_SCENARIOS = (function () {
       na: [{ exception: 'empty', why: t('自拍相机没有列表，不会出现空状态。', 'The selfie camera holds no list, so there is no empty state.') }],
       steps: [
         { id: 'details', page: 'kyc-details', state: 'Read from ID', cost: { inputs: 0 } },
-        { id: 'take', page: 'kyc-selfie', state: 'Take', cost: { inputs: 1 }, action: tap('Next'),
+        { id: 'guide', page: 'kyc-selfie-guide', cost: { inputs: 1 }, action: tap('Next'),
+          notes: [dev('打开相机前的引导页（负责人 2026-12-22）：步骤条第 3 步，说明为什么要自拍，加 4 条拍摄技巧。', 'A guide before the camera (owner, 2026-12-22): step 3 on the step bar, why a selfie is needed, and four tips.')] },
+        { id: 'take', page: 'kyc-selfie', state: 'Take', cost: { inputs: 0 }, action: tap('Open camera'),
           notes: [dev('全屏人脸相机，两种主题都是深色：左上返回、标题 “Confirm your identity”、椭圆框，下方提示 “Keep your face inside the oval”。提示是 live region，每个状态都会读出来。',
             'A full-screen face camera, dark in both themes: back at the top left, “Confirm your identity”, the oval, and “Keep your face inside the oval” under it. The hint is a live region, so each state is read out.')] },
         { id: 'review', page: 'kyc-selfie', state: 'Review', cost: { inputs: 0 }, action: t('点快门（"Take photo"）', 'Tap the shutter ("Take photo")') },
@@ -325,7 +327,7 @@ window.DM_SCENARIOS = (function () {
             'While checking both buttons are off, with “Checking your photo…” and the oval pulsing (no pulse with reduced motion); Back now drops the result.')] },
         { id: 'failed', page: 'kyc-selfie', state: 'Failed', cost: { inputs: 1 }, exception: 'fail', action: auto('核验没通过', 'the check fails'),
           notes: [dev('椭圆框变红，提示 “We couldn’t confirm it’s you. Try again in good light, without glasses or a mask.”；快门重新拍。', 'The oval turns red with “We couldn’t confirm it’s you. Try again in good light, without glasses or a mask.”; the shutter takes a new photo.'),
-            opp(2, '“Tips for a good selfie”（4 条技巧）已经做好，但页面上没有入口。失败时给一个链接，用户第二次更容易通过。', '“Tips for a good selfie” (four tips) is built but nothing on the screen opens it. A link from Failed would help the second try pass.'),
+            opp(2, '失败时只有一行提示。加一个回到引导页 4 条技巧的入口，用户第二次更容易通过。', 'A failed check shows one line only. A way back to the guide’s four tips would help the second try pass.'),
             ask('失败几次之后停止，或转人工审核？', 'How many failed tries before the person is stopped or sent to manual review?')] },
         { id: 'review2', page: 'kyc-selfie', state: 'Review', cost: { inputs: 0 }, action: t('点快门（"Take photo"）重拍', 'Tap the shutter ("Take photo") to take it again') },
         { id: 'checking2', page: 'kyc-selfie', state: 'Checking', cost: { inputs: 0, wait: true }, action: tap('Next') },
@@ -345,8 +347,7 @@ window.DM_SCENARIOS = (function () {
           notes: [pain(2, '第 1 步保留了上次的资料，但证件、核对信息、自拍和联系人都从头再来，虽然这个人上次已经核验过。', 'Step 1 keeps last time’s answers, but the ID, the details, the selfie and the contact all start from scratch, though this person was verified last time.')] },
         { id: 'contact', page: 'kyc-contact', state: 'Empty', cost: { inputs: 4 }, action: t('重新拍证件、核对信息、自拍（同「申请额度」）', 'Photograph the ID, check the details and take the selfie again (as in “Apply for a limit”)') },
         { id: 'account', page: 'kyc-account', state: 'Empty', cost: { inputs: 1 }, action: t('填好两位联系人，点 "Next"', 'Fill in both contacts, tap "Next"'), notes: [APPLY.account] },
-        { id: 'account-check', page: 'kyc-account', state: 'Confirm account', cost: { inputs: 1 }, action: tap('Submit application', '（账户已填好）', ' (with the account filled in)') },
-        { id: 'sent', page: 'home', state: 'Application in review', cost: { inputs: 0, wait: true }, action: tap('Confirm and submit'), notes: [APPLY.submit] }] },
+        { id: 'sent', page: 'home', state: 'Application in review', cost: { inputs: 0, wait: true }, action: tap('Submit application', '（账户已填好）', ' (with the account filled in)'), notes: [APPLY.submit] }] },
 
     { id: 'pc-wait-for-review', group: 'applying',
       title: t('提交后等待审核结果', 'Wait for the review after applying'),
@@ -354,8 +355,7 @@ window.DM_SCENARIOS = (function () {
       goal: t('知道申请在审核中，之后看到结果', 'Know the application is in review, then see the outcome'),
       steps: [
         { id: 'account', page: 'kyc-account', state: 'Empty', cost: { inputs: 1 } },
-        { id: 'account-check', page: 'kyc-account', state: 'Confirm account', cost: { inputs: 1 }, action: tap('Submit application', '（账户已填好）', ' (with the account filled in)') },
-        { id: 'review', page: 'home', state: 'Application in review', cost: { inputs: 0, wait: true }, action: tap('Confirm and submit'),
+        { id: 'review', page: 'home', state: 'Application in review', cost: { inputs: 0, wait: true }, action: tap('Submit application', '（账户已填好）', ' (with the account filled in)'),
           notes: [APPLY.submit, dev('审核中的首页：状态 “In review · Application in progress”，进度条和 “Checking your details” 在黑色顶部的文字下面；白色窗口里是 “Questions about your application?” 提示和 "Chat"，然后 For you。审核中不显示 “Your payments”（负责人 2026-12-22）。',
             'Home in review: “In review · Application in progress”; the progress steps and “Checking your details” sit in the black top under the text; the sheet has the “Questions about your application?” notice with "Chat", then For you. No “Your payments” while in review (owner, 2026-12-22).'),
             ask('提交后的提示说 “within 2 hours”，审核中的首页说 “a few minutes”，以哪个为准？', 'The toast after submitting says “within 2 hours”; Home in review says “a few minutes”. Which is right?')] },
@@ -370,8 +370,7 @@ window.DM_SCENARIOS = (function () {
           notes: [ask('结果出来时怎么通知？首页说 “We’ll text you when it’s done”，要不要同时发 App 推送和 Inbox 消息？', 'How is the outcome told? Home says “We’ll text you when it’s done”; should a push and an Inbox message go out too?')] }] });
 
   unreachable.push(
-    { page: 'kyc-details', state: 'Manual', why: t('识别失败弹层去掉了 “Enter details myself”（负责人 2026-12-18），手动填写页暂时没有入口，代码保留，等以后决定。', 'The ID failed sheet lost “Enter details myself” (owner, 2026-12-18), so the manual details page has no way in for now; the code stays for a later decision.') },
-    { page: 'kyc-selfie', state: 'Tips', why: t('“Tips for a good selfie” 弹层已做好，但自拍页上没有任何入口（旧布局的技巧按钮已去掉），只能用 APP.open(\'selfie-tips\') 打开。', '“Tips for a good selfie” is built, but nothing on the selfie screen opens it (the tips chip went with the old layout); only APP.open(\'selfie-tips\') shows it.') });
+    { page: 'kyc-details', state: 'Manual', why: t('识别失败弹层去掉了 “Enter details myself”（负责人 2026-12-18），手动填写页暂时没有入口，代码保留，等以后决定。', 'The ID failed sheet lost “Enter details myself” (owner, 2026-12-18), so the manual details page has no way in for now; the code stays for a later decision.') });
 
 
   /* ======== part: c-borrow.js ======== */
@@ -477,19 +476,22 @@ window.DM_SCENARIOS = (function () {
       na: [{ exception: 'declined', why: t('只是保存收款账户（F3），不提交借款，没有审批。', 'Only the account is saved (F3); no loan is sent, so there is no approval.') }],
       steps: [
         { id: 'borrow', page: 'borrow', state: 'Default', cost: { inputs: 1 } },
-        { id: 'method', page: 'borrow-method', cost: { inputs: 2 }, action: t('点 "Send money to" 下的账户行（"Tap to change where we send your money"）', 'Tap the account row under "Send money to" ("Tap to change where we send your money")'),
+        { id: 'method', page: 'borrow-method', state: 'Form', cost: { inputs: 2 }, action: t('点 "Send money to" 下的账户行（"Tap to change where we send your money"）', 'Tap the account row under "Send money to" ("Tap to change where we send your money")'),
           notes: [dev('"Where should we send your money?"，E-wallet | Online bank 切换（切换清掉错误）。电子钱包：Maya、GCash、Coins.ph、GrabPay、ShopeePay、Omnipay，GCash 和号码预先选好；栏位也叫 "Account number"（负责人 2026-12-22），默认带入本人手机号，9 开头 10 位或 09 开头 11 位，错了显示 "Enter the mobile number of your <wallet> account, like 09171234567."。',
             '"Where should we send your money?" with E-wallet | Online bank (switching clears errors). E-wallets: Maya, GCash, Coins.ph, GrabPay, ShopeePay, Omnipay, with GCash and its number preselected; the field is an "Account number" too (owner, 2026-12-22), starting with the person’s own mobile number: 10 digits from 9 or 11 from 09, else "Enter the mobile number of your <wallet> account, like 09171234567."'),
             ask('只保存一个账户还是一个列表（API.md Q7）？保存是改默认账户，还是只用于这笔借款？', 'One saved account or a list (API.md Q7)? Does Save change the default or only this loan?'),
             ask('Coins.ph 写着 "Supports loans of ₱50,000 and up"，但现在最高只能借 ₱40,000，这个钱包永远用不上。要不要隐藏？', 'Coins.ph says "Supports loans of ₱50,000 and up", but the most anyone can borrow is now ₱40,000, so it can never be used. Hide it?')] },
-        { id: 'saved-wallet', page: 'borrow', state: 'Default', from: 'method', cost: { inputs: 1 }, action: t('选一个电子钱包（如 Maya），填手机号，点 "Save"', 'Pick an e-wallet (e.g. Maya), type its number, tap "Save"'),
+        { id: 'check-wallet', page: 'borrow-method', state: 'Confirm account', from: 'method', cost: { inputs: 1 }, action: t('选一个电子钱包（如 Maya），填手机号，点 "Save"', 'Pick an e-wallet (e.g. Maya), type its number, tap "Save"'),
+          notes: [dev('保存前先弹窗核对账户（负责人 2026-12-22）："Is this account correct?"，显示完整号码。点 "Confirm" 才保存，"Edit" 回到表单，内容不变。', 'The account is read back before it is saved (owner, 2026-12-22): "Is this account correct?" with the whole number. "Confirm" saves it; "Edit" goes back to the form as it was.')] },
+        { id: 'saved-wallet', page: 'borrow', state: 'Default', cost: { inputs: 0 }, action: tap('Confirm'),
           notes: [dev('返回借款页并提示 "Withdrawal method saved."；"Send money to" 显示新账户。MOCK(F3)：演示只把账户存进订单。', 'Back on Borrow with the toast "Withdrawal method saved."; "Send money to" shows the new account. MOCK(F3): the demo only keeps it in the order.')] },
         { id: 'banks', page: 'banks', from: 'method', cost: { inputs: 1 }, action: t('点 "Online bank"，再点 "Bank name"', 'Tap "Online bank", then "Bank name"'),
           notes: [dev('全高弹窗，"Search bank name" 不分大小写搜全部 43 家银行，按 A–Z 分组；搜不到时显示 "No matching banks found"（这个空状态不在 pages.js 的状态里）。头 12 行随弹窗升起画出，其余升到顶后再画。',
             'A full-height sheet; "Search bank name" searches all 43 banks, ignoring case, under A–Z letters; no match shows "No matching banks found" (that empty state is not a state in pages.js). The first 12 rows draw while the sheet rises, the rest once it is up.')] },
-        { id: 'method-bank', page: 'borrow-method', cost: { inputs: 1 }, action: t('点一家银行（回到收款方式，"Bank name" 已填好）', 'Tap a bank (back on Withdrawal method with "Bank name" filled)') },
-        { id: 'saved-bank', page: 'borrow', state: 'Default', cost: { inputs: 1 }, action: t('填 "Account number"（8–16 位），点 "Save"', 'Type the "Account number" (8–16 digits), tap "Save"'),
-          notes: [dev('没选银行显示 "Choose your bank."，账号不对显示 "Enter your account number (8–16 digits)."，"Save" 不离开页面。', 'No bank shows "Choose your bank.", a bad number "Enter your account number (8–16 digits).", and "Save" stays on the page.')] }] },
+        { id: 'method-bank', page: 'borrow-method', state: 'Form', cost: { inputs: 1 }, action: t('点一家银行（回到收款方式，"Bank name" 已填好）', 'Tap a bank (back on Withdrawal method with "Bank name" filled)') },
+        { id: 'check-bank', page: 'borrow-method', state: 'Confirm account', cost: { inputs: 1 }, action: t('填 "Account number"（8–16 位），点 "Save"', 'Type the "Account number" (8–16 digits), tap "Save"'),
+          notes: [dev('没选银行显示 "Choose your bank."，账号不对显示 "Enter your account number (8–16 digits)."，"Save" 不离开页面。', 'No bank shows "Choose your bank.", a bad number "Enter your account number (8–16 digits).", and "Save" stays on the page.')] },
+        { id: 'saved-bank', page: 'borrow', state: 'Default', cost: { inputs: 0 }, action: tap('Confirm') }] },
 
     { id: 'cannot-borrow-yet', group: 'borrow',
       title: t('还有一笔在还，暂时不能再借', 'A loan is open: can’t borrow yet'),
@@ -529,18 +531,20 @@ window.DM_SCENARIOS = (function () {
           notes: [dev('红色卡片 "We couldn’t send your money" · "The transfer to GCash didn’t go through. Change your withdrawal method and we’ll send it again."，按钮 "Change method"。卡片文案写死了 GCash：正式 App 要写这笔借款实际的账户（G2）。',
             'A red card "We couldn’t send your money" · "The transfer to GCash didn’t go through. Change your withdrawal method and we’ll send it again." with "Change method". The copy names GCash in the code: the real app names the loan’s own account (G2).'),
             NBorrow.oneLoan] },
-        { id: 'method', page: 'borrow-method', cost: { inputs: 2 }, action: tap('Change method'),
+        { id: 'method', page: 'borrow-method', state: 'Form', cost: { inputs: 2 }, action: tap('Change method'),
           notes: [pain(2, '修复模式打开时预先填的是刚失败的那个账户，不改任何东西点 "Save" 也能保存，又往同一个账户重发。',
             'Fix mode opens on the account that just failed, and "Save" goes through with nothing changed, sending to the same account again.')] },
-        { id: 'home-sending', page: 'home', state: 'Sending again', cost: { inputs: 0, wait: true }, action: t('换一个电子钱包或填新号码，点 "Save"', 'Pick another e-wallet or type a new number, tap "Save"'), notes: [NBorrow.resend] },
+        { id: 'check', page: 'borrow-method', state: 'Confirm account', cost: { inputs: 1 }, action: t('换一个电子钱包或填新号码，点 "Save"', 'Pick another e-wallet or type a new number, tap "Save"') },
+        { id: 'home-sending', page: 'home', state: 'Sending again', cost: { inputs: 0, wait: true }, action: tap('Confirm'), notes: [NBorrow.resend] },
         { id: 'loan-sending', page: 'loan', state: 'Sending again', cost: { inputs: 0, wait: true }, action: t('点 "Your loan" 卡片', 'Tap the "Your loan" card'),
           notes: [dev('重新放款："Sending your money again" · "To <account> · usually within 2 hours"，Submitted · Reviewed · Sending again；状态卡写 "To <新账户>"。', 'Sending again: "Sending your money again" · "To <account> · usually within 2 hours", Submitted · Reviewed · Sending again; the status card reads "To <new account>".')] },
         { id: 'loan-failed', page: 'loan', state: 'Transfer failed', from: 'home', exception: 'fail', cost: { inputs: 0 }, action: t('点 "Your loan" 旁的箭头', 'Tap the arrow next to "Your loan"'),
           notes: [NBorrow.tracker, dev('失败时：徽标 "Not sent"（红），"We couldn’t send your money" · "Change your withdrawal method to try again"，没有 "While you wait"，底部只有 "Change withdrawal method"。', 'Failed: the badge "Not sent" (red), "We couldn’t send your money" · "Change your withdrawal method to try again", no "While you wait", and only "Change withdrawal method" at the bottom.'),
             pain(1, '首页的红色失败卡片本身点不进详情（其他借款卡片都能点），只有标题旁的小箭头能进。', 'Home’s red failed card can’t be tapped for details (every other loan card can); only the small arrow by the title opens them.')] },
-        { id: 'method2', page: 'borrow-method', cost: { inputs: 2 }, action: tap('Change withdrawal method') },
+        { id: 'method2', page: 'borrow-method', state: 'Form', cost: { inputs: 2 }, action: tap('Change withdrawal method') },
         { id: 'banks', page: 'banks', cost: { inputs: 1 }, action: t('点 "Online bank"，再点 "Bank name"', 'Tap "Online bank", then "Bank name"') },
-        { id: 'loan-again', page: 'loan', state: 'Sending again', cost: { inputs: 0, wait: true }, action: t('选银行，填 "Account number"，点 "Save"', 'Pick the bank, type the "Account number", tap "Save"'), notes: [NBorrow.resend] }] }
+        { id: 'check2', page: 'borrow-method', state: 'Confirm account', cost: { inputs: 1 }, action: t('选银行，填 "Account number"，点 "Save"', 'Pick the bank, type the "Account number", tap "Save"') },
+        { id: 'loan-again', page: 'loan', state: 'Sending again', cost: { inputs: 0, wait: true }, action: tap('Confirm'), notes: [NBorrow.resend] }] }
   );
 
 
@@ -591,8 +595,7 @@ window.DM_SCENARIOS = (function () {
           notes: [pain(1, '基本信息保留了，证件却要重新选类型、重新拍正反面。', 'The basic information is kept, but the ID has to be picked and photographed again, front and back.')] },
         { id: 'contact', page: 'kyc-contact', state: 'Empty', cost: { inputs: 4 }, action: t('拍证件、核对信息、自拍（每一步见「申请额度」）', 'Add the ID, check the details, take the selfie (each step in the application scenarios)') },
         { id: 'account', page: 'kyc-account', state: 'Empty', cost: { inputs: 1 }, action: t('填好两位联系人，点 "Next"', 'Fill in both contacts, tap "Next"') },
-        { id: 'account-check', page: 'kyc-account', state: 'Confirm account', cost: { inputs: 1 }, action: tap('Submit application', '（账户已填好）', ' (with the account filled in)') },
-        { id: 'review', page: 'home', state: 'Application in review', cost: { inputs: 0, wait: true }, action: tap('Confirm and submit') },
+        { id: 'review', page: 'home', state: 'Application in review', cost: { inputs: 0, wait: true }, action: tap('Submit application', '（账户已填好）', ' (with the account filled in)') },
         { id: 'pay', page: 'pay-methods', from: 'home', cost: { inputs: 1 }, action: tap('Pay now', '（"Your payments" 卡片上）', ' (on the "Your payments" card)'), notes: [NDecl.payNow] },
         { id: 'list', page: 'repay', state: 'Paying', from: 'home', cost: { inputs: 0 }, action: t('点 "Your payments" 卡片', 'Tap the "Your payments" card'), notes: [NDecl.card] }] },
 

@@ -71,7 +71,7 @@ app/screens-repay.js    the Repay tab: payments to tick, detail, scam tips, how 
 app/screens-account.js  the Account tab (theme switch in the header), log out, inbox, message
 app/screens-more.js     Loans (history, a loan's record, cancel), Help (FAQs, search, topic, article, chat), Settings (about, SEC, BIR, legal,
                         manage account, delete account), System (splash, error, offline, page missing, rating sheets)
-app/screens-apply.js    applying, 5 steps: (estimate →) email + marital status → ID + camera, check details → selfie → two trusted contacts → account; change phone number
+app/screens-apply.js    applying, 5 steps: (estimate →) email + marital status → ID + camera, check details → selfie guide → selfie → two trusted contacts → account; change phone number
 app/ph-places.js        the Philippines' regions → provinces → cities (PSA PSGC), for the place picker
 shared/cs-ui/           components: core.js (atoms, motion tokens CS.MT), layout.js (pages, bars, sheets, toasts), form.js, cards.js,
                         home.js, loan.js, apply.js (camera, calendar, suggestions, place picker), tune.js/.css (the Tune panel), cs-ui.css (tokens only), assets/icons (SVG, currentColor), assets/art (webp)
@@ -193,8 +193,9 @@ back to an older Figma frame. A Figma comparison or layout review checks this li
 - One loan at a time, no temporary credit (owner 2026-12-22, `MAX_LOANS`, `TEMP` in data.js; docs/decisions/0015).
 - Applying (owner 2026-12-22): five steps; no work or income; two trusted contacts on one page (`CS.ContactFields`); the withdrawal account is
   step 5 (`kyc-account`, the same form as `borrow-method`: `APP.useMethodForm`). Each finished step adds ₱500 from ₱0 (`D.STEP_ADD`) on a full ink screen: a five-piece ring
-  (`CS.StepReward`, `APP.reward`, option B), once per step, skippable, only the note "Final amount after review" (no "You could borrow"); the step bar shows no amount. E-wallets and banks both say "Account number". Submit first asks "Is this account correct?" (`CS.AccountCheck`, whole number). Ordering and paying
-  stay as they were.
+  (`CS.StepReward`, `APP.reward`, option B), once per step, skippable, only the note "Final amount after review" (no "You could borrow"); the step bar shows no amount. E-wallets and banks both say "Account number". Step 3 opens on a guide (`kyc-selfie-guide`: why, four tips) before
+  the camera. Step 5 submits with no confirmation; only changing the account (`borrow-method`, Save) asks "Is this account correct?" (`CS.AccountCheck`, whole number). The rest of ordering and
+  paying stays as it was.
 - Brand top (owner 2026-11-21): Home's top (`CS.HomeHeader`, Figma Home header · dashboard 161:618) and the Pay top are brand yellow with
   black text in Light and black (`color/black`) with white text in Dark — token `backgroundBrandSurface` / `--bg-brand-surface`; Home's
   CTA ("Pay now", "Borrow" …) is the primary button (black; white in Dark). Borrow's top too (`CS.HomeOrderHeader`, Home header · dark

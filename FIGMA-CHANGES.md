@@ -50,6 +50,14 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **2026-12-22 · Applying, step 3: a guide before the camera** (owner: "填资第三步缺一个引导页"). Already in the demo. **Figma to add** (Light and Dark), before KYC · selfie 59:4710:
+  Nav bar "Take a selfie", step bar 3 of 5 · "Selfie", Paragraph/Medium "We’ll compare your face with the photo on your ID to make sure it’s you.", Selfie viewfinder (57:374) as a new
+  `Size=Small` variant (ring scale3200 (128), icon scale1400, no line under it), the four tips from the tips sheet (84:8047) as List rows, button "Open camera". The tips sheet itself is no longer used.
+- **2026-12-22 · Changing the account asks first; step 5 doesn't** (owner: "填资第五步不需要收款信息确认弹窗，但是更改收款信息走流程确认会触发弹窗"). Already in the demo. **Figma to add** (Light and Dark):
+  a sheet over Withdrawal method (46:2652) after Save, also after a failed transfer, "Is this account correct?": Handle row, Sheet header, Paragraph/Medium "Your loan will be sent here, so check
+  every digit.", then a new component `AccountCheck` (backgroundSecondary, radius400, padding and gap scale600: logo scale1200 (48), name Label/Medium, "E-wallet" or "Bank account"
+  Paragraph/Small, a borderOpaque line, "Account number", the whole number Heading/Small in groups). Buttons "Confirm" and text-only "Edit". E-wallet and bank variants. Not on applying's step 5.
+
 - **2026-12-22 · Home, not approved: an embedded web page at the bottom** (owner: "在被拒页面下方嵌入一个iframe"). Already in the demo. **Figma to add** (Not approved, Light and Dark):
   under For you, scale800 below the banner, a full-width box (radius400, backgroundSecondary, padding scale500) that holds the web page.
 
@@ -67,9 +75,6 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
   - Trusted contact (59:4985 · error 84:7987): "Add two trusted contacts", two blocks ("First contact", "Second contact": a Label title with a positive check when
     complete, full name, mobile number), button "Next", step bar 4 of 5 · "Trusted contacts". Make the block a component first (`ContactFields`).
   - New page, step 5 "Add your account": the Withdrawal method content under step bar 5 of 5 · "Withdrawal method", button "Submit application".
-  - New sheet over step 5, "Is this account correct?" (owner: "填完银行卡信息需要有一个确认弹窗"): Handle row, Sheet header, Paragraph/Medium "Your loan will be sent here, so check
-    every digit.", then a new component `AccountCheck` (backgroundSecondary, radius400, padding and gap scale600: logo scale1200 (48), name Label/Medium, "E-wallet" or "Bank account"
-    Paragraph/Small, a borderOpaque line, "Account number", the whole number Heading/Small in groups). Buttons "Confirm and submit" and text-only "Edit". E-wallet and bank variants.
   - Withdrawal method: the e-wallet field is "Account number" (no +63), "09171234567", helper "Use the mobile number linked to your GCash account."; bank placeholder "8–16 digits".
   - Bank logos (owner: "logo需要有圆角裁切"): Isla Bank, Philippine Business Bank, PBCOM (on a red square) and Quezon Capital get the rounded tile the other square logos have (radius 8 at 32).
   - Lists no longer used: job type, time in job, payroll period; the payday calendar. Pushed 2026-12-22 in 6331d46, 8c2bb96, c769637, 2a640fb.

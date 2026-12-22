@@ -112,12 +112,12 @@
         st === 'uploading' ? h('div', { className: 'cs-file__bar' }, h(CS.m.i, { animate: { width: Math.round((p.progress || 0) * 100) + '%' } })) : null),
       h(CS.m.button, Object.assign({ type: 'button', 'aria-label': st, onClick: p.onAction }, CS.press(true)), h(CS.Icon, { name: st === 'uploading' ? 'x' : st === 'failed' ? 'refresh-cw' : 'trash-2' })));
   };
-  /* SelfieViewfinder (57:374): state: live | uploading | failed · note (the line under the ring) */
+  /* SelfieViewfinder (57:374): state: live | uploading | failed · note (the line under the ring) · size: small (a 128 ring, no line: above the tips, step 3's guide) */
   CS.SelfieViewfinder = function SelfieViewfinder(p) {
     var st = p.state || 'live';
-    return h('div', { className: CS.cx('cs-selfie', 'is-' + st, p.className) },
+    return h('div', { className: CS.cx('cs-selfie', 'is-' + st, p.size === 'small' && 'cs-selfie--small', p.className) },
       h(CS.m.div, { className: 'cs-selfie__ring', animate: st === 'uploading' && !CS.reduce ? { opacity: [1, 0.6, 1] } : { opacity: 1 }, transition: st === 'uploading' ? Object.assign({ repeat: Infinity }, CS.MT.PULSE) : MT.FADE }, h(CS.Icon, { name: 'scan-face' })),
-      h(T, { t: 'label-small', as: 'small' }, p.note || (st === 'uploading' ? 'Uploading…' : st === 'failed' ? 'Failed. Try again in good light.' : 'Fit your face in the circle')));
+      p.size === 'small' ? null : h(T, { t: 'label-small', as: 'small' }, p.note || (st === 'uploading' ? 'Uploading…' : st === 'failed' ? 'Failed. Try again in good light.' : 'Fit your face in the circle')));
   };
   /* ProgressSteps (34:372): of (steps, 4) · filled (how many are done) */
   CS.ProgressSteps = function ProgressSteps(p) {

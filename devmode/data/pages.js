@@ -55,7 +55,9 @@ window.DM_PAGES = (function () {
         { name: '放款失败', en: 'Transfer failed', q: 'loan=failed' },
         { name: '重新放款中', en: 'Sending again', q: 'loan=sending' },
         { name: '加载中', en: 'Loading', q: 'loan=review&net=hold' }] },
-      { id: 'borrow-method', name: '收款方式', en: 'Withdrawal method', page: 'borrow-method' },
+      { id: 'borrow-method', name: '收款方式', en: 'Withdrawal method', page: 'borrow-method', states: [
+        { name: '填写', en: 'Form' },
+        { name: '确认账户', en: 'Confirm account', js: sheet('account-check', { method: { kind: 'bank', name: 'BDO Unibank', no: '001234567890' } }) }] },
       { id: 'banks', name: '选择银行', en: 'Choose your bank', kind: 'sheet', js: sheet('banks') }] },
     { id: 'repay', name: '还款', en: 'Pay', pages: [
       { id: 'repay', name: '还款', en: 'Pay', q: O, tab: 'repay', states: [
@@ -134,19 +136,18 @@ window.DM_PAGES = (function () {
       { id: 'kyc-details', name: '核对证件信息', en: 'Check the details', q: 'user=new', page: 'kyc-details', states: [
         { name: '已识别', en: 'Read from ID', q: 'user=new' },
         { name: '手动填写', en: 'Manual', q: 'user=new', params: { manual: true } }] },
-      { id: 'kyc-selfie', name: '自拍 · 第 3 步', en: 'Selfie · step 3', q: 'user=new', page: 'kyc-selfie', states: [
+      { id: 'kyc-selfie-guide', name: '自拍引导 · 第 3 步', en: 'Selfie guide · step 3', q: 'user=new', page: 'kyc-selfie-guide' },
+      { id: 'kyc-selfie', name: '自拍相机 · 第 3 步', en: 'Selfie camera · step 3', q: 'user=new', page: 'kyc-selfie', states: [
         { name: '拍摄', en: 'Take', q: 'user=new' },
         { name: '确认照片', en: 'Review', q: 'user=new', params: { state: 'review' } },
         { name: '检查中', en: 'Checking', q: 'user=new', params: { state: 'checking' } },
-        { name: '失败', en: 'Failed', q: 'user=new', params: { state: 'failed' } },
-        { name: '拍摄技巧', en: 'Tips', q: 'user=new', js: sheet('selfie-tips') }] },
+        { name: '失败', en: 'Failed', q: 'user=new', params: { state: 'failed' } }] },
       { id: 'kyc-contact', name: '两个紧急联系人 · 第 4 步', en: 'Two trusted contacts · step 4', q: 'user=new', page: 'kyc-contact', states: [
         { name: '空白', en: 'Empty', q: 'user=new' },
         { name: '有错误', en: 'Errors', q: 'user=new', js: "setTimeout(function(){document.querySelector('.cs-bottombar .cs-btn').click()},300)" },
         { name: '号码重复', en: 'Same number', q: 'user=new', js: "APP.set({kyc:{contact1Name:'Maria Santos',contact1No:'09175550123',contact2Name:'Jose Cruz',contact2No:'9175550123'}}); setTimeout(function(){document.querySelector('.cs-bottombar .cs-btn').click()},300)" }] },
       { id: 'kyc-account', name: '收款账户 · 第 5 步', en: 'Your account · step 5', q: 'user=new', page: 'kyc-account', states: [
-        { name: '填写', en: 'Empty', q: 'user=new' },
-        { name: '确认账户', en: 'Confirm account', q: 'user=new', js: sheet('account-check', { method: { kind: 'bank', name: 'BDO Unibank', no: '001234567890' } }) }] }] },
+        { name: '填写', en: 'Empty', q: 'user=new' }] }] },
     { id: 'loans', name: '借款记录（搁置 · 可能不上，Tune 默认关）', en: 'Loans (parked · may not ship; off in Tune by default)', pages: [
       { id: 'history', name: '借款记录', en: 'Loan history', q: 'history=on', page: 'history', states: [
         { name: '有记录', en: 'With loans', q: A + '&history=on' },
@@ -422,26 +423,41 @@ window.DM_PAGES = (function () {
       boundary: ['Mock: FROM_ID sample in screens-apply.js — replace with I5 fields.', 'Production-ready: TextField, SelectField, StepBar.'],
       accept: ['Read from ID arrives filled with the intro for it; Manual arrives empty with its intro.', 'An ID number of 3 characters, no birth date, or under 18 each shows its error and the toast.', 'Fixing a field removes its error at once.', 'Valid → Selfie.', 'Light and Dark match.'],
       questions: ['Changing the ID type here clears the photos (pick sheet) but Next still goes on to the selfie. Should it send the person back to step 2?', 'Are gender, address and city required? The demo does not check them.'] },
+    'kyc-selfie-guide': {
+      purpose: 'Step 3 of 5: why a selfie is needed and how to take a good one, before the camera opens.',
+      entry: ['Check the details → Next'],
+      exits: ['"Open camera" → Selfie camera', 'Back arrow → Check the details'],
+      rules: [
+        'Owner, 2026-12-22: the selfie starts with a guide instead of opening the camera at once.',
+        'Nav "Take a selfie", step bar "Step 3 of 5 · Selfie".',
+        '"We’ll compare your face with the photo on your ID to make sure it’s you.", a small selfie ring (CS.SelfieViewfinder size small), then four tips: good light, whole face, look straight ahead, only you.',
+        'Shown every time the person comes to step 3, also after going back.'],
+      states: [['Default', TUNE + 'user=new, ?page=kyc-selfie-guide']],
+      data: ['None: static text.'],
+      edge: ['Camera access already refused: ask on "Open camera" (the camera access sheet).', 'Small phones (360 × 640): the tips scroll, the button stays.'],
+      a11y: ['The ring is a picture only; the text says the same.'],
+      boundary: ['Production-ready.'],
+      accept: ['Next on Check the details lands here, with step 3 of 5 on.', '"Open camera" opens the face camera; Back there returns here.', 'Light and Dark match.'],
+      questions: ['Should the tips also open from a failed check?'] },
     'kyc-selfie': {
       purpose: 'Step 3 of 5: a selfie with a liveness check.',
-      entry: ['Check the details → Next'],
-      exits: ['Check passes → Two trusted contacts, step 4', 'Back arrow → Check the details'],
+      entry: ['Selfie guide → "Open camera"'],
+      exits: ['Check passes → Two trusted contacts, step 4', 'Back arrow → Selfie guide'],
       rules: [
         'When the step is done the full-screen ring shows "+₱500" and the new total (CS.StepReward, about 1.7 s, a tap skips it; once per step), and the next page is there when it leaves (CSD.STEP_ADD, from I2).',
         'Full-screen face camera, dark in both themes: back button and "Confirm your identity" on top, an oval, a hint under it. No step bar.',
         'Take: "Keep your face inside the oval" and the shutter.',
         'Review: "Make sure your face and eyes are uncovered", "Take again" (back to Take) and "Next".',
         'Checking: both buttons disabled, "Checking your photo…", the oval pulses.',
-        'Failed: red oval, "We couldn’t confirm it’s you. Try again in good light, without glasses or a mask."; the shutter takes a new photo (→ Review).',
-        'Tips sheet "Tips for a good selfie": four tips and "Got it".'],
-      states: [['Take', TUNE + 'user=new, ?page=kyc-selfie'], ['Review', 'params {state: "review"}'], ['Checking', 'params {state: "checking"}'], ['Failed', 'params {state: "failed"}, or ' + TUNE + 'selfie=fail (the first check fails)'], ['Tips', 'APP.open("selfie-tips") — not linked from the screen']],
+        'Failed: red oval, "We couldn’t confirm it’s you. Try again in good light, without glasses or a mask."; the shutter takes a new photo (→ Review).'],
+      states: [['Take', TUNE + 'user=new, ?page=kyc-selfie'], ['Review', 'params {state: "review"}'], ['Checking', 'params {state: "checking"}'], ['Failed', 'params {state: "failed"}, or ' + TUNE + 'selfie=fail (the first check fails)']],
       data: ['I7 POST /kyc/selfie (image + liveness) → pass | fail, reason.'],
       edge: ['Back during Checking: drop the result.', 'Next is disabled while checking, so a double tap sends one I7.', 'Network fails while checking: back to Review with an error (to design).', 'Camera refused: the camera access sheet.'],
       a11y: ['The hint is a live region (role=status), so each state is read out.', 'Back is labelled "Back", the shutter "Take photo".'],
       motion: ['Only the oval fades in, and pulses (opacity) while checking; no pulse with reduced motion.'],
       boundary: ['Mock: no real camera; the result comes from Tune → Selfie check after 1.5 s (fails only the first check of the visit).', 'Production-ready: CS.CameraView mode face (shared with the phone face check).', 'The liveness SDK is not chosen and may bring its own camera screen.'],
-      accept: ['Take → shutter → Review; Take again → Take; Next → Checking → Two trusted contacts.', 'Checking disables both buttons.', 'Failed shows the red oval and hint; the shutter goes to Review.', 'Tips sheet lists four tips and closes on Got it.', 'Each Dev Mode state matches; dark in both themes.'],
-      questions: ['The tips sheet is no longer linked from the selfie (the tips chip went with the old layout). Link it from Failed, or drop it?', 'How many failed tries before the person is stopped or sent to manual review?', 'Step 3 has no step bar; is that intended?'] },
+      accept: ['Take → shutter → Review; Take again → Take; Next → Checking → Two trusted contacts.', 'Checking disables both buttons.', 'Failed shows the red oval and hint; the shutter goes to Review.', 'Each Dev Mode state matches; dark in both themes.'],
+      questions: ['How many failed tries before the person is stopped or sent to manual review?'] },
     'kyc-contact': {
       purpose: 'Step 4 of 5: two trusted contacts, both on one page.',
       entry: ['The selfie check passes'],
@@ -464,20 +480,20 @@ window.DM_PAGES = (function () {
     'kyc-account': {
       purpose: 'Step 5 of 5: the account the loan is sent to, then submit the application.',
       entry: ['Two trusted contacts → Next'],
-      exits: ['"Submit application" → "Is this account correct?" sheet → "Confirm and submit" → Home (application in review) with a toast', '"Edit", the close button or a drag down → the form, as it was', 'Back arrow → Two trusted contacts', 'Bank name → Choose your bank sheet'],
+      exits: ['"Submit application" (valid) → Home (application in review) with a toast', 'Back arrow → Two trusted contacts', 'Bank name → Choose your bank sheet'],
       rules: [
-        'A valid account is read back before anything is sent (owner, 2026-12-22): a sheet with the logo, the name, E-wallet or Bank account, and the whole number in groups (CS.AccountCheck), never masked. Only "Confirm and submit" sends it.',
+        'A valid account is sent at once, with no confirmation (owner, 2026-12-22); only changing the account later asks (borrow-method).',
         'After I8 succeeds the last ring closes ("All 5 steps done", ₱2,500, about 2.4 s, a tap skips it), then Home in review with the toast (CS.StepReward).',
         'Moved here from borrowing (owner, 2026-12-22). The same form as Withdrawal method: E-wallet | Online bank, see borrow-method.',
         'Nav "Add your account", step bar "Step 5 of 5 · Withdrawal method".',
         'The account is saved for the loan: Borrow shows it under "Send money to" and can still change it.',
         'After submit: account state becomes in review, the answers are cleared, Home opens with "Your application is in. We’ll let you know within 2 hours."'],
-      states: [['Empty', TUNE + 'user=new, ?page=kyc-account'], ['Confirm account', 'a valid account, then Submit application'], ['Errors', 'empty the number, or no bank, then Submit application']],
+      states: [['Empty', TUNE + 'user=new, ?page=kyc-account'], ['Errors', 'empty the number, or no bank, then Submit application']],
       data: ['F1 channels · F3 POST account, then I8 POST /kyc/application/submit → userState review; then refresh Home (B2).'],
       edge: ['Double tap on Submit: one F3 and one I8 (Idempotency-Key); the button is off while it runs.', 'Network fails: stay, keep the answers, toast with Retry.', 'After submit Back cannot return to the form (the stack is reset to Home).'],
       a11y: ['As Withdrawal method.'],
       boundary: ['Mock: APP.wait(1200) then APP.set({user: "review"}) — replace with F3 and I8.', 'Production-ready: APP.useMethodForm (shared with Withdrawal method), StepBar, BottomBar.'],
-      accept: ['Step bar shows Step 5 of 5.', 'A bad number, no bank, or a short account number shows its error and Submit does not leave.', 'A valid account opens the sheet with the same name and number; Edit keeps what was typed.', 'Confirm and submit lands on Home in review with the toast; a double tap submits once.', 'The same account shows on Borrow later.', 'Light and Dark match.'],
+      accept: ['Step bar shows Step 5 of 5.', 'A bad number, no bank, or a short account number shows its error and Submit does not leave.', 'A valid account opens no sheet: Submit lands on Home in review with the toast; a double tap submits once.', 'The same account shows on Borrow later.', 'Light and Dark match.'],
       questions: ['The toast promises "within 2 hours"; Home in review says "a few minutes". Which?', 'Coins.ph says "Supports loans of ₱50,000 and up", above the ₱40,000 maximum. Hide it?'] },
 
     /* ——— Change phone number ——— */
@@ -644,18 +660,19 @@ window.DM_PAGES = (function () {
     'borrow-method': {
       purpose: 'Choose where the loan is sent: an e-wallet or a bank account.',
       entry: ['Borrow → "Send money to" (the account is first added in step 5 of applying: kyc-account)', 'Loan details (failed) or the Home failed card → "Change withdrawal method" (fix)'],
-      exits: ['Save (valid) → back, toast "Withdrawal method saved." — fix: "Withdrawal method updated. We’re sending your money again." and the loan becomes "sending again" to the new account: Home\'s card shows badge "Sending again" and "Method changed · sending to <account>", Loan details the Sending-again tracker (owner 2026-11-20)', 'Back arrow without saving', 'Bank name → Choose your bank sheet'],
+      exits: ['Save (valid) → "Is this account correct?" sheet → "Confirm" → back, toast "Withdrawal method saved." — fix: "Withdrawal method updated. We’re sending your money again." and the loan becomes "sending again" to the new account: Home\'s card shows badge "Sending again" and "Method changed · sending to <account>", Loan details the Sending-again tracker (owner 2026-11-20)', '"Edit", the close button or a drag down → the form, as it was', 'Back arrow without saving', 'Bank name → Choose your bank sheet'],
       rules: [
         '"Where should we send your money?" · "Your loan will be sent to this account."; segmented E-wallet | Online bank (switching clears the errors).',
         'E-wallet: Maya, GCash, Coins.ph ("Supports loans of ₱50,000 and up"), GrabPay, ShopeePay, Omnipay with radios; GCash and its number start selected. Field "Account number" (owner, 2026-12-22: the same label as for a bank, no +63), filled in with the person\'s own mobile number; takes 9… (10 digits) or 09… (11 digits); helper "Use the mobile number linked to your <wallet> account."',
         'Online bank: Bank name (opens the list) and Account number (digits, 8–16: field list 028).',
+        'A valid account is read back before it is saved (owner, 2026-12-22): a sheet with the logo, the name, E-wallet or Bank account, and the whole number in groups (CS.AccountCheck), never masked. Only "Confirm" saves it. The same after a failed transfer (fix).',
         'Save checks the visible tab only. Errors: "Enter the mobile number of your <wallet> account, like 09171234567." · "Choose your bank." · the account number\'s own error (8–16 digits). They clear on change.'],
-      states: [['E-wallet', '?page=borrow-method'], ['Error', 'empty the number, then Save'], ['Online bank', 'tap Online bank'], ['Fix (after a failed transfer)', TUNE + 'loan=failed + params {fix: true}']],
-      data: ['F1 channels (cached) · F2 current account (prefill) · F3 POST account on Save · F4 retry the transfer right after F3 when opened in fix mode.'],
-      edge: ['F3 field errors show on the fields.', 'F4 fails: stay, keep the account, toast with Retry.', 'Double tap on Save: one F3 (and one F4).', 'Long bank names wrap at 360 px.'],
+      states: [['E-wallet', '?page=borrow-method'], ['Error', 'empty the number, then Save'], ['Online bank', 'tap Online bank'], ['Confirm account', 'a valid account, then Save'], ['Fix (after a failed transfer)', TUNE + 'loan=failed + params {fix: true}']],
+      data: ['F1 channels (cached) · F2 current account (prefill) · F3 POST account on Confirm · F4 retry the transfer right after F3 when opened in fix mode.'],
+      edge: ['F3 field errors show on the fields.', 'F4 fails: stay, keep the account, toast with Retry.', 'Double tap on Confirm: one F3 (and one F4).', 'Long bank names wrap at 360 px.'],
       a11y: ['The segmented control is a tab list; wallets are a radio group.'],
       boundary: ['Mock: WALLETS / BANKS lists; Save writes APP.S.order.method (kept in sessionStorage for the demo, MOCK F3); APP._bank global.', 'Production-ready: Segmented (MaskTrack), ListRow, TextField.'],
-      accept: ['Switching tabs clears errors.', 'A bad number, no bank, or a short account number each show their error; Save does not leave.', 'A valid Save goes back with the right toast (normal / fix).', 'Fix: back on Home the failed card is replaced by the sending-again card with the new account.', 'Every state matches Dev Mode; Light and Dark match.'],
+      accept: ['Switching tabs clears errors.', 'A bad number, no bank, or a short account number each show their error; Save does not leave.', 'A valid Save opens the sheet with the same name and number; Edit keeps what was typed; Confirm goes back with the right toast (normal / fix).', 'Fix: back on Home the failed card is replaced by the sending-again card with the new account.', 'Every state matches Dev Mode; Light and Dark match.'],
       questions: ['One saved account or a list (API.md Q7)? Does Save change the default or only this loan?', 'Coins.ph says "loans of ₱50,000 and up", above the ₱40,000 maximum. Hide it?'] },
     banks: {
       purpose: 'Search and pick a bank.',

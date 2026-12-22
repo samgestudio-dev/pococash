@@ -78,7 +78,7 @@ Flow: verify sheet → A1 (purpose borrow) → code sheet → E1. The "submittin
 |---|---|---|---|---|
 | F1 | `GET /withdrawal/channels` *public* | `{ wallets: [{ code, name, logoUrl, note: "Supports loans of ₱50,000 and up", minAmount }], banks: [{ code, name, logoUrl }] }` (demo: 6 wallets, 43 banks) | borrow-method, banks sheet | Cache (with version) |
 | F2 | `GET /withdrawal/accounts` | `[{ id, type: wallet\|bank, channelCode, name, numberMasked: "0917 ••• 4057", isDefault }]` | borrow ("Send money to"), borrow-method (prefill), borrow-submitting, borrow-done | Open |
-| F3 | `POST /withdrawal/accounts` | `{ type, channelCode, number }` → account. Errors per field (mobile 10 digits starting with 9; account 10–16 digits) | borrow-method (Save) | Action |
+| F3 | `POST /withdrawal/accounts` | `{ type, channelCode, number }` → account. Errors per field (mobile 10 digits starting with 9; account 10–16 digits) | kyc-account (Submit application), borrow-method (Save → Confirm) | Action |
 | F4 | `POST /loans/{id}/disbursement/retry` | `{ withdrawalAccountId }` → `{ state: sending }` | borrow-method opened with `fix` (from the failed-transfer card on home and the loan screen) | Action, right after F3 |
 
 ### G · Loans, history and records
@@ -112,7 +112,7 @@ The server should check the "pay in order" rule too (the Pay tab ticks earlier p
 | I5 | `POST /kyc/id/check` | `{ idType, frontPhotoId, backPhotoId }` → `{ result: pass\|in_use\|failed, fields: { idNo, gender, dob, address, city } }` (OCR) | kyc-id (Next) → kyc-details, or the id-inuse / id-failed sheets | Action |
 | I6 | `PUT /kyc/application/identity` | `{ idType, idNo, gender, dob, address, city, source: ocr\|manual }` → field errors (server checks 18+) | kyc-details (Next) | Action |
 | I7 | `POST /kyc/selfie` (multipart) | Selfie + liveness data → `{ result: pass\|fail, reason }` | kyc-selfie (uploading → failed / next) | Action |
-| I8 | `POST /kyc/application/submit` | `{ trustedContacts: [{ name, mobile }, { name, mobile }], accountId (F3) }` → `{ userState: review }`; the two numbers must differ | kyc-account ("Submit application" → "Confirm and submit") | Action |
+| I8 | `POST /kyc/application/submit` | `{ trustedContacts: [{ name, mobile }, { name, mobile }], accountId (F3) }` → `{ userState: review }`; the two numbers must differ | kyc-account ("Submit application") | Action |
 
 ### J · Places
 
@@ -256,7 +256,8 @@ static, with some server data or one call; "No" = nothing from the server.
 | `kyc-id` Verify your identity · step 2 | Yes | I1 ID types | I5 check (Next) | Both sides needed, camera-access once |
 | `kyc-camera` Front / Back side of your ID | Partly | — | I4 upload on "Use photo" | Camera, frame, preview / retake, image compression |
 | `kyc-details` Check the details | Yes | I5 OCR fields (or empty when manual), I1 gender list | I6 save | ID number format, 18+ (server checks too) |
-| `kyc-selfie` Take a selfie · step 3 | Yes | — | I7 selfie + liveness | Camera, tips chips |
+| `kyc-selfie-guide` Take a selfie, the guide · step 3 | No | — | — | Static |
+| `kyc-selfie` Selfie camera · step 3 | Yes | — | I7 selfie + liveness | Camera |
 | `kyc-contact` Two trusted contacts · step 4 | No | I2 draft | — (sent with I8) | 10–12 digits, 11 when it starts with 0, the two numbers differ |
 | `kyc-account` Your account · step 5 | Yes | F1 channels | F3 account, then I8 submit → user state review | Same form and checks as `borrow-method` |
 | `pick` Option list (sheet) | Partly | I1 options | — | Selection |
@@ -265,7 +266,6 @@ static, with some server data or one call; "No" = nothing from the server.
 | `camera-access` Allow camera access (sheet) | No | — | — | OS permission |
 | `id-inuse` This ID is already in use (sheet) | Yes | Outcome of I5 | — | Log in / Contact us / Use a different ID |
 | `id-failed` We couldn't verify your ID (sheet) | Yes | Outcome of I5 | — | Retake / Enter details myself |
-| `selfie-tips` Tips for a good selfie (sheet) | No | — | — | Static |
 
 ### Account, inbox, help, settings
 

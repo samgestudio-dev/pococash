@@ -180,14 +180,27 @@
   APP.screens['borrow-method'] = function Method(p) {
     /* opens on the account saved so far (APP.S.order.method, or the loan's after a failed transfer) */
     var f = APP.useMethodForm(p.params.fix ? sent().method : APP.S.order.method, D.payoutUnsupported && !p.params.fix);
+    /* a changed account is read back before it is saved (owner, 2026-12-22): Confirm saves it, Edit goes back to the form as it was */
     function save() {
-      var m = f.check(); if (!m) return;
+      var m = f.check(), done; if (!m) return;
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();   /* the keyboard goes before the sheet comes */
+      APP.open('account-check', { method: m, onConfirm: function () { if (done) return; done = true; APP.close(); keep(m); } });   /* once: a double tap must not go back two pages */
+    }
+    function keep(m) {
       // MOCK(F4): opened with fix (the transfer failed), production also sends the loan again with F4
       APP.saveMethod(m); if (p.params.fix) resend(m);
       APP.back(); APP.toast(p.params.fix ? 'Withdrawal method updated. We’re sending your money again.' : 'Withdrawal method saved.');
     }
     return h(CS.Page, { top: h(CS.NavBar, { title: 'Withdrawal method', onBack: APP.back }), bottom: h(CS.BottomBar, { buttons: [{ label: 'Save', onClick: save }] }) }, f.body);
   };
+  APP.sheets['account-check'] = APP.sheet(function (p) {
+    var m = p.params.method || {};
+    return { header: { title: 'Is this account correct?' },
+      footer: { buttons: [{ label: 'Confirm', onClick: p.params.onConfirm || APP.close }, { label: 'Edit', variant: 'secondary', onClick: APP.close }] },
+      body: h(CS.Stack, { pad: true, gap: 600, style: { padding: 'var(--space-300) var(--cs-page-x) var(--space-600)' } },
+        h(T, { t: 'paragraph-medium', style: { color: 'var(--content-secondary)' } }, 'Your loan will be sent here, so check every digit.'),
+        h(CS.AccountCheck, { name: m.name, kind: m.kind, number: m.kind === 'bank' ? m.no : '0' + String(m.no).replace(/^0/, '') })) };
+  });
   /* the saved account no longer works (566:31220 / 566:31553): say it again and send them to change it */
   APP.sheets.payout = APP.sheet(function () {
     return { header: { title: 'Choose a new account first' },

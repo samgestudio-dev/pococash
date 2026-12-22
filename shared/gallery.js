@@ -67,8 +67,8 @@
       { name: 'UploadTile · FileRow', desc: 'Upload tile (57:241) and a file being uploaded (57:291).', props: 'UploadTile: label · filled — FileRow: name · state uploading | done | failed · progress · size',
         states: [['Tiles', function () { return h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 } }, h(CS.UploadTile, { label: 'Front side' }), h(CS.UploadTile, { label: 'Back side', filled: true })); }],
           ['Files', function () { return h(CS.Stack, { gap: 600 }, h(CS.FileRow, { name: 'payslip-october.pdf', state: 'uploading', progress: 0.6 }), h(CS.FileRow, { name: 'payslip-october.pdf', size: '1.2 MB' }), h(CS.FileRow, { name: 'payslip-october.pdf', state: 'failed' })); }]] },
-      { name: 'SelfieViewfinder', desc: 'Selfie ring (57:374).', props: 'state live | uploading | failed · note',
-        states: [['Live', function () { return h(CS.SelfieViewfinder); }], ['Uploading', function () { return h(CS.SelfieViewfinder, { state: 'uploading' }); }], ['Failed', function () { return h(CS.SelfieViewfinder, { state: 'failed' }); }]] },
+      { name: 'SelfieViewfinder', desc: 'Selfie ring (57:374).', props: 'state live | uploading | failed · note · size: small',
+        states: [['Live', function () { return h(CS.SelfieViewfinder); }], ['Small', function () { return h(CS.SelfieViewfinder, { size: 'small' }); }], ['Uploading', function () { return h(CS.SelfieViewfinder, { state: 'uploading' }); }], ['Failed', function () { return h(CS.SelfieViewfinder, { state: 'failed' }); }]] },
       { name: 'ProgressSteps', desc: 'Steps bar (34:372), black when done (owner).', props: 'of · filled', states: [['1 of 4', function () { return h(CS.ProgressSteps, { filled: 1 }); }], ['3 of 4', function () { return h(CS.ProgressSteps, { filled: 3 }); }]] }
     ] },
     { id: 'bars', title: 'Bars and sheets', items: [
