@@ -6,7 +6,7 @@
        horizontal logo in the middle of the screen (the same logo as Home's App bar). ~1.35 s, then a short hold so the name can be
        read. The name is never clipped (owner 2026-12-22: the h looked cut off while it was being uncovered).
    3 · while the app is still loading (loading), the symbol's ring makes a slow full turn behind the stem, rests, and turns again; when
-       loading ends the last turn finishes at double speed, so it always leaves as the logo.
+       loading ends the turn under way finishes at the same speed (owner 2026-12-22: no speeding up), so it always leaves as the logo.
    Motion is Web Animations: transform and opacity only (the ring is uncovered by rotating half-plane clips). Reduced motion: the end state at once; while loading the ring fades in and out instead of
    turning. The logo is artwork: numbers are the kit's units
    (horizontal lockup, 995.74 × 256), drawn in % of the lockup, whose width is in cs-ui.css. */
@@ -74,11 +74,11 @@
       end.then(function () { if (alive) t = setTimeout(done, HOLD); }, function () {});
       return function () { alive = false; clearTimeout(t); list.forEach(function (x) { x.cancel(); }); };
     }, []);
-    // 3 · still loading: a full turn, a rest, again. When loading ends, the turn under way finishes at double speed, then onDone
+    // 3 · still loading: a full turn, a rest, again. When loading ends, the turn under way finishes, at the same speed, then onDone
     R.useEffect(function () {
       if (!ready) return;
       var u = run.current;
-      if (u.turn) { u.turn.updatePlaybackRate(p.loading ? 1 : 2); return; }
+      if (u.turn) return;   // its onfinish goes on from here
       clearTimeout(u.t);
       (function next() {
         if (!last.current.loading) { if (!u.done) { u.done = true; if (last.current.onDone) last.current.onDone(); } return; }

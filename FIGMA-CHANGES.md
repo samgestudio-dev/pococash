@@ -57,7 +57,7 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
   one clockwise sweep (lime first), the stem dropping as the ring closes (0.6 s); it shrinks and slides left as the name's 8 letters fade in one after another
   (0.56 s; the name is never clipped — owner: "h被切掉了"); a 0.3 s hold; then it fades out in place (0.16 s) over
   Home, which is already there (no sideways slide). Still loading: the ring makes a full turn (1.1 s), rests 0.7 s; when loading ends the last turn
-  finishes at double speed before the fade.
+  finishes at the same speed before the fade (owner: "最后一圈不要加速").
   While it turns the ring is four equal quarters (owner: "圈只有两个黑线，每次转的时候感觉重心不稳" · "转的速度没问题"): the kit's left half is cut
   at 9 o'clock too, hidden behind the stem at rest, so the logo itself doesn't change — no Figma change for this.
 
