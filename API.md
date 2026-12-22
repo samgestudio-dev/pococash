@@ -38,22 +38,22 @@ For borrow, account deletion and phone change, the code goes with the action its
 | Id | Method + path | Accepts → returns (key fields) | Screens | When |
 |---|---|---|---|---|
 | B1 | `GET /me` | `{ phoneMasked: "0917 ••• 6789", userState: new\|review\|approved\|declined\|expired\|hold, application: { step: 3, of: 4, label } (review), declined: { reapplyAt }, expired: { expiredAt }, hold: { unlockBy }, counts: { activeLoans, unreadMessages } }`. Guest = no token. | account, manage, history, delete-account; drives every tab | Open of each tab, after login / borrow / pay |
-| B2 | `GET /home` | One call for Home on slow phones: `{ me (B1), offer (C1, short), nextPayment: { loanId, n, amount, dueDate, overdue, daysLate, lateFee, daysLeft } \| null, openLoans: 2, pendingLoan: { id, state: review\|sending\|failed, amount, toAccountMasked } \| null, banners (P2), partners (P4) }` | home | Open, pull-to-refresh, app back in front |
+| B2 | `GET /home` | One call for Home on slow phones: `{ me (B1), offer (C1, short), nextPayment: { loanId, n, amount, dueDate, overdue, daysLate, lateFee, daysLeft } \| null, openLoan: { id, principal } \| null (one at a time), pendingLoan: { id, state: review\|sending\|failed, amount, toAccountMasked } \| null, banners (P2) }` | home | Open, pull-to-refresh, app back in front |
 
 `nextPayment` follows PRODUCT.md: the payment due soonest across all open loans, or, if any is overdue, the one most days late. The server picks it.
 
 ### C · Credit limit → "how much you can borrow"
 
-PRODUCT.md: no credit line. The API should speak of an **offer for the next loan**, not a limit that is used up. Temporary credit and the
-expired / paused states are kept for now.
+PRODUCT.md: no credit line. The API should speak of an **offer for the next loan**, not a limit that is used up. The expired
+and frozen (30 days) states are kept for now; temporary credit is gone (owner, 2026-12-22).
 
 | Id | Method + path | Accepts → returns (key fields) | Screens | When |
 |---|---|---|---|---|
-| C1 | `GET /offer` | `{ canBorrow, blockReason: max_loans\|overdue\|state \| null, maxLoans: 2, openLoans, amount: { min: 50000, max, step: 50000, default: 1000000, chips: [500000, 1000000, 2000000] }, tempCredit: { amount, endsAt } \| null, terms: [{ id, label: "3 payments", payments, days }] }` | home (header), borrow, amount sheet | Open (borrow); inside B2 for home |
+| C1 | `GET /offer` | `{ canBorrow, blockReason: loan_open\|frozen\|state \| null, blockedUntil, amount: { min: 50000, max, step: 50000, default: 1000000, chips: [500000, 1000000, 2000000] }, terms: [{ id, label: "3 payments", payments, days }] }` | home (header), borrow, amount sheet | Open (borrow); inside B2 for home |
 | C2 | `GET /offer/estimate` | `{ estimate: 1250000, range: { min, max }, sampleQuote (D1 shape) }` | kyc-estimate (only if P1 `features.loanEstimate` is on) | Open |
 
-`blockReason` covers the Home states "2 loans open · Pay one off to borrow again", "Borrowing paused · Pay to borrow again" and the Tune
-switch "Overdue: borrowing (1 loan)", which is a server rule.
+`blockReason` covers the Home states "Amount borrowed ₱5,000 · Pay off this loan to borrow again." (`loan_open`: in review, being sent or being
+paid, overdue or not) and "Borrowing paused for 30 days" (`frozen`, with `blockedUntil`). One loan at a time (owner, 2026-12-22).
 
 ### D · Loan quote and schedule
 
@@ -105,14 +105,14 @@ The server should check the "pay in order" rule too (the Pay tab ticks earlier p
 
 | Id | Method + path | Accepts → returns (key fields) | Screens | When |
 |---|---|---|---|---|
-| I1 | `GET /lists?keys=job,marital,jobTime,payroll,gender,idType,cancelReasons,deleteReasons` *public* | `{ job: [{ code, label }], … }` | pick sheet, kyc-info, kyc-id, kyc-details, cancel-loan, delete-account | Cache |
+| I1 | `GET /lists?keys=marital,gender,idType,cancelReasons,deleteReasons` *public* | `{ marital: [{ code, label }], … }` | pick sheet, kyc-info, kyc-id, kyc-details, cancel-loan, delete-account | Cache |
 | I2 | `GET /kyc/application` | `{ step, work: {..}, identity: {..}, previous: {..} }`, `previous` = last application's answers for **Reapply** | kyc-info, kyc-reapply (prefill + notice "We kept your details from last time") | Open |
-| I3 | `PUT /kyc/application/work` | `{ email, marital, job, company, workAddress, workCity, jobTime, title, payroll, payday, income }` → field errors | kyc-info / kyc-reapply (Next) | Action |
+| I3 | `PUT /kyc/application/basic` | `{ email, marital }` → field errors (work and income removed, owner 2026-12-22) | kyc-info / kyc-reapply (Next) | Action |
 | I4 | `POST /kyc/id/photos` (multipart) | `{ side: front\|back, idType, image }` → `{ photoId }` | kyc-camera ("Use photo") | Action |
 | I5 | `POST /kyc/id/check` | `{ idType, frontPhotoId, backPhotoId }` → `{ result: pass\|in_use\|failed, fields: { idNo, gender, dob, address, city } }` (OCR) | kyc-id (Next) → kyc-details, or the id-inuse / id-failed sheets | Action |
 | I6 | `PUT /kyc/application/identity` | `{ idType, idNo, gender, dob, address, city, source: ocr\|manual }` → field errors (server checks 18+) | kyc-details (Next) | Action |
 | I7 | `POST /kyc/selfie` (multipart) | Selfie + liveness data → `{ result: pass\|fail, reason }` | kyc-selfie (uploading → failed / next) | Action |
-| I8 | `POST /kyc/application/submit` | `{ trustedContact: { name, mobile } }` → `{ userState: review }` | kyc-contact ("Submit application") | Action |
+| I8 | `POST /kyc/application/submit` | `{ trustedContacts: [{ name, mobile }, { name, mobile }], accountId (F3) }` → `{ userState: review }`; the two numbers must differ | kyc-account ("Submit application") | Action |
 
 ### J · Places
 
@@ -173,16 +173,13 @@ The unread count is in B1 (Account stat card). The message note "borrowing is pa
 | P1 | `GET /config` *public* | `{ minVersion, latestVersion, forceUpdate, storeUrl, maintenance: { on, message }, features: { loanEstimate }, rating: { askAfterBorrow, storeUrl }, otp: { resendSeconds, channels }, placesVersion, listsVersion, channelsVersion, rules: { maxLoans, graceDays: 3, cancelHours: 24 } }` | splash (and every app start), system-missing ("Update CashSaya") | Cache, refresh on app start |
 | P2 | `GET /banners?placement=home\|loan-waiting\|declined` *public* | `[{ id, imageUrl (656×240 @2x), alt, link }]` | home ("For you"), loan ("While you wait") | Open (inside B2 for home) |
 | P3 | `POST /feedback/app-rating` | `{ answer: like\|dislike, source: after_borrow }` | rating, rating-good, rating-bad sheets | Action. Optional |
-| P4 | `GET /partner-offers?placement=home` | `[{ id, name, logoUrl, logoDarkUrl, tag, maxAmount, maxTermDays, link }]` (owner 2026-11-21) | home ("For you": Partner card above the banner, only when the person can't borrow now — B1 userState not approved, or C1 canBorrow false) | Open (inside B2 for home); Apply now opens `link` |
+| P4 | `GET /partner-offers?placement=home` | Not used now: the partner card on Home is hidden (owner, 2026-12-22) | — | — |
 
 Which payment methods are unavailable is not in P1: it is per method in H2 (`available`). The Tune switch "Payment methods" maps to that.
 
 ### Q · Reviews shown on Home
 
-| Id | Method + path | Accepts → returns (key fields) | Screens | When |
-|---|---|---|---|---|
-| Q1 | `GET /reviews/summary` *public* | `{ score: 4.8, count: 12400, bars: [0.82, 0.10, 0.03, 0.02, 0.03], posts: [{ id, name, initial, date, stars, quote, helpfulCount }] }` | home (guest and new user: "Ratings and reviews") | Cache (daily) |
-| Q2 | `POST /reviews/{id}/vote` | `{ vote: up\|down\|null }` | home (thumbs on each review) | Action. Optional: today the vote stays on the phone |
+Not used now: ratings and reviews on Home are hidden (owner, 2026-12-22). Q1 `GET /reviews/summary` and Q2 `POST /reviews/{id}/vote` stay reserved.
 
 **Total: 58 endpoints** (plus the static places file).
 
@@ -197,7 +194,7 @@ static, with some server data or one call; "No" = nothing from the server.
 
 | Screen (id + title) | Needs API? | Data from the server | Actions sent to the server | Stays in the app |
 |---|---|---|---|---|
-| `home` Home | Yes | B2: user state and the header for each (offer + temporary credit and its end date, review step, declined reapply date, expired date, paused unlock date, "2 loans open", "Borrowing paused"); the one payment card; the pending loan (review / sending / failed); banners (P2); reviews (Q1, guest / new); legal line (M2) | Q2 vote (optional) | Layout per state, temporary-credit tooltip, "Why CashSaya" rows (except the SEC number), bell → inbox |
+| `home` Home | Yes | B2: user state and the top for each (how much can be borrowed; the open or pending loan's amount; frozen until; declined reapply date; expired date); the one payment card, or "No payments due"; the pending loan (review / sending / failed); banners (P2); legal line (M2) | — | Two fixed parts: borrowing on top, "Your payments" first in the sheet (not before the application is sent), "Why PocoCash" rows (except the SEC number), bell → inbox |
 | `repay` Pay | Yes | H1: overdue and upcoming payments of the open loans, late fees, due dates; guest state from B1 | — (opens pay-methods with the ticked items) | Ticking in order, the running total (shown only), skeleton, scam notice |
 | `account` Account | Partly | B1: masked number, active loans count, unread count | — | Theme switch (saved on the phone), help rows, app version (from the build), "Follow us" (links from M2) |
 
@@ -219,7 +216,7 @@ static, with some server data or one call; "No" = nothing from the server.
 
 | Screen (id + title) | Needs API? | Data from the server | Actions sent to the server | Stays in the app |
 |---|---|---|---|---|
-| `borrow` Borrow | Yes | C1 (min, max, step, default, temporary credit, terms), D1 quote, F2 default account, M2 legal line | D1 on every amount / term change | Slider, agreement tick and nudge, term chips UI |
+| `borrow` Borrow | Yes | C1 (min, max, step, default, terms), D1 quote, F2 default account, M2 legal line | D1 on every amount / term change | Slider, agreement tick and nudge, term chips UI |
 | `borrow-submitting` Submitting | Yes | E1 progress | E1 (if not already sent from the code sheet) | Progress animation, "keep the app open" |
 | `borrow-done` Submitted | Partly | Amount, account and ETA from the E1 response | — | Done → home; asks for a rating if P1 says so |
 | `loan` Loan details (pending) | Yes | G2: state, tracker steps, amount, account, first payment, loan date; P2 banner (placement loan-waiting) | — ("Change withdrawal method" → borrow-method) | — |
@@ -254,15 +251,16 @@ static, with some server data or one call; "No" = nothing from the server.
 | Screen (id + title) | Needs API? | Data from the server | Actions sent to the server | Stays in the app |
 |---|---|---|---|---|
 | `kyc-estimate` Your loan estimate | Yes | C2 estimate, range, sample quote | — | Shown only when P1 `features.loanEstimate` is on |
-| `kyc-info` Basic information · step 1 | Yes | I1 lists, I2 draft | I3 save | Email format and domain suggestions, income numbers only, required fields |
+| `kyc-info` Basic information · step 1 of 5 | Yes | I1 lists, I2 draft | I3 save | Email format and domain suggestions |
 | `kyc-reapply` Reapply | Yes | I2 `previous` answers | I3 save | Same as kyc-info |
 | `kyc-id` Verify your identity · step 2 | Yes | I1 ID types | I5 check (Next) | Both sides needed, camera-access once |
 | `kyc-camera` Front / Back side of your ID | Partly | — | I4 upload on "Use photo" | Camera, frame, preview / retake, image compression |
 | `kyc-details` Check the details | Yes | I5 OCR fields (or empty when manual), I1 gender list | I6 save | ID number format, 18+ (server checks too) |
 | `kyc-selfie` Take a selfie · step 3 | Yes | — | I7 selfie + liveness | Camera, tips chips |
-| `kyc-contact` Add a trusted contact · step 4 | Yes | — | I8 submit → user state review | PH mobile format |
+| `kyc-contact` Two trusted contacts · step 4 | No | I2 draft | — (sent with I8) | 10–12 digits, 11 when it starts with 0, the two numbers differ |
+| `kyc-account` Your account · step 5 | Yes | F1 channels | F3 account, then I8 submit → user state review | Same form and checks as `borrow-method` |
 | `pick` Option list (sheet) | Partly | I1 options | — | Selection |
-| `pick-date` Select date (sheet) | No | — | — | Calendar; limits (birth 1940 – today, payday today – +62 days) could move to P1 |
+| `pick-date` Select date (sheet) | No | — | — | Calendar; limits (birth 1940 – today) could move to P1 |
 | `pick-city` Select city and province (sheet) | Partly | J1 places file | J2 (optional) | Location permission, browse and search |
 | `camera-access` Allow camera access (sheet) | No | — | — | OS permission |
 | `id-inuse` This ID is already in use (sheet) | Yes | Outcome of I5 | — | Log in / Contact us / Use a different ID |
@@ -316,15 +314,14 @@ Typed into the demo today, but likely to change without an app release. Suggeste
 | Late payment rule: no fee for 3 days, a fee each day from day 4 | FAQ, loan-record, payment-detail notices | P1 `rules.graceDays`, copy from the server |
 | Withdrawal account no longer supported (`payout=unsupported`) | `D.payoutUnsupported`, Borrow notice + `payout` sheet | F2 default account `supported: false` (or C1) |
 | Loan model: 180 days, every 15 days, 3 / 6 / 8 payments + final; term chips "3 / 6 / 8 payments" | `TERM_DAYS`, `EVERY`, `D.TERMS`, submitting / loan / estimate copy | C1 `terms` + D1 (see Part 4) |
-| Amount rules: min ₱500, step ₱500, default ₱10,000, chips ₱5,000 / ₱10,000 / ₱20,000, max 2 loans | `MIN`, `STEP`, `defaultAmount`, amount sheet, `MAX_LOANS` | C1 |
+| Amount rules: min ₱500, step ₱500, default ₱10,000, chips ₱5,000 / ₱10,000 / ₱20,000, one loan at a time | `MIN`, `STEP`, `defaultAmount`, amount sheet, `MAX_LOANS` | C1 |
 | Temporary credit ₱10,000 until Nov 20; base amount ₱40,000 | `TEMP`, `TEMP_END`, `LIMIT` | C1 `tempCredit` |
-| Dates in state copy: reapply Dec 12, expired Nov 10, unlocks Nov 14, review "Step 3 of 4" | home header | B1 |
+| Dates in state copy: reapply Dec 12, expired Nov 10; frozen for 30 days (`FREEZE_DAYS`) | home header | B1 |
 | Timing promises: "within 2 hours", "8 AM – 8 PM", cancel within 24 hours, 15:00 payment hold, QR expiry, OTP resend 0:59, lock 10:00 after 5 tries | borrow, loan, cancel-loan, pay, otp | Server values (G2, H3, A1, P1) |
 | E-wallets (6, Coins.ph note) and banks (43) with logos | `WALLETS`, `BANKS`, `CS.logoFor` + bundled logos | F1 with `logoUrl` (keep bundled logos as a fallback) |
 | Payment methods, categories, "Recommended" badges, which are unavailable, "How to pay" steps, biller, merchant "Payso · CashSaya", payment number | `RAIL`, `METHODS`, `UNAVAILABLE`, pay screen | H2 / H3 |
 | Promo banner (placeholder 656×240 @2x) | home "For you", loan "While you wait" | P2 |
-| Reviews and rating 4.8 · 12.4K · bars | `D.reviews`, `RatingSummary` defaults | Q1 |
-| Option lists: job type, marital status, time in job, payroll period, gender, ID types; cancel and delete reasons | `LISTS`, `CANCEL`, `DELETE` | I1 (codes stored, labels shown) |
+| Option lists: marital status, gender, ID types; cancel and delete reasons | `LISTS`, `CANCEL`, `DELETE` | I1 (codes stored, labels shown) |
 | Inbox messages ("Your loan is approved", "Payment due in 3 days") | `messages()` in screens-account.js | K1 / K2, written by the server |
 | Places (PSGC 2025-2Q) | `app/ph-places.js` | J1 static file with version |
 | Rating prompt: when to ask, Google Play link | borrow-done → `?sheet=rating` | P1 `rating` |
@@ -342,7 +339,7 @@ Loan estimate, Payment methods, Payment result, Inbox. Device or demo only: Them
    payment on day 180, so D1 takes a `termId`; the term list itself is still open.
 2. **Two loans on the Pay tab:** the demo lists only one loan's payments (`D.loan`). H1 returns all; how should the tab group them?
 3. **From PRODUCT.md, not decided:** can someone apply while a loan is in review or being sent? Do open loans lower the next offer (C1 `max`)?
-4. **Credit-line words:** the API avoids "limit", but temporary credit, "limit expired" and "limit paused" are kept. Does the backend still
+4. **Credit-line words:** the API avoids "limit", but "limit expired" is kept. Does the backend still
    have a limit with an expiry date behind them, and what should the fields be called?
 5. **Device data:** the permission screen lists device info, installed apps, location and SMS. What is collected, when (A6), and is it
    allowed by Google Play and the NPC?
@@ -351,5 +348,5 @@ Loan estimate, Payment methods, Payment result, Inbox. Device or demo only: Them
 7. **Withdrawal accounts:** one saved account, or a list to pick from? Can each loan go to a different account?
 8. **Payments:** which gateway (QR Ph merchant "Payso")? Does "Open GCash" use a checkout link? Is the 15-minute hold real?
 9. **Chat:** built in-house or a third-party support tool? Polling or a socket?
-10. **Reviews on Home:** real Google Play reviews or picked ones? Should the thumbs votes be saved (Q2)? iOS: App Store as well as Google Play?
+10. **Reviews on Home** (hidden since 2026-12-22): real Google Play reviews or picked ones? Should the thumbs votes be saved (Q2)? iOS: App Store as well as Google Play?
 11. **Notifications:** inbox messages and payment results by push as well? (Needs the push token in A6.)

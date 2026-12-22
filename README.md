@@ -74,7 +74,7 @@ The production app will be rebuilt against a real backend. This table says what 
 | `tokens/` (colours, spacing, radius, type, Light and Dark) | **Reference** | Match exactly. Generated from Figma; see [tokens/README.md](tokens/README.md) |
 | `shared/cs-ui/` components, layout and motion rules (`CS.MT`) | **Reference** | The visual and interaction contract. Port or reuse; match states and motion |
 | `app/screens-*.js`: flow, states, copy | **Reference for behaviour**, not for data | Copy what happens on each tap and each state; replace every data access with the API |
-| `app/data.js` (plans, fees, late fees, `was()` old prices, sample loans, reviews, help articles), fake delays, OTP that always works | **Mock** | Numbers are illustrative. In production every amount, date and breakdown comes from the server (API.md); the app computes nothing |
+| `app/data.js` (plans, fees, late fees, `was()` old prices, sample loans, help articles), fake delays, OTP that always works | **Mock** | Numbers are illustrative. In production every amount, date and breakdown comes from the server (API.md); the app computes nothing |
 | QR code drawing, payment numbers, countdowns, `METHODS` / `UNAVAILABLE` lists | **Mock** | Replaced by API data (API.md H2, H3). Each page's Handoff panel lists its mocks under "boundary" |
 | Tune (`shared/cs-ui/tune.js`, `CS_TUNE`), `devmode/`, `tools/`, `?fast=1`, `?tune=0`, `shared/stage.html`, `shared/gallery.js` | **Demo-only** | Do not ship. Tune states map to server states (API.md §3) |
 | `vendor/` (react 18.3.1, react-dom 18.3.1, motion 14.4.0) | Third-party | Use the package version named in the file |

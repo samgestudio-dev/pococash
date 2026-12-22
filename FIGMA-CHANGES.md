@@ -50,6 +50,26 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **2026-12-22 · Applying in five steps** (owner: "第一步删掉work和income…第四部要两个紧急联系人…第五步把下单时的增加收款银行卡挪到这里"; "ewallet 也用account
+  number"). Already in the demo. **Figma to change** (Light and Dark):
+  - Basic info (58:3545 · errors 58:3688 · reapply 186:1166): only Email and Marital status; step bar 1 of 5 · "About you". Every other step bar becomes "of 5".
+  - Trusted contact (59:4985 · error 84:7987): "Add two trusted contacts", two blocks ("First contact", "Second contact": a Label title with a positive check when
+    complete, full name, mobile number), button "Next", step bar 4 of 5 · "Trusted contacts". Make the block a component first (`ContactFields`).
+  - New page, step 5 "Add your account": the Withdrawal method content under step bar 5 of 5 · "Withdrawal method", button "Submit application".
+  - Withdrawal method: the e-wallet field is "Account number" (no +63), "09171234567", helper "Use the mobile number linked to your GCash account."; bank placeholder "8–16 digits".
+  - Lists no longer used: job type, time in job, payroll period; the payday calendar.
+- **2026-12-22 · Home in two fixed parts** (owner: "主页借款和还款两个模块要固定，给用户心智"; "Your payments 不要在未登录和用户未完成填资的首页出现"). Already in the demo.
+  **Figma to change** (Light and Dark):
+  - The sheet's first section is always "Your payments" with one card, same height; new Loan status card variant `none`: backgroundSecondary, calendar icon, "No payments
+    due" · "Your next payment will show here.". Not on the logged-out and new-user frames.
+  - Loan open (paying, overdue): the top reads "Amount borrowed ₱5,000" · "Pay off this loan to borrow again.", Borrow disabled. In review / sending / failed: "Loan in
+    review" / "Being sent to you" / "Not sent yet" with the loan's amount, Borrow disabled.
+  - Frozen (replaces Limit paused): "Borrowing paused for" · "30 days" · "You can borrow again on Dec 12, 2026.", Borrow disabled.
+  - Button, on the brand top, disabled: faint white fill with contentOnBrandSurfaceSecondary text. The fill needs a variable (the demo's `--cs-brand-surface-ghost`,
+    also used by the bell and the term chips): ask Sam.
+  - "Questions about …" notices move under the payments. Delete: ratings and reviews, the Partner card on Home, temporary credit, 2 loans, overdue · can borrow. ₱50,000 → ₱40,000.
+- **2026-12-22 · Log in and permissions** (field list 028). The log in error reads "Enter your mobile number, like 917 123 4567 or 0917 123 4567."; the permission rows are
+  Location, Calendar, then SMS, App usage and Camera with "Optional · " in the sub line. Device information, Installed apps and Notifications go.
 - **2026-12-22 · Home ↔ Pay: the white sheet moves in place** (owner: "改"). Motion only, no layout change; already in the demo (`CS.TabViews`): the brand top, logo and
   sheet stay, the sheet moves to its place, the rest fades. To do in Figma: the Home ↔ Pay prototype links become Smart animate. Also new: the Pay loading state shows
   the overdue summary as three bars when something is overdue (dark bars on the Ink top; Home's loading top uses the same dark bars), with the "Overdue" label and row.

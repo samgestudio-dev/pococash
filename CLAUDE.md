@@ -10,7 +10,7 @@ the Cloudflare Worker in `samgestudio-dev/devmode-platform` (`worker/`) serves `
 - Opened and tested on real phones (iOS Safari, Android Chrome). No playground / picker page (owner).
 - The owner (Sam) is a designer; reply in plain language.
 - **Design system: `DESIGN.md`** (the Figma Foundations pages as text: tokens, type, spacing, components, motion, rules).
-- **Product rules: `PRODUCT.md`** — each loan applied for on its own (单笔单批), more than one can be open (共债, 2026-11-18), no credit line, "pay" never "repay". Read it
+- **Product rules: `PRODUCT.md`** — each loan applied for on its own (单笔单批), one at a time (owner, 2026-12-22), no credit line, "pay" never "repay". Read it
   before writing any copy or state.
 
 ## The design is a draft (owner, 2026-11-18)
@@ -71,7 +71,7 @@ app/screens-repay.js    the Repay tab: payments to tick, detail, scam tips, how 
 app/screens-account.js  the Account tab (theme switch in the header), log out, inbox, message
 app/screens-more.js     Loans (history, a loan's record, cancel), Help (FAQs, search, topic, article, chat), Settings (about, SEC, BIR, legal,
                         manage account, delete account), System (splash, error, offline, page missing, rating sheets)
-app/screens-apply.js    applying: estimate → basic info → ID + camera → check details → selfie → trusted contact; change phone number
+app/screens-apply.js    applying, 5 steps: (estimate →) email + marital status → ID + camera, check details → selfie → two trusted contacts → account; change phone number
 app/ph-places.js        the Philippines' regions → provinces → cities (PSA PSGC), for the place picker
 shared/cs-ui/           components: core.js (atoms, motion tokens CS.MT), layout.js (pages, bars, sheets, toasts), form.js, cards.js,
                         home.js, loan.js, apply.js (camera, calendar, suggestions, place picker), tune.js/.css (the Tune panel), cs-ui.css (tokens only), assets/icons (SVG, currentColor), assets/art (webp)
@@ -185,10 +185,14 @@ back to an older Figma frame. A Figma comparison or layout review checks this li
 - Borrow order details (owner 2026-11-21): the same rows for every term — Loan term (180 days), First payment, Final payment · date, and
   "Loan amount" (the amount applied for, not the total paid back) at the foot; no Daily fee, no "Every 15 days". Above them, one fixed-height
   box (`CS.PromoTicker`, 48 = 2 lines, centred) where "Pay on time to borrow a bigger amount next time." and the waiver take turns.
-- Home For you (owner 2026-11-21): the Partner card (`CS.PartnerCard`, Figma 569:31880; partner logo with its own Dark artwork) above the
-  banner, only when the person can't borrow now (review, declined, expired, hold, approved with borrowing blocked); review, expired and hold
-  have For you too; guest and new have no For you.
-- A "Questions about …" notice is always the first item in the Home sheet (review, declined, hold — owner 2026-11-21).
+- Home (owner 2026-12-22): two fixed parts — borrowing on top, "Your payments" first in the sheet, same place and height in every state
+  ("No payments due" when empty). Not shown logged out or before the application is sent. A "Questions about …" notice comes right after the
+  payments (it used to be first), then For you: only the banner. Hidden: ratings and reviews, the Partner card (LoadCash). A loan open or on
+  its way: the top shows its amount and Borrow is off (a faint white pill on the brand top). Frozen: "Borrowing paused for · 30 days".
+- One loan at a time, no temporary credit (owner 2026-12-22, `MAX_LOANS`, `TEMP` in data.js; docs/decisions/0015).
+- Applying (owner 2026-12-22): five steps; no work or income; two trusted contacts on one page (`CS.ContactFields`); the withdrawal account is
+  step 5 (`kyc-account`, the same form as `borrow-method`: `APP.useMethodForm`). E-wallets and banks both say "Account number". Ordering and paying
+  stay as they were.
 - Brand top (owner 2026-11-21): Home's top (`CS.HomeHeader`, Figma Home header · dashboard 161:618) and the Pay top are brand yellow with
   black text in Light and black (`color/black`) with white text in Dark — token `backgroundBrandSurface` / `--bg-brand-surface`; Home's
   CTA ("Pay now", "Borrow" …) is the primary button (black; white in Dark). Borrow's top too (`CS.HomeOrderHeader`, Home header · dark

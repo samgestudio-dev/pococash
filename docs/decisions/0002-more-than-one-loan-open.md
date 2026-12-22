@@ -1,6 +1,6 @@
 # 0002 · More than one loan can be open (at most 2)
 
-- **Status:** accepted (some details open)
+- **Status:** superseded by [0015](0015-one-loan-at-a-time.md) (2026-12-22)
 - **Owner:** Sam
 - **Date:** 2026-11-18 (Chinese term 共债, "concurrent loans")
 - **Source:** PRODUCT.md → "Each loan on its own, more than one at a time"; FIGMA-CHANGES "Home A: up to 2 loans"

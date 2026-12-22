@@ -33,7 +33,7 @@ Build / commit: `<sha>` · Tester: · Date: · Devices: (rows from devices.md)
 - [ ] **"Pay" / "payment", never "repay" / "repayment"**, anywhere the user can see (tab, buttons, titles, help, legal, notifications).
 - [ ] **The person's name never appears.** The account shows the masked number (0917 ••• 6789).
 - [ ] No credit-line words where PRODUCT.md forbids them ("available credit", "credit limit", "limit", "bonus"), except the states
-      PRODUCT.md keeps for now (temporary credit, limit expired, limit paused). Report any found.
+      PRODUCT.md keeps for now (limit expired). Report any found.
 - [ ] Amounts formatted **₱1,234.00** in Geist Mono (₱ sign, comma thousands, two decimals; the minus sign is "−"), the largest
       amounts (₱999,999.00) fit at 360 px. Dates as **Nov 24, 2026**, Asia/Manila time.
 - [ ] Every amount, date and breakdown comes from the server; the app computes no fee, total or late fee (see API.md "The server does

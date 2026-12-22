@@ -15,7 +15,7 @@
       who: t('有逾期、也有过往借款的用户（借款记录打开）', 'A user with an overdue loan and past loans (loan history on)'),
       goal: t('看每笔借款的状态，付掉逾期的那一期', 'See each loan’s status and pay the overdue payment'),
       steps: [
-        { id: 'home', page: 'home', state: 'Overdue · can’t borrow', cost: { inputs: 0 }, notes: [NL.parked] },
+        { id: 'home', page: 'home', state: 'Overdue', cost: { inputs: 0 }, notes: [NL.parked] },
         { id: 'acc', page: 'account', state: 'Logged in', cost: { inputs: 0 }, action: tab('Account') },
         { id: 'hist', page: 'history', state: 'With loans', cost: { inputs: 0 }, action: tap('Active loan', '（个人卡上的胶囊）', ' (the chip on the profile card)'), notes: [NL.list, NL.ships] },
         { id: 'od', page: 'loan-record', state: 'Overdue', cost: { inputs: 0 }, action: t('点标着 "Overdue" 的那一笔', 'Tap the loan marked "Overdue"'),

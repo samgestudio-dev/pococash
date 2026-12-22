@@ -9,7 +9,7 @@ them. If a record and PRODUCT.md / DESIGN.md disagree, ask the owner; don't pick
 | # | Decision | Date | Status |
 |---|---|---|---|
 | [0001](0001-each-loan-applied-for-on-its-own.md) | Each loan is applied for on its own (单笔单批) | 2026-11-18 | accepted |
-| [0002](0002-more-than-one-loan-open.md) | More than one loan can be open, at most 2 (共债) | 2026-11-18 | accepted, details open |
+| [0002](0002-more-than-one-loan-open.md) | More than one loan can be open, at most 2 (共债) | 2026-11-18 | superseded by 0015 |
 | [0003](0003-no-credit-line.md) | There is no credit line | 2026-11-18 | accepted, exceptions kept |
 | [0004](0004-pay-never-repay.md) | "Pay", never "repay" | 2026-11-18 | accepted |
 | [0005](0005-never-the-persons-name.md) | Never show the person's name | 2026-11-18 | accepted |
@@ -22,6 +22,7 @@ them. If a record and PRODUCT.md / DESIGN.md disagree, ask the owner; don't pick
 | [0012](0012-loan-estimate-off-by-default.md) | "Your loan estimate" is off by default | 2026-11-19 | accepted |
 | [0013](0013-design-is-a-draft-no-iterations.md) | The design is a draft: no iterations yet | 2026-11-18 | accepted until final |
 | [0014](0014-every-loan-is-91-days.md) | Every loan is 91 days, no term choice | — | **open conflict** with the Borrow term chips |
+| [0015](0015-one-loan-at-a-time.md) | One loan at a time; Home in two fixed parts | 2026-12-22 | accepted |
 
 Dates marked 2026-11-18 for 0005, 0006 and 0008 are when the rule was first written down (first prototype); the owner did not date them.
 

@@ -287,7 +287,7 @@ every state). A change goes into the component, never into a screen.
 | **List row** | 56 high, icon 24 or logo 32, icon ↔ text 20, Label/Medium title, Paragraph/Small subtitle. Trailing: chevron, value, toggle, radio, pill or none. Payment methods show their logo. |
 | **KV row · Bottom bar** | Key on the left (secondary), value on the right; Total is Label/Large; Detail shows the old price struck through. The bottom bar holds the page's one action, 16 around it. |
 | **Notice · Info card** | Notices: one line of help or warning, `radius400`, the tone's light fill and icon. Info card: a titled problem or task; Action=Small (pill) or Action=Large (full-width primary) when it is the thing to do. |
-| **Loan status card** | The one payment Home shows: the next one due, or the one most days late. Amount in Mono, a status badge, the due date and "Pay now". |
+| **Loan status card** | The one payment Home shows: the next one due, the overdue one, or "No payments due" (same place and height). Amount in Mono, a status badge, the due date and "Pay now". |
 | **Sheet header · Handle row** | Every sheet starts with the Handle row (20) and the Sheet header (64, Label/Large title, × on the left). Drag the handle down to close. |
 | **Text field · Page dots** | Fields: label above, 56 field, helper or error below (Paragraph/XSmall). Page dots under paged content; the pages follow the finger and snap; Next slides to the next. |
 | **Nav bar · Native nav bar** | 56, back on the left, Label/Large title; the native nav bar is the one secondary pages use. |
@@ -383,7 +383,7 @@ hairlines and shadows.
 ### Known gaps
 
 - 21 method logos are still bitmaps (no vector found): AllBank, PBCOM, PBB, Malayan, Sterling, Cebuana …
-- Home and Account still speak of a credit limit ("Available to borrow", "₱5,000 on loan") — not decided yet.
+- Home and Account still speak of a credit limit ("Available to borrow", "₱40,000 limit") — not decided yet.
 - The Pay tab lists one loan only when two are open — not designed yet.
 - A few Footer / Header spacers keep plain sizes (157, 88) with no token.
 - Small pieces drawn on screens (calendar days, dots, number badges) should become components.

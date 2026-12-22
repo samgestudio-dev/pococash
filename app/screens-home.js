@@ -1,4 +1,4 @@
-/* @handoff reference (behaviour) · mock (data) — data from API A1, B1, B2, C1, D1, E1, M2, P1, P2, Q1 */
+/* @handoff reference (behaviour) · mock (data) — data from API A1, B1, B2, C1, D1, E1, M2, P1, P2 */
 /* CashSaya app — the Home tab (Home A: the dashboard; Home B was binned on 2026-11-18 — ordering is the Borrow page, screens-borrow.js),
    and the ordering sheets the Borrow page opens: payment schedule, verify it's you, enter code, enter amount. Figma: Screens · Core →
    "Home A · dashboard" (125:8301) and the Borrow row (318:27852 …). Pages only place shared components (shared/cs-ui). */
