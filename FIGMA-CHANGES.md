@@ -56,6 +56,8 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
   backgroundBrandSurface (Ink in both themes); nothing else on the screen. Motion: the symbol alone, twice as large, draws in at the centre with
   one clockwise sweep (lime first) while the stem drops (0.6 s); it shrinks and slides left as the name's 8 letters fade in one after another
   (0.56 s; the name is never clipped — owner: "h被切掉了"); a 0.3 s hold; then Home. Still loading: the ring makes a full turn (1.1 s), rests 0.7 s.
+  While it turns the ring is four equal quarters (owner: "圈只有两个黑线，每次转的时候感觉重心不稳" · "转的速度没问题"): the kit's left half is cut
+  at 9 o'clock too, hidden behind the stem at rest, so the logo itself doesn't change — no Figma change for this.
 
 - **2026-12-21 · Illustrations redrawn as flat character scenes** (owner: flat fashion-style character reference; "可以放人，之前所有空状态、
   锁之类的全部推倒重新做" · "空状态是人的动作加问号，登录看不到还款则是引导登录" · "不要盒子" · "没有物品、纯任务动作 → 半身像，背景换一下" ·
