@@ -188,9 +188,11 @@ back to an older Figma frame. A Figma comparison or layout review checks this li
 - Pay tab (owner 2026-11-21): a solid yellow top (no gradient) with the title row as Home's App bar — CashSaya, Contact us (headset → Contact us), the calendar; no "Pay" (owner 2026-11-23) — and the overdue summary (`CS.AmountSummary`, no card, its lines
   rising in turn); the scam tip is a one-line `CS.NoticeStrip` above the bottom bar, always shown; the bottom bar is one row — the total ("Total · n selected" + amount) left, "Pay" right, 128 wide (`CS.BottomBar` `total`, Figma Buttons=Total 643:34854, 2026-11-23); the list in Home's sheet (`CS.HomeStage` + `CS.BrandHeader`: handle, drag, rises to just under "Pay"; corners radius500 like every sheet; the Pay button stays black) from its first label to the bottom bar. In Dark the
   top is black (brand top, above).
-- Illustrations (PocoCash, owner 2026-12-18): realistic 3D renders, one calm glossy-lime object per screen, thin mint-cyan edge light, a
-  soft glow below; no money, nothing corporate (DESIGN.md → Illustrations has the object list). Every illustration has a Dark version
-  (`<name>-dark.webp`, on black with the glow; Light on white) that `CS.Art` shows in Dark; same pixel sizes as before.
+- Illustrations (PocoCash, owner 2026-12-21, replaces the 3D renders): flat character scenes — one recurring bearded man in a purple jacket and
+  mustard beanie does what the screen means (empty = his action plus a coral `?`, error `!`, done a check). Action only → half-body on a
+  pale-lime blob; with an object → full body on a background that fits the meaning, not bushes and clouds every time (only hero-borrow keeps
+  those). No boxes, no money, no text, no illustration tokens. One transparent `<name>.webp` for Light and Dark (no `-dark` file; only the
+  older quick-* tiles keep one); a redraw bumps `ART_V` in core.js. Look, palette and scene list: DESIGN.md → Illustrations.
 - Pay calendar (owner 2026-11-21): the calendar button (top right) or a pull down on the resting sheet swaps the yellow top for the month
   calendar and the sheet shows the chosen day's payments; the button (black when on) or a drag up goes back; the content rises in while the
   sheet springs. ‹ › are plain icons, Today a white pill. Light and Dark behave the same (owner 2026-11-23): the calendar button (off), Today and the
