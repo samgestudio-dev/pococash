@@ -135,8 +135,9 @@
           style: { position: 'absolute', inset: 0, zIndex: 2 * i + 2, pointerEvents: depth ? 'none' : 'auto', visibility: hidden ? 'hidden' : undefined },
           initial: i === 0 || CS.reduce ? false : { transform: PAGE_OFF }, animate: { transform: under ? PAGE_UNDER : PAGE_ON },
           exit: 'gone', variants: { gone: function (c) {
-            /* a hidden page that leaves the stack (e.g. back to Home from three deep) just goes: no slide nobody can see */
-            if (hidden) return { transform: PAGE_UNDER, transition: { type: false } };
+            /* a page under the top one that leaves with it (e.g. back to Home from two deep) just goes: only the top page slides, nothing shows beside it
+               (opacity: it stays in the page until the top one has left) */
+            if (depth) return { opacity: 0, transition: { type: false } };
             if (c && c.swap && c.swap !== e.key) return { opacity: 0, transition: { type: false } };
             if (c && c.swap) return { transform: PAGE_UNDER, zIndex: 2 * c.n - 1, transition: Object.assign({ zIndex: { type: false } }, moveT(MT.PAGE)) };
             return e.fade ? { opacity: 0, transition: MT.FADE, zIndex: 2 * n + 1 } : { transform: PAGE_OFF, transition: moveT(MT.PAGE_BACK), zIndex: 2 * n + 1 };

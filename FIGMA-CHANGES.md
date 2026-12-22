@@ -57,6 +57,8 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
   a sheet over Withdrawal method (46:2652) after Save, also after a failed transfer, "Is this account correct?": Handle row, Sheet header, Paragraph/Medium "Your loan will be sent here, so check
   every digit.", then a new component `AccountCheck` (backgroundSecondary, radius400, padding and gap scale600: logo scale1200 (48), name Label/Medium, "E-wallet" or "Bank account"
   Paragraph/Small, a borderOpaque line, "Account number", the whole number Heading/Small in groups). Buttons "Confirm" and text-only "Edit". E-wallet and bank variants. Not on applying's step 5.
+  Then (owner: "更改收款信息确认会先触发确认弹窗，然后进入活体识别（填资第三步）") two pages: the selfie guide as above without the step bar, text "Before we change your account, we’ll compare your face
+  with the photo on your ID to make sure it’s you.", and the face camera (as KYC · selfie 59:4710: take, review, checking, failed) → back on Borrow, account saved.
 
 - **2026-12-22 · Home, not approved: an embedded web page at the bottom** (owner: "在被拒页面下方嵌入一个iframe"). Already in the demo. **Figma to add** (Not approved, Light and Dark):
   under For you, scale800 below the banner, a full-width box (radius400, backgroundSecondary, padding scale500) that holds the web page.

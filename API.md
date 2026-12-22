@@ -78,8 +78,9 @@ Flow: verify sheet → A1 (purpose borrow) → code sheet → E1. The "submittin
 |---|---|---|---|---|
 | F1 | `GET /withdrawal/channels` *public* | `{ wallets: [{ code, name, logoUrl, note: "Supports loans of ₱50,000 and up", minAmount }], banks: [{ code, name, logoUrl }] }` (demo: 6 wallets, 43 banks) | borrow-method, banks sheet | Cache (with version) |
 | F2 | `GET /withdrawal/accounts` | `[{ id, type: wallet\|bank, channelCode, name, numberMasked: "0917 ••• 4057", isDefault }]` | borrow ("Send money to"), borrow-method (prefill), borrow-submitting, borrow-done | Open |
-| F3 | `POST /withdrawal/accounts` | `{ type, channelCode, number }` → account. Errors per field (mobile 10 digits starting with 9; account 10–16 digits) | kyc-account (Submit application), borrow-method (Save → Confirm) | Action |
+| F3 | `POST /withdrawal/accounts` | `{ type, channelCode, number }` → account. Errors per field (mobile 10 digits starting with 9; account 10–16 digits) | kyc-account (Submit application), borrow-method (Save → Confirm → face check passed) | Action |
 | F4 | `POST /loans/{id}/disbursement/retry` | `{ withdrawalAccountId }` → `{ state: sending }` | borrow-method opened with `fix` (from the failed-transfer card on home and the loan screen) | Action, right after F3 |
+| F5 | `POST /withdrawal/accounts/face` (multipart) | Selfie + liveness → `{ result: pass\|fail, token }`; F3 needs the token when an account is changed (not while applying) | method-selfie (checking → failed / saved) | Action, right before F3 |
 
 ### G · Loans, history and records
 
@@ -221,6 +222,8 @@ static, with some server data or one call; "No" = nothing from the server.
 | `borrow-done` Submitted | Partly | Amount, account and ETA from the E1 response | — | Done → home; asks for a rating if P1 says so |
 | `loan` Loan details (pending) | Yes | G2: state, tracker steps, amount, account, first payment, loan date; P2 banner (placement loan-waiting) | — ("Change withdrawal method" → borrow-method) | — |
 | `borrow-method` Withdrawal method | Yes | F1 wallets (with notes) and banks, F2 current account | F3 save; F4 retry when opened from a failed transfer | E-wallet / bank switch, number checks (10 digits; 10–16 digits) |
+| `method-selfie-guide` Change account · selfie guide | No | — | — | Static |
+| `method-selfie` Change account · face check | Yes | — | F5 selfie + liveness, then F3 (and F4) | Camera |
 | `schedule` Payment schedule (sheet) | Yes | D1 payments: date, principal, interest, service fee, prices before discount, early-settle note | — (reuses the quote) | — |
 | `amount` Enter amount (sheet) | Partly | C1 min / max / chips | — (Borrow then calls D1) | Range check, chips, Max |
 | `verify` Verify it's you (sheet) | Yes | Masked phone (B1) | A1 purpose borrow; "SMS failed" state = `SEND_FAILED` | "Use a different number" → phone-old |

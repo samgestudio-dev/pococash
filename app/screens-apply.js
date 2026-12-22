@@ -234,7 +234,7 @@
     R.useEffect(function () { return function () { alive.current = false; }; }, []);
     function check() {
       st[1]('checking'); p.tries.n++;
-      // MOCK(I7): uploads the selfie + liveness to I7 (N2 for the phone change); its result replaces the wait and TU.selfie
+      // MOCK(I7): uploads the selfie + liveness to I7 (N2 for the phone change, F5 for the withdrawal account); its result replaces the wait and TU.selfie
       APP.wait(1500).then(function () { if (!alive.current) return; if (TU.selfie === 'fail' && p.tries.n === 1) st[1]('failed'); else { st[1]('take'); p.onPass(); } });   /* back from the next step finds the camera ready again */
     }
     return h(CS.Page, { bg: 'dark', theme: 'dark', still: true, bodyStyle: { height: '100%' } },
@@ -245,12 +245,15 @@
   /* Step 3 · the guide before the camera (owner, 2026-12-22): why a selfie, and four tips (they were a sheet, 84:8047, that nothing opened) → the camera */
   var SELFIE_TIPS = [['sun', 'Find good light', 'Face a window or a lamp. Avoid light behind you.'], ['scan-face', 'Show your whole face', 'Take off glasses, masks and hats.'],
     ['eye', 'Look straight ahead', 'Hold the phone at eye level and keep still.'], ['user', 'Only you in the photo', 'Make sure no one else is in the frame.']];
-  APP.screens['kyc-selfie-guide'] = function SelfieGuide() {
-    return h(CS.Page, { top: stepTop(h(CS.NavBar, { title: 'Take a selfie', onBack: APP.back }), 3, 'Selfie'), bottom: h(CS.BottomBar, { buttons: [{ label: 'Open camera', onClick: function () { APP.go('kyc-selfie'); } }] }) },
-      h(CS.Stack, { gap: 700, style: { padding: 'var(--space-100) 0 var(--space-800)' } },
-        pad(h(T, { t: 'paragraph-medium', style: { color: 'var(--content-secondary)' } }, 'We’ll compare your face with the photo on your ID to make sure it’s you.')),
+  function selfieGuide(top, why, next, gapTop) {   /* shared with changing the withdrawal account */
+    return h(CS.Page, { top: top, bottom: h(CS.BottomBar, { buttons: [{ label: 'Open camera', onClick: next }] }) },
+      h(CS.Stack, { gap: 700, style: { padding: 'var(--space-' + gapTop + ') 0 var(--space-800)' } },
+        pad(h(T, { t: 'paragraph-medium', style: { color: 'var(--content-secondary)' } }, why)),
         h(CS.SelfieViewfinder, { size: 'small' }),
         h('div', null, SELFIE_TIPS.map(function (x) { return h(CS.ListRow, { key: x[1], icon: x[0], title: x[1], sub: x[2], trailing: 'none' }); }))));
+  }
+  APP.screens['kyc-selfie-guide'] = function SelfieGuide() {
+    return selfieGuide(stepTop(h(CS.NavBar, { title: 'Take a selfie', onBack: APP.back }), 3, 'Selfie'), 'We’ll compare your face with the photo on your ID to make sure it’s you.', function () { APP.go('kyc-selfie'); }, 100);
   };
 
   /* Step 3 · Selfie: KYC · selfie 59:4710 (take) · review 463:30975 · uploading 59:4797 (checking) · failed 59:4893 — the face camera fills the screen
@@ -259,6 +262,17 @@
   APP.screens['kyc-selfie'] = function Selfie(p) {
     return h(FaceCheck, { state: { live: 'take', uploading: 'checking' }[p.params.state] || p.params.state, tries: selfieTries, onPass: function () { stepDone(3, 'Selfie added', function () { APP.go('kyc-contact'); }); } });
   };
+  /* Changing the withdrawal account (owner, 2026-12-22): "Is this account correct?" → the same guide and face camera as step 3, without the step bar → saved.
+     params: method (the new account) · fix (after a failed transfer: the loan is sent again). Nothing is saved until the check passes. */
+  var methodTries = { n: 0 };
+  APP.screens['method-selfie-guide'] = function MethodSelfieGuide(p) {
+    return selfieGuide(h(CS.NavBar, { title: 'Take a selfie', onBack: APP.back }), 'Before we change your account, we’ll compare your face with the photo on your ID to make sure it’s you.',
+      function () { APP.go('method-selfie', p.params); }, 300);
+  };
+  APP.screens['method-selfie'] = function MethodSelfie(p) {
+    return h(FaceCheck, { state: p.params.state, tries: methodTries, onPass: function () { if (p.params.method) APP.keepMethod(p.params.method, p.params.fix); else APP.back(); } });
+  };
+
   /* Step 4 · Two trusted contacts (owner, 2026-12-22), both on one page. A number has 10 to 12 digits (11 when it starts with 0) and the two differ,
      however they are written; the person's own number is not checked (field list 028). Next shows every error at once and goes to the first one. */
   function badPhone(d) { return !/^\d{10,12}$/.test(d) || (d[0] === '0' && d.length !== 11); }

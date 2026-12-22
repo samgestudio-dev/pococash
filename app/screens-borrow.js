@@ -177,19 +177,21 @@
     APP.set(function (s) { return { order: Object.assign({}, s.order, { method: m }) }; });
     try { var k = JSON.parse(sessionStorage.getItem(KEEP) || 'null') || {}; k.method = m; sessionStorage.setItem(KEEP, JSON.stringify(k)); } catch (e) {}
   };
+  /* the face check passed: the account is saved and the page that opened Withdrawal method is back (method-selfie, screens-apply.js) */
+  APP.keepMethod = function (m, fix) {
+    // MOCK(F3, F4): F3 saves the account; opened with fix (the transfer failed), production also sends the loan again with F4
+    APP.saveMethod(m); if (fix) resend(m);
+    APP.set(function (s) { var i = s.stack.map(function (e) { return e.name; }).lastIndexOf('borrow-method'); return { stack: s.stack.slice(0, Math.max(0, i)), sheet: null }; });
+    APP.toast(fix ? 'Withdrawal method updated. We’re sending your money again.' : 'Withdrawal method saved.');
+  };
   APP.screens['borrow-method'] = function Method(p) {
     /* opens on the account saved so far (APP.S.order.method, or the loan's after a failed transfer) */
     var f = APP.useMethodForm(p.params.fix ? sent().method : APP.S.order.method, D.payoutUnsupported && !p.params.fix);
-    /* a changed account is read back before it is saved (owner, 2026-12-22): Confirm saves it, Edit goes back to the form as it was */
+    /* a changed account is read back (Edit goes back to the form as it was), then the person takes a selfie; only a passed face check saves it (owner, 2026-12-22) */
     function save() {
       var m = f.check(), done; if (!m) return;
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur();   /* the keyboard goes before the sheet comes */
-      APP.open('account-check', { method: m, onConfirm: function () { if (done) return; done = true; APP.close(); keep(m); } });   /* once: a double tap must not go back two pages */
-    }
-    function keep(m) {
-      // MOCK(F4): opened with fix (the transfer failed), production also sends the loan again with F4
-      APP.saveMethod(m); if (p.params.fix) resend(m);
-      APP.back(); APP.toast(p.params.fix ? 'Withdrawal method updated. We’re sending your money again.' : 'Withdrawal method saved.');
+      APP.open('account-check', { method: m, onConfirm: function () { if (done) return; done = true; APP.go('method-selfie-guide', { method: m, fix: p.params.fix }); } });   /* once: a double tap must not open two pages */
     }
     return h(CS.Page, { top: h(CS.NavBar, { title: 'Withdrawal method', onBack: APP.back }), bottom: h(CS.BottomBar, { buttons: [{ label: 'Save', onClick: save }] }) }, f.body);
   };
