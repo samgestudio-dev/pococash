@@ -53,8 +53,8 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 - **2026-12-22 · Trusted contacts: one block per person** (owner: "trusted contacts布局重构", picked "B 每人一个整块"; cards with a sheet were tried and dropped: too many taps). Already in the demo.
   **Figma to change** (Light and Dark), Trusted contact (59:4985 · error 84:7987):
   - Nav bar title "Add two contacts" (the old one was cut off at 360). Gap intro → blocks → small print scale600, between the two blocks scale500.
-  - `ContactFields` = one block: background/secondary, radius400, padding scale600 (bottom scale300). Title row: Label/Large, positive check 20 (gap scale100), Pill button small **white** (background/primary),
-    icon users, "From contacts", at the right.
+  - `ContactFields` = one block: background/secondary, radius400, padding scale600 (bottom scale300). Title row: Label/Large, positive check 20 (gap scale100), Pill button (10:73) small in a new `Outline` variant (fill background/primary, stroke border100 border/selected, inside,
+    text content/primary; owner: white was too weak, green too heavy), icon users, "From contacts", at the right.
   - New Text field variant `Row` (18:70): no box; label Paragraph/Small content/secondary over the input (scale950 (36) high, no side padding), padding top scale500, bottom scale300; a borderOpaque divider
     between two rows. Focus: a 2 px line (border200) under the input in border/selected; Error: the same line in content/negative, message under it (gap scale300).
 - **2026-12-22 · Trusted contacts: choose from the phone's contacts** (owner: "紧急联系人支持从手机通讯录选择"). Already in the demo. **Figma to change** (Light and Dark):

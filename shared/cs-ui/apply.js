@@ -209,7 +209,7 @@
     return h('section', { className: CS.cx('cs-contact', p.className) },
       h('div', { className: 'cs-contact__head' }, h('div', { className: 'cs-contact__title' }, h(T, { t: 'label-large', as: 'h2' }, p.title),
         h('span', { className: CS.cx('cs-contact__check', p.done && 'is-on'), role: 'img', 'aria-label': 'Complete', 'aria-hidden': !p.done }, h(CS.Icon, { name: 'circle-check', size: 20 }))),
-        p.onChoose ? h(CS.PillButton, { variant: 'white', icon: 'users', label: 'From contacts', onClick: p.onChoose }) : null),
+        p.onChoose ? h(CS.PillButton, { variant: 'outline', icon: 'users', label: 'From contacts', onClick: p.onChoose }) : null),
       h(CS.TextField, { row: true, label: 'Full name', placeholder: 'e.g. Ana Reyes', value: p.name || '', error: !!p.nameError, helper: p.nameError || null,
         onChange: function (x) { p.onName && p.onName(x.replace(EMOJI, '')); } }),
       h(CS.TextField, { row: true, label: 'Mobile number', placeholder: '0917 123 4567', inputMode: 'numeric', value: CS.phoneShow(p.phone), error: !!p.phoneError, helper: p.phoneError || null,

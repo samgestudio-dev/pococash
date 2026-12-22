@@ -212,7 +212,7 @@
       disabled: !!p.disabled, onClick: p.disabled ? undefined : p.onClick, style: p.style }, p.disabled ? {} : CS.press()),
       p.icon ? h(CS.Icon, { name: p.icon, size: 20 }) : null, p.label || p.children);
   };
-  /* PillButton (10:73): secondary | primary | brand | white (the Pay calendar's Today, on yellow) | text (no fill: Account's Log out) · size: small (36) | large (48) · label · icon · disabled · onClick */
+  /* PillButton (10:73): secondary | primary | brand | white (the Pay calendar's Today, on yellow) | outline (white with an ink line, on a grey block: From contacts) | text (no fill: Account's Log out) · size: small (36) | large (48) · label · icon · disabled · onClick */
   CS.PillButton = function PillButton(p) {
     var lg = p.size === 'large';
     return h(CS.m.button, Object.assign({ type: 'button', className: CS.cx('cs-pill', 'cs-pill--' + (p.variant || 'secondary'), lg && 'cs-pill--large', lg ? 'cs-t-label-medium' : 'cs-t-label-small', p.className),
