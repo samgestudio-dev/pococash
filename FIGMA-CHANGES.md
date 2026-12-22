@@ -54,10 +54,10 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
   Already in the demo. **Figma to add** (always the Ink top, Light and Dark):
   - New component `Step reward` (step 1–5): backgroundBrandSurface, a 176 ring of five pieces (12 thick, round ends; on backgroundBrand, off the faint white), the amount in the
     middle (Heading/Large), then a lime pill "+₱500" (Label/Medium), the title (Heading/XSmall: Details added · ID added · Selfie added · Contacts added · All 5 steps done)
-    and "Final amount after review" (Paragraph/Small). The last step: a closed ring.
+    and "Final amount after review" (Paragraph/Small). The last step: a closed ring. Pushed 2026-12-22 in 428da98, f0a4d29, a6e3582.
 - **2026-12-22 · Home, application in review** (owner: "等待审核中的时候也不要显示还款卡"; "把进度条和Checking your details放在黑背景里，文字下面"). Already in the demo.
   **Figma to change** (Light and Dark): delete "Your payments" from the in-review frame; move the progress steps and "Checking your details" into the brand top, 16 under
-  the text, 8 between them: steps on = backgroundBrand (lime), off = the faint white. The sheet starts with the "Questions about your application?" notice.
+  the text, 8 between them: steps on = backgroundBrand (lime), off = the faint white. The sheet starts with the "Questions about your application?" notice. Pushed 2026-12-22 in 428da98.
 - **2026-12-22 · Applying in five steps** (owner: "第一步删掉work和income…第四部要两个紧急联系人…第五步把下单时的增加收款银行卡挪到这里"; "ewallet 也用account
   number"). Already in the demo. **Figma to change** (Light and Dark):
   - Basic info (58:3545 · errors 58:3688 · reapply 186:1166): only Email and Marital status; step bar 1 of 5 · "About you". Every other step bar becomes "of 5".
@@ -69,7 +69,7 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
     Paragraph/Small, a borderOpaque line, "Account number", the whole number Heading/Small in groups). Buttons "Confirm and submit" and text-only "Edit". E-wallet and bank variants.
   - Withdrawal method: the e-wallet field is "Account number" (no +63), "09171234567", helper "Use the mobile number linked to your GCash account."; bank placeholder "8–16 digits".
   - Bank logos (owner: "logo需要有圆角裁切"): Isla Bank, Philippine Business Bank, PBCOM (on a red square) and Quezon Capital get the rounded tile the other square logos have (radius 8 at 32).
-  - Lists no longer used: job type, time in job, payroll period; the payday calendar.
+  - Lists no longer used: job type, time in job, payroll period; the payday calendar. Pushed 2026-12-22 in 6331d46, 8c2bb96, c769637, 2a640fb.
 - **2026-12-22 · Home in two fixed parts** (owner: "主页借款和还款两个模块要固定，给用户心智"; "Your payments 不要在未登录和用户未完成填资的首页出现"). Already in the demo.
   **Figma to change** (Light and Dark):
   - The sheet's first section is always "Your payments" with one card, same height; new Loan status card variant `none`: backgroundSecondary, calendar icon, "No payments
@@ -79,15 +79,15 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
   - Frozen (replaces Limit paused): "Borrowing paused for" · "30 days" · "You can borrow again on Dec 12, 2026.", Borrow disabled.
   - Button, on the brand top, disabled: faint white fill with contentOnBrandSurfaceSecondary text. The fill needs a variable (the demo's `--cs-brand-surface-ghost`,
     also used by the bell and the term chips): ask Sam.
-  - "Questions about …" notices move under the payments. Delete: ratings and reviews, the Partner card on Home, temporary credit, 2 loans, overdue · can borrow. ₱50,000 → ₱40,000.
+  - "Questions about …" notices move under the payments. Delete: ratings and reviews, the Partner card on Home, temporary credit, 2 loans, overdue · can borrow. ₱50,000 → ₱40,000. Pushed 2026-12-22 in 3242b34.
 - **2026-12-22 · Log in and permissions** (field list 028). The log in error reads "Enter your mobile number, like 917 123 4567 or 0917 123 4567."; the permission rows are
-  Location, Calendar, then SMS, App usage and Camera with "Optional · " in the sub line. Device information, Installed apps and Notifications go.
+  Location, Calendar, then SMS, App usage and Camera with "Optional · " in the sub line. Device information, Installed apps and Notifications go. Pushed 2026-12-22 in 6331d46.
 - **2026-12-22 · Home ↔ Pay: the white sheet moves in place** (owner: "改"). Motion only, no layout change; already in the demo (`CS.TabViews`): the brand top, logo and
   sheet stay, the sheet moves to its place, the rest fades. To do in Figma: the Home ↔ Pay prototype links become Smart animate. Also new: the Pay loading state shows
-  the overdue summary as three bars when something is overdue (dark bars on the Ink top; Home's loading top uses the same dark bars), with the "Overdue" label and row.
+  the overdue summary as three bars when something is overdue (dark bars on the Ink top; Home's loading top uses the same dark bars), with the "Overdue" label and row. Pushed 2026-12-22 in ac1b43c.
 - **2026-12-22 · Home → Borrow: no page turn** (owner: "不要翻页动画，而是延续元素的准则，黑色背景的内容渐隐渐显…然后下面的白色窗口动画到正确位置"). Motion only, no
   layout change: the black top, the white sheet and the amount stay, the rest fades out (0.08 s) and in (0.2 s, from 0.048 s), the sheet
-  moves to its place (0.28 s, back 0.24 s, EASE); back is the same the other way. To do in Figma: the Home → Borrow prototype link becomes Smart animate instead of Push.
+  moves to its place (0.28 s, back 0.24 s, EASE); back is the same the other way. To do in Figma: the Home → Borrow prototype link becomes Smart animate instead of Push. Pushed 2026-12-22 in e3957b7, 66fe5d1, dafb075, 19e09f3.
 - **2026-12-22 · Splash: only the logo and the product name** (owner: "开屏动画重新设计，聚焦于logo和产品名，不要下面的内容了，pm说太花了"). The
   quarter-ring pattern band at the bottom is gone. **Figma to change** (Splash 63:6274, Light and Dark): delete the pattern band; replace the
   stacked logo with the horizontal colour-on-ink logo (kit `03-lockup-horizontal`), 240 wide, centred left to right and 4 below the middle (6.5% of its height, the brand kit's optical centring), on
@@ -97,7 +97,7 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
   Home, which is already there (no sideways slide). Still loading: the ring makes a full turn (1.1 s), rests 0.7 s; when loading ends the last turn
   finishes at the same speed before the fade (owner: "最后一圈不要加速").
   While it turns the ring is four equal quarters (owner: "圈只有两个黑线，每次转的时候感觉重心不稳" · "转的速度没问题"): the kit's left half is cut
-  at 9 o'clock too, only once the logo is in (not while it draws in: "左侧的黑线…只有转的时候才能看到"), hidden behind the stem at rest, so the logo itself doesn't change — no Figma change for this.
+  at 9 o'clock too, only once the logo is in (not while it draws in: "左侧的黑线…只有转的时候才能看到"), hidden behind the stem at rest, so the logo itself doesn't change — no Figma change for this. Pushed 2026-12-22 in 1c38974, 3663e34, 92ea1c0, c8e4ccc, 7917790.
 
 - **2026-12-21 · Illustrations redrawn as flat character scenes** (owner: flat fashion-style character reference; "可以放人，之前所有空状态、
   锁之类的全部推倒重新做" · "空状态是人的动作加问号，登录看不到还款则是引导登录" · "不要盒子" · "没有物品、纯任务动作 → 半身像，背景换一下" ·
