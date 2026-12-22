@@ -376,7 +376,7 @@
     R.useEffect(function () { return function () { if (winOff.current) winOff.current(); if (anim.current) anim.current.stop(); }; }, []);
     return h('div', { className: CS.cx('cs-hstage', p.className), ref: stage },
       h('div', { className: 'cs-hstage__head', ref: head }, p.header),
-      h(CS.m.div, { className: 'cs-hstage__sheet', style: { y: yView, height: 'calc(100% - ' + pos.open + 'px)', visibility: pos.ready ? 'visible' : 'hidden' } },
+      h(CS.m.div, { className: 'cs-hstage__sheet', style: { y: yView, height: 'calc(100% - ' + pos.open + 'px)', visibility: pos.ready ? 'inherit' : 'hidden' } },
         h('div', { className: 'cs-hstage__grab', onPointerDown: handleDown, role: 'button', 'aria-label': open ? 'Show the top' : 'Expand' }, h('i')),
         h('div', { className: CS.cx('cs-hstage__scroll', !open && 'is-rest'), ref: scroller },
           h('div', { className: 'cs-hstage__body' },
