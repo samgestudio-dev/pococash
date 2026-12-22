@@ -951,15 +951,16 @@ img { display: block; }
 .cs-reward { position: absolute; inset: 0; z-index: 44; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-800); padding: var(--space-800) var(--cs-page-x); background: var(--bg-brand-surface); color: var(--content-on-brand-surface); text-align: center; outline: none; overflow: hidden; }
 .cs-reward__say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* for screen readers only */
 .cs-reward__ring { position: relative; flex: none; width: 11rem; height: 11rem; }
-.cs-reward__piece, .cs-reward__ring svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
+.cs-reward__piece, .cs-reward__clip, .cs-reward__ring svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
 .cs-reward__ring path, .cs-reward__ring circle { fill: none; stroke: var(--cs-brand-surface-ghost); stroke-linecap: round; }
 .cs-reward__ring .is-lime path, .cs-reward__ring .is-lime circle { stroke: var(--bg-brand); }
+.cs-reward__ring .is-dot circle { fill: var(--bg-brand); stroke: none; }
 .cs-reward__ripple { opacity: 0; }
 .cs-reward__mid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .cs-reward__note { color: var(--content-on-brand-surface-secondary); }
-.cs-reward__roll { position: relative; overflow: hidden; }
+.cs-reward__roll { position: relative; overflow: hidden; padding: var(--space-500) 0; -webkit-mask-image: linear-gradient(transparent, #000 var(--space-500), #000 calc(100% - var(--space-500)), transparent); mask-image: linear-gradient(transparent, #000 var(--space-500), #000 calc(100% - var(--space-500)), transparent); }   /* the amounts roll through a soft window, never cut hard */
 .cs-reward__roll > span { display: block; white-space: nowrap; }
-.cs-reward__from { position: absolute; inset: 0; opacity: 0; }
+.cs-reward__from { position: absolute; left: 0; right: 0; top: var(--space-500); opacity: 0; }
 .cs-reward__text { display: flex; flex-direction: column; align-items: center; gap: var(--space-300); }
 .cs-reward__add { padding: var(--space-300) var(--space-600); border-radius: var(--radius-full); background: var(--bg-brand); color: var(--content-on-brand); margin-bottom: var(--space-300); }
 /* Tabs: a long label (a picked region / province) wraps to two lines at most, then … (owner, 2026-11-19) */

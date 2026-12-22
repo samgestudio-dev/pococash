@@ -319,7 +319,7 @@ caret) are named in cs-ui.css; the splash keeps its own set at the top of splash
 | `PICK` | 0.24 s EASE | A picked calendar day grows to its size, no bounce |
 | `COLOR` / `STEP` | 0.15 s / 0.3 s | A colour or border that changes state / a progress step filling |
 | `TICKER` | 0.4 s EASE | The Borrow page's offers sliding up |
-| `REWARD` | ink in 0.16 s · the piece turns into place 0.48 s from 0.2 s · the amount rolls 0.28 s from 0.42 s · out at 1.5 s (2.2 s the last) in 0.18 s | An applying step is done and the amount grows (`CS.StepReward`). Transform and opacity only; reduced motion: it only fades |
+| `REWARD` | ink in 0.16 s, then the page changes · the piece grows from its own round end 0.48 s from 0.24 s · the amount rolls 0.44 s from 0.28 s through a soft-edged window · the "+₱500" pill rises 0.28 s from 0.32 s · out at 1.5 s (2.2 s the last) in 0.18 s | An applying step is done and the amount grows (`CS.StepReward`). `EASE_SOFT` for the ring and the amount. Transform and opacity only; reduced motion: it only fades |
 | `PULSE` | 1.2 s, loops | The face check breathing |
 | `RISE` | 0.24 s EASE · 8 px · 0.03 s stagger | Blocks arriving on a page |
 | `PRESS` | 0.1 s · scale 0.97 (icons 0.9) | Anything pressable while held |

@@ -78,8 +78,8 @@
     PICK: { duration: 0.24, ease: EASE },                     /* a picked calendar day grows to its size, no bounce (owner, 2026-12-22) */
     TICKER: { duration: 0.4, ease: EASE },                    /* the Borrow page's offers: the next line slides up */
     /* REWARD (ms, owner 2026-12-22): an applying step is done and the amount grows (CS.StepReward): the ink fades in, the ring settles, its piece
-       turns into place, the amount rolls; it leaves at HOLD (HOLD_LAST after the last step, whose ring closes with a ripple). 1.7 s in all, 2.4 s the last */
-    REWARD: { IN: 160, RING: 320, FILL_AT: 200, FILL: 480, ROLL_AT: 420, ROLL: 280, RIPPLE: 640, HOLD: 1500, HOLD_LAST: 2200, OUT: 180 },
+       grows from its first end (DOT: that end showing), the amount rolls, the + pill rises; LATE: how long the page change waits for a frame that never comes; it leaves at HOLD (HOLD_LAST after the last step, whose ring closes with a ripple). 1.7 s in all, 2.4 s the last */
+    REWARD: { IN: 160, LATE: 300, RING: 320, FILL_AT: 240, DOT: 60, FILL: 480, ROLL_AT: 280, ROLL: 440, ADD_AT: 320, ADD: 280, RIPPLE: 640, HOLD: 1500, HOLD_LAST: 2200, OUT: 180 },
     PULSE: { duration: 1.2 }                                  /* the face check breathing, loops */
   };
   CS.bezier = function (e) { return 'cubic-bezier(' + e.join() + ')'; };

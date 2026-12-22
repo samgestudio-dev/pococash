@@ -1,7 +1,7 @@
 /* @handoff reference (behaviour) · the amounts come from the page (data.js; the server's in production) */
 /* PocoCash UI — StepReward (owner 2026-12-22, option B "圆环满屏"): an applying step is done and the amount grows. Ink fills the screen, the
    ring gains one of its five pieces, the amount in the middle rolls to the new one, then it leaves by itself. The next page is put in place
-   underneath (onCover), so there is no page turn to see. Only transform and opacity move (a piece is an arc that turns into its own wedge, not
+   underneath (onCover), so there is no page turn to see. Only transform and opacity move (a piece is an arc that turns out of its own first end, not
    a stroke being drawn), every time is MT.REWARD, and with reduced motion it only fades. Colours from the tokens, always the Ink brand top. */
 (function () {
   'use strict';
@@ -9,14 +9,16 @@
   var SIZE = 176, C = SIZE / 2, RAD = 80, W = 12;   // the ring's artwork (viewBox units = design px)
   function at(deg, r) { var a = (deg - 90) * Math.PI / 180; return [C + r * Math.cos(a), C + r * Math.sin(a)]; }
   function n2(x) { return x.toFixed(2); }
-  /* one piece, from the top: its share of the circle less a 5° gap and the round ends */
+  /* one piece, from the top: its share of the circle less a 5° gap and the round ends (edge = where the middle of an end sits) */
+  var EDGE = 2.5 + (W / 2) / RAD * 180 / Math.PI;
   function arc(of) {
-    var m = 2.5 + (W / 2) / RAD * 180 / Math.PI, a = at(m, RAD), b = at(360 / of - m, RAD);
+    var a = at(EDGE, RAD), b = at(360 / of - EDGE, RAD);
     return 'M' + n2(a[0]) + ' ' + n2(a[1]) + ' A' + RAD + ' ' + RAD + ' 0 0 1 ' + n2(b[0]) + ' ' + n2(b[1]);
   }
-  /* the wedge a piece may show in (percent of the ring's box; it reaches past the box) */
+  /* the window the new piece grows in (percent of the ring's box; it reaches past the box): from the middle of its first end, so what is still
+     behind it stays hidden, to the end of its share. A dot on that line keeps the first end round and in place while the arc comes out of it. */
   function wedge(of) {
-    var s = 360 / of, p = [[C, C]]; [0, s / 2, s].forEach(function (d) { p.push(at(d, SIZE)); });
+    var s = 360 / of, p = [[C, C]]; [EDGE, (EDGE + s) / 2, s].forEach(function (d) { p.push(at(d, SIZE)); });
     return 'polygon(' + p.map(function (x) { return n2(x[0] / SIZE * 100) + '% ' + n2(x[1] / SIZE * 100) + '%'; }).join(',') + ')';
   }
   function svg(props, kids) { return h('svg', Object.assign({ viewBox: '0 0 ' + SIZE + ' ' + SIZE, 'aria-hidden': 'true' }, props), kids); }
@@ -38,40 +40,46 @@
     }
     R.useLayoutEffect(function () {
       if (p.still) return;
-      var u = run.current = { list: [] }, V = MT.REWARD, E = CS.bezier(MT.EASE), k = MT.SLOW;
+      var u = run.current = { list: [] }, V = MT.REWARD, E = CS.bezier(MT.EASE), SOFT = CS.bezier(MT.EASE_SOFT), k = MT.SLOW, fade;
       function play(sel, frames, dur, delay, ease, fill) {
         var el = sel ? box.current.querySelector(sel) : box.current; if (!el) return;
-        u.list.push(el.animate(frames, { duration: dur * k, delay: (delay || 0) * k, easing: ease || E, fill: fill || 'both' }));
+        var a = el.animate(frames, { duration: dur * k, delay: (delay || 0) * k, easing: ease || E, fill: fill || 'both' });
+        u.list.push(a); return a;
       }
-      play(null, [{ opacity: 0 }, { opacity: 1 }], V.IN, 0, 'linear');
+      fade = play(null, [{ opacity: 0 }, { opacity: 1 }], V.IN, 0, 'linear');
       if (!CS.reduce) {
         play('.cs-reward__ring', [{ transform: 'scale(0.92)' }, { transform: 'scale(1)' }], V.RING);
-        play('.cs-reward__new', [{ transform: 'rotate(' + -360 / of + 'deg)' }, { transform: 'rotate(0deg)' }], V.FILL, V.FILL_AT);
-        play('.cs-reward__from', [{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-100%)', opacity: 0 }], V.ROLL, V.ROLL_AT);
-        play('.cs-reward__to', [{ transform: 'translateY(100%)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], V.ROLL, V.ROLL_AT);
-        play('.cs-reward__add', [{ transform: 'translateY(' + CS.rem(MT.RISE_Y * 2) + ')', opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], V.ROLL, V.ROLL_AT);
+        play('.cs-reward__piece', [{ opacity: 0 }, { opacity: 1 }], V.DOT, V.FILL_AT, 'linear');
+        play('.cs-reward__new', [{ transform: 'rotate(' + -(360 / of - 2 * EDGE) + 'deg)' }, { transform: 'rotate(0deg)' }], V.FILL, V.FILL_AT, SOFT);
+        /* 130%: a line (40) and the soft edge of the window (12), so each amount is fully out of sight at its far end */
+        play('.cs-reward__from', [{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-130%)', opacity: 1 }], V.ROLL, V.ROLL_AT, SOFT);
+        play('.cs-reward__to', [{ transform: 'translateY(130%)' }, { transform: 'translateY(0)' }], V.ROLL, V.ROLL_AT, SOFT);
+        play('.cs-reward__add', [{ transform: 'translateY(' + CS.rem(MT.RISE_Y * 2) + ')', opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], V.ADD, V.ADD_AT);
         if (end) {
           play('.cs-reward__full', [{ opacity: 0 }, { opacity: 1 }], V.IN, V.FILL_AT + V.FILL, 'linear');
-          play('.cs-reward__ripple', [{ transform: 'scale(1)', opacity: 0.6 }, { transform: 'scale(1.7)', opacity: 0 }], V.RIPPLE, V.FILL_AT + V.FILL, null, 'forwards');   /* hidden until it starts */
+          play('.cs-reward__ripple', [{ transform: 'scale(1.08)', opacity: 0.6 }, { transform: 'scale(1.7)', opacity: 0 }], V.RIPPLE, V.FILL_AT + V.FILL, null, 'forwards');   /* hidden until it starts, at the ring's outer edge: never a line across the gaps */
         }
       }
       box.current.focus({ preventScroll: true });
-      u.t1 = setTimeout(cover, V.IN * k);
+      fade.onfinish = cover;   /* only once nothing shows through; the timer is for a page the phone doesn't draw */
+      u.t1 = setTimeout(cover, (V.IN + V.LATE) * k);
       u.t2 = setTimeout(leave, (end ? V.HOLD_LAST : V.HOLD) * k);
-      return function () { clearTimeout(u.t1); clearTimeout(u.t2); if (u.out) u.out.onfinish = null; u.list.forEach(function (x) { x.cancel(); }); };
+      return function () { clearTimeout(u.t1); clearTimeout(u.t2); fade.onfinish = null; if (u.out) u.out.onfinish = null; u.list.forEach(function (x) { x.cancel(); }); };
     }, []);
     function key(e) { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); leave(); } }
 
-    var d = arc(of), clip = wedge(of), s = 360 / of, all = [], on = [];
+    var d = arc(of), clip = wedge(of), s = 360 / of, first = at(EDGE, RAD), all = [], on = [];
     for (var i = 0; i < of; i++) {
-      all.push(h('path', { key: i, d: d, strokeWidth: W, transform: 'rotate(' + i * s + ' ' + C + ' ' + C + ')' }));
-      if (i < p.step) on.push(h('div', { key: i, className: 'cs-reward__piece', style: { clipPath: clip, transform: 'rotate(' + i * s + 'deg)' } },
-        svg({ className: i === p.step - 1 ? 'is-lime cs-reward__new' : 'is-lime' }, h('path', { d: d, strokeWidth: W }))));
+      var piece = h('path', { key: i, d: d, strokeWidth: W, transform: 'rotate(' + i * s + ' ' + C + ' ' + C + ')' });
+      all.push(piece); if (i < p.step - 1) on.push(piece);
     }
     return h('div', { ref: box, className: CS.cx('cs-reward', p.className), 'data-theme': 'light', tabIndex: -1, onClick: leave, onKeyDown: key },
       h('div', { className: 'cs-reward__say', role: 'status' }, p.title + '. ' + p.add + ', ' + p.to + ' so far. ' + p.note + '.'),
       h('div', { className: 'cs-reward__ring', 'aria-hidden': true },
-        svg({ className: 'cs-reward__track' }, all), on,
+        svg({ className: 'cs-reward__track' }, all), svg({ className: 'is-lime' }, on),
+        h('div', { className: 'cs-reward__piece', style: { transform: 'rotate(' + (p.step - 1) * s + 'deg)' } },
+          h('div', { className: 'cs-reward__clip', style: { clipPath: clip } }, svg({ className: 'is-lime cs-reward__new' }, h('path', { d: d, strokeWidth: W }))),
+          svg({ className: 'is-dot' }, h('circle', { cx: first[0], cy: first[1], r: W / 2 }))),
         end ? svg({ className: 'is-lime cs-reward__ripple' }, h('circle', { cx: C, cy: C, r: RAD, strokeWidth: W / 4 })) : null,
         end ? svg({ className: 'is-lime cs-reward__full' }, h('circle', { cx: C, cy: C, r: RAD, strokeWidth: W })) : null,
         h('div', { className: 'cs-reward__mid' },
