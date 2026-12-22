@@ -51,7 +51,7 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 ## Demo changes already made (waiting for the push)
 
 - **2026-12-22 · Home, first application not approved** (owner: "首贷被拒也不会显示your payments"). Already in the demo. **Figma to change** (Light and Dark): delete "Your payments" from the
-  Not approved frame; the sheet starts with the "Questions about this decision?" notice, then For you, then the web page of offers.
+  Not approved frame; the sheet starts with the "Questions about this decision?" notice, then For you, then the web page of offers. Pushed 2026-12-22 in e5c94a5.
 
 - **2026-12-22 · Trusted contacts: one block per person** (owner: "trusted contacts布局重构", picked "B 每人一个整块"; cards with a sheet were tried and dropped: too many taps). Already in the demo.
   **Figma to change** (Light and Dark), Trusted contact (59:4985 · error 84:7987):
@@ -59,23 +59,23 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
   - `ContactFields` = one block: background/secondary, radius400, padding scale600 (bottom scale300). Title row: Label/Large, positive check 20 (gap scale100), Pill button (10:73) small in a new `Tertiary` variant (fill background/tertiary, text content/primary, no stroke;
     owner picked it over white, green and an outline), icon users, "From contacts", at the right.
   - New Text field variant `Row` (18:70): no box; label Paragraph/Small content/secondary over the input (scale950 (36) high, no side padding), padding top scale500, bottom scale300; a borderOpaque divider
-    between two rows. Focus: a 2 px line (border200) under the input in border/selected; Error: the same line in content/negative, message under it (gap scale300).
+    between two rows. Focus: a 2 px line (border200) under the input in border/selected; Error: the same line in content/negative, message under it (gap scale300). Pushed 2026-12-22 in 8dd7cdf, 8126c7b.
 - **2026-12-22 · Trusted contacts: choose from the phone's contacts** (owner: "紧急联系人支持从手机通讯录选择"). Already in the demo. **Figma to change** (Light and Dark):
   `ContactFields` gets a Pill button (small, icon users 16, "From contacts") at the right of the title row; the green check moves next to the title. New error under
-  Mobile number: "Choose a mobile number, like 0917 123 4567.". Small print adds "If you choose from your phone, we only see the contact you pick.". The list itself is the phone's own (iOS / Android), not drawn.
+  Mobile number: "Choose a mobile number, like 0917 123 4567.". Small print adds "If you choose from your phone, we only see the contact you pick.". The list itself is the phone's own (iOS / Android), not drawn. Pushed 2026-12-22 in 7fae2d6, ad2dc01.
 
 - **2026-12-22 · Applying, step 3: a guide before the camera** (owner: "填资第三步缺一个引导页"). Already in the demo. **Figma to add** (Light and Dark), before KYC · selfie 59:4710:
   Nav bar "Take a selfie", step bar 3 of 5 · "Selfie", Paragraph/Medium "We’ll compare your face with the photo on your ID to make sure it’s you.", Selfie viewfinder (57:374) as a new
-  `Size=Small` variant (ring scale3200 (128), icon scale1400, no line under it); the ring's stroke is borderStrong (grey) in both sizes, not lime / black (owner: "icon圆框勾边用灰色"; also Phone · selfie 60:4757), the four tips from the tips sheet (84:8047) as List rows, button "Open camera". The tips sheet itself is no longer used.
+  `Size=Small` variant (ring scale3200 (128), icon scale1400, no line under it); the ring's stroke is borderStrong (grey) in both sizes, not lime / black (owner: "icon圆框勾边用灰色"; also Phone · selfie 60:4757), the four tips from the tips sheet (84:8047) as List rows, button "Open camera". The tips sheet itself is no longer used. Pushed 2026-12-22 in 5b5e776, cb861c6.
 - **2026-12-22 · Changing the account asks first; step 5 doesn't** (owner: "填资第五步不需要收款信息确认弹窗，但是更改收款信息走流程确认会触发弹窗"). Already in the demo. **Figma to add** (Light and Dark):
   a sheet over Withdrawal method (46:2652) after Save, also after a failed transfer, "Is this account correct?": Handle row, Sheet header, Paragraph/Medium "Your loan will be sent here, so check
   every digit.", then a new component `AccountCheck` (backgroundSecondary, radius400, padding and gap scale600: logo scale1200 (48), name Label/Medium, "E-wallet" or "Bank account"
   Paragraph/Small, a borderOpaque line, "Account number", the whole number Heading/Small in groups). Buttons "Confirm" and text-only "Edit". E-wallet and bank variants. Not on applying's step 5.
   Then (owner: "更改收款信息确认会先触发确认弹窗，然后进入活体识别（填资第三步）") two pages: the selfie guide as above without the step bar, text "Before we change your account, we’ll compare your face
-  with the photo on your ID to make sure it’s you.", and the face camera (as KYC · selfie 59:4710: take, review, checking, failed) → back on Borrow, account saved.
+  with the photo on your ID to make sure it’s you.", and the face camera (as KYC · selfie 59:4710: take, review, checking, failed) → back on Borrow, account saved. Pushed 2026-12-22 in 5b5e776, 0751b3d.
 
 - **2026-12-22 · Home, not approved: an embedded web page at the bottom** (owner: "在被拒页面下方嵌入一个iframe"). Already in the demo. **Figma to add** (Not approved, Light and Dark):
-  under For you, scale800 below the banner, a full-width box (radius400, backgroundSecondary, padding scale500) that holds the web page.
+  under For you, scale800 below the banner, a full-width box (radius400, backgroundSecondary, padding scale500) that holds the web page. Pushed 2026-12-22 in 1baca6f.
 
 - **2026-12-22 · Applying: the amount grows after each step** (owner: "填资每完成一步需要一个仪式感小动画告知用户增加了多少额度" → "用 B 圆环满屏"; "You could borrow 这copy删掉").
   Already in the demo. **Figma to add** (always the Ink top, Light and Dark):
