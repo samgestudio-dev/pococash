@@ -3,9 +3,9 @@
    Applying: your loan estimate (58:3453) → basic info, step 1 (58:3545 · errors 58:3688 · email suggestions 84:8169 · reapply 186:1166) → your ID,
    step 2 (59:4081 · chosen 476:30521 · passport 476:30600 · passport added 476:30668 · added 59:4161) with the ID camera (59:4437 front · back
    461:31242 · passport 476:31306 · camera access 186:1087) → check the details (59:4587 · manual 84:7762 ·
-   errors 84:7891) → selfie, step 3 (face camera: 59:4710 · review 463:30975 · uploading 59:4797 · failed 59:4893 · tips 84:8047) → trusted contact, step 4 (59:4985 · error 84:7987)
-   → submitted (home, application in review). Lists open as sheets (job type 58:3861, marital status 186:126, time in job 186:250, payroll 186:371,
-   gender 186:489, ID type 59:4243), dates in a calendar (58:4173 · 87:9026), places region → province → city (58:4029 · 87:9228 · 87:9407).
+   errors 84:7891) → selfie, step 3 (face camera: 59:4710 · review 463:30975 · uploading 59:4797 · failed 59:4893 · tips 84:8047) → two trusted contacts, step 4 (59:4985 · error 84:7987,
+   both drawn with one contact) → the account the loan goes to, step 5 (the Withdrawal method form) → submitted (home, application in review).
+   Lists open as sheets (marital status 186:126, gender 186:489, ID type 59:4243), dates in a calendar (58:4173 · 87:9026), places region → province → city (58:4029 · 87:9228 · 87:9407).
    Tune → ID check: passes | ID already in use (59:4482) | fails (59:4542, → enter details myself). Tune → Selfie check: fails the first time.
    Phone: old number (60:4621 · error 84:8470) → selfie (60:4757) → face check (60:4794 · live 84:8513 · failed 186:96) → new number (60:4670 ·
    error 60:4712) → code (186:36) → manage account with the new number (63:5921). */
@@ -19,20 +19,16 @@
 
   /* the application's answers (APP.S.kyc); "reapply" starts from last time's */
   // MOCK(I2): last application's answers for Reapply come from I2 previous
-  var LAST = { email: 'maria.santos@gmail.com', marital: 'Single', job: 'BPO Worker', company: 'Concentrix', workAddress: '5F Cyber One, Eastwood, Bagumbayan', workCity: 'Quezon City, Metro Manila',
-    jobTime: '1–2 years', title: 'Customer service', payroll: 'Twice a month', payday: new Date(2026, 10, 30), income: '25000' };
+  var LAST = { email: 'maria.santos@gmail.com', marital: 'Single' };
   // MOCK(I5): the fields read from the ID come from I5 (OCR)
   var FROM_ID = { idType: 'PhilSys National ID', idNo: '1234-5678-9012-3456', gender: 'Female', dob: new Date(1995, 2, 14), address: '12 Mabini St., Brgy. San Roque', city: 'Quezon City, Metro Manila' };
   function K() { return APP.S.kyc || {}; }
   /* what the ID check reads back, keeping the ID type the person chose (only the other details come from the sample) */
   function fromId() { return Object.assign({}, FROM_ID, K().idType ? { idType: K().idType } : null); }
   function put(patch) { APP.set(function (s) { return { kyc: Object.assign({}, s.kyc || {}, patch) }; }); }
-  // MOCK(I1): job, marital, jobTime, payroll, gender and ID types come from I1 (codes stored, labels shown)
+  // MOCK(I1): marital, gender and ID types come from I1 (codes stored, labels shown)
   var LISTS = {
-    job: ['Job type', ['BPO Worker', 'Freelance', 'Staff / Factory Worker', 'Government / Public Utility', 'Self-employed', 'Housewife', 'Unemployed / Retired']],
     marital: ['Marital status', ['Single', 'Married', 'Separated', 'Widowed']],
-    jobTime: ['Time in current job', ['Less than 6 months', '6–12 months', '1–2 years', '2–5 years', 'More than 5 years']],
-    payroll: ['Payroll period', ['Weekly', 'Every 2 weeks', 'Twice a month', 'Monthly']],
     gender: ['Gender', ['Female', 'Male']],
     idType: ['ID type', ['PhilSys National ID', 'UMID', 'Driver’s License', 'Passport', 'SSS ID', 'PRC ID', 'Postal ID', 'Voter’s ID', 'TIN ID']]
   };
@@ -54,7 +50,7 @@
     return { header: { title: 'Select date' }, footer: { buttons: [
         { label: 'Confirm', disabled: days && !v[0], onClick: days ? function () { var o = {}; o[key] = v[0]; put(o); APP.close(); } : back }] },
       body: h('div', { style: { padding: 'var(--space-300) 0 var(--space-600)' } }, h(CS.Calendar, { value: v[0], onPick: v[1], view: view[0], onView: view[1], mode: mode[0], onMode: mode[1],
-        wheel: wheel[0], onWheel: wheel[1], min: birth ? new Date(1940, 0, 1) : D.today, max: birth ? D.today : D.add(D.today, 62) })) };
+        wheel: wheel[0], onWheel: wheel[1], min: birth ? new Date(1940, 0, 1) : D.today, max: birth ? D.today : null })) };
   });
   /* Use my current location (owner, 2026-11-19): the prototype finds San Fernando City, Pampanga after a moment (Tune → Location: found | denied) */
   // MOCK(J2): finds San Fernando after 0.9 s; production asks the device for its location, then J2 (or the phone) reverse geocodes (Tune → Location: denied fakes a refusal)
@@ -78,14 +74,15 @@
   }
   function fmtDate(d) { return d ? D.date(d) : ''; }
   function select(key, label, err, extra) {
-    var v = K()[key], open = LISTS[key] ? function () { APP.open('pick', { key: key }); } : /payday|dob/.test(key) ? function () { APP.open('pick-date', { key: key }); } : function () { APP.open('pick-city', { key: key }); };
-    return h(CS.SelectField, Object.assign({ key: key, label: label, value: v instanceof Date ? fmtDate(v) : v, placeholder: /payday|dob/.test(key) ? 'Select a date' : 'Select', onClick: open, error: !!err, helper: err || null }, extra));
+    var v = K()[key], open = LISTS[key] ? function () { APP.open('pick', { key: key }); } : /dob/.test(key) ? function () { APP.open('pick-date', { key: key }); } : function () { APP.open('pick-city', { key: key }); };
+    return h(CS.SelectField, Object.assign({ key: key, label: label, value: v instanceof Date ? fmtDate(v) : v, placeholder: /dob/.test(key) ? 'Select a date' : 'Select', onClick: open, error: !!err, helper: err || null }, extra));
   }
   function text(key, label, ph, err, extra) {
     return h(CS.TextField, Object.assign({ key: key, label: label, value: K()[key] || '', placeholder: ph, onChange: function (x) { var o = {}; o[key] = x; put(o); }, error: !!err, helper: err || null }, extra));
   }
-  /* the nav bar + the steps, fixed above the scroll (owner, 2026-11-19: "Step 1 of 4" always visible) */
-  function stepTop(nav, n, label) { return [R.cloneElement(nav, { key: 'nav' }), h(CS.StepBar, { key: 'steps', filled: n, label: label })]; }
+  /* the nav bar + the steps, fixed above the scroll (owner, 2026-11-19: always visible) — five steps (owner, 2026-12-22): about you → ID → selfie → two trusted contacts → the account the loan goes to */
+  var STEPS = 5;
+  function stepTop(nav, n, label) { return [R.cloneElement(nav, { key: 'nav' }), h(CS.StepBar, { key: 'steps', filled: n, of: STEPS, label: label })]; }
 
   /* Your loan estimate */
   APP.screens['kyc-estimate'] = function Estimate() {
@@ -102,7 +99,7 @@
           total: P2(pl.total), onSchedule: function () { APP.open('schedule', { amount: amt }); }, note: 'These are examples only. You’ll see your actual amounts and dates before you confirm a loan.' })));
   };
 
-  /* Step 1 · About your work */
+  /* Step 1 · About you: email and marital status (owner, 2026-12-22: the Work and Income sections are gone) */
   var DOMAINS = ['gmail.com', 'yahoo.com', 'outlook.com', 'icloud.com', 'hotmail.com'];
   APP.screens['kyc-info'] = function Info(p) {
     var re = !!p.params.reapply, E = useErrs(), ef = R.useState(false), k = K();
@@ -111,25 +108,16 @@
     function next() {
       var x = {};
       if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(k.email || '')) x.email = 'Enter an email like name@gmail.com';
-      if (!k.job) x.job = 'Choose your job type.';
-      if (!/^\d+$/.test(String(k.income || '').replace(/,/g, '')) || !+String(k.income).replace(/,/g, '')) x.income = 'Please enter numbers only';
       E.set(x); if (Object.keys(x).length) { APP.toast('Check the highlighted fields.'); return; }
       APP.go('kyc-id');
     }
-    return h(CS.Page, { top: stepTop(h(CS.NavBar, { title: re ? 'Reapply' : 'Basic information', onBack: APP.back }), 1, 'About your work'), bottom: h(CS.BottomBar, { buttons: [{ label: 'Next', onClick: next }] }) },
+    return h(CS.Page, { top: stepTop(h(CS.NavBar, { title: re ? 'Reapply' : 'Basic information', onBack: APP.back }), 1, 'About you'), bottom: h(CS.BottomBar, { buttons: [{ label: 'Next', onClick: next }] }) },
       h(CS.Stack, { gap: 700, style: { padding: 'var(--space-100) 0 var(--space-800)' } }, re ? pad(h(CS.Notice, { tone: 'info', text: 'We kept your details from last time. Update anything that changed, then continue.' })) : null,
         h(CS.Stack, { pad: true, gap: 700 },
           sec('Contact'),
           h('div', null, text('email', 'Email', 'name@gmail.com', E.get('email'), { type: 'email', inputMode: 'email', onFocus: function () { ef[1](true); }, onBlur: function () { setTimeout(function () { ef[1](false); }, 120); } }),
             h(CS.Suggestions, { items: sugg, onPick: function (x) { put({ email: x }); ef[1](false); } })),
-          select('marital', 'Marital status'),
-          sec('Work'),
-          select('job', 'Job type', E.get('job')), text('company', 'Company / organization', 'e.g. Concentrix'), text('workAddress', 'Work address', 'Building, street, barangay'),
-          select('workCity', 'Work city / province'), select('jobTime', 'Time in current job'), text('title', 'Job title / position', 'e.g. Customer service'),
-          sec('Income'),
-          select('payroll', 'Payroll period'), select('payday', 'Next payday'),
-          text('income', 'Total monthly income', '0', E.get('income'), { prefix: '₱', inputMode: 'numeric', value: k.income && /^\d+$/.test(k.income) ? (+k.income).toLocaleString('en-US') : (k.income || ''),
-            onChange: function (x) { put({ income: x.replace(/,/g, '') }); } }))));
+          select('marital', 'Marital status'))));
   };
 
   APP.screens['kyc-reapply'] = function Reapply(p) { return h(APP.screens['kyc-info'], Object.assign({}, p, { params: Object.assign({ reapply: true }, p.params) })); };
@@ -261,21 +249,45 @@
         tips.map(function (x) { return h(CS.ListRow, { key: x[1], icon: x[0], title: x[1], sub: x[2], trailing: 'none' }); })) };
   });
 
-  /* Step 4 · Trusted contact → submitted */
+  /* Step 4 · Two trusted contacts (owner, 2026-12-22), both on one page. A number has 10 to 12 digits (11 when it starts with 0) and the two differ,
+     however they are written; the person's own number is not checked (field list 028). Next shows every error at once and goes to the first one. */
+  function badPhone(d) { return !/^\d{10,12}$/.test(d) || (d[0] === '0' && d.length !== 11); }
   APP.screens['kyc-contact'] = function Contact() {
-    var k = K(), e = R.useState(null), once = useOnce();
-    var num = (k.contactNo || '').replace(/\D/g, ''), fmt = num.replace(/^(\d{3})(\d{0,3})(\d{0,4}).*/, function (m, a, b, c) { return [a, b, c].filter(Boolean).join(' '); });
-    function submit() {
-      if (!/^9\d{9}$/.test(num)) { e[1]('Enter a PH mobile number, like 917 123 4567.'); return; }
-      // MOCK(I8): submits the trusted contact with I8; userState review comes back from it
-      once.run(function () { return APP.wait(1200).then(function () { APP.set({ user: 'review', kyc: {} }); APP.home(); APP.toast('Your application is in. We’ll let you know within 2 hours.'); }); });
+    var k = K(), E = useErrs(), body = R.useRef(null), jump = R.useState(0);
+    var no = [k.contact1No || '', k.contact2No || ''], same = !badPhone(no[0]) && !badPhone(no[1]) && CS.phoneKey(no[0]) === CS.phoneKey(no[1]);
+    function next() {
+      var x = {};
+      [1, 2].forEach(function (i) {
+        if (!(k['contact' + i + 'Name'] || '').trim()) x['contact' + i + 'Name'] = 'Enter your contact’s full name.';
+        if (badPhone(no[i - 1])) x['contact' + i + 'No'] = 'Enter 10 to 12 digits, like 0917 123 4567.';
+      });
+      if (same) x.contact2No = 'Use a different number from your first contact.';
+      E.set(x); if (Object.keys(x).length) { jump[1](function (n) { return n + 1; }); APP.toast('Check the highlighted fields.'); return; }
+      APP.go('kyc-account');
     }
-    return h(CS.Page, { top: stepTop(h(CS.NavBar, { title: 'Add a trusted contact', onBack: APP.back }), 4, 'Trusted contact'), bottom: h(CS.BottomBar, { buttons: [{ label: 'Submit application', disabled: once.busy, onClick: submit }] }) },
-      h(CS.Stack, { gap: 700, style: { padding: 'var(--space-100) 0 var(--space-800)' } }, h(CS.Stack, { pad: true, gap: 700 },
-          h(T, { t: 'paragraph-medium', style: { color: 'var(--content-secondary)' } }, 'We’ll only contact them if we can’t reach you.'),
-          text('contactName', 'Contact’s full name', 'Full name'),
-          h(CS.TextField, { label: 'Contact’s mobile number', prefix: '+63', placeholder: '917 123 4567', inputMode: 'numeric', value: fmt, onChange: function (x) { put({ contactNo: x.replace(/\D/g, '').slice(0, 10) }); e[1](null); }, error: !!e[0], helper: e[0] }),
-          h(T, { t: 'paragraph-xsmall', style: { color: 'var(--content-tertiary)' } }, 'SEC rules ask us for an emergency contact. We never share your loan details with them.'))));
+    /* to the first field with an error, ready to type */
+    R.useEffect(function () { if (jump[0]) CS.toFirstError(body.current); }, [jump[0]]);
+    function one(i, title) {
+      var nk = 'contact' + i + 'Name', pk = 'contact' + i + 'No', set = function (key) { return function (x) { var o = {}; o[key] = x; put(o); }; };
+      return h(CS.ContactFields, { title: title, name: k[nk], phone: k[pk], nameError: E.get(nk), phoneError: i === 2 && !same && !badPhone(no[1]) ? null : E.get(pk), onName: set(nk), onPhone: set(pk),
+        done: !!(k[nk] || '').trim() && !badPhone(no[i - 1]) && !(i === 2 && same) });
+    }
+    return h(CS.Page, { top: stepTop(h(CS.NavBar, { title: 'Add two trusted contacts', onBack: APP.back }), 4, 'Trusted contacts'), bottom: h(CS.BottomBar, { buttons: [{ label: 'Next', onClick: next }] }) },
+      h('div', { ref: body, className: 'cs-pad cs-stack cs-gap-800', style: { paddingTop: 'var(--space-100)', paddingBottom: 'var(--space-800)' } },
+        h(T, { t: 'paragraph-medium', style: { color: 'var(--content-secondary)' } }, 'We’ll only contact them if we can’t reach you.'),
+        one(1, 'First contact'), one(2, 'Second contact'),
+        h(T, { t: 'paragraph-xsmall', style: { color: 'var(--content-tertiary)' } }, 'SEC rules ask us for emergency contacts. We never share your loan details with them.')));
+  };
+
+  /* Step 5 · The account the loan is sent to (owner, 2026-12-22: added here, no longer while borrowing) → submitted. The Borrow page shows it and can still change it. */
+  APP.screens['kyc-account'] = function Account() {
+    var f = APP.useMethodForm(APP.S.order.method), once = useOnce();
+    function submit() {
+      var m = f.check(); if (!m) return;
+      // MOCK(F3, I8): saves the account with F3, then submits the application with I8; userState review comes back from it
+      once.run(function () { return APP.wait(1200).then(function () { APP.saveMethod(m); APP.set({ user: 'review', kyc: {} }); APP.home(); APP.toast('Your application is in. We’ll let you know within 2 hours.'); }); });
+    }
+    return h(CS.Page, { top: stepTop(h(CS.NavBar, { title: 'Add your account', onBack: APP.back }), 5, 'Withdrawal method'), bottom: h(CS.BottomBar, { buttons: [{ label: 'Submit application', disabled: once.busy, onClick: submit }] }) }, f.body);
   };
 
   /* ——— Change phone number ——— */

@@ -1,6 +1,6 @@
 /* @handoff reference — camera screen layout, calendar, suggestions, place picker (no live camera feed) */
 /* CashSaya UI — pieces of applying and verifying (Figma "KYC" and "Phone"):
-   CameraView (59:4437 ID · 60:4794 face) · Calendar (58:4173 days · 87:9026 month · 461:30765 year) · Suggestions (84:8169 email) · PlacePicker (58:4029 ·
+   CameraView (59:4437 ID · 60:4794 face) · Calendar (58:4173 days · 87:9026 month · 461:30765 year) · Suggestions (84:8169 email) · ContactFields · PlacePicker (58:4029 ·
    87:9228 · 87:9407: region → province → city, with search). Tokens only (cs-ui.css), every state a prop; gallery: shared/gallery.js. */
 (function () {
   'use strict';
@@ -186,6 +186,30 @@
     if (!p.items || !p.items.length) return null;
     return h(CS.m.div, { className: CS.cx('cs-suggest', p.className), initial: { opacity: 0, y: -4 }, animate: { opacity: 1, y: 0 }, transition: MT.FADE },
       p.items.map(function (x) { return h('button', { key: x, type: 'button', className: 'cs-suggest__item', onMouseDown: function (e) { e.preventDefault(); }, onClick: function () { p.onPick && p.onPick(x); } }, h(T, { t: 'paragraph-medium' }, x)); }));
+  };
+
+  /* phone numbers as typed (owner's field list 028, 2026-12-22): digits only, spaced the way people write them — 917 123 4567 · 0917 123 4567 ·
+     63 917 123 4567 (up to 12 digits). CS.phoneKey: the same number written another way (09…, 639…, 9…) gives the same key */
+  CS.phoneDigits = function (x) { return String(x || '').replace(/\D/g, '').slice(0, 12); };
+  CS.phoneShow = function (x) {
+    var d = CS.phoneDigits(x), cut = d[0] === '0' ? [4, 3, 4] : d.length > 10 ? [2, 3, 3, 4] : [3, 3, 4], out = [], at = 0;
+    cut.forEach(function (n) { if (d.length > at) out.push(d.slice(at, at + n)); at += n; });
+    if (d.length > at) out[out.length - 1] += d.slice(at);
+    return out.join(' ');
+  };
+  CS.phoneKey = function (x) { return CS.phoneDigits(x).slice(-10); };
+
+  /* ContactFields (owner, 2026-12-22: two trusted contacts on one page): one contact — a title with a green check once it is complete, the full name and
+     the mobile number · title · done · name · phone (digits) · nameError · phoneError · onName(text) · onPhone(digits). Emojis never get in. */
+  var EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}\u{E0020}-\u{E007F}]/gu;
+  CS.ContactFields = function ContactFields(p) {
+    return h('section', { className: CS.cx('cs-stack', 'cs-gap-600', p.className) },
+      h('div', { className: 'cs-contact__head' }, h(T, { t: 'heading-xsmall', as: 'h2' }, p.title),
+        h('span', { className: CS.cx('cs-contact__check', p.done && 'is-on'), role: 'img', 'aria-label': 'Complete', 'aria-hidden': !p.done }, h(CS.Icon, { name: 'circle-check', size: 20 }))),
+      h(CS.TextField, { label: 'Full name', placeholder: 'e.g. Ana Reyes', value: p.name || '', error: !!p.nameError, helper: p.nameError || null,
+        onChange: function (x) { p.onName && p.onName(x.replace(EMOJI, '')); } }),
+      h(CS.TextField, { label: 'Mobile number', placeholder: '0917 123 4567', inputMode: 'numeric', value: CS.phoneShow(p.phone), error: !!p.phoneError, helper: p.phoneError || null,
+        onChange: function (x) { p.onPhone && p.onPhone(CS.phoneDigits(x)); } }));
   };
 
   /* PlacePicker: region → province → city, or search all cities · places ([[region, [[province, [cities]]]]]) · onPick({ city, province, region })

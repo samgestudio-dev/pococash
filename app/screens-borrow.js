@@ -29,7 +29,9 @@
   // MOCK(G2): the server returns the pending loan with its amount
   (function () { var k = null; try { k = JSON.parse(sessionStorage.getItem(KEEP) || 'null'); } catch (e) {}
     if (D.pending && k && k.amount) { D.pending.amount = k.amount; D.pending.plan = D.plan(k.amount); }
-    if (D.pending && D.pending.state === 'sending' && k && k.method) D.pending.method = payTo(k.method).short; })();
+    if (D.pending && D.pending.state === 'sending' && k && k.method) D.pending.method = payTo(k.method).short;
+    /* the account added while applying is still there after a reload (Tune); an address that sets the account state (Dev Mode) starts clean */
+    if (k && k.method && !D.payoutUnsupported && !new URLSearchParams(location.search).has('user')) APP.S.order.method = k.method; })();
   /* the transfer failed and the method was changed (owner 2026-11-20): the loan becomes "sending again" to the new account — Home's card,
      Loan details and the history row follow at once, and Tune → Loan keeps it on a reload */
   // MOCK(F4): production re-reads the pending loan (G2) after F4; the demo changes the sample in place and writes Tune
@@ -143,33 +145,47 @@
   // MOCK(F1): wallets (with notes) and banks come from F1 with logoUrl; the bundled logos stay as a fallback
   var WALLETS = [['Maya'], ['GCash'], ['Coins.ph', 'Supports loans of ₱50,000 and up'], ['GrabPay'], ['ShopeePay'], ['Omnipay']];
   var BANKS = ['AllBank', 'Asia United Bank', 'Bangko Mabuhay', 'Bank of Commerce', 'BDO Unibank', 'BPI', 'BPI BanKo', 'Cebuana Lhuillier Bank', 'Chinabank', 'Chinabank Savings', 'Chinatrust Bank', 'DCPAY Philippines', 'Dungganon Bank', 'EastWest Bank', 'EastWest Rural Bank', 'Equicom Savings Bank', 'GoTyme Bank', 'HSBC', 'ING Bank', 'ISLA Bank', 'Landbank', 'Malayan Bank', 'Maybank', 'Metrobank', 'Netbank', 'One Network Bank', 'OwnBank', 'Partner Rural Bank', 'PBCOM', 'Philippine Business Bank', 'Philippine Veterans Bank', 'Philtrust Bank', 'PNB', 'PNB Savings Bank', 'PSBank', 'Quezon Capital Rural Bank', 'RCBC', 'Security Bank', 'Sterling Bank', 'Sun Savings Bank', 'UnionBank', 'Wealth Bank', 'Yuanta Savings Bank'];
-  APP.screens['borrow-method'] = function Method(p) {
-    /* opens on the method chosen so far (APP.S.order.method, or the loan's after a failed transfer) */
-    var m0 = p.params.fix ? sent().method : APP.S.order.method, bank0 = m0 && m0.kind === 'bank';
-    /* the old account no longer works: nothing is prefilled from it */
-    var sg = R.useState(bank0 ? 1 : 0), seg = sg[0], w = R.useState(m0 && !bank0 ? m0.name : 'GCash'), wallet = w[0], n = R.useState(m0 && !bank0 ? m0.no : (D.payoutUnsupported && !p.params.fix ? '' : '9171234057')), num = n[0],
-      b = R.useState(APP._bank || (bank0 ? m0.name : '')), acct = R.useState(bank0 ? m0.no : ''), err = R.useState(false);
+  /* the account form (e-wallet or bank), shared by applying's last step (kyc-account, screens-apply.js) and Withdrawal method, which changes it later
+     (owner, 2026-12-22: the account is added while applying). m0 = the account it opens on, blank = start with no number.
+     Returns { body, check } — check() gives the account, or null and shows the errors. Bank account number: 8–16 digits (owner's field list 028) */
+  APP.useMethodForm = function (m0, blank) {
+    var bank0 = m0 && m0.kind === 'bank', wallet0 = m0 && !bank0;
+    var sg = R.useState(bank0 ? 1 : 0), seg = sg[0], w = R.useState(wallet0 ? m0.name : 'GCash'), wallet = w[0], n = R.useState(wallet0 ? m0.no : (blank ? '' : '9171234057')), num = n[0],
+      b = R.useState(APP._bank || (bank0 ? m0.name : '')), acct = R.useState(bank0 ? m0.no : ''), err = R.useState(false), root = R.useRef(null), miss = R.useState(0);
     APP._setBank = b[1];
     R.useEffect(function () { CS.preloadLogos(BANKS); }, []);   /* the bank list opens without decoding its logos mid-slide */
-    var badNum = !/^9\d{9}$/.test(num), badAcct = !/^\d{10,16}$/.test(acct[0]);
-    function save() {
-      if (seg === 0 ? badNum : (!b[0] || badAcct)) { err[1](true); return; }
-      // MOCK(F3): production saves the account with F3 (then F4 when opened with fix); the demo keeps it in the order (the Borrow page, submitting, submitted and loan details read it)
-      var m = seg === 0 ? { kind: 'wallet', name: wallet, no: num } : { kind: 'bank', name: b[0], no: acct[0] };
-      APP.set(function (s) { return { order: Object.assign({}, s.order, { method: m }) }; });
-      if (p.params.fix) { try { var k = JSON.parse(sessionStorage.getItem(KEEP) || 'null') || {}; k.method = m; sessionStorage.setItem(KEEP, JSON.stringify(k)); } catch (e) {} resend(m); }
-      APP.back(); APP.toast(p.params.fix ? 'Withdrawal method updated. We’re sending your money again.' : 'Withdrawal method saved.');
+    R.useEffect(function () { if (miss[0]) CS.toFirstError(root.current); }, [miss[0]]);   /* the number sits under the list: a wrong one scrolls into view */
+    var no = num.replace(/^0/, ''), badNum = !/^9\d{9}$/.test(no), badAcct = !/^\d{8,16}$/.test(acct[0]);
+    function check() {
+      if (seg === 0 ? badNum : (!b[0] || badAcct)) { err[1](true); miss[1](function (x) { return x + 1; }); return null; }
+      return seg === 0 ? { kind: 'wallet', name: wallet, no: no } : { kind: 'bank', name: b[0], no: acct[0] };
     }
-    var fmt = num.replace(/^(\d{3})(\d{0,3})(\d{0,4}).*/, function (m, a, c, d) { return [a, c, d].filter(Boolean).join(' '); });
-    return h(CS.Page, { top: h(CS.NavBar, { title: 'Withdrawal method', onBack: APP.back }), bottom: h(CS.BottomBar, { buttons: [{ label: 'Save', onClick: save }] }) },
-      h(CS.Stack, { gap: 800, style: { padding: 'var(--space-600) 0 var(--space-800)' } },
+    var body = h('div', { ref: root, className: 'cs-stack cs-gap-800', style: { padding: 'var(--space-600) 0 var(--space-800)' } },
         h(CS.PageHead, { title: 'Where should we send your money?', sub: 'Your loan will be sent to this account.', gap: 600 }, h('div', null, h(CS.Segmented, { items: ['E-wallet', 'Online bank'], on: seg, onChange: function (i) { sg[1](i); err[1](false); } }))),
         seg === 0 ? h('div', null, WALLETS.map(function (x) { return h(CS.ListRow, { key: x[0], icon: 'wallet', logo: CS.logoFor(x[0]), title: x[0], sub: x[1], trailing: 'radio', divider: true, on: wallet === x[0], onClick: function () { w[1](x[0]); } }); })) : null,
         h('div', { className: 'cs-pad cs-stack cs-gap-600' }, seg === 0
-          ? h(CS.TextField, { label: wallet + ' mobile number', prefix: '+63', placeholder: '917 123 4567', value: fmt, inputMode: 'numeric', onChange: function (x) { n[1](x.replace(/\D/g, '').slice(0, 10)); err[1](false); },
-              error: err[0] && badNum, helper: err[0] && badNum ? 'Enter the 10-digit number, starting with 9.' : 'Use the number linked to your ' + wallet + ' account.' })
+          ? h(CS.TextField, { label: wallet + ' mobile number', prefix: '+63', placeholder: '917 123 4567', value: CS.phoneShow(num), inputMode: 'numeric', onChange: function (x) { n[1](APP.mobile(x)); err[1](false); },
+              error: err[0] && badNum, helper: err[0] && badNum ? 'Enter your mobile number, like 917 123 4567 or 0917 123 4567.' : 'Use the number linked to your ' + wallet + ' account.' })
           : [h(CS.TextField, { key: 'b', label: 'Bank name', value: b[0], placeholder: 'Select', onClick: function () { APP.open('banks'); }, trailing: h(CS.Icon, { name: 'chevron-down', size: 20 }), error: err[0] && !b[0], helper: err[0] && !b[0] ? 'Choose your bank.' : null }),
-            h(CS.TextField, { key: 'a', label: 'Account number', value: acct[0], placeholder: '10–16 digits', inputMode: 'numeric', onChange: function (x) { acct[1](x.replace(/\D/g, '').slice(0, 16)); err[1](false); }, error: err[0] && badAcct, helper: err[0] && badAcct ? 'Enter your account number (10–16 digits).' : null })])));
+            h(CS.TextField, { key: 'a', label: 'Account number', value: acct[0], placeholder: '8–16 digits', inputMode: 'numeric', onChange: function (x) { acct[1](x.replace(/\D/g, '').slice(0, 16)); err[1](false); }, error: err[0] && badAcct, helper: err[0] && badAcct ? 'Enter your account number (8–16 digits).' : null })]));
+    return { body: body, check: check };
+  };
+  /* keeps the account for this visit: the Borrow page, submitting, submitted and loan details read APP.S.order.method */
+  // MOCK(F3): production saves the account with F3; the demo keeps it in the order and in sessionStorage
+  APP.saveMethod = function (m) {
+    APP.set(function (s) { return { order: Object.assign({}, s.order, { method: m }) }; });
+    try { var k = JSON.parse(sessionStorage.getItem(KEEP) || 'null') || {}; k.method = m; sessionStorage.setItem(KEEP, JSON.stringify(k)); } catch (e) {}
+  };
+  APP.screens['borrow-method'] = function Method(p) {
+    /* opens on the account saved so far (APP.S.order.method, or the loan's after a failed transfer) */
+    var f = APP.useMethodForm(p.params.fix ? sent().method : APP.S.order.method, D.payoutUnsupported && !p.params.fix);
+    function save() {
+      var m = f.check(); if (!m) return;
+      // MOCK(F4): opened with fix (the transfer failed), production also sends the loan again with F4
+      APP.saveMethod(m); if (p.params.fix) resend(m);
+      APP.back(); APP.toast(p.params.fix ? 'Withdrawal method updated. We’re sending your money again.' : 'Withdrawal method saved.');
+    }
+    return h(CS.Page, { top: h(CS.NavBar, { title: 'Withdrawal method', onBack: APP.back }), bottom: h(CS.BottomBar, { buttons: [{ label: 'Save', onClick: save }] }) }, f.body);
   };
   /* the saved account no longer works (566:31220 / 566:31553): say it again and send them to change it */
   APP.sheets.payout = APP.sheet(function () {
