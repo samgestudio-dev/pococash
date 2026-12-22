@@ -277,6 +277,18 @@
   /* Step 4 · Two trusted contacts (owner, 2026-12-22), both on one page. A number has 10 to 12 digits (11 when it starts with 0) and the two differ,
      however they are written; the person's own number is not checked (field list 028). Next shows every error at once and goes to the first one. */
   function badPhone(d) { return !/^\d{10,12}$/.test(d) || (d[0] === '0' && d.length !== 11); }
+  /* The phone's own contact picker, never a list of ours (owner, 2026-12-22): { name, number }, or null when it is closed. It needs no permission and gives
+     back only the chosen contact. In a browser that is the Contact Picker API (Chrome on Android, https); with several numbers the first mobile one is taken */
+  // MOCK(sample): browsers without a picker (iPhone, computers) get a sample contact; production calls iOS CNContactPickerViewController / Android ACTION_PICK on phone numbers
+  APP.pickContact = function (i) {
+    var api = navigator.contacts;
+    if (!api || !api.select || window.top !== window) return Promise.resolve(D.sampleContacts[i - 1]);
+    return api.select(['name', 'tel'], { multiple: false }).then(function (l) {
+      if (!l || !l.length) return null;
+      var tel = l[0].tel || [], no = tel.filter(function (x) { return /^0?9\d{9}$/.test(CS.contactPhone(x)); })[0] || tel[0] || '';
+      return { name: (l[0].name || [])[0] || '', number: no };
+    });
+  };
   APP.screens['kyc-contact'] = function Contact() {
     var k = K(), E = useErrs(), body = R.useRef(null), jump = R.useState(0), pick = R.useState(null), see = R.useState(0);
     var BAD = 'Enter 10 to 12 digits, like 0917 123 4567.', SAME = 'Use a different number from your first contact.', no = [k.contact1No || '', k.contact2No || ''], same = !badPhone(no[0]) && !badPhone(no[1]) && CS.phoneKey(no[0]) === CS.phoneKey(no[1]);
@@ -296,7 +308,8 @@
        the other contact's) says so at once */
     function choose(i) {
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-      APP.open('phone-contacts', { onPick: function (c) { var o = {}; o['contact' + i + 'Name'] = CS.contactName(c.name); o['contact' + i + 'No'] = CS.contactPhone(c.number); put(o); pick[1]({ i: i }); } });
+      APP.pickContact(i).then(function (c) { if (!c) return; var o = {}; o['contact' + i + 'Name'] = CS.contactName(c.name); o['contact' + i + 'No'] = CS.contactPhone(c.number); put(o); pick[1]({ i: i }); },
+        function () { APP.toast('We couldn’t open your contacts. Type the details instead.'); });
     }
     R.useEffect(function () {
       if (!pick[0]) return; var i = pick[0].i;
@@ -315,20 +328,6 @@
         one(1, 'First contact'), one(2, 'Second contact'),
         h(T, { t: 'paragraph-xsmall', style: { color: 'var(--content-tertiary)' } }, 'SEC rules ask us for emergency contacts. We never share your loan details with them. If you choose from your phone, we only see the contact you pick.')));
   };
-
-  /* The phone's contact list, standing in for the system's own picker */
-  // MOCK(sample): production opens the system contact picker (iOS CNContactPickerViewController, Android ACTION_PICK on phone numbers): no permission to ask for,
-  // no list in the app, only the chosen name and number come back
-  APP.sheets['phone-contacts'] = APP.sheet(function (p) {
-    var q = R.useState(''), s = q[0].trim().toLowerCase(), d = s.replace(/\D/g, ''), last = '';
-    var list = D.phoneContacts.filter(function (c) { return CS.contactName(c[0]).toLowerCase().indexOf(s) >= 0 || (d && c[1].replace(/\D/g, '').indexOf(d) >= 0); });
-    return { size: 'full', header: { title: 'Choose a contact' },
-      body: h('div', { style: { paddingBottom: 'var(--space-600)' } },
-        h('div', { className: 'cs-sheet__search' }, h(CS.SearchField, { value: q[0], placeholder: 'Search name or number', onChange: q[1] })),
-        list.length ? h(CS.Stack, { gap: 300 }, list.map(function (c, i) { var L = c[0][0], head = L !== last; last = L; return h(R.Fragment, { key: c[1] }, head ? h(CS.LetterHeader, { letter: L }) : null,
-          h(CS.ListRow, { icon: 'user', title: c[0], sub: c[2] + ' · ' + c[1], trailing: 'none', onClick: function () { APP.close(); p.params.onPick && p.params.onPick({ name: c[0], number: c[1] }); } })); }))
-          : h('div', { style: { paddingTop: 'var(--space-1600)' } }, h(CS.EmptyState, { art: 'no-articles', title: 'No matching contacts', body: 'Try another name or number, or type the details yourself.' }))) };
-  });
 
   /* Step 5 · The account the loan is sent to (owner, 2026-12-22: added here, no longer while borrowing) → submitted. The Borrow page shows it and can still change it. */
   APP.screens['kyc-account'] = function Account() {
