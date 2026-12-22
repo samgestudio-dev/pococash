@@ -158,8 +158,9 @@ back to an older Figma frame. A Figma comparison or layout review checks this li
 - Pages and lists bounce; cameras, face check, splash stay still.
 - Home / Borrow brand top: at rest a pull down on the top moves the top's Art and Content with the sheet, then springs back; the App bar
   stays; a drag up on the top does nothing. A pull on the white sheet moves only the sheet, as before (2026-11-20).
-- Home ↔ Borrow (owner 2026-12-22): never a page turn. The brand top and the white sheet stay, the old content fades out and then the new in, fast,
-  and the sheet moves to its place; back is the same (`APP.screens.borrow.morph`, `CS.Pages`).
+- Home ↔ Borrow (owner 2026-12-22): never a page turn. The brand top, the white sheet and the amount stay (only the differing digits change);
+  the rest fades out and in fast with no empty frame, and the sheet moves to its place in the page's own time; back is the same
+  (`APP.screens.borrow.morph`, `CS.Pages`, `CS.MT.SWAP`).
 - Paged content (CS.Pager, scam tips): the pages slide under the finger and snap, no crossfade (2026-11-20).
 - Loading (owner 2026-11-21): a page or sheet that waits for its first read shows a **content-shaped skeleton** (`shared/cs-ui/skeleton.js`):
   the real screen with only the data swapped for bgTertiary bars / circles / blocks (bar heights by text style, centred in the line

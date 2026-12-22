@@ -59,6 +59,10 @@
     SCRIM_IN: { duration: 0.3, ease: 'linear' },               /* a sheet's scrim: alpha 0 → 100 % with the sheet opening (0.3 s) */
     SCRIM_OUT: { duration: 0.2, ease: 'linear' },              /* … and 100 % → 0 with it closing (0.2 s) — owner, 2026-11-18 */
     FADE: { duration: 0.16, ease: 'linear' },
+    /* SWAP (ms): Home ↔ Borrow in place (PageMorph in layout.js). The old content goes in OUT, linear; the new comes AT 48 ms — two or three
+       frames before the old is gone, so the screen is never empty — over IN (BACK on the way back), on EASE */
+    SWAP: { OUT: 80, AT: 48, IN: 200, BACK: 160 },
+    SLOW: Math.max(1, +(new URLSearchParams(location.search).get('slow')) || 1),   /* ?slow=10: the morphs 10× slower, for checking */
     RISE: function (i) { return { duration: 0.24, delay: Math.min(i || 0, 8) * 0.03, ease: EASE }; }, RISE_Y: 8,
     PRESS: { duration: 0.1 }, PRESS_SCALE: 0.97, PRESS_SCALE_ICON: 0.9,
     TOAST: rm('stiff'),

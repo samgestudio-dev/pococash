@@ -235,8 +235,15 @@
     /* where the sheet rests now, for a page change that carries the sheet over (PageMorph in layout.js) */
     R.useLayoutEffect(function () { stage.current.csRest = function () { return y.get(); }; }, []);
 
+    /* a finger that lands while a page change is still moving the sheet (PageMorph) takes it from where it is drawn */
+    var grabMorph = function () {
+      var el = stage.current.querySelector('.cs-hstage__sheet'), a = el.csMorph; el.csMorph = null;
+      if (!a || a.playState !== 'running') return;
+      var at = new DOMMatrix(getComputedStyle(el).transform).m42; a.cancel(); y.set(at);
+    };
+
     /* one drag of the sheet, from the handle or from the content: the sheet follows the finger (with resistance past its ends) */
-    var begin = function (y0, fromTop) { headPull.current = !!fromTop || (headPull.current && y.get() > posRef.current.rest);   /* (caught mid-spring: no jump) */ if (CS.gesture) CS.gesture(); if (anim.current) { anim.current.stop(); anim.current = null; } y.stop(); drag.current = { start: y0, from: y.get(), moved: false, s: [[y0, performance.now()]] }; };
+    var begin = function (y0, fromTop) { headPull.current = !!fromTop || (headPull.current && y.get() > posRef.current.rest);   /* (caught mid-spring: no jump) */ if (CS.gesture) CS.gesture(); if (anim.current) { anim.current.stop(); anim.current = null; } y.stop(); grabMorph(); drag.current = { start: y0, from: y.get(), moved: false, s: [[y0, performance.now()]] }; };
     var move = function (y1) {
       var d = drag.current; if (!d) return; var P = posRef.current, dy = y1 - d.start, t = d.from + dy;
       if (Math.abs(dy) > 4) d.moved = true;

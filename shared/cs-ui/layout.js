@@ -34,48 +34,62 @@
     var layer = function (on) { if (ref.current) ref.current.style.willChange = on ? 'transform' : ''; };
     return h(CS.m.div, Object.assign({ ref: ref, className: 'cs-pagewrap', onAnimationStart: function () { layer(true); }, onAnimationComplete: function () { layer(false); } }, p.motion), p.children);
   }
-  /* PageMorph (owner 2026-12-22: Home → Borrow without a page turn — "黑色背景的内容渐隐渐显，然后下面的白色窗口动画到正确位置"): both pages have a brand
-     top and a white sheet (CS.HomeStage), so the two read as one screen that changes. In place, nothing slides sideways:
-     · the old content (the top's, the sheet's, the bottom bar's) fades out fast, then the new page fades in: one after the other, so two texts
-       never lie over each other; the black, the white sheet and the bar's white stay — quick, only so the change isn't abrupt;
-     · the two white sheets move together, on one spring (MT.MORPH, as the Pay list ↔ calendar), from where the old one is to where the new one
-       rests, so the eye sees one sheet moving.
-     Back (and Home) is the same the other way. Web Animations on transform and opacity only, worked out once at the start; a new morph starts
-     from wherever the sheet is at that moment. Pages pushed over it slide as usual. Reduced motion: only the fade. */
-  var MORPH_OUT = 80, MORPH_IN = MT.FADE.duration * 1000, MORPH_IN_AT = MORPH_OUT, morphing = [];
-  function morphTrack() {   /* MT.MORPH worked out as keyframe positions 0 → 1, so the browser runs it off the main thread */
-    var k = MT.MORPH.stiffness, c = MT.MORPH.damping, w = Math.sqrt(k), z = Math.min(0.999, c / (2 * w)), wd = w * Math.sqrt(1 - z * z), ms = 560 * Math.sqrt(240 / k), at = [];
-    for (var i = 0; i <= 40; i++) { var t = ms / 1000 * i / 40; at.push(i === 40 ? 1 : 1 - Math.exp(-z * w * t) * (Math.cos(wd * t) + z * w / wd * Math.sin(wd * t))); }
-    return { at: at, ms: ms, slow: ms / 560 };   /* slow: ?slow=10 plays it 10× slower, for checking */
-  }
-  function stageOf(el) { var a = el ? el.querySelectorAll('.cs-hstage') : [], s = a[a.length - 1]; return s && s.csRest ? { el: s, sheet: s.querySelector('.cs-hstage__sheet'), rest: s.csRest } : null; }
+  /* PageMorph (owner 2026-12-22: Home → Borrow without a page turn — "黑色背景的内容渐隐渐显，然后下面的白色窗口动画到正确位置"; reworked the same day
+     after three motion reviews): both pages have a brand top and a white sheet (CS.HomeStage), so the two read as one screen that changes.
+     · What both pages have stays: the black, the white sheet and its handle, and the amount — same place, same size, so it is never faded
+       out: the new one dissolves over it and only the digits that differ change (when either has no amount, or the lengths differ, it fades).
+     · The rest of the old content fades out (MT.SWAP.OUT) and the new page fades in over it, starting just before the old is gone, so the
+       screen is never empty.
+     · The two sheets move together in the page's own time (MT.PAGE / PAGE_BACK), from where the old one is to where the new one rests: it
+       arrives with the content. (A spring took twice as long for these 32 px: late at first, then a crawl.)
+     · The new page's blocks don't rise (cs-ui.css, [data-morph]): they ride the sheet; a lift against it looked like two moves.
+     Back (and Home) is the same the other way. Interrupting it carries on from what is on screen: sheet and opacities are read before the old
+     animations are dropped. Web Animations on transform and opacity only, everything measured once at the start. Pages pushed over it slide
+     as usual. Reduced motion: only the fade. */
+  var morphing = [], OLD = '.cs-hhead__bar, .cs-hhead__art, .cs-hhead__content > :not(.cs-hhead__amount), .cs-hhead__amount > :not(.cs-hhead__row), .cs-hhead__row > :not(:first-child), .cs-hstage__scroll, .cs-bottombar > *, .cs-bnav';
+  function bezier(e) { return 'cubic-bezier(' + e.join() + ')'; }
+  function stageOf(el) { var a = el ? el.querySelectorAll('.cs-hstage') : [], s = a[a.length - 1]; return s && s.csRest ? { el: s, sheet: s.querySelector('.cs-hstage__sheet'), rest: s.csRest, amount: s.querySelector('.cs-hhead__amount > .cs-hhead__row > :first-child') } : null; }
   function sheetY(s) { var m = getComputedStyle(s.sheet).transform; return m === 'none' ? 0 : new DOMMatrix(m).m42; }
+  function opacity(el) { return +getComputedStyle(el).opacity; }
   function morph(wrap, back, done) {
-    var A = stageOf(back ? wrap : wrap.previousElementSibling), B = stageOf(back ? wrap.previousElementSibling : wrap), tr = morphTrack(), n = tr.slow, from = A && B && sheetY(A), to = B && B.rest();
+    var under = wrap.previousElementSibling, leaving = null, n = MT.SLOW, SW = MT.SWAP;
+    while (under && under.hasAttribute('data-gone')) { leaving = under; under = under.previousElementSibling; }   /* Borrow again while the last one is still going: Home is the old page */
+    var H = stageOf(under), B = stageOf(wrap), move = H && B && !CS.reduce;
+    /* what is on screen now, read before the running animations are dropped */
+    var from = move && sheetY(back ? B : H), to = move && (back ? H : B).rest(), shown = back ? opacity(wrap) : 0, half = back && shown < 0.99, seen = leaving ? 1 - opacity(leaving) : 1;
+    var hold = move && H.amount && B.amount && H.amount.textContent.length === B.amount.textContent.length;
+    var parts = !move ? [] : [].slice.call((back && !half ? wrap : under).querySelectorAll(OLD)).concat(hold ? [] : [(back && !half ? B : H).amount]).filter(Boolean).map(function (el) { return { el: el, o: opacity(el) * (back ? 1 : seen) }; });
     morphing.forEach(function (a) { a.cancel(); }); morphing = [];
-    var play = function (el, frames, o) { var a = el.animate(frames, o); morphing.push(a); return a; };
-    if (A && B && !CS.reduce) {
-      var frames = tr.at.map(function (x) { return { transform: 'translateY(' + (from + (to - from) * x).toFixed(2) + 'px)' }; });
-      [A, B].forEach(function (s) { play(s.sheet, frames, { duration: tr.ms, fill: s === A && back ? 'forwards' : 'none' }); });
-      var pg = back ? wrap : wrap.previousElementSibling;   /* the old content: out fast, and out until the move is over */
-      pg.querySelectorAll('.cs-hstage__head > .cs-hhead > *, .cs-hstage__scroll, .cs-bottombar > *, .cs-bnav > *').forEach(function (x) {
-        play(x, [{ opacity: 1 }, { opacity: 0, offset: MORPH_OUT * n / tr.ms }, { opacity: 0 }], { duration: tr.ms, fill: back ? 'forwards' : 'none' });
+    if (leaving) leaving.style.visibility = 'hidden';
+    var play = function (el, frames, o) { o.duration *= n; o.delay = (o.delay || 0) * n; var a = el.animate(frames, o); morphing.push(a); return a; };
+    if (move) {
+      var pg = back ? MT.PAGE_BACK : MT.PAGE, D = pg.duration * 1000;
+      [H, B].forEach(function (s) {
+        s.sheet.csMorph = play(s.sheet, [{ transform: 'translateY(' + from + 'px)' }, { transform: 'translateY(' + to + 'px)' }], { duration: D, easing: bezier(pg.ease), fill: back && s === B ? 'forwards' : 'none' });
+      });
+      parts.forEach(function (x) {
+        if (half) play(x.el, [{ opacity: x.o }, { opacity: 1 }], { duration: SW.OUT });                       /* back before Borrow was in: Home's content returns from where it was */
+        else play(x.el, [{ opacity: x.o }, { opacity: 0, offset: SW.OUT / D }, { opacity: 0 }], { duration: D, fill: back ? 'forwards' : 'none' });   /* out, and out until the move is over */
       });
     }
-    var f = play(wrap, back ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 0 }, { opacity: 1 }], { duration: MORPH_IN * n, delay: CS.reduce ? 0 : MORPH_IN_AT * n, fill: back ? 'both' : 'backwards' });
-    f.onfinish = f.oncancel = done || null;
+    var f = back ? play(wrap, [{ opacity: shown }, { opacity: 0 }], { duration: SW.BACK * (half ? shown : 1), delay: move && !half ? SW.AT : 0, easing: bezier(MT.EASE), fill: 'both' })
+      : play(wrap, [{ opacity: 0 }, { opacity: 1 }], { duration: SW.IN, delay: move ? SW.AT : 0, easing: bezier(MT.EASE), fill: 'backwards' });
+    /* while it fades in, only Back takes taps: a double tap on "Borrow" must not land on a term chip */
+    wrap.classList.add('is-morphing');
+    f.onfinish = f.oncancel = function () { wrap.classList.remove('is-morphing'); if (done) done(); };
   }
   function PageMorph(p) {
-    var ref = R.useRef(null), pr = M.usePresence(), here = pr[0], gone = pr[1];
-    R.useLayoutEffect(function () { if (p.enter) morph(ref.current, false); }, []);
+    var ref = R.useRef(null), pr = M.usePresence(), here = pr[0], gone = pr[1], enter = R.useRef(p.enter).current;
+    R.useLayoutEffect(function () { if (enter) morph(ref.current, false); }, []);
     R.useLayoutEffect(function () {
-      if (here || !p.top) return;
+      if (here) return; ref.current.setAttribute('data-gone', '');
+      if (!p.top) return;
       ref.current.style.pointerEvents = 'none'; morph(ref.current, true, gone);
     }, [here]);
     /* another page is over it: that one slides away and this one goes at once. In an effect, not a layout effect: AnimatePresence only
        starts listening for "gone" in its own layout effect, which runs after this page's, so an earlier call is lost and the page stays */
     R.useEffect(function () { if (!here && !p.top) { ref.current.style.visibility = 'hidden'; gone(); } }, [here]);
-    return h(CS.m.div, Object.assign({ ref: ref, className: 'cs-pagewrap' }, p.motion), p.children);
+    return h(CS.m.div, Object.assign({ ref: ref, className: 'cs-pagewrap', 'data-morph': enter ? '' : undefined }, p.motion), p.children);
   }
   CS.Pages = function Pages(p) {
     var list = p.entries || [], n = list.length;

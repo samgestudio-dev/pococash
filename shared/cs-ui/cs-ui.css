@@ -966,6 +966,8 @@ img { display: block; }
 @keyframes cs-spin { to { transform: rotate(360deg); } }
 
 /* the phone's reduced-motion setting: no rise (content just appears, no stagger wait) and no turning */
+[data-morph] .cs-rise { animation: none; }   /* a page that came in by PageMorph: its blocks ride the sheet */
+.is-morphing .cs-hhead__content, .is-morphing .cs-hstage__sheet, .is-morphing .cs-bottombar { pointer-events: none; }   /* fading in: only Back takes taps */
 @media (prefers-reduced-motion: reduce) { .cs-rise, .cs-spinner, .cs-amtsum--rise > * { animation: none; } }
 
 /* ---- Tabs underline as one CSS-moved bar (performance audit, owner 2026-11-19) ---- */
