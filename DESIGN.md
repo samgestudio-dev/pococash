@@ -304,6 +304,7 @@ screen. `EASE` is cubic-bezier(0.2, 0, 0, 1).
 | Token | Value | Use |
 |---|---|---|
 | `PAGE` / `PAGE_BACK` | tween 0.28 s / 0.24 s, EASE | A secondary page slides in from the right; the page below moves 25 % left |
+| Home ↔ Borrow (`MORPH` spring · `FADE`) | content out 0.08 s, then in 0.16 s · sheet 240 / 30 | No page turn: the brand top, the white sheet and the bar stay; the old content fades out, the new one in, and the one white sheet moves to its place. Back is the same the other way |
 | `SHEET_IN` / `SHEET_OUT` | tween 0.3 s EASE / 0.2 s ease-out (0.4, 0, 1, 1) | Every pop-up sheet opens and closes in a fixed time, whatever its height |
 | `SHEET_BACK` | tween 0.25 s EASE | A sheet dragged a little settles back |
 | `SCRIM_IN` / `SCRIM_OUT` | opacity 0 → 100 % in 0.3 s, back in 0.2 s, linear | The scrim fades with its sheet, and while the sheet is dragged |

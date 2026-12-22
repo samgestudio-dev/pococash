@@ -85,6 +85,7 @@
           { text: 'Settle early and we waive 100% of the final payment’s interest & fees.' }] })),
         h(CS.Rise, { i: 2 }, h(CS.OrderDetails, { rows: rows, totalLabel: 'Loan amount', total: P2(amount), onSchedule: function () { APP.open('schedule', { amount: amount, term: term }); } })))));
   };
+  APP.screens.borrow.morph = true;   // Home → Borrow and back: the tops crossfade and the white sheet moves to its place, no page turn (CS.Pages, owner 2026-12-22)
   /* Submitting (46:2132) → submitted (46:2188) — the Borrow page's ordering ends here */
   APP.screens['borrow-submitting'] = function Submitting(p) {
     var amt = p.params.amount || APP.S.order.amount, f = R.useState(1), filled = f[0];

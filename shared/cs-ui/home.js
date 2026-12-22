@@ -232,6 +232,9 @@
       return function () { ro && ro.disconnect(); };
     }, []);
 
+    /* where the sheet rests now, for a page change that carries the sheet over (PageMorph in layout.js) */
+    R.useLayoutEffect(function () { stage.current.csRest = function () { return y.get(); }; }, []);
+
     /* one drag of the sheet, from the handle or from the content: the sheet follows the finger (with resistance past its ends) */
     var begin = function (y0, fromTop) { headPull.current = !!fromTop || (headPull.current && y.get() > posRef.current.rest);   /* (caught mid-spring: no jump) */ if (CS.gesture) CS.gesture(); if (anim.current) { anim.current.stop(); anim.current = null; } y.stop(); drag.current = { start: y0, from: y.get(), moved: false, s: [[y0, performance.now()]] }; };
     var move = function (y1) {

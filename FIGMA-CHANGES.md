@@ -50,6 +50,9 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **2026-12-22 · Home → Borrow: no page turn** (owner: "不要翻页动画，而是延续元素的准则，黑色背景的内容渐隐渐显…然后下面的白色窗口动画到正确位置"). Motion only, no
+  layout change: the black top and the white sheet stay, their content fades out (0.08 s) and in (0.16 s), the sheet moves to its place (spring
+  240 / 30); back is the same the other way. To do in Figma: the Home → Borrow prototype link becomes Smart animate instead of Push.
 - **2026-12-22 · Splash: only the logo and the product name** (owner: "开屏动画重新设计，聚焦于logo和产品名，不要下面的内容了，pm说太花了"). The
   quarter-ring pattern band at the bottom is gone. **Figma to change** (Splash 63:6274, Light and Dark): delete the pattern band; replace the
   stacked logo with the horizontal colour-on-ink logo (kit `03-lockup-horizontal`), 240 wide, centred left to right and 4 below the middle (6.5% of its height, the brand kit's optical centring), on
