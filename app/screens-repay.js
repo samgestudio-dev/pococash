@@ -135,8 +135,10 @@
     if (s.user === 'guest') return page(null, h('div', { className: 'cs-center' }, h(CS.EmptyState, { art: 'payments-locked', title: 'Log in to see your payments', body: 'Your due dates and amounts will show here.', action: 'Log in', onAction: function () { APP.go('login'); } })));
     /* loading (owner 2026-11-21): "Upcoming" real, payment rows shaped like PaymentRow; the bottom bar real with "Pay" disabled, the scam tip
        real, "Total" real and the amount a bar */
-    if (!ready) return page(null, [h(CS.ListLabel, { key: 'u', text: 'Upcoming', space: 'flush' }),
-        h(CS.Placeholders, { key: 'p', className: 'cs-stack cs-gap-600' }, [0, 1, 2, 3].map(function (i) { return h(CS.SkPaymentRow, { key: i, i: i }); }))],
+    // MOCK(H1): Home has read the loan already, so whether something is overdue is known before the payments are; the top keeps its place for it
+    if (!ready) return page([od.length ? h(CS.AmountSummary, { key: 'sum', loading: true }) : emptyTop], (od.length ? [h(CS.ListLabel, { key: 'o', text: 'Overdue', tone: 'negative', space: 'flush' }), h(CS.Placeholders, { key: 'op', className: 'cs-stack cs-gap-600' }, od.map(function (x, i) { return h(CS.SkPaymentRow, { key: i, i: i }); }))] : []).concat([
+        h(CS.ListLabel, { key: 'u', text: 'Upcoming', space: 'flush' }),
+        h(CS.Placeholders, { key: 'p', className: 'cs-stack cs-gap-600' }, [0, 1, 2, 3].slice(od.length).map(function (i) { return h(CS.SkPaymentRow, { key: i, i: i }); }))]),
       h(CS.BottomBar, { total: { label: 'Total', value: null }, buttons: [{ label: 'Pay', disabled: true }] }, scam()));
     if (!list.length) return page(null, h('div', { className: 'cs-center' }, h(CS.EmptyState, { art: 'nothing-to-repay', title: 'Nothing to pay right now', body: 'When you borrow, your installments and due dates will show here.' })));
     return page(listTop, listSheet, listBar, true);

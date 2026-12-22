@@ -75,7 +75,7 @@
     /* beside the MORPH spring, in CSS: a button's colour (the spring's 95 %), and the calendar's weeks, row after row */
     MORPH_COLOR: { duration: 0.29, ease: EASE_SOFT },
     MORPH_ROWS: { duration: 0.34, ease: EASE_SOFT, delay: 0.055, step: 0.032 },
-    PICK: { duration: 0.24, ease: [0.3, 1.4, 0.55, 1] },      /* a picked calendar day pops */
+    PICK: { duration: 0.24, ease: EASE },                     /* a picked calendar day grows to its size, no bounce (owner, 2026-12-22) */
     TICKER: { duration: 0.4, ease: EASE },                    /* the Borrow page's offers: the next line slides up */
     PULSE: { duration: 1.2 }                                  /* the face check breathing, loops */
   };
@@ -89,7 +89,7 @@
       'dur-rise': ms(MT.RISE.duration), 'rise-step': ms(MT.RISE.step), 'rise-y': CS.rem(MT.RISE_Y),
       'cross-out': MT.CROSS.OUT + 'ms', 'cross-at': MT.CROSS.AT + 'ms', 'cross-in': MT.CROSS.IN + 'ms',
       'dur-morph-color': ms(MT.MORPH_COLOR.duration), 'dur-rows': ms(MT.MORPH_ROWS.duration), 'rows-at': ms(MT.MORPH_ROWS.delay), 'rows-step': ms(MT.MORPH_ROWS.step),
-      'dur-pick': ms(MT.PICK.duration), 'ease-pick': CS.bezier(MT.PICK.ease), 'dur-ticker': ms(MT.TICKER.duration), 'dur-pulse': ms(MT.PULSE.duration) };
+      'dur-pick': ms(MT.PICK.duration), 'dur-ticker': ms(MT.TICKER.duration), 'dur-pulse': ms(MT.PULSE.duration) };
     Object.keys(v).forEach(function (k) { s.setProperty('--cs-' + k, v[k]); });
   })();
   /* Press (performance pass, 2026-11-19): CS.press(icon) only marks the element (data-press, "icon" for icon buttons); one listener on the

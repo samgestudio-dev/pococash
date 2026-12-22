@@ -56,7 +56,7 @@
   };
   CS.MonthCalendar = function MonthCalendar(p) {
     /* motion (owner 2026-11-21): on first show the weeks come in row by row, marked days with their row (intro, then off so a month change
-       doesn't replay it); a newly picked day pops; a month change slides the title and the days left or right (CrossFade) */
+       doesn't replay it); a newly picked day grows to its size; a month change slides the title and the days left or right (CrossFade) */
     var pref = R.useRef(p.selected), picked = pref.current !== p.selected ? p.selected : null; R.useEffect(function () { pref.current = p.selected; });
     var view = p.view || 'month', wk = view === 'week';
     var wd0 = wk && p.weekOf ? (function () { var q = p.weekOf.split('-').map(Number), d = new Date(q[0], q[1] - 1, q[2]); d.setDate(d.getDate() - d.getDay()); return d; })() : null;

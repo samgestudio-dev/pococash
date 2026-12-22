@@ -59,10 +59,12 @@
   /* The social accounts (owner 2026-11-20: Instagram, Facebook, YouTube), as Account's Follow us rows */
   CS.SOCIAL = [{ logo: 'instagram', label: 'Instagram' }, { logo: 'facebook', label: 'Facebook' }, { logo: 'youtube', label: 'YouTube' }];
 
+  /* loading: three bars in the same places, for the Ink top (Pay while its payments load) */
   /* AmountSummary (Figma Pay · Overdue summary, owner 2026-11-21): a page-top summary without a card — a label row (icon · label, Label/XSmall
      caps), the amount (Mono/DisplayMedium), the reason (Paragraph/Small, secondary). · icon · tone (negative: the icon in the negative colour) ·
      label · amount · text · rise (owner 2026-11-21: the three lines come in one after another, row by row, when it appears) */
   CS.AmountSummary = function AmountSummary(p) {
+    if (p.loading) return h(CS.Placeholders, { className: CS.cx('cs-amtsum', p.className) }, h(CS.SkText, { t: 'label-xsmall', w: '38%', dark: true }), h(CS.SkText, { t: 'mono-display-medium', w: '52%', dark: true }), h(CS.SkText, { t: 'paragraph-small', w: '74%', dark: true }));   /* the same three lines, so nothing moves when the data arrives */
     return h('div', { className: CS.cx('cs-amtsum', p.tone && 'cs-amtsum--' + p.tone, p.rise && 'cs-amtsum--rise', p.className) },
       h('div', { className: 'cs-amtsum__label' }, p.icon ? h(CS.Icon, { name: p.icon, size: 16 }) : null, h(T, { t: 'label-xsmall' }, p.label)),
       h(T, { t: 'mono-display-medium', num: true }, p.amount),

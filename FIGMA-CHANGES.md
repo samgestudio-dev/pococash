@@ -50,6 +50,9 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **2026-12-22 · Home ↔ Pay: the white sheet moves in place** (owner: "改"). Motion only, no layout change; already in the demo (`CS.TabViews`): the brand top, logo and
+  sheet stay, the sheet moves to its place, the rest fades. To do in Figma: the Home ↔ Pay prototype links become Smart animate. Also new: the Pay loading state shows
+  the overdue summary as three bars when something is overdue (dark bars on the Ink top; Home's loading top uses the same dark bars), with the "Overdue" label and row.
 - **2026-12-22 · Home → Borrow: no page turn** (owner: "不要翻页动画，而是延续元素的准则，黑色背景的内容渐隐渐显…然后下面的白色窗口动画到正确位置"). Motion only, no
   layout change: the black top, the white sheet and the amount stay, the rest fades out (0.08 s) and in (0.2 s, from 0.048 s), the sheet
   moves to its place (0.28 s, back 0.24 s, EASE); back is the same the other way. To do in Figma: the Home → Borrow prototype link becomes Smart animate instead of Push.

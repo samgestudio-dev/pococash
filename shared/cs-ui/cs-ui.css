@@ -296,6 +296,8 @@ img { display: block; }
 /* text and icons on the Ink brand top are Paper; the raised day, due and overdue days keep their own colours */
 .cs-bhead .cs-mcal__nav, .cs-bhead .cs-amtsum, .cs-bhead .cs-cday:not(.cs-cday--selected):not(.cs-cday--due):not(.cs-cday--overdue) { color: var(--content-on-brand-surface); }
 .cs-bhead .cs-cday--selected { color: var(--content-primary); }
+.cs-tabviews, .cs-tabview { position: absolute; inset: 0; }
+.cs-tabview { isolation: isolate; }   /* the old view's sheet stays under the new view */
 .cs-pay-sheet { padding-bottom: var(--space-800); flex: 1 0 auto; }   /* the Pay sheet's content (list or the day's payments) */   /* the BrandHeader's content has the side padding already */
 .cs-dayhead { display: flex; align-items: center; gap: var(--space-300); padding: 0 var(--cs-page-x); }
 .cs-dayhead__title { flex: 1 1 auto; min-width: 0; margin: 0; text-align: center; }
@@ -1017,7 +1019,7 @@ img { display: block; }
 @keyframes cs-xf-out { from { transform: translateX(var(--cs-xf-x0, 0px)); } to { opacity: 0; transform: translate(calc(var(--cs-xf-x0, 0px) + var(--cs-xf-x) * -0.6), calc(var(--cs-xf-y) * -0.6)) scale(0.98); } }
 @keyframes cs-xf-in { from { opacity: 0; transform: translate(var(--cs-xf-x), var(--cs-xf-y)); } }
 /* the Pay calendar's entrance (MonthCalendar intro): the weeks come in row by row with everything in them — today, overdue and due days
-   arrive with their row, not on their own (owner 2026-11-21); a day picked afterwards pops (.cs-cday--picked) */
+   arrive with their row, not on their own (owner 2026-11-21); a day picked afterwards grows to its size (.cs-cday--picked) */
 /* the weeks are secondary content (PeraSure morph): each plays the same 0.34 s entrance (ENTER curve, rise 8, no blur), started
    when the switch's progress reaches ≈ 0.2 (≈ 55 ms on MT.MORPH), one row after another */
 .cs-mcal--intro .cs-mcal__week { animation: cs-sec-in var(--cs-dur-rows) var(--cs-ease-soft) both; animation-delay: calc(var(--cs-wk, 0) * var(--cs-rows-step) + var(--cs-rows-at)); }
@@ -1027,7 +1029,7 @@ img { display: block; }
 .cs-morph__layer { flex: 1 0 auto; }
 .cs-morph__layer--off { position: absolute; left: 0; right: 0; top: 0; pointer-events: none; }
 .cs-morph--panes > .cs-morph__layer { will-change: transform, opacity; }   /* kept-mounted panes stay on their layers, painted, ready to fade */
-.cs-cday--picked { animation: cs-cday-pick var(--cs-dur-pick) var(--cs-ease-pick); }
+.cs-cday--picked { animation: cs-cday-pick var(--cs-dur-pick) var(--cs-ease); }
 @keyframes cs-cday-pick { from { transform: scale(0.82); } }
 @media (prefers-reduced-motion: reduce) {
   .cs-xf__in { animation-name: cs-fade-in; } .cs-xf__out { animation-name: cs-fade-out; }

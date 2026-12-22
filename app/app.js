@@ -66,16 +66,13 @@
     return h(CS.Page, { top: h(CS.NavBar, { title: p.name, onBack: APP.back }) },
       h('div', { style: { padding: '4rem 1rem' } }, h(CS.EmptyState, { art: 'page-missing', title: 'Not in the demo yet', body: 'This page (' + p.name + ') is still being built from Figma.' })));
   }
-  /* the three tabs crossfade (CS.fade, MT.FADE): the old tab fades out under the new one fading in. Both layers fill the page on their own
-     (position absolute, inset 0 — each tab is a CS.Page, which is absolute anyway), so AnimatePresence can keep them side by side in its
-     plain mode: no 'popLayout', which measured the old tab and added a style tag to the page on every switch. */
+  /* the three tabs (CS.TabViews): Home ↔ Pay change in place, their white sheet moving; to and from Account they crossfade */
   function Tabs(p) {
     var Tab = APP.tabs[p.s.tab] || APP.tabs.home || Missing;
     /* a tab that changes under a page (permissions → Home, "Try again" → Pay) is simply there when the page slides off: no crossfade beside it */
-    var k = p.s.tab + p.s.user, was = R.useRef({ k: k, deep: false, n: 0 }).current;
-    if (was.k !== k) { if (was.deep) was.n++; was.k = k; } was.deep = p.s.stack.length > 0;
+    var was = R.useRef(false), covered = was.current; was.current = p.s.stack.length > 0;
     return h(CS.Page, { bottom: h(CS.BottomNav, { on: p.s.tab, onChange: APP.tab }), className: 'cs-tabs-page' },
-      h(CS.AP, { key: was.n, initial: false }, h(CS.m.div, Object.assign({ key: k, style: { position: 'absolute', inset: 0 } }, CS.fade()), h(Tab, { s: p.s }))));
+      h(CS.TabViews, { k: p.s.tab + p.s.user, still: covered }, h(Tab, { s: p.s })));
   }
 
   function App() {

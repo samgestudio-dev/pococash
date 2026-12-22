@@ -36,9 +36,9 @@
     var cls = CS.cx('cs-hhead', 'cs-hhead--brand', p.className);
     if (p.loading) return h('header', { className: cls }, h(Bar, p),
       h(CS.Placeholders, { className: 'cs-hhead__content' },
-        h('div', { className: 'cs-hhead__amount' }, h(CS.SkText, { t: 'label-xsmall', w: '38%' }), h(CS.SkText, { t: 'mono-display-large', w: '62%' }),
-          h(CS.SkText, { t: 'paragraph-small', w: '50%' })),
-        h(CS.Sk, { h: 'var(--space-1400)', r: 'full' })));   /* the button area: the Button's 56, a pill */
+        h('div', { className: 'cs-hhead__amount' }, h(CS.SkText, { t: 'label-xsmall', w: '38%', dark: true }), h(CS.SkText, { t: 'mono-display-large', w: '62%', dark: true }),
+          h(CS.SkText, { t: 'paragraph-small', w: '50%', dark: true })),
+        h(CS.Sk, { h: 'var(--space-1400)', r: 'full', dark: true })));   /* the button area: the Button's 56, a pill */
     return h('header', { className: cls },
       h(Bar, p),   /* every type has the App bar — Welcome too (Figma Home header · dashboard Type=Welcome: App bar wrap above the picture; owner, 2026-11-19) */
       type === 'welcome' ? h(CS.Art, { name: p.art || 'hero-borrow', className: 'cs-hhead__art' }) : null,

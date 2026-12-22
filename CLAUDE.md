@@ -110,7 +110,7 @@ tools/                  build-tokens.py, devmode-index.py, devmode-mcp-data.mjs,
   in the selected colours slides like a mask, so a label never changes colour before the box reaches it (owner, 2026-11-19). Use the tokens, don't
   invent new curves in a page. **One look for the same effect** (owner, 2026-12-22): every time and curve is in `CS.MT`, nowhere else — core.js writes them
   to CSS as `--cs-*`; never type a duration or a curve in cs-ui.css, a component or a page, add a token. Every page change is the same push
-  (a replaced page too), every pop-up is `CS.Sheet`; the exceptions are Home ↔ Borrow and the splash.
+  (a replaced page too), every pop-up is `CS.Sheet`; the exceptions are Home ↔ Borrow, Home ↔ Pay and the splash.
 - **Motion must be cheap** (owner, 2026-11-19: most phones in the Philippines are low-end; see reviews/audit-as-perf-eng.md): animate only
   `transform` and `opacity`. With Motion, move things with a `transform` string (`transform: 'translateX(100%)'`), not `x` / `y` / `scale` —
   Motion runs those in JavaScript every frame. Give a big moving surface `will-change` only while it moves. Press feedback is `CS.press()`
@@ -163,6 +163,9 @@ back to an older Figma frame. A Figma comparison or layout review checks this li
 - Home ↔ Borrow (owner 2026-12-22): never a page turn. The brand top, the white sheet and the amount stay (only the differing digits change);
   the rest fades out and in fast with no empty frame, and the sheet moves to its place in the page's own time; back is the same
   (`APP.screens.borrow.morph`, `CS.Pages`, `CS.MT.SWAP`).
+- Home ↔ Pay (owner 2026-12-22): the same — the brand top, the logo and the white sheet stay, the sheet moves to its place, the rest fades
+  (`CS.TabViews`, `MT.SWAP`). To and from Account: the plain crossfade. Pay's skeleton keeps the overdue summary's place, so the sheet moves once. A picked
+  calendar day doesn't bounce.
 - Paged content (CS.Pager, scam tips): the pages slide under the finger and snap, no crossfade (2026-11-20).
 - Loading (owner 2026-11-21): a page or sheet that waits for its first read shows a **content-shaped skeleton** (`shared/cs-ui/skeleton.js`):
   the real screen with only the data swapped for bgTertiary bars / circles / blocks (bar heights by text style, centred in the line

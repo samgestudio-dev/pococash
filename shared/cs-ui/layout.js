@@ -53,15 +53,18 @@
   function stageOf(el) { var a = el ? el.querySelectorAll('.cs-hstage') : [], s = a[a.length - 1]; return s && s.csRest ? { el: s, sheet: s.querySelector('.cs-hstage__sheet'), rest: s.csRest, amount: s.querySelector('.cs-hhead__amount > .cs-hhead__row > :first-child') } : null; }
   function sheetY(s) { var m = getComputedStyle(s.sheet).transform; return m === 'none' ? 0 : new DOMMatrix(m).m42; }
   function opacity(el) { return +getComputedStyle(el).opacity; }
-  function morph(wrap, back, done) {
+  /* tab: Home ↔ Pay (TabViews): always a new view over the old one. The app bar isn't faded: the logo is the same on both, and the round buttons
+     dissolve under the new ones */
+  var OLD_TAB = OLD.replace('.cs-hhead__bar, ', '');
+  function morph(wrap, back, done, tab) {
     var under = wrap.previousElementSibling, leaving = null, n = MT.SLOW, SW = MT.SWAP;
     /* pages still on their way out don't count, the old page is under them: the last Borrow (opened again at once), or one sliding away */
     while (under && (under.hasAttribute('data-gone') || under.hasAttribute('data-leaving'))) { if (under.hasAttribute('data-gone')) leaving = under; under = under.previousElementSibling; }
     var H = stageOf(under), B = stageOf(wrap), move = H && B && !CS.reduce;
     /* what is on screen now, read before the running animations are dropped */
-    var from = move && sheetY(back ? B : H), to = move && (back ? H : B).rest(), shown = back ? opacity(wrap) : 0, half = back && shown < 0.99, seen = leaving ? 1 - opacity(leaving) : 1;
+    var from = move && sheetY(back ? B : H), to = move && (back ? H : B).rest(), shown = back ? opacity(wrap) : 0, half = back && shown < 0.99, seen = leaving ? 1 - opacity(leaving) : tab ? opacity(under) : 1;
     var hold = move && H.amount && B.amount && H.amount.textContent.length === B.amount.textContent.length;
-    var parts = !move ? [] : [].slice.call((back && !half ? wrap : under).querySelectorAll(OLD)).concat(hold ? [] : [(back && !half ? B : H).amount]).filter(Boolean).map(function (el) { return { el: el, o: opacity(el) * (back ? 1 : seen) }; });
+    var parts = !move ? [] : [].slice.call((back && !half ? wrap : under).querySelectorAll(tab ? OLD_TAB : OLD)).concat(hold ? [] : [(back && !half ? B : H).amount]).filter(Boolean).map(function (el) { return { el: el, o: opacity(el) * (back ? 1 : seen) }; });
     morphing.forEach(function (a) { a.cancel(); }); morphing = [];
     if (leaving) leaving.style.visibility = 'hidden';
     var play = function (el, frames, o) { o.duration *= n; o.delay = (o.delay || 0) * n; var a = el.animate(frames, o); morphing.push(a); return a; };
@@ -75,12 +78,31 @@
         else play(x.el, [{ opacity: x.o }, { opacity: 0, offset: SW.OUT / D }, { opacity: 0 }], { duration: D, fill: back ? 'forwards' : 'none' });   /* out, and out until the move is over */
       });
     }
-    var f = back ? play(wrap, [{ opacity: shown }, { opacity: 0 }], { duration: SW.BACK * (half ? shown : 1), delay: move && !half ? SW.AT : 0, easing: CS.bezier(MT.EASE), fill: 'both' })
+    if (tab && !move) play(under, [{ opacity: seen }, { opacity: 0 }], { duration: MT.FADE.duration * 1000, fill: 'forwards' });   /* Account: nothing to carry over, the plain crossfade */
+    /* the blocks of the new view are there already: they ride the sheet (blocks that come later, after a skeleton, still rise) */
+    if (tab && move) [].forEach.call(wrap.querySelectorAll('.cs-rise, .cs-amtsum--rise > *'), function (el) { el.style.animation = 'none'; });
+    var f = tab && !move ? play(wrap, [{ opacity: 0 }, { opacity: 1 }], { duration: MT.FADE.duration * 1000, fill: 'backwards' })
+      : back ? play(wrap, [{ opacity: shown }, { opacity: 0 }], { duration: SW.BACK * (half ? shown : 1), delay: move && !half ? SW.AT : 0, easing: CS.bezier(MT.EASE), fill: 'both' })
       : play(wrap, [{ opacity: 0 }, { opacity: 1 }], { duration: SW.IN, delay: move ? SW.AT : 0, easing: CS.bezier(MT.EASE), fill: 'backwards' });
     /* while it fades in, only Back takes taps: a double tap on "Borrow" must not land on a term chip */
     wrap.classList.add('is-morphing');
     f.onfinish = f.oncancel = function () { wrap.classList.remove('is-morphing'); if (done) done(); };
   }
+  /* TabViews (owner 2026-12-22: Home ↔ Pay "白色窗口原地移动"): the view of the tab that is on · k (its key) · still (no motion: a page covers it) · children.
+     Two views with a brand top and a white sheet (Home, Pay) change like Home → Borrow: the black, the logo and the sheet stay, the sheet moves to
+     its place, the rest fades (MT.SWAP). Any other pair (Account) crossfades (MT.FADE). The old view stays until the new one is in; switching
+     again before that carries on from what is on screen. */
+  CS.TabViews = function TabViews(p) {
+    var box = R.useRef(null), st = R.useState({ k: p.k, n: 0, old: null }), s = st[0], kids = R.useRef(p.children);
+    if (s.k !== p.k) { s = { k: p.k, n: s.n + 1, old: p.still ? null : { n: s.n, el: kids.current } }; st[1](s); }
+    kids.current = p.children;
+    R.useLayoutEffect(function () {
+      if (s.old) morph(box.current.lastElementChild, false, function () { st[1](function (o) { return o.n === s.n && o.old ? { k: o.k, n: o.n, old: null } : o; }); }, true);
+    }, [s.n]);
+    return h('div', { ref: box, className: 'cs-tabviews' },
+      s.old ? h('div', { key: s.old.n, className: 'cs-tabview', 'aria-hidden': true, inert: '' }, s.old.el) : null,
+      h('div', { key: s.n, className: 'cs-tabview' }, p.children));
+  };
   function PageMorph(p) {
     var ref = R.useRef(null), pr = M.usePresence(), here = pr[0], gone = pr[1], enter = R.useRef(p.enter).current;
     R.useLayoutEffect(function () { if (enter) morph(ref.current, false); }, []);
