@@ -492,7 +492,7 @@ img { display: block; }
 .cs-file .cs-icon { width: var(--space-700); height: var(--space-700); }
 .cs-selfie { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-600); width: 100%; min-height: var(--cs-selfie-h); }   /* 57:341: 328 × 300, ring + status centred */
 .cs-selfie__ring { display: grid; place-items: center; width: 14.5rem; height: 14.5rem; border-radius: var(--radius-full); background: var(--bg-tertiary);
-  box-shadow: inset 0 0 0 var(--border-width-400) var(--bg-brand-strong); color: var(--content-secondary); }
+  box-shadow: inset 0 0 0 var(--border-width-400) var(--border-strong); color: var(--content-secondary); }
 .cs-selfie.is-uploading .cs-selfie__ring { background: var(--bg-secondary); box-shadow: inset 0 0 0 var(--border-width-400) var(--content-secondary); }
 .cs-selfie.is-failed .cs-selfie__ring { background: var(--bg-secondary); box-shadow: inset 0 0 0 var(--border-width-400) var(--content-negative); }
 .cs-selfie__ring .cs-icon { width: var(--space-1600); height: var(--space-1600); }

@@ -52,7 +52,7 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 - **2026-12-22 · Applying, step 3: a guide before the camera** (owner: "填资第三步缺一个引导页"). Already in the demo. **Figma to add** (Light and Dark), before KYC · selfie 59:4710:
   Nav bar "Take a selfie", step bar 3 of 5 · "Selfie", Paragraph/Medium "We’ll compare your face with the photo on your ID to make sure it’s you.", Selfie viewfinder (57:374) as a new
-  `Size=Small` variant (ring scale3200 (128), icon scale1400, no line under it), the four tips from the tips sheet (84:8047) as List rows, button "Open camera". The tips sheet itself is no longer used.
+  `Size=Small` variant (ring scale3200 (128), icon scale1400, no line under it); the ring's stroke is borderStrong (grey) in both sizes, not lime / black (owner: "icon圆框勾边用灰色"; also Phone · selfie 60:4757), the four tips from the tips sheet (84:8047) as List rows, button "Open camera". The tips sheet itself is no longer used.
 - **2026-12-22 · Changing the account asks first; step 5 doesn't** (owner: "填资第五步不需要收款信息确认弹窗，但是更改收款信息走流程确认会触发弹窗"). Already in the demo. **Figma to add** (Light and Dark):
   a sheet over Withdrawal method (46:2652) after Save, also after a failed transfer, "Is this account correct?": Handle row, Sheet header, Paragraph/Medium "Your loan will be sent here, so check
   every digit.", then a new component `AccountCheck` (backgroundSecondary, radius400, padding and gap scale600: logo scale1200 (48), name Label/Medium, "E-wallet" or "Bank account"
