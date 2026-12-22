@@ -63,7 +63,7 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
   Offline (owner: "背景太小了，右边可以再延伸些，留白不用加东西"): its pale-lime panel widened to the right in the image itself (the person
   is untouched; the Figma sample 48:6 still has the narrow pillar). ART_V 20261221c.
   Nothing to pay (owner: "有两个右手，保留拿咖啡的手，去掉托头的"): the arm behind the head painted out in the image, the chair canvas
-  shown in its place and the shoulder redrawn; the hand with the coffee stays (Figma sample 48:10 still has both). ART_V 20261221d.
+  shown in its place and the shoulder redrawn; the hand with the coffee stays (Figma sample 48:10 still has both). ART_V 20261221d. Pushed 2026-12-22 in 0982cff, a3cb071, 2cc8b05, 5bf5902, 8d21954.
 
 - **2026-12-21 · Account: lists and bands only, no cards under the profile** (owner: "account不要卡片+列表混合，统一用列表+band 除了顶部profile头").
   Replaces the tile band, the Follow us card and the Log out block button in the entry below. **Figma to draw** (Account 49:3300 / 49:3091):
@@ -73,7 +73,7 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
     Manage account) · **Help and support** (FAQs · Contact us 8 AM – 8 PM · About PocoCash v1.0.0) · **Follow us** (Instagram, Facebook,
     YouTube: rows with the 24 brand logo, chevron) · **Log out** (a lone row, no title, no chevron; 8 above and below).
   - Logged out: the profile card (Log in), then Help and support · band · Follow us.
-  - Removed components: TileCard, FollowUs (538:31680), CardButton (95:9734).
+  - Removed components: TileCard, FollowUs (538:31680), CardButton (95:9734). Pushed 2026-12-22 in f2b5be7.
 
 - **2026-12-21 · Account rebuilt after Grab's Account page** (owner: reference Mobbin "Grab iOS Account"; "pococash的account是一级页面，所以没有返回的按钮").
   **Figma to draw** (Account frames 49:3300 logged in · 49:3091 logged out), every value a token:
@@ -92,11 +92,11 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
     the rows; plain List rows, no icons, no dividers, title Label/Medium at Regular weight. Account: Change phone number · Manage account.
     Help and support: FAQs · Contact us (8 AM – 8 PM) · About PocoCash (v1.0.0).
   - Foot on the canvas (padding 16, 32 apart, 32 at the bottom): Follow us, Log out (unchanged).
-  - Removed: AccountHeader, StatCard, GroupCard / AccountRow and their skeletons.
+  - Removed: AccountHeader, StatCard, GroupCard / AccountRow and their skeletons. Pushed 2026-12-22 in e3e711e.
 
 - **2026-12-21 · Popup titles are bold** (owner: "全局弹窗的title加字重"). Every sheet's title (Sheet header 30:231) keeps Label/Large's size
   (18 / 24) at Bold (`font/weight/bold`). Demo: `.cs-sheethead__title` (cs-ui.css). **Figma to change**: the Sheet header component's title
-  — a Bold version of Label/Large (new text style, e.g. `Label/LargeBold`, or ask Sam), so every sheet follows.
+  — a Bold version of Label/Large (new text style, e.g. `Label/LargeBold`, or ask Sam), so every sheet follows. Pushed 2026-12-22 in a165822.
 
 - **2026-12-21 · Greys: a neutral OKLCH ramp** (owner: "填资对话框偏绿的灰底、页面分割的band不要用绿色色阶的灰色，用中性灰" · "改色可以但是色阶本身是需要oklch是成立的").
   The rebrand had tinted every grey toward Paper (a green cast) and the steps were uneven. Now chroma 0 and one lightness rule (DESIGN.md →
