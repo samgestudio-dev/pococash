@@ -50,6 +50,9 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **2026-12-22 · Home, first application not approved** (owner: "首贷被拒也不会显示your payments"). Already in the demo. **Figma to change** (Light and Dark): delete "Your payments" from the
+  Not approved frame; the sheet starts with the "Questions about this decision?" notice, then For you, then the web page of offers.
+
 - **2026-12-22 · Trusted contacts: one block per person** (owner: "trusted contacts布局重构", picked "B 每人一个整块"; cards with a sheet were tried and dropped: too many taps). Already in the demo.
   **Figma to change** (Light and Dark), Trusted contact (59:4985 · error 84:7987):
   - Nav bar title "Add two contacts" (the old one was cut off at 360). Gap intro → blocks → small print scale600, between the two blocks scale500.

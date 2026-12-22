@@ -187,7 +187,7 @@ back to an older Figma frame. A Figma comparison or layout review checks this li
   "Loan amount" (the amount applied for, not the total paid back) at the foot; no Daily fee, no "Every 15 days". Above them, one fixed-height
   box (`CS.PromoTicker`, 48 = 2 lines, centred) where "Pay on time to borrow a bigger amount next time." and the waiver take turns.
 - Home (owner 2026-12-22): two fixed parts — borrowing on top, "Your payments" first in the sheet, same place and height in every state
-  ("No payments due" when empty). Not shown logged out, before the application is sent or while it is in review (its progress steps sit in the brand top, under the text). A "Questions about …" notice comes right after the
+  ("No payments due" when empty). Not shown logged out, before the application is sent, while it is in review (its progress steps sit in the brand top, under the text) or when a first application isn't approved. A "Questions about …" notice comes right after the
   payments (it used to be first), then For you: only the banner. Not approved: an embedded web page of other offers comes last (`CS.WebEmbed`). Hidden: ratings and reviews, the Partner card (LoadCash). A loan open or on
   its way: the top shows its amount and Borrow is off (a faint white pill on the brand top). Frozen: "Borrowing paused for · 30 days".
 - One loan at a time, no temporary credit (owner 2026-12-22, `MAX_LOANS`, `TEMP` in data.js; docs/decisions/0015).

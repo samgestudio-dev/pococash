@@ -195,7 +195,7 @@ static, with some server data or one call; "No" = nothing from the server.
 
 | Screen (id + title) | Needs API? | Data from the server | Actions sent to the server | Stays in the app |
 |---|---|---|---|---|
-| `home` Home | Yes | B2: user state and the top for each (how much can be borrowed; the open or pending loan's amount; frozen until; declined reapply date; expired date); the one payment card, or "No payments due"; the pending loan (review / sending / failed); banners (P2); legal line (M2) | — | Two fixed parts: borrowing on top, "Your payments" first in the sheet (not before the application is sent, nor while it is in review), "Why PocoCash" rows (except the SEC number), bell → inbox |
+| `home` Home | Yes | B2: user state and the top for each (how much can be borrowed; the open or pending loan's amount; frozen until; declined reapply date; expired date); the one payment card, or "No payments due"; the pending loan (review / sending / failed); banners (P2); legal line (M2) | — | Two fixed parts: borrowing on top, "Your payments" first in the sheet (not before the application is sent, while it is in review, nor when a first application is declined), "Why PocoCash" rows (except the SEC number), bell → inbox |
 | `repay` Pay | Yes | H1: overdue and upcoming payments of the open loans, late fees, due dates; guest state from B1 | — (opens pay-methods with the ticked items) | Ticking in order, the running total (shown only), skeleton, scam notice |
 | `account` Account | Partly | B1: masked number, active loans count, unread count | — | Theme switch (saved on the phone), help rows, app version (from the build), "Follow us" (links from M2) |
 

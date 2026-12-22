@@ -588,9 +588,9 @@ window.DM_SCENARIOS = (function () {
       goal: t('知道结果和什么时候能再申请，有问题找客服', 'Learn the result and when to apply again, ask support if needed'),
       steps: [
         { id: 'home', page: 'home', state: 'Not approved', exception: 'declined', cost: { inputs: 0 },
-          notes: [dev('顶部 "Not approved" · "Application wasn’t approved" · "You can apply again on Dec 12, 2026. We can’t share the exact reasons, but our team can help with questions."，没有按钮；面板里先是 "Questions about this decision? Chat with our team."，再是 For you。',
-            'The top: "Not approved" · "Application wasn’t approved" · "You can apply again on Dec 12, 2026. We can’t share the exact reasons, but our team can help with questions.", no button; the sheet starts with "Questions about this decision? Chat with our team.", then For you.'),
-            NDecl.dates, NDecl.forYou, NDecl.questionsFirst,
+          notes: [dev('顶部 "Not approved" · "Application wasn’t approved" · "You can apply again on Dec 12, 2026. We can’t share the exact reasons, but our team can help with questions."，没有按钮；面板里先是 "Questions about this decision? Chat with our team."，再是 For you。首贷被拒不显示 "Your payments"（负责人 2026-12-22）。',
+            'The top: "Not approved" · "Application wasn’t approved" · "You can apply again on Dec 12, 2026. We can’t share the exact reasons, but our team can help with questions.", no button; the sheet starts with "Questions about this decision? Chat with our team.", then For you. No "Your payments" when a first application is declined (owner, 2026-12-22).'),
+            NDecl.dates, NDecl.forYou,
             opp(2, '到了可以重新申请的日期，首页没有任何入口（重新申请页只从 "Limit expired" 的 "Reapply now" 进）。到期那天可以把顶部换成 "Apply again" 按钮。',
               'When the reapply date comes, Home has no way in (the reapply page opens only from "Reapply now" on "Limit expired"). On that date the top could offer an "Apply again" button.')] },
         { id: 'chat', page: 'chat', action: tap('Chat', '（"Questions about this decision?" 提示里）', ' (in the "Questions about this decision?" notice)'),

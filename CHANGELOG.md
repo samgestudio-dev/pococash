@@ -22,6 +22,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 - Home, not approved: a web page of other loan offers under For you (new `CS.WebEmbed`, address `CSD.OFFERS_URL`). It stays hidden until the page says it is ready; the page's server must allow the app's address first (`frame-ancestors`, and the address it posts messages to).
 - Logos: Isla Bank, Philippine Business Bank, PBCOM and Quezon Capital are rounded tiles like the other square logos (corner = 25% of the side, in the SVG files); PBCOM's strip sits on a red square.
 - Applying: each finished step shows a full-screen moment — a ring gains one of five pieces and the amount grows by ₱500 (`CSD.STEP_ADD`), about 1.7 s, a tap skips it; the last step closes the ring (~2.4 s) and lands on Home. New `CS.StepReward` in the new file `shared/cs-ui/reward.js` (load it after splash.js), `APP.reward`, `CS.MT.REWARD`. Once per step in an application.
+- Home, first application not approved: no "Your payments", nor in its loading state; the sheet starts with the "Questions about this decision?" notice.
 - Home, application in review: no "Your payments" (nor in its loading state, nor a new user's); the progress steps and "Checking your details" moved into the brand top (`CS.HomeHeader` `steps`).
 - `CS.Button` `onbrand`, disabled: a faint white pill on the brand top.
 - Log in takes 9… (10 digits) or 09… (11 digits). Permissions: Location and Calendar needed; SMS, App usage and Camera optional.
