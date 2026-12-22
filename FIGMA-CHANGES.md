@@ -81,7 +81,7 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
     also used by the bell and the term chips): ask Sam.
   - "Questions about …" notices move under the payments. Delete: ratings and reviews, the Partner card on Home, temporary credit, 2 loans, overdue · can borrow. ₱50,000 → ₱40,000. Pushed 2026-12-22 in 3242b34.
 - **2026-12-22 · Log in and permissions** (field list 028). The log in error reads "Enter your mobile number, like 917 123 4567 or 0917 123 4567."; the permission rows are
-  Location, Calendar, then SMS, App usage and Camera with "Optional · " in the sub line. Device information, Installed apps and Notifications go. Pushed 2026-12-22 in 6331d46.
+  Location, Calendar, then SMS, App usage and Camera with "Optional · " in the sub line. Device information, Installed apps and Notifications go. Pushed 2026-12-22 in 3242b34.
 - **2026-12-22 · Home ↔ Pay: the white sheet moves in place** (owner: "改"). Motion only, no layout change; already in the demo (`CS.TabViews`): the brand top, logo and
   sheet stay, the sheet moves to its place, the rest fades. To do in Figma: the Home ↔ Pay prototype links become Smart animate. Also new: the Pay loading state shows
   the overdue summary as three bars when something is overdue (dark bars on the Ink top; Home's loading top uses the same dark bars), with the "Overdue" label and row. Pushed 2026-12-22 in ac1b43c.
