@@ -100,6 +100,9 @@
     var state = p.state || 'offer', d = LS[state] || LS.offer, badge = p.badge !== undefined ? p.badge : d.badge,
       pill = p.action !== undefined ? (p.action ? [p.action, p.actionVariant || (d.pill || [])[1] || 'primary'] : null) : d.pill;
     var act = function (e) { e.stopPropagation(); p.onAction && p.onAction(); };
+    /* none (owner, 2026-12-22): no payment to make — the same place and height as a payment, so Home never jumps */
+    if (state === 'none') return h('div', { className: CS.cx('cs-card', 'cs-card--none', p.className) }, h(CS.Icon, { name: 'calendar', size: 24 }),
+      h(T, { t: 'label-medium' }, p.title || 'No payments due'), h(T, { t: 'paragraph-small', className: 'cs-card__body' }, p.body || 'Your next payment will show here.'));
     if (state === 'active' || state === 'overdue') {
       return h(tag(p), Object.assign({ className: CS.cx('cs-card', 'cs-card--due', p.className) }, press(p)),
         h('div', { className: 'cs-card__top' }, h(T, { t: 'label-medium' }, p.title || d.title), badge ? h(CS.Badge, { label: badge[0] || badge, tone: badge[1] || 'neutral' }) : null),

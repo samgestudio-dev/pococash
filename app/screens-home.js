@@ -8,35 +8,30 @@
   var P = D.peso, P2 = D.peso2;
 
   /* what the home top says in each account / loan state (Figma's copy, numbers from data.js) */
-  function headerFor(s, o) {
-    var c = D.credit, u = s.user, L = D.loan, pend = D.pending;
+  /* Home is two fixed modules (owner, 2026-12-22): borrowing on top, payments first in the sheet — in every state
+     once the application is sent; logged out and before that there are no payments yet, so only the top */
+  function headerFor(s) {
+    var u = s.user, L = D.loan, pend = D.pending;
     var base = { appName: 'PocoCash', onBell: function () { APP.go('inbox'); } };
-    if (u === 'guest') return Object.assign(base, { type: 'welcome', title: 'Borrow up to ' + P(D.LIMIT + D.TEMP), body: 'Get your limit in about 5 minutes. No collateral, no hidden fees.', cta: 'Log in or sign up', onCta: function () { APP.go('login'); } });
+    if (u === 'guest') return Object.assign(base, { type: 'welcome', title: 'Borrow up to ' + P(D.LIMIT), body: 'Get your limit in about 5 minutes. No collateral, no hidden fees.', cta: 'Log in or sign up', onCta: function () { APP.go('login'); } });
     // MOCK(tune): whether kyc-estimate shows comes from P1 features.loanEstimate
-    if (u === 'new') return Object.assign(base, { type: 'welcome', title: 'See your limit in 5 minutes', body: 'Answer a few questions about you and your income. Checking won’t affect your credit.', cta: 'Check your limit', onCta: function () { APP.go((window.CS_TUNE || {}).estimate === 'on' ? 'kyc-estimate' : 'kyc-info'); } });
+    if (u === 'new') return Object.assign(base, { type: 'welcome', title: 'See your limit in 5 minutes', body: 'Tell us about yourself and verify your ID. Checking won’t affect your credit.', cta: 'Check your limit', onCta: function () { APP.go((window.CS_TUNE || {}).estimate === 'on' ? 'kyc-estimate' : 'kyc-info'); } });
     // MOCK(B1): the dates below (reapply, expired, unlock) come from B1 declined / expired / hold, not typed here
     if (u === 'review') return Object.assign(base, { type: 'status', label: 'In review', title: 'Application in progress', body: 'We’re checking your details. This usually takes a few minutes. We’ll text you when it’s done.' });
     if (u === 'declined') return Object.assign(base, { type: 'status', label: 'Not approved', title: 'Application wasn’t approved', body: 'You can apply again on Dec 12, 2026. We can’t share the exact reasons, but our team can help with questions.' });
     if (u === 'expired') return Object.assign(base, { type: 'status', label: 'Limit expired', title: 'Credit limit expired', body: 'Your limit ended on Nov 10, 2026. Reapply to keep borrowing. It takes about 5 minutes.', cta: 'Reapply now', onCta: function () { APP.go('kyc-reapply'); } });
-    if (u === 'hold') return Object.assign(base, { type: 'status', label: 'Limit paused', title: 'Credit unlocking soon', body: 'Your limit is paused while we check your account. It should unlock by Nov 14. You can still pay as usual.' });
-    /* 共债 (owner, 2026-11-18): up to 2 loans; with 2 open there is no Borrow (Figma 322:23961 · one overdue 322:24086); an overdue
-       payment pauses borrowing (125:8558) unless Tune → "Overdue: borrowing" lets it go on (322:23824: the offer top stays) */
-    var n = D.loans.length, pay = function () { APP.payNow(); };
-    if (n >= D.MAX_LOANS && L && L.overdue) return Object.assign(base, { type: 'status', label: 'Payment overdue', title: 'Pay your overdue payment', body: 'A payment on one of your ' + n + ' loans was due ' + D.short(L.next.date) + ' and a late fee was added. Pay it to stop the fee growing.', cta: 'Pay now', onCta: pay });
-    if (n >= D.MAX_LOANS) return Object.assign(base, { type: 'status', label: n + ' loans open', title: 'Pay one off to borrow again', body: 'You can have up to ' + D.MAX_LOANS + ' loans at a time. Once one is paid in full, you can borrow again.' });
-    if (L && L.overdue && !D.canBorrow) return Object.assign(base, { type: 'status', label: 'Borrowing paused', title: 'Pay to borrow again', body: 'Your payment was due ' + D.short(L.next.date) + ' and a late fee was added. You can borrow again once it’s paid.', cta: 'Pay now', onCta: pay });
-    var meta = c.temp && !c.onLoan ? 'Includes ' + P(c.temp) + ' temporary credit'
-      : pend ? P(pend.amount) + (pend.state === 'sending' ? ' being sent' : pend.state === 'failed' ? ' not sent yet' : ' in review') + (c.temp ? ' · bonus used up' : '')
-      : L ? P(c.onLoan) + ' on loan' + (c.tempLeft ? ' · ' + P(c.tempLeft) + ' bonus until ' + D.short(D.TEMP_END) : '')
-      : P(D.LIMIT) + ' limit';
-    return Object.assign(base, { type: 'offer', label: 'Available to borrow', amount: P(c.available), meta: meta, metaIcon: c.temp && !c.onLoan ? 'info' : false,
-      onMeta: c.temp && !c.onLoan ? function () { o.tip('temp'); } : undefined, cta: 'Borrow', ctaDisabled: !c.available, onCta: function () { APP.go('borrow'); } });
+    /* frozen for 30 days (owner, 2026-12-22; it was "Limit paused"): the days left where the amount is, and Borrow off in its usual place */
+    if (u === 'hold') return Object.assign(base, { type: 'offer', label: 'Borrowing paused for', amount: D.FREEZE_DAYS + ' days', meta: 'You can borrow again on ' + D.date(D.add(D.today, D.FREEZE_DAYS)) + '.', metaIcon: false, cta: 'Borrow', ctaDisabled: true });
+    /* a loan is open (owner, 2026-12-22: one at a time): the top says how much was borrowed instead of how much can be, and Borrow is off */
+    if (!D.canBorrow) return Object.assign(base, { type: 'offer', label: pend ? { review: 'Loan in review', sending: 'Being sent to you', failed: 'Not sent yet' }[pend.state] : 'Amount borrowed', amount: P(pend ? pend.amount : L.principal),
+      meta: pend ? 'You can borrow again once this loan is paid off.' : 'Pay off this loan to borrow again.', metaIcon: false, cta: 'Borrow', ctaDisabled: true });
+    return Object.assign(base, { type: 'offer', label: 'Available to borrow', amount: P(D.credit.available), meta: P(D.LIMIT) + ' limit', metaIcon: false, cta: 'Borrow', onCta: function () { APP.go('borrow'); } });
   }
 
   /* "Pay now" on Home (owner 2026-11-20): Choose how to pay for what the card shows (the overdue amount, or the next payment); a method opens its pay page */
   APP.payNow = function () { var L = D.loan; if (!L) return; var od = APP.payments().filter(function (x) { return x.overdue; }), x = od[0] || APP.payments()[0];
     APP.open('pay-methods', { amount: L.overdue ? L.dueNow : x.amount, n: 1, due: +x.row.date }); };
-  /* the loan card on home ("Your loan"): from the loan being repaid or the one applied for */
+  /* the payments card: the next payment, the loan on its way, or "No payments due", always in the same place */
   function LoanCard(p) {
     var L = D.loan, pend = D.pending;
     if (L) return h(CS.LoanStatusCard, { state: L.overdue ? 'overdue' : 'active', title: L.overdue ? 'Overdue amount' : 'Next payment', amount: P2(L.dueNow),   /* overdue: with the late fee; either way less any coupon (H1) */
@@ -48,66 +43,49 @@
     /* sending again (owner 2026-11-20: after "Change method" the card says the method was changed and the money is on its way again) */
     if (pend) return h(CS.LoanStatusCard, { state: 'review', badge: pend.state === 'sending' ? ['Sending again', 'accent'] : ['In review', 'accent'], amount: P2(pend.amount),
       meta: pend.state === 'sending' ? 'Method changed · sending to ' + pend.method : 'We’ll update you within 2 hours', onClick: function () { APP.go('loan', { id: 'pending' }); } });
-    return null;
+    return h(CS.LoanStatusCard, { state: 'none' });
   }
 
   /* the bits of home under the dark top */
-  function Reviews() {
-    return h(CS.Section, { title: 'Ratings and reviews', gap: 600 },
-      // MOCK(Q1): score, count, bars and posts come from Q1
-      h(CS.RatingSummary, { score: '4.8', count: '12.4K reviews' }),
-      h('div', { className: 'cs-stack cs-gap-800', style: { paddingTop: 'var(--space-300)' } }, D.reviews.map(function (r, i) { return h(CS.ReviewPost, Object.assign({ key: i }, r)); })));
-  }
   function Why() {
     return h(CS.Section, { title: 'Why PocoCash', gap: '0', pad: false },
       h('div', null, [['shield-check', 'Registered with the SEC', 'SEC Reg. No. [CS0000000000]'], ['lock', 'Your data stays private', 'Encrypted, and never sold'], ['receipt', 'Fees shown up front', 'You see the total before you confirm']]
         .map(function (r) { return h(CS.ListRow, { key: r[1], icon: r[0], title: r[1], sub: r[2], trailing: 'none' }); })));
   }
-  /* header → banner: 12 under a loan ("More from CashSaya"), 8 when declined ("More for you") — as in Figma */
-  /* For you (owner 2026-11-21): the partner offers (Figma Partner card 569:31880) above the banner — only when this person can't borrow from
-     CashSaya now (review, declined, expired, hold, or approved with borrowing blocked: overdue and paused, 2 loans open); review, expired and
-     hold have the section too */
-  function ForYou(p) {
-    // MOCK(C1): whether borrowing is open comes from B1 userState + C1 canBorrow
-    var partners = !(APP.S.user === 'approved' && D.canBorrow) ? D.partners : [];
-    return h(CS.Section, { title: 'For you', gap: p.gap || 500 }, partners.map(function (x) {
-      return h(CS.PartnerCard, { key: x.id, logo: x.logo, logoDark: x.logoDark, name: x.name, tag: x.tag, amount: D.peso(x.max), term: x.termDays + ' days',
-        // MOCK(P4): production opens the partner's link (its page or store listing); the demo only says so
-        onApply: function () { APP.toast('This opens ' + x.name + '.'); } });
-    }).concat([h(CS.Banner, { key: 'b' })]));
-  }
-  /* "Your loan" — with 2 open (322:23961): "Your loans" and which payment the card shows */
-  function YourLoan() {
-    var c = h(LoanCard), two = D.loans.length > 1;
-    return D.loan || D.pending ? h(CS.Section, { title: two ? 'Your loans' : 'Your loan', sub: two ? D.loans.length + ' loans · ' + (D.loan.overdue ? 'most overdue' : 'next payment') : null, action: 'arrow-right', onAction: function () { D.loan ? APP.tab('repay') : APP.go('loan', { id: 'pending' }); } }, c) : null;   /* owner 2026-11-20: → the Pay tab's list */
+  /* For you: the banner. The partner offers (CS.PartnerCard) and the ratings (CS.RatingSummary, CS.ReviewPost) are off Home (owner, 2026-12-22);
+     the components stay in the library */
+  function ForYou() { return h(CS.Section, { title: 'For you', gap: 500 }, h(CS.Banner)); }
+  /* "Your payments" ("Your loan" while one is being reviewed or sent); the arrow opens the Pay tab's list or the loan (owner 2026-11-20) */
+  function Payments(p) {
+    var on = /approved|expired|hold/.test(p.user), pend = on && D.pending, L = on && D.loan;
+    return h(CS.Section, { title: pend ? 'Your loan' : 'Your payments', action: 'arrow-right', onAction: function () { pend ? APP.go('loan', { id: 'pending' }) : APP.tab('repay'); } },
+      L || pend ? h(LoanCard) : h(CS.LoanStatusCard, { state: 'none' }));
   }
 
   /* Home A (dashboard) — every state in Figma 125:8301 */
   function HomeA(p) {
     // MOCK(delay): the top's numbers and the loan card are a skeleton until B2 returns (logged out: nothing to load)
-    var s = p.s, tp = R.useState(null), tip = tp[0], ready = APP.useLoad('home') || s.user === 'guest';
-    var hd = headerFor(s, { tip: function (k) { tp[1](tip === k ? null : k); } }), u = s.user, L = D.loan;
+    var s = p.s, ready = APP.useLoad('home') || s.user === 'guest';
+    var hd = headerFor(s), u = s.user;
     /* loading (owner 2026-11-21): the App bar real; the top's label, amount, line and button area, and a loan card under a section title, as
        skeleton blocks; the legal note real */
     if (!ready) return h(CS.Page, { bg: 'brand', className: 'cs-home', still: true, scrollStyle: { overflow: 'hidden' } },
       h(CS.HomeStage, { header: h(CS.HomeHeader, { appName: hd.appName, onBell: hd.onBell, loading: true }), foot: h(CS.Legal, { text: D.legal }) },
         h('div', { className: 'cs-stack cs-gap-800', 'aria-hidden': true }, h(CS.SkSection, null, h(CS.SkLoanCard, { state: 'due' })))   /* the header holds the page's one "Loading" region */));
-    /* "Your loan" only when there is one: an empty one would still leave its Rise wrapper and a gap above "For you" */
-    var sheet, yours = D.loan || D.pending ? h(YourLoan, { key: 'y' }) : null;
-    if (u === 'guest' || u === 'new') sheet = [h(Reviews, { key: 'r' }), h(CS.Band, { key: 'b1' }), h(Why, { key: 'w' }), h(CS.Band, { key: 'b2' }), h(CS.Legal, { key: 'l', text: D.legal })];
-    /* a "Questions about …" notice always comes first in the sheet (owner 2026-11-21) */
-    else if (u === 'review') sheet = [h('div', { key: 'n', className: 'cs-pad' }, h(CS.Notice, { text: 'Questions about your application? Chat with our team, 8 AM – 8 PM.', action: 'Chat', onAction: function () { APP.go('chat'); } })),
-      h(CS.Section, { key: 'p', gap: 300 }, h(CS.ProgressSteps, { filled: 3 }), h(T, { t: 'paragraph-xsmall', style: { color: 'var(--content-secondary)' } }, 'Step 3 of 4 · Checking your details')), h(ForYou, { key: 'f' }), h(CS.Legal, { key: 'l', text: D.legal })];
-    else if (u === 'declined') sheet = [h('div', { key: 'n', className: 'cs-pad' }, h(CS.Notice, { text: 'Questions about this decision? Chat with our team.', action: 'Chat', onAction: function () { APP.go('chat'); } })), h(ForYou, { key: 'f', gap: 300 }), h(CS.Legal, { key: 'l', text: D.legal })];
-    else if (u === 'expired' || u === 'hold') sheet = [u === 'hold' ? h('div', { key: 'n', className: 'cs-pad' }, h(CS.Notice, { text: 'Questions about the pause? Chat with our team.', action: 'Chat', onAction: function () { APP.go('chat'); } })) : null, yours, h(ForYou, { key: 'f' }), h(CS.Legal, { key: 'l', text: D.legal })];
-    else sheet = [yours, h(ForYou, { key: 'f' }), h(CS.Legal, { key: 'l', text: D.legal })]; /* no Pay / History row (owner, 2026-11-18) */
-    var tipText = tip === 'temp' ? 'Temporary credit is valid until ' + D.short(D.TEMP_END) + '. We use it first when you borrow.' : null;
+    /* the payments first, then the rest: a "Questions about …" notice comes right after them (owner, 2026-12-22; it used to be first) */
+    var pay = h(Payments, { key: 'y', user: u }), legalNote = h(CS.Legal, { key: 'l', text: D.legal }), forYou = h(ForYou, { key: 'f' }), sheet;
+    var ask = function (text) { return h('div', { key: 'n', className: 'cs-pad' }, h(CS.Notice, { text: text, action: 'Chat', onAction: function () { APP.go('chat'); } })); };
+    if (u === 'guest' || u === 'new') sheet = [h(Why, { key: 'w' }), legalNote];   /* no payments before the application is sent (owner, 2026-12-22) */
+    else if (u === 'review') sheet = [pay, ask('Questions about your application? Chat with our team, 8 AM – 8 PM.'),
+      h(CS.Section, { key: 'p', gap: 300 }, h(CS.ProgressSteps, { filled: 3 }), h(T, { t: 'paragraph-xsmall', style: { color: 'var(--content-secondary)' } }, 'Checking your details')), forYou, legalNote];
+    else if (u === 'declined') sheet = [pay, ask('Questions about this decision? Chat with our team.'), forYou, legalNote];
+    else if (u === 'hold') sheet = [pay, ask('Questions about the pause? Chat with our team.'), forYou, legalNote];
+    else sheet = [pay, forYou, legalNote]; /* no Pay / History row (owner, 2026-11-18) */
     /* the top stays put; the sheet rises over it (CS.HomeStage) — the legal note sits at the sheet's bottom when the content is short */
     var legal = sheet.pop();
     return h(CS.Page, { bg: 'brand', className: 'cs-home', still: true, scrollStyle: { overflow: 'hidden' } },   /* the brand top (owner 2026-11-21) */
       h(CS.HomeStage, { header: h(CS.HomeHeader, hd), foot: h(CS.Rise, { i: sheet.length }, legal) },
-        h('div', { className: 'cs-stack cs-gap-800' }, sheet.map(function (x, i) { return x ? h(CS.Rise, { key: i, i: i }, x) : null; }))),
-      h(CS.AP, null, tipText ? h(CS.Tooltip, { key: 'tip', text: tipText, theme: 'light', style: { left: 'var(--cs-page-x)', top: '11.5rem' }, onClick: function () { tp[1](null); } }) : null));
+        h('div', { className: 'cs-stack cs-gap-800' }, sheet.map(function (x, i) { return h(CS.Rise, { key: i, i: i }, x); }))));
   }
 
   APP.tabs.home = function Home(p) { return h(HomeA, p); };   /* Home B is binned (owner, 2026-11-18): ordering is the Borrow page */

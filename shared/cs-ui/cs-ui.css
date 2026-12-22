@@ -13,6 +13,7 @@
   --cs-sysbars: calc(var(--cs-status) + var(--space-800));   /* status bar 32 + gesture bar 24: drawn in Figma's 800 frame, not on the demo's screen (.cs-center) */
   --cs-bottombar-h: calc(var(--space-1400) + 2 * var(--space-600));   /* Bottom bar with one button, 88 (30:250) */
   --cs-pay-row: 4.5rem;                         /* Payment row, a fixed 72 (39:332): no scale token */
+  --cs-duecard-h: 11.4375rem;                   /* Loan status card with a payment, 183 (34:263): the empty card is as tall */
   --cs-selfie-h: 18.75rem;                      /* Selfie viewfinder, a fixed 300 (57:374): no scale token */
 }
 
@@ -52,6 +53,7 @@ img { display: block; }
 /* Ink on Lime reads lighter than Paper on Ink, so the Lime CTAs' labels are Bold (owner 2026-12-18: Medium was too thin on Lime) */
 .cs-btn.cs-btn--primary, .cs-btn.cs-btn--brand, .cs-btn.cs-btn--onbrand, .cs-pill.cs-pill--brand { font-weight: var(--font-weight-bold); }
 .cs-btn[disabled] { background: var(--bg-state-disabled); color: var(--content-state-disabled); cursor: default; }
+.cs-btn--onbrand[disabled] { background: var(--cs-brand-surface-ghost); color: var(--content-on-brand-surface-secondary); }   /* off on the Ink top: faint white like the bell and the terms (owner, 2026-12-22) */
 .cs-btn--tertiary[disabled] { background: transparent; }
 
 /* ------------------------------------------------------------------ Pill button (10:73) */
@@ -385,6 +387,7 @@ img { display: block; }
 /* the card's 1 px line is inside and counts in the layout, as Figma's strokes here (content 17 in, cards 2 taller: 183 / 142 / 122 …) */
 .cs-card { display: flex; flex-direction: column; gap: var(--space-500); padding: var(--space-600); border-radius: var(--radius-400); background: var(--bg-primary);
   border: var(--border-width-100) solid var(--border-opaque); text-align: left; width: 100%; }
+.cs-card--none { min-height: var(--cs-duecard-h); align-items: center; justify-content: center; gap: var(--space-300); text-align: center; background: var(--bg-secondary); border-color: transparent; }
 .cs-card__top { display: flex; align-items: center; gap: var(--space-300); }
 /* Partner card (569:31880): the partner's logo 24 high at its own width; the Dark artwork swaps in under [data-theme="dark"] */
 .cs-partner__logo { display: flex; height: var(--space-800); }

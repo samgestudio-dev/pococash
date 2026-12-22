@@ -9,10 +9,10 @@
   /* Log in (43:1095 · error 43:1151 · consent toast 43:1201) */
   APP.screens.login = function Login(p) {
     var v = R.useState((p.params && p.params.value) || ''), num = v[0], c = R.useState(true), agreed = c[0], e = R.useState(false), err = e[0];
-    var digits = num.replace(/\D/g, ''), fmt = digits.replace(/^(\d{3})(\d{0,3})(\d{0,4}).*/, function (m, a, b, d) { return [a, b, d].filter(Boolean).join(' '); });
+    var digits = APP.mobile(num), fmt = CS.phoneShow(digits);   /* 917 123 4567 or 0917 123 4567 (owner's field list 028) */
     function go() {
       if (!agreed) { APP.toast('Tick the box to agree to the terms first.', { icon: 'info' }); return; }
-      if (!/^9\d{9}$/.test(digits)) { e[1](true); return; }
+      if (!/^0?9\d{9}$/.test(digits)) { e[1](true); return; }
       APP.go('sending', { next: 'otp' });
     }
     return h(CS.Page, { top: h(CS.NavBar, { title: 'Log in', onBack: APP.back }),
@@ -23,8 +23,8 @@
         /* the title and the line under it sit straight in Body, 16 apart (43:1095): PageHead gap 600 */
         h(CS.PageHead, { title: 'Log in or sign up', sub: 'Enter your mobile number and we’ll text you a security code.', gap: 600 }),
         h('div', { className: 'cs-pad cs-stack cs-gap-600' },
-          h(CS.TextField, { label: 'Mobile number', prefix: '+63', placeholder: '917 123 4567', value: fmt, inputMode: 'numeric', autoFocus: true, onChange: function (x) { v[1](x.replace(/\D/g, '').slice(0, 10)); e[1](false); },
-            error: err, helper: err ? 'Enter your 10-digit mobile number, starting with 9.' : null }),
+          h(CS.TextField, { label: 'Mobile number', prefix: '+63', placeholder: '917 123 4567', value: fmt, inputMode: 'numeric', autoFocus: true, onChange: function (x) { v[1](APP.mobile(x)); e[1](false); },
+            error: err, helper: err ? 'Enter your mobile number, like 917 123 4567 or 0917 123 4567.' : null }),
           /* owner, 2026-11-20: underlined (Figma 43:1143), and it opens the change-number flow — previous number → selfie → face check → new
              number + code (the Account flow, phone-*); at the end it comes back here with the new number filled in */
           h('button', { type: 'button', className: 'cs-t-label-small', style: { alignSelf: 'flex-start', textDecoration: 'underline' }, onClick: function () { APP.go('phone-old', { from: 'login' }); } }, 'No longer have access to your number?'))));
@@ -67,15 +67,16 @@
   /* Permissions (43:1567) */
   APP.screens.permission = function Permission(p) {
     var c = R.useState(true), on = c[0];
-    var rows = [['camera', 'Camera', 'To take photos of your ID and a selfie'], ['smartphone', 'Device information', 'To keep your account secure'], ['shield-check', 'Installed apps', 'To check for fraud risks'],
-      ['map-pin', 'Location', 'To confirm you’re in the Philippines'], ['bell', 'Notifications', 'To remind you before due dates'], ['message-circle', 'SMS', 'To read your one-time codes']];
+    /* what the app asks for (owner's field list 028, 2026-12-22): location and calendar are needed, the rest can be left off */
+    var rows = [['map-pin', 'Location', 'To confirm you’re in the Philippines', 1], ['calendar', 'Calendar', 'To add your payment dates', 1], ['message-circle', 'SMS', 'To check your activity and prevent fraud'],
+      ['smartphone', 'App usage', 'To check for fraud risks. You turn this on in Settings'], ['camera', 'Camera', 'To take photos of your ID and a selfie']];
     function done() { APP.set({ user: 'new' }); APP.home(); }
     return h(CS.Page, { top: h(CS.NavBar, { title: 'Permissions', onBack: APP.back }),
       bottom: h(CS.BottomBar, { buttons: [{ label: 'Agree and continue', disabled: !on, onClick: done }, { label: 'Not now', variant: 'tertiary', onClick: done }] },
         h(CS.Consent, { on: on, onChange: c[1] }, 'I agree to the ', h('a', { className: 'cs-link' }, 'Privacy & Data Collection Policy'), ' and allow PocoCash to use these permissions.')) },
       h(CS.Art, { name: 'hero-permissions', className: 'cs-hero__art' }),
       h(CS.Stack, { gap: 300, style: { padding: 'var(--space-800) 0 var(--space-300)' } }, h(CS.PageHead, { title: 'Permissions we need', sub: 'We only use them for the reasons below. You can change them anytime in your phone settings.' })),
-      rows.map(function (r) { return h(CS.ListRow, { key: r[1], icon: r[0], title: r[1], sub: r[2], trailing: 'none' }); }));
+      rows.map(function (r) { return h(CS.ListRow, { key: r[1], icon: r[0], title: r[1], sub: (r[3] ? '' : 'Optional · ') + r[2], trailing: 'none' }); }));
   };
   /* Contact us (61:6065) — WhatsApp shows its own logo, at icon size so the rows line up (owner 2026-11-20) */
   APP.screens.contact = function Contact() {

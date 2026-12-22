@@ -41,7 +41,7 @@
   APP.close = function () { APP.set({ sheet: null }); };
   APP.toast = function (message, o) { var id = key('t'); APP.set(function (s) { return { toasts: s.toasts.concat([Object.assign({ id: id, message: message }, o)]) }; });
     setTimeout(function () { APP.set(function (s) { return { toasts: s.toasts.filter(function (t) { return t.id !== id; }) }; }); }, (o && o.ms) || 2600); };
-  /* a Philippine mobile number after "+63": 9 and 10 digits, or 09 and 11 digits (owner's field list 028) */
+  /* a Philippine mobile number as typed: 9 and 10 digits, or 09 and 11 digits (owner's field list 028) */
   APP.mobile = function (x) { var d = String(x || '').replace(/\D/g, '').replace(/^63(?=9\d{9})/, ''); return d.slice(0, d[0] === '0' ? 11 : 10); };
   APP.setTheme = function (t) { try { localStorage.setItem('pococash.theme', t); } catch (e) {} APP.set({ theme: t }); };
   /* something that takes a moment (a network call): Tune → Network slows it */

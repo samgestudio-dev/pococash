@@ -147,10 +147,11 @@
   var BANKS = ['AllBank', 'Asia United Bank', 'Bangko Mabuhay', 'Bank of Commerce', 'BDO Unibank', 'BPI', 'BPI BanKo', 'Cebuana Lhuillier Bank', 'Chinabank', 'Chinabank Savings', 'Chinatrust Bank', 'DCPAY Philippines', 'Dungganon Bank', 'EastWest Bank', 'EastWest Rural Bank', 'Equicom Savings Bank', 'GoTyme Bank', 'HSBC', 'ING Bank', 'ISLA Bank', 'Landbank', 'Malayan Bank', 'Maybank', 'Metrobank', 'Netbank', 'One Network Bank', 'OwnBank', 'Partner Rural Bank', 'PBCOM', 'Philippine Business Bank', 'Philippine Veterans Bank', 'Philtrust Bank', 'PNB', 'PNB Savings Bank', 'PSBank', 'Quezon Capital Rural Bank', 'RCBC', 'Security Bank', 'Sterling Bank', 'Sun Savings Bank', 'UnionBank', 'Wealth Bank', 'Yuanta Savings Bank'];
   /* the account form (e-wallet or bank), shared by applying's last step (kyc-account, screens-apply.js) and Withdrawal method, which changes it later
      (owner, 2026-12-22: the account is added while applying). m0 = the account it opens on, blank = start with no number.
-     Returns { body, check } — check() gives the account, or null and shows the errors. Bank account number: 8–16 digits (owner's field list 028) */
+     Returns { body, check } — check() gives the account, or null and shows the errors. Both ask for an "Account number" (owner, 2026-12-22): a bank's is 8–16 digits, an e-wallet's is its
+     mobile number, with the person's own filled in (field list 028) */
   APP.useMethodForm = function (m0, blank) {
     var bank0 = m0 && m0.kind === 'bank', wallet0 = m0 && !bank0;
-    var sg = R.useState(bank0 ? 1 : 0), seg = sg[0], w = R.useState(wallet0 ? m0.name : 'GCash'), wallet = w[0], n = R.useState(wallet0 ? m0.no : (blank ? '' : '9171234057')), num = n[0],
+    var sg = R.useState(bank0 ? 1 : 0), seg = sg[0], w = R.useState(wallet0 ? m0.name : 'GCash'), wallet = w[0], n = R.useState(wallet0 ? '0' + m0.no : (blank ? '' : '09171234057')), num = n[0],
       b = R.useState(APP._bank || (bank0 ? m0.name : '')), acct = R.useState(bank0 ? m0.no : ''), err = R.useState(false), root = R.useRef(null), miss = R.useState(0);
     APP._setBank = b[1];
     R.useEffect(function () { CS.preloadLogos(BANKS); }, []);   /* the bank list opens without decoding its logos mid-slide */
@@ -164,8 +165,8 @@
         h(CS.PageHead, { title: 'Where should we send your money?', sub: 'Your loan will be sent to this account.', gap: 600 }, h('div', null, h(CS.Segmented, { items: ['E-wallet', 'Online bank'], on: seg, onChange: function (i) { sg[1](i); err[1](false); } }))),
         seg === 0 ? h('div', null, WALLETS.map(function (x) { return h(CS.ListRow, { key: x[0], icon: 'wallet', logo: CS.logoFor(x[0]), title: x[0], sub: x[1], trailing: 'radio', divider: true, on: wallet === x[0], onClick: function () { w[1](x[0]); } }); })) : null,
         h('div', { className: 'cs-pad cs-stack cs-gap-600' }, seg === 0
-          ? h(CS.TextField, { label: wallet + ' mobile number', prefix: '+63', placeholder: '917 123 4567', value: CS.phoneShow(num), inputMode: 'numeric', onChange: function (x) { n[1](APP.mobile(x)); err[1](false); },
-              error: err[0] && badNum, helper: err[0] && badNum ? 'Enter your mobile number, like 917 123 4567 or 0917 123 4567.' : 'Use the number linked to your ' + wallet + ' account.' })
+          ? h(CS.TextField, { label: 'Account number', placeholder: 'e.g. 09171234567', value: num, inputMode: 'numeric', onChange: function (x) { n[1](APP.mobile(x)); err[1](false); },
+              error: err[0] && badNum, helper: err[0] && badNum ? 'Enter the mobile number of your ' + wallet + ' account, like 09171234567.' : 'Use the mobile number linked to your ' + wallet + ' account.' })
           : [h(CS.TextField, { key: 'b', label: 'Bank name', value: b[0], placeholder: 'Select', onClick: function () { APP.open('banks'); }, trailing: h(CS.Icon, { name: 'chevron-down', size: 20 }), error: err[0] && !b[0], helper: err[0] && !b[0] ? 'Choose your bank.' : null }),
             h(CS.TextField, { key: 'a', label: 'Account number', value: acct[0], placeholder: '8–16 digits', inputMode: 'numeric', onChange: function (x) { acct[1](x.replace(/\D/g, '').slice(0, 16)); err[1](false); }, error: err[0] && badAcct, helper: err[0] && badAcct ? 'Enter your account number (8–16 digits).' : null })]));
     return { body: body, check: check };

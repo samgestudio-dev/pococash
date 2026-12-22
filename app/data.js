@@ -58,10 +58,8 @@
   var loanState = T.loan || 'none';
   /* open loans being paid (共债, owner 2026-11-18: at most 2 in the demo). Each: [id, principal, taken how many days ago, overdue].
      A loan taken 18 days ago has its first payment 3 days late; 10 days ago → due in 5 days; 3 days ago → due in 12 days. */
-  D.MAX_LOANS = 2;
-  var OPEN = { active: [['current', 5000, 3, false]], today: [['current', 5000, 0, false]], overdue: [['current', 5000, 18, true]],
-    two: [['current', 5000, 3, false], ['current2', 3000, 10, false]],
-    'two-overdue': [['current', 5000, 18, true], ['current2', 3000, 10, false]] }[loanState] || [];
+  D.MAX_LOANS = 1;   /* one loan at a time (owner, 2026-12-22; it was 2) */
+  var OPEN = { active: [['current', 5000, 3, false]], today: [['current', 5000, 0, false]], overdue: [['current', 5000, 18, true]] }[loanState] || [];
   D.loans = OPEN.map(function (x) {
     var start = D.add(TODAY, -x[2]), pl = D.plan(x[1], start), next = pl.rows[0], overdue = x[3];
     // MOCK(H1): lateFee, daysLate, daysLeft and dueNow come from H1 / G2 (the server applies the grace days and the daily fee)
@@ -76,17 +74,17 @@
   /* the one payment Home shows (owner, 2026-11-18): the one due soonest; if any is overdue, the one most days late */
   D.loan = D.loans.slice().sort(function (a, b) { return D.anyOverdue ? b.daysLate - a.daysLate : a.next.date - b.next.date; })[0] || null;
   D.loanById = function (id) { return D.loans.filter(function (l) { return l.id === id; })[0] || null; };
-  /* can a new loan be ordered: fewer than 2 open, and an overdue payment pauses borrowing unless Tune → "Overdue: borrowing" says it may */
-  // MOCK(C1): canBorrow / blockReason come from C1 (Tune → Overdue: borrowing fakes the overdue rule)
-  D.canBorrow = D.loans.length < D.MAX_LOANS && !(D.anyOverdue && T.overdueBorrow !== 'yes');
+  /* can a new loan be ordered: only with none open and none on its way (owner, 2026-12-22) */
+  // MOCK(C1): canBorrow / blockReason come from C1
+  D.canBorrow = D.loans.length < D.MAX_LOANS && !/review|sending|failed/.test(loanState);
+  D.FREEZE_DAYS = 30;   /* a frozen account can borrow again after 30 days (owner, 2026-12-22) */
 
-  /* credit: the approved limit, the temporary credit on top (used first), what is on loan, what is left */
-  // MOCK(C1): min, max, step and tempCredit come from C1, and so does what is available (Tune → Temporary credit fakes temp)
-  D.LIMIT = 40000; D.TEMP = 10000; D.TEMP_END = new Date(2026, 10, 20);
+  /* credit: the approved limit, what is on loan, what is left. No temporary credit (owner, 2026-12-22): TEMP is 0 */
+  // MOCK(C1): min, max and step come from C1, and so does what is available
+  D.LIMIT = 40000; D.TEMP = 0;
   D.MIN = 500; D.STEP = 500;
-  var temp = String(T.temp) !== '0';
   var onLoan = /review|sending|failed/.test(loanState) ? 10000 : D.loans.reduce(function (t, l) { return t + l.principal; }, 0);
-  D.credit = { limit: D.LIMIT, temp: temp ? D.TEMP : 0, total: D.LIMIT + (temp ? D.TEMP : 0), onLoan: onLoan };
+  D.credit = { limit: D.LIMIT, temp: D.TEMP, total: D.LIMIT + D.TEMP, onLoan: onLoan };
   D.credit.available = Math.max(0, D.credit.total - onLoan);
   D.credit.tempLeft = Math.max(0, D.credit.temp - onLoan);
 
@@ -96,9 +94,6 @@
   /* the order on the Borrow page: amount picked (default ₱10,000, never more than available) */
   D.defaultAmount = Math.min(10000, D.credit.available || 10000);
   D.wallet = { name: 'GCash', number: '0917 ••• 4057' };
-  /* partner lenders shown in Home's For you (owner 2026-11-21, Figma Partner card 569:31880) */
-  // MOCK(P4): production reads them from P4 (inside B2 for Home): name, logo / Dark logo URLs, tag, max amount, max term, link
-  D.partners = [{ id: 'loadcash', name: 'LoadCash', logo: 'loadcash', logoDark: 'loadcash-dark', tag: 'Best match', max: 50000, termDays: 180 }];
   /* the saved withdrawal account can no longer receive loans (owner 2026-11-21): generic — the app does not name or reuse the old account */
   // MOCK(F2): production reads it from the default account (F2 supported: false) / C1; Tune → Withdrawal account fakes it
   D.payoutUnsupported = T.payout === 'unsupported';
@@ -124,9 +119,8 @@
   D.help = [
     { id: 'borrow', title: 'Credit limit & borrowing', icon: 'hand-coins', articles: [
       { id: 'limit', title: 'How is my credit limit set?', body: ['We look at your application and how you pay. Paying on time is the best way to grow your limit.'], more: [['How to grow it', 'Pay every payment on or before its due date. We review limits regularly and tell you in the app when yours goes up.']] },
-      { id: 'temp', title: 'What is temporary credit?', body: ['Temporary credit is extra credit added to your limit for a short time. It shows its end date on Home, and we use it first when you borrow.'] },
       { id: 'cost', title: 'How much does a loan cost?', body: ['Every loan is 180 days. You pay every 15 days, then a small final payment on day 180. You see every payment before you confirm.'] },
-      { id: 'again', title: 'Can I borrow again before my loan is paid off?', body: ['Yes. You can have up to 2 loans at a time, each with its own payments. Once you have 2, pay one off in full to borrow again.'] }] },
+      { id: 'again', title: 'Can I borrow again before my loan is paid off?', body: ['Not yet. You can have one loan at a time. Once it’s paid in full, you can borrow again.'] }] },
     { id: 'money', title: 'Getting your money', icon: 'wallet', articles: [
       { id: 'when', title: 'When will I get my money?', body: ['Most loans are reviewed and sent within 2 hours, 8 AM – 8 PM. We text you when it’s on the way.'] },
       { id: 'method', title: 'Which e-wallets and banks can I use?', body: ['GCash, Maya, Coins.ph, GrabPay, ShopeePay and most Philippine banks. Choose one when you borrow, or change it in the loan’s details.'] },
@@ -158,10 +152,5 @@
 
   /* sample content (not the user's: the app never shows or asks the person's name — owner) */
   // MOCK(Q1): sample reviews; Q1 returns the real posts
-  D.reviews = [
-    { name: 'Maria Santos', initial: 'M', date: 'Nov 12, 2026', stars: 5, quote: 'Got my money in GCash the same afternoon. The fees were shown before I confirmed.', helpful: '24 people found this helpful' },
-    { name: 'Paolo Reyes', initial: 'P', date: 'Nov 8, 2026', stars: 5, quote: 'Paying early lowered my interest. The app reminds me before each due date.', helpful: '17 people found this helpful' },
-    { name: 'Liza Cruz', initial: 'L', date: 'Oct 30, 2026', stars: 4, quote: 'Simple steps and clear terms. I knew the total before I borrowed.', helpful: '9 people found this helpful' }
-  ];
   D.legal = 'PocoCash is operated by [Company name], Inc. SEC Reg. No. [CS0000000000] · CA No. [0000]. All interest and fees are shown before you confirm a loan.';
 })();
