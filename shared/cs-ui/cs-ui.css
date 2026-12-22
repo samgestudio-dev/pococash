@@ -738,7 +738,8 @@ img { display: block; }
 /* Splash (63:6274 · splash.js): the horizontal colour logo in the middle of Ink; the shapes are artwork (% of the logo, set in splash.js);
    colours from the tokens */
 .cs-splash { position: absolute; inset: 0; overflow: hidden; background: var(--bg-brand-surface); }
-.cs-splash__logo { position: absolute; inset: 0; margin: auto; width: 15rem; aspect-ratio: 995.74 / 256; }
+.cs-splash__logo { position: absolute; inset: 0; margin: auto; width: 15rem; height: calc(15rem * 256 / 995.74); transform: translateY(6.5%); }   /* 6.5% down: the brand kit's optical centring of the horizontal logo */
+.cs-splash__status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* "Loading", for screen readers only */
 .cs-splash__symbol { position: absolute; }
 .cs-splash svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
 .cs-splash path { fill: var(--content-on-brand-surface); }

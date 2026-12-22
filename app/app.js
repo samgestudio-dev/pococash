@@ -81,7 +81,7 @@
     R.useEffect(function () { var f = function (e) { if (e.key === 'Escape') APP.back(); }; window.addEventListener('keydown', f); return function () { window.removeEventListener('keydown', f); }; }, []);
     var entries = [{ key: 'tabs', el: h(Tabs, { s: s }) }].concat(s.stack.map(function (e) {
       var Sc = APP.screens[e.name] || function () { return h(Missing, { name: e.name }); };
-      return { key: e.key, el: h(Sc, { s: s, params: e.params }) };
+      return { key: e.key, fade: Sc.fade, el: h(Sc, { s: s, params: e.params }) };
     }));
     /* the sheet: the one that is closing stays mounted (open: false) until its close animation has played, then it goes — closing a
        sheet always animates (owner, 2026-11-18; it used to vanish at once because it was unmounted with the state) */

@@ -1,13 +1,14 @@
 /* @handoff reference — the splash and its motion; the logo shapes come from the brand kit (shared/cs-ui/assets/brand) */
 /* PocoCash UI — Splash (owner 2026-12-22: only the logo and the product name; the pattern band is gone — the PM found it too busy):
-   1 · the symbol, alone and large in the middle of the Ink screen, draws in one clockwise sweep from 12 o'clock (lime first) while the
-       p's stem drops in;
+   1 · the symbol, alone and large in the middle of the Ink screen, draws in one clockwise sweep from 12 o'clock (lime first); the p's stem
+       drops in as the ring closes (earlier, it read as a b for a moment);
    2 · it shrinks and slides left, and the product name follows it in, its letters fading in one after another, so the pair ends as the
        horizontal logo in the middle of the screen (the same logo as Home's App bar). ~1.35 s, then a short hold so the name can be
        read. The name is never clipped (owner 2026-12-22: the h looked cut off while it was being uncovered).
-   3 · while the app is still loading (loading), the symbol's ring makes a slow full turn behind the stem, rests, and turns again; it
-       always ends as the logo.
-   Motion is Web Animations: transform and opacity only (the ring is uncovered by rotating half-plane clips). Reduced motion: the end state at once, no turns. The logo is artwork: numbers are the kit's units
+   3 · while the app is still loading (loading), the symbol's ring makes a slow full turn behind the stem, rests, and turns again; when
+       loading ends the last turn finishes at double speed, so it always leaves as the logo.
+   Motion is Web Animations: transform and opacity only (the ring is uncovered by rotating half-plane clips). Reduced motion: the end state at once; while loading the ring fades in and out instead of
+   turning. The logo is artwork: numbers are the kit's units
    (horizontal lockup, 995.74 × 256), drawn in % of the lockup, whose width is in cs-ui.css. */
 (function () {
   var R = window.React, CS = window.CS, h = CS.h, uid = 0;
@@ -32,6 +33,7 @@
   var LW = 995.74, LH = 256;
   var BIG = 2;                                   // the symbol alone is twice its size in the logo
   var SX = 80.27, SW = 161;                      // the symbol in the lockup: its middle, its width
+  var CX = 80.52, CY = 107.55;                   // the ring's centre in the lockup: the symbol shrinks round this height, so the ring never moves up or down
   var SLIDE = LW / 2 - SX;                       // from the middle of the screen to its place in the logo
   var PUSH = SLIDE + SW / 2 * (BIG - 1);         // how far the symbol's right edge travels; the name keeps its distance to it
   // the ring's pieces, clockwise from 12 o'clock (SVG angles: 0 = 3 o'clock): [shape, from, to, colour, mirrored left to right].
@@ -40,23 +42,23 @@
   var RING = [['lime', 270, 360, 'lime'], ['right', 360, 450], ['right', 450, 540, null, true], ['lime', 540, 630, null, true]];
   var NOTCH = 'M79 95 L81.27 95 A48 48 0 0 0 81.27 117 L79 117 Z';
   // the beats (ms)
-  var DRAW_AT = 100, DRAW = 580, STEM_AT = 360, STEM = 360, OPEN_AT = 780, OPEN = 560, LETTER_AT = 900, LETTER = 240, STEP = 30, HOLD = 300, TURN = 1100, REST = 700;
+  var DRAW_AT = 100, DRAW = 580, STEM_AT = 500, STEM = 280, OPEN_AT = 780, OPEN = 560, LETTER_AT = 900, LETTER = 240, STEP = 30, HOLD = 300, TURN = 1100, REST = 700;
   var OUT = 'cubic-bezier(.2,.9,.1,1)', MOVE = 'cubic-bezier(.6,0,.1,1)', INOUT = 'cubic-bezier(.65,0,.35,1)';
   function pct(n, of) { return (n / of * 100).toFixed(3) + '%'; }
   function rot(d) { return 'rotate(' + d + 'deg)'; }
   function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
 
   /* Splash (63:6274 · PocoCash VI: Ink, the colour logo) · loading (the app is still loading: once the logo is in, its ring turns now and
-     then, until it is false) · still (the end state, no motion) · onReady() once the logo is in and has been shown for a moment (at once
-     with reduced motion or still) */
+     then, until it is false) · still (the end state, no motion) · onDone() once: the logo is in and has been shown for a moment, loading has
+     ended and the ring is at rest — leave the splash here */
   CS.Splash = function Splash(p) {
-    var id = R.useRef(null), box = R.useRef(null), last = R.useRef(p), st = R.useState(false), ready = st[0];
+    var id = R.useRef(null), box = R.useRef(null), last = R.useRef(p), run = R.useRef({}), st = R.useState(false), ready = st[0];
     if (!id.current) id.current = 'cs-splash' + (++uid);
     last.current = p;
-    // 1–2 · the entrance
-    R.useEffect(function () {
+    // 1–2 · the entrance (a layout effect: it starts before the first paint, so the finished logo never flashes)
+    R.useLayoutEffect(function () {
       var alive = true, q = function (s) { return box.current.querySelector(s); }, list = [];
-      function done() { if (!alive) return; st[1](true); if (last.current.onReady) last.current.onReady(); }
+      function done() { if (alive) st[1](true); }
       if (CS.reduce || p.still) { done(); return function () { alive = false; }; }
       function play(el, frames, dur, delay, easing) { list.push(el.animate(frames, { duration: dur, delay: delay, easing: easing || 'linear', fill: 'backwards' })); }
       RING.forEach(function (g, i) {   // one sweep: each piece's edge follows the same eased angle, held at its own start / end
@@ -72,23 +74,29 @@
       end.then(function () { if (alive) t = setTimeout(done, HOLD); }, function () {});
       return function () { alive = false; clearTimeout(t); list.forEach(function (x) { x.cancel(); }); };
     }, []);
-    // 3 · still loading: a full turn, a rest, again; when loading ends the turn under way finishes and no new one starts
+    // 3 · still loading: a full turn, a rest, again. When loading ends, the turn under way finishes at double speed, then onDone
     R.useEffect(function () {
-      if (!ready || !p.loading || CS.reduce || p.still) return;
-      var on = true, t, ring = box.current.querySelector('.cs-splash__ring');
-      (function turn() {
-        ring.animate([{ transform: rot(0) }, { transform: rot(360) }], { duration: TURN, easing: INOUT }).onfinish = function () { if (on) t = setTimeout(turn, REST); };
+      if (!ready) return;
+      var u = run.current;
+      if (u.turn) { u.turn.updatePlaybackRate(p.loading ? 1 : 2); return; }
+      clearTimeout(u.t);
+      (function next() {
+        if (!last.current.loading) { if (!u.done) { u.done = true; if (last.current.onDone) last.current.onDone(); } return; }
+        if (p.still) return;
+        u.turn = box.current.querySelector('.cs-splash__ring').animate(CS.reduce ? [{ opacity: 1 }, { opacity: 0.4 }, { opacity: 1 }] : [{ transform: rot(0) }, { transform: rot(360) }], { duration: TURN, easing: INOUT });
+        u.turn.onfinish = function () { u.turn = null; if (last.current.loading) u.t = setTimeout(next, REST); else next(); };
       })();
-      return function () { on = false; clearTimeout(t); };
     }, [ready, p.loading]);
+    R.useEffect(function () { var u = run.current; return function () { clearTimeout(u.t); if (u.turn) { u.turn.onfinish = null; u.turn.cancel(); } }; }, []);
 
     var sym = { viewBox: '0 0 ' + SW + ' ' + LH, 'aria-hidden': 'true' };
     return h('div', { ref: box, className: CS.cx('cs-splash', p.className), 'data-theme': 'light' },
+      h('div', { className: 'cs-splash__status', role: 'status' }, ready && p.loading ? 'Loading' : ''),
       h('div', { className: 'cs-splash__logo', role: 'img', 'aria-label': 'PocoCash' },
         h('svg', { className: 'cs-splash__name', viewBox: '0 0 ' + LW + ' ' + LH, 'aria-hidden': 'true' }, NAME.map(function (d, i) { return h('path', { key: i, d: d }); })),
         // laid out at its big size and scaled down, so it stays sharp when it is large
-        h('div', { className: 'cs-splash__symbol', style: { left: pct(SX - SW * BIG / 2, LW), top: pct((1 - BIG) / 2, 1), width: pct(SW * BIG, LW), height: pct(BIG, 1), transform: 'scale(' + 1 / BIG + ')' } },
-          h('svg', Object.assign({ className: 'cs-splash__ring', style: { transformOrigin: pct(80.52, SW) + ' ' + pct(107.55, LH) } }, sym),
+        h('div', { className: 'cs-splash__symbol', style: { left: pct(SX - SW * BIG / 2, LW), top: pct((1 - BIG) * CY / LH, 1), width: pct(SW * BIG, LW), height: pct(BIG, 1), transformOrigin: '50% ' + pct(CY, LH), transform: 'scale(' + 1 / BIG + ')' } },
+          h('svg', Object.assign({ className: 'cs-splash__ring', style: { transformOrigin: pct(CX, SW) + ' ' + pct(CY, LH) } }, sym),
             h('defs', null, RING.map(function (g, i) {   // a half-plane through the ring's centre covering the angles [θ − 180, θ]
               return h('clipPath', { key: i, id: id.current + '-' + i }, h('rect', { 'data-edge': i, x: 128, y: -294, width: 400, height: 800,
                 style: { transformBox: 'view-box', transformOrigin: '128px 106px', transform: rot(g[2] - 90) } }));

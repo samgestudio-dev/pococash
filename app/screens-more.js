@@ -227,13 +227,13 @@
 
   /* ——— System ——— */
   APP.screens.splash = function Splash(p) {
-    var hold = (window.CS_TUNE || {}).net === 'hold' || !!p.params.loading, ld = R.useState(true), rd = R.useState(false);
+    var hold = (window.CS_TUNE || {}).net === 'hold' || !!p.params.loading, ld = R.useState(true);
     // MOCK(delay): the first call (P1) "returns" after 1.2 s (×3 on Tune → Network → Slow, never on Stuck loading); production leaves once
     // P1 has loaded (force update / maintenance first) and the logo is in — until then the logo's ring turns now and then (CS.Splash loading)
     R.useEffect(function () { if (hold) return; var t = setTimeout(function () { ld[1](false); }, 1200 * ((window.CS_TUNE || {}).net === 'slow' ? 3 : 1)); return function () { clearTimeout(t); }; }, []);
-    R.useEffect(function () { if (rd[0] && !ld[0] && !p.params.stay) APP.home(); }, [rd[0], ld[0]]);
-    return h(CS.Page, { bg: 'primary', still: true }, h(CS.Splash, { loading: ld[0], onReady: function () { rd[1](true); } }));
+    return h(CS.Page, { bg: 'primary', still: true }, h(CS.Splash, { loading: ld[0], onDone: function () { if (!p.params.stay) APP.home(); } }));
   };
+  APP.screens.splash.fade = true;   // it fades out over Home instead of sliding away like "back" (CS.Pages)
   function sysPage(art, title, body, btn, act) {
     // MOCK(delay): "Try again" waits 0.9 s; production repeats the call that failed
     return function (p) { return h(CS.Page, { top: h(CS.NavBar, { title: 'PocoCash', onBack: APP.S.stack.length ? APP.back : false }), bottom: h(CS.BottomBar, { buttons: [{ label: btn, onClick: act || function () { APP.wait(900).then(function () { APP.S.stack.length ? APP.back() : APP.home(); }); } }] }) },

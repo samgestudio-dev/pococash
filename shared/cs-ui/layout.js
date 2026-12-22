@@ -25,7 +25,8 @@
      a quarter left; going back is the reverse (MT.PAGE). The slide is a `transform` string, not Motion's x, so Motion hands it to the
      browser (WAAPI) and it runs off the main thread; a page gets its own layer (will-change) only while it moves.
      Pages below the second stay mounted but hidden (not painted, no taps, no exit animation): pushing a third page doesn't touch the
-     bottom one, and going back shows it as it was (no remount, same scroll and state). */
+     bottom one, and going back shows it as it was (no remount, same scroll and state).
+     An entry with fade: true (the splash) doesn't slide away: it fades out where it is, over the page below, which already sits in place. */
   var PAGE_ON = 'translateX(0%)', PAGE_OFF = 'translateX(100%)', PAGE_UNDER = 'translateX(' + (-MT.PAGE_UNDER * 100) + '%)';
   function PageWrap(p) {   /* one page of the stack: the moving box; will-change on while Motion moves it, off when it stops */
     var ref = R.useRef(null);
@@ -37,12 +38,12 @@
     var first = R.useRef(true); R.useEffect(function () { first.current = false; }, []);
     return h(CS.AP, { initial: false, custom: n },
       list.map(function (e, i) {
-        var depth = n - 1 - i, hidden = depth > 1;
+        var depth = n - 1 - i, hidden = depth > 1, under = depth && !list[i + 1].fade;
         return h(PageWrap, { key: e.key, motion: {
           style: { position: 'absolute', inset: 0, zIndex: i + 1, pointerEvents: depth ? 'none' : 'auto', visibility: hidden ? 'hidden' : undefined },
-          initial: i === 0 || CS.reduce ? false : { transform: PAGE_OFF }, animate: { transform: depth ? PAGE_UNDER : PAGE_ON },
+          initial: i === 0 || CS.reduce ? false : { transform: PAGE_OFF }, animate: { transform: under ? PAGE_UNDER : PAGE_ON },
           /* a hidden page that leaves the stack (e.g. back to Home from three deep) just goes: no slide nobody can see */
-          exit: hidden ? { transform: PAGE_UNDER, transition: { type: false } } : { transform: PAGE_OFF, transition: moveT(MT.PAGE_BACK), zIndex: n + 1 },
+          exit: hidden ? { transform: PAGE_UNDER, transition: { type: false } } : e.fade ? { opacity: 0, transition: MT.FADE, zIndex: n + 1 } : { transform: PAGE_OFF, transition: moveT(MT.PAGE_BACK), zIndex: n + 1 },
           transition: moveT(MT.PAGE) } }, e.el);
       }));
   };

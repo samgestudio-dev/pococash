@@ -52,10 +52,12 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 - **2026-12-22 · Splash: only the logo and the product name** (owner: "开屏动画重新设计，聚焦于logo和产品名，不要下面的内容了，pm说太花了"). The
   quarter-ring pattern band at the bottom is gone. **Figma to change** (Splash 63:6274, Light and Dark): delete the pattern band; replace the
-  stacked logo with the horizontal colour-on-ink logo (kit `03-lockup-horizontal`), 240 wide, centred on the screen both ways, on
+  stacked logo with the horizontal colour-on-ink logo (kit `03-lockup-horizontal`), 240 wide, centred left to right and 4 below the middle (6.5% of its height, the brand kit's optical centring), on
   backgroundBrandSurface (Ink in both themes); nothing else on the screen. Motion: the symbol alone, twice as large, draws in at the centre with
-  one clockwise sweep (lime first) while the stem drops (0.6 s); it shrinks and slides left as the name's 8 letters fade in one after another
-  (0.56 s; the name is never clipped — owner: "h被切掉了"); a 0.3 s hold; then Home. Still loading: the ring makes a full turn (1.1 s), rests 0.7 s.
+  one clockwise sweep (lime first), the stem dropping as the ring closes (0.6 s); it shrinks and slides left as the name's 8 letters fade in one after another
+  (0.56 s; the name is never clipped — owner: "h被切掉了"); a 0.3 s hold; then it fades out in place (0.16 s) over
+  Home, which is already there (no sideways slide). Still loading: the ring makes a full turn (1.1 s), rests 0.7 s; when loading ends the last turn
+  finishes at double speed before the fade.
   While it turns the ring is four equal quarters (owner: "圈只有两个黑线，每次转的时候感觉重心不稳" · "转的速度没问题"): the kit's left half is cut
   at 9 o'clock too, hidden behind the stem at rest, so the logo itself doesn't change — no Figma change for this.
 
