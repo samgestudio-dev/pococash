@@ -122,6 +122,7 @@ Generated 2026-11-19 from `shared/gallery.js` and the doc comments; 115 componen
 | `CS.Steps` | A numbered how-to. | `ListLabel · Steps` (Rows and cards) | `48:3202` |
 | `CS.QRCard` | The QR code to scan (drawn from a seed in the demo: mock). | `QRCard` (Rows and cards) | `48:3301` |
 | `CS.Article` | A message or help / legal article with optional headed sections. | `Article` (Rows and cards)<br>`PageHead · icon · Article · sections` (Rows and cards) | `49:3722`, `61:5993`, `63:5850` |
+| `CS.StepReward` | An applying step is done: the five-piece ring gains a piece and the amount grows. A tap skips it. | `StepReward` (Bars and sheets) | not in Figma yet |
 | `CS.Splash` | The opening screen. | `Splash · BrandHead` (Rows and cards) | `63:6274` |
 | `CS.BrandHead` | App name and version on About. | `Splash · BrandHead` (Rows and cards) | `63:5588` |
 | `CS.CopyRow` | A number to copy. | `CopyRow · ImageSlot · Feedback` (Rows and cards) | `63:5753` |

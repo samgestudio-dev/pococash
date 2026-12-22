@@ -83,6 +83,8 @@
   // MOCK(C1): min, max and step come from C1, and so does what is available
   D.LIMIT = 40000; D.TEMP = 0;
   D.MIN = 500; D.STEP = 500;
+  // MOCK(I2): what each finished applying step adds (owner, 2026-12-22: ₱500, from ₱0); the server sends the amounts
+  D.STEP_ADD = 500;
   var onLoan = /review|sending|failed/.test(loanState) ? 10000 : D.loans.reduce(function (t, l) { return t + l.principal; }, 0);
   D.credit = { limit: D.LIMIT, temp: D.TEMP, total: D.LIMIT + D.TEMP, onLoan: onLoan };
   D.credit.available = Math.max(0, D.credit.total - onLoan);

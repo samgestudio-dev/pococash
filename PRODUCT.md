@@ -10,9 +10,10 @@ screen is wrong. Owner: Sam.
   not), the person can't borrow. Home shows the amount borrowed with Borrow off: "Pay off this loan to borrow again."
 - **Frozen for 30 days** (owner, 2026-12-22; replaces "limit paused"): "Borrowing paused for 30 days", Borrow off; paying works as usual.
 - **Home is two fixed parts** (owner, 2026-12-22): borrowing on top, "Your payments" below, always in the same place. With nothing to pay
-  the card says "No payments due". "Your payments" does not show when logged out or before the application is sent.
+  the card says "No payments due". "Your payments" does not show when logged out, before the application is sent or while it is in review.
 - **Applying is five steps** (owner, 2026-12-22): email and marital status · ID · selfie · two trusted contacts · the account the loan is
   sent to. No work or income. Borrow still shows the account and can change it.
+- **Each finished applying step adds ₱500, from ₱0** (owner, 2026-12-22), ₱2,500 after five. It is not a promise: always with "Final amount after review".
 - **An account number for both** (owner, 2026-12-22): e-wallets and banks both ask for an "Account number"; an e-wallet's is its mobile number
   (9… or 09…), starting with the person's own; a bank's is 8–16 digits.
 - **There is no credit line.** CashSaya has no credit limit that is used up and given back, no "available credit", no "on loan" amount taken

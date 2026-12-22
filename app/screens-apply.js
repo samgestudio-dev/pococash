@@ -82,7 +82,16 @@
   }
   /* the nav bar + the steps, fixed above the scroll (owner, 2026-11-19: always visible) — five steps (owner, 2026-12-22): about you → ID → selfie → two trusted contacts → the account the loan goes to */
   var STEPS = 5;
-  function stepTop(nav, n, label) { return [R.cloneElement(nav, { key: 'nav' }), h(CS.StepBar, { key: 'steps', filled: n, of: STEPS, label: label })]; }
+  function stepTop(nav, n, label) { return [R.cloneElement(nav, { key: 'nav' }), h(CS.StepBar, { key: 'steps', filled: n, of: STEPS, label: label,
+    amount: earned(n) ? P(earned(n) * D.STEP_ADD) : null, amountLabel: 'So far' })]; }
+  /* A finished step adds to the amount (owner, 2026-12-22): once per step in an application (K().earned is the highest step already shown), so going back and
+     tapping Next again just goes on. Only a promise until the review, so it says "Final amount after review". */
+  function earned(n) { return Math.max(K().earned || 0, n - 1); }
+  function stepDone(n, title, next, after) {
+    if ((K().earned || 0) >= n) { next(); if (after) after(); return; }
+    APP.reward({ show: { step: n, of: STEPS, from: P((n - 1) * D.STEP_ADD), to: P(n * D.STEP_ADD), add: '+' + P(D.STEP_ADD), title: title, note: 'Final amount after review' },
+      cover: function () { put({ earned: n }); next(); }, done: after });
+  }
 
   /* Your loan estimate */
   APP.screens['kyc-estimate'] = function Estimate() {
@@ -103,13 +112,13 @@
   var DOMAINS = ['gmail.com', 'yahoo.com', 'outlook.com', 'icloud.com', 'hotmail.com'];
   APP.screens['kyc-info'] = function Info(p) {
     var re = !!p.params.reapply, E = useErrs(), ef = R.useState(false), k = K();
-    R.useEffect(function () { if (re && !K().reapplied) put(Object.assign({}, LAST, { reapplied: true })); }, []);
+    R.useEffect(function () { if (re && !K().reapplied) put(Object.assign({}, LAST, { reapplied: true, earned: 0 })); }, []);
     var at = (k.email || '').indexOf('@'), sugg = ef[0] && at > 0 && !/\.[a-z]{2,}$/i.test(k.email) ? DOMAINS.filter(function (d) { return d.indexOf(k.email.slice(at + 1).toLowerCase()) === 0; }).map(function (d) { return k.email.slice(0, at + 1) + d; }) : [];
     function next() {
       var x = {};
       if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(k.email || '')) x.email = 'Enter an email like name@gmail.com';
       E.set(x); if (Object.keys(x).length) { APP.toast('Check the highlighted fields.'); return; }
-      APP.go('kyc-id');
+      stepDone(1, 'Details added', function () { APP.go('kyc-id'); });
     }
     return h(CS.Page, { top: stepTop(h(CS.NavBar, { title: re ? 'Reapply' : 'Basic information', onBack: APP.back }), 1, 'About you'), bottom: h(CS.BottomBar, { buttons: [{ label: 'Next', onClick: next }] }) },
       h(CS.Stack, { gap: 700, style: { padding: 'var(--space-100) 0 var(--space-800)' } }, re ? pad(h(CS.Notice, { tone: 'info', text: 'We kept your details from last time. Update anything that changed, then continue.' })) : null,
@@ -211,7 +220,7 @@
       if (!k.dob) x.dob = 'Select your date of birth.';
       else if (D.add(k.dob, 18 * 365.25) > D.today) x.dob = 'You need to be 18 or older to apply.';
       E.set(x); if (Object.keys(x).length) { APP.toast('Check the highlighted fields.'); return; }
-      APP.go('kyc-selfie');
+      stepDone(2, 'ID added', function () { APP.go('kyc-selfie'); });
     }
     return h(CS.Page, { top: stepTop(h(CS.NavBar, { title: 'Check the details', onBack: APP.back }), 2, 'Your ID'), bottom: h(CS.BottomBar, { buttons: [{ label: 'Next', onClick: next }] }) },
       h(CS.Stack, { gap: 700, style: { padding: 'var(--space-100) 0 var(--space-800)' } }, h(CS.Stack, { pad: true, gap: 700 },
@@ -239,7 +248,7 @@
      (the step bar, tips chips and bottom bar went with the old layout) */
   var selfieTries = { n: 0 };
   APP.screens['kyc-selfie'] = function Selfie(p) {
-    return h(FaceCheck, { state: { live: 'take', uploading: 'checking' }[p.params.state] || p.params.state, tries: selfieTries, onPass: function () { APP.go('kyc-contact'); } });
+    return h(FaceCheck, { state: { live: 'take', uploading: 'checking' }[p.params.state] || p.params.state, tries: selfieTries, onPass: function () { stepDone(3, 'Selfie added', function () { APP.go('kyc-contact'); }); } });
   };
   APP.sheets['selfie-tips'] = APP.sheet(function () {
     var tips = [['sun', 'Find good light', 'Face a window or a lamp. Avoid light behind you.'], ['scan-face', 'Show your whole face', 'Take off glasses, masks and hats.'],
@@ -263,7 +272,7 @@
       });
       if (same) x.contact2No = 'Use a different number from your first contact.';
       E.set(x); if (Object.keys(x).length) { jump[1](function (n) { return n + 1; }); APP.toast('Check the highlighted fields.'); return; }
-      APP.go('kyc-account');
+      stepDone(4, 'Contacts added', function () { APP.go('kyc-account'); });
     }
     /* to the first field with an error, ready to type */
     R.useEffect(function () { if (jump[0]) CS.toFirstError(body.current); }, [jump[0]]);
@@ -285,7 +294,8 @@
     function submit() {
       var m = f.check(); if (!m) return;
       // MOCK(F3, I8): saves the account with F3, then submits the application with I8; userState review comes back from it
-      once.run(function () { return APP.wait(1200).then(function () { APP.saveMethod(m); APP.set({ user: 'review', kyc: {} }); APP.home(); APP.toast('Your application is in. We’ll let you know within 2 hours.'); }); });
+      once.run(function () { return APP.wait(1200).then(function () { stepDone(5, 'All 5 steps done',
+        function () { APP.saveMethod(m); APP.set({ user: 'review', kyc: {} }); APP.home(); }, function () { APP.toast('Your application is in. We’ll let you know within 2 hours.'); }); }); });
     }
     return h(CS.Page, { top: stepTop(h(CS.NavBar, { title: 'Add your account', onBack: APP.back }), 5, 'Withdrawal method'), bottom: h(CS.BottomBar, { buttons: [{ label: 'Submit application', disabled: once.busy, onClick: submit }] }) }, f.body);
   };

@@ -50,6 +50,15 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **2026-12-22 · Applying: the amount grows after each step** (owner: "填资每完成一步需要一个仪式感小动画告知用户增加了多少额度" → "用 B 圆环满屏"; "You could borrow 这copy删掉").
+  Already in the demo. **Figma to add** (always the Ink top, Light and Dark):
+  - New component `Step reward` (step 1–5): backgroundBrandSurface, a 176 ring of five pieces (12 thick, round ends; on backgroundBrand, off the faint white), the amount in the
+    middle (Heading/Large), then a lime pill "+₱500" (Label/Medium), the title (Heading/XSmall: Details added · ID added · Selfie added · Contacts added · All 5 steps done)
+    and "Final amount after review" (Paragraph/Small). The last step: a closed ring.
+  - Step bar: an amount pill at the right of the label (20 high, Label/XSmall, lime on Ink; on backgroundTertiary in Dark), hidden at ₱0.
+- **2026-12-22 · Home, application in review** (owner: "等待审核中的时候也不要显示还款卡"; "把进度条和Checking your details放在黑背景里，文字下面"). Already in the demo.
+  **Figma to change** (Light and Dark): delete "Your payments" from the in-review frame; move the progress steps and "Checking your details" into the brand top, 16 under
+  the text, 8 between them: steps on = backgroundBrand (lime), off = the faint white. The sheet starts with the "Questions about your application?" notice.
 - **2026-12-22 · Applying in five steps** (owner: "第一步删掉work和income…第四部要两个紧急联系人…第五步把下单时的增加收款银行卡挪到这里"; "ewallet 也用account
   number"). Already in the demo. **Figma to change** (Light and Dark):
   - Basic info (58:3545 · errors 58:3688 · reapply 186:1166): only Email and Marital status; step bar 1 of 5 · "About you". Every other step bar becomes "of 5".

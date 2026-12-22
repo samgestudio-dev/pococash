@@ -43,6 +43,8 @@
     setTimeout(function () { APP.set(function (s) { return { toasts: s.toasts.filter(function (t) { return t.id !== id; }) }; }); }, (o && o.ms) || 2600); };
   /* a Philippine mobile number as typed: 9 and 10 digits, or 09 and 11 digits (owner's field list 028) */
   APP.mobile = function (x) { var d = String(x || '').replace(/\D/g, '').replace(/^63(?=9\d{9})/, ''); return d.slice(0, d[0] === '0' ? 11 : 10); };
+  /* an applying step is done: the amount grows on a full screen (CS.StepReward), the page changes underneath once it is covered (cover), done runs after */
+  APP.reward = function (o) { APP.set(function (s) { return s.reward ? {} : { reward: Object.assign({ key: key('reward') }, o) }; }); };
   APP.setTheme = function (t) { try { localStorage.setItem('pococash.theme', t); } catch (e) {} APP.set({ theme: t }); };
   /* something that takes a moment (a network call): Tune → Network slows it */
   // MOCK(delay): a fixed wait standing in for a network call; production awaits the real request (Tune → Network: slow triples it)
@@ -80,7 +82,7 @@
   function App() {
     var st = R.useState(S0), s = st[0]; setRef = st[1]; APP.S = s;
     R.useEffect(function () { applyTheme(s.theme); }, [s.theme]);
-    R.useEffect(function () { var f = function (e) { if (e.key === 'Escape') APP.back(); }; window.addEventListener('keydown', f); return function () { window.removeEventListener('keydown', f); }; }, []);
+    R.useEffect(function () { var f = function (e) { if (e.key === 'Escape' && !APP.S.reward) APP.back(); }; window.addEventListener('keydown', f); return function () { window.removeEventListener('keydown', f); }; }, []);
     var entries = [{ key: 'tabs', el: h(Tabs, { s: s }) }].concat(s.stack.map(function (e) {
       var Sc = APP.screens[e.name] || function () { return h(Missing, { name: e.name }); };
       return { key: e.key, fade: Sc.fade, morph: Sc.morph, el: h(Sc, { s: s, params: e.params }) };
@@ -96,6 +98,8 @@
       Sh ? h(Sh, { s: s, params: cur.params, open: !!s.sheet, onExited: exited, key: 'sheet-' + cur.name }) : null,
       h(CS.AP, null, s.busy ? h(CS.m.div, { key: 'busy', className: 'cs-scrim', style: { display: 'grid', placeItems: 'center', zIndex: 45 },   /* fades in and out (owner, 2026-11-18) */
         initial: { opacity: 0 }, animate: { opacity: 1, transition: CS.MT.SCRIM_IN }, exit: { opacity: 0, transition: CS.MT.SCRIM_OUT } }, h(CS.Spinner)) : null),
+      s.reward ? h(CS.StepReward, Object.assign({}, s.reward.show, { key: s.reward.key, onCover: s.reward.cover,
+        onDone: function () { var f = s.reward.done; APP.set({ reward: null }); if (f) f(); } })) : null,
       h(CS.Toasts, { list: s.toasts }),
       h(CS.TuneButton));
   }

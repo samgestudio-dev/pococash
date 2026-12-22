@@ -106,7 +106,7 @@ The server should check the "pay in order" rule too (the Pay tab ticks earlier p
 | Id | Method + path | Accepts → returns (key fields) | Screens | When |
 |---|---|---|---|---|
 | I1 | `GET /lists?keys=marital,gender,idType,cancelReasons,deleteReasons` *public* | `{ marital: [{ code, label }], … }` | pick sheet, kyc-info, kyc-id, kyc-details, cancel-loan, delete-account | Cache |
-| I2 | `GET /kyc/application` | `{ step, work: {..}, identity: {..}, previous: {..} }`, `previous` = last application's answers for **Reapply** | kyc-info, kyc-reapply (prefill + notice "We kept your details from last time") | Open |
+| I2 | `GET /kyc/application` | `{ step, stepAmounts: [50000 × 5], earned, identity: {..}, previous: {..} }`: what each finished step adds and the total so far (centavos; the demo uses ₱500 a step, `CSD.STEP_ADD`), `previous` = last application's answers for **Reapply** | kyc-info, kyc-reapply (prefill + notice "We kept your details from last time") | Open |
 | I3 | `PUT /kyc/application/basic` | `{ email, marital }` → field errors (work and income removed, owner 2026-12-22) | kyc-info / kyc-reapply (Next) | Action |
 | I4 | `POST /kyc/id/photos` (multipart) | `{ side: front\|back, idType, image }` → `{ photoId }` | kyc-camera ("Use photo") | Action |
 | I5 | `POST /kyc/id/check` | `{ idType, frontPhotoId, backPhotoId }` → `{ result: pass\|in_use\|failed, fields: { idNo, gender, dob, address, city } }` (OCR) | kyc-id (Next) → kyc-details, or the id-inuse / id-failed sheets | Action |
@@ -194,7 +194,7 @@ static, with some server data or one call; "No" = nothing from the server.
 
 | Screen (id + title) | Needs API? | Data from the server | Actions sent to the server | Stays in the app |
 |---|---|---|---|---|
-| `home` Home | Yes | B2: user state and the top for each (how much can be borrowed; the open or pending loan's amount; frozen until; declined reapply date; expired date); the one payment card, or "No payments due"; the pending loan (review / sending / failed); banners (P2); legal line (M2) | — | Two fixed parts: borrowing on top, "Your payments" first in the sheet (not before the application is sent), "Why PocoCash" rows (except the SEC number), bell → inbox |
+| `home` Home | Yes | B2: user state and the top for each (how much can be borrowed; the open or pending loan's amount; frozen until; declined reapply date; expired date); the one payment card, or "No payments due"; the pending loan (review / sending / failed); banners (P2); legal line (M2) | — | Two fixed parts: borrowing on top, "Your payments" first in the sheet (not before the application is sent, nor while it is in review), "Why PocoCash" rows (except the SEC number), bell → inbox |
 | `repay` Pay | Yes | H1: overdue and upcoming payments of the open loans, late fees, due dates; guest state from B1 | — (opens pay-methods with the ticked items) | Ticking in order, the running total (shown only), skeleton, scam notice |
 | `account` Account | Partly | B1: masked number, active loans count, unread count | — | Theme switch (saved on the phone), help rows, app version (from the build), "Follow us" (links from M2) |
 

@@ -77,6 +77,9 @@
     MORPH_ROWS: { duration: 0.34, ease: EASE_SOFT, delay: 0.055, step: 0.032 },
     PICK: { duration: 0.24, ease: EASE },                     /* a picked calendar day grows to its size, no bounce (owner, 2026-12-22) */
     TICKER: { duration: 0.4, ease: EASE },                    /* the Borrow page's offers: the next line slides up */
+    /* REWARD (ms, owner 2026-12-22): an applying step is done and the amount grows (CS.StepReward): the ink fades in, the ring settles, its piece
+       turns into place, the amount rolls; it leaves at HOLD (HOLD_LAST after the last step, whose ring closes with a ripple). 1.7 s in all, 2.4 s the last */
+    REWARD: { IN: 160, RING: 320, FILL_AT: 200, FILL: 480, ROLL_AT: 420, ROLL: 280, RIPPLE: 640, HOLD: 1500, HOLD_LAST: 2200, OUT: 180 },
     PULSE: { duration: 1.2 }                                  /* the face check breathing, loops */
   };
   CS.bezier = function (e) { return 'cubic-bezier(' + e.join() + ')'; };

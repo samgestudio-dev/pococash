@@ -9,7 +9,7 @@
 
   /* what the home top says in each account / loan state (Figma's copy, numbers from data.js) */
   /* Home is two fixed modules (owner, 2026-12-22): borrowing on top, payments first in the sheet — in every state
-     once the application is sent; logged out and before that there are no payments yet, so only the top */
+     once the application has an answer; logged out, before it is sent and while it is checked there is nothing to pay yet, so no payments card */
   function headerFor(s) {
     var u = s.user, L = D.loan, pend = D.pending;
     var base = { appName: 'PocoCash', onBell: function () { APP.go('inbox'); } };
@@ -17,7 +17,7 @@
     // MOCK(tune): whether kyc-estimate shows comes from P1 features.loanEstimate
     if (u === 'new') return Object.assign(base, { type: 'welcome', title: 'See your limit in 5 minutes', body: 'Tell us about yourself and verify your ID. Checking won’t affect your credit.', cta: 'Check your limit', onCta: function () { APP.go((window.CS_TUNE || {}).estimate === 'on' ? 'kyc-estimate' : 'kyc-info'); } });
     // MOCK(B1): the dates below (reapply, expired, unlock) come from B1 declined / expired / hold, not typed here
-    if (u === 'review') return Object.assign(base, { type: 'status', label: 'In review', title: 'Application in progress', body: 'We’re checking your details. This usually takes a few minutes. We’ll text you when it’s done.' });
+    if (u === 'review') return Object.assign(base, { type: 'status', label: 'In review', title: 'Application in progress', body: 'We’re checking your details. This usually takes a few minutes. We’ll text you when it’s done.', steps: { filled: 3, of: 4, note: 'Checking your details' } });
     if (u === 'declined') return Object.assign(base, { type: 'status', label: 'Not approved', title: 'Application wasn’t approved', body: 'You can apply again on Dec 12, 2026. We can’t share the exact reasons, but our team can help with questions.' });
     if (u === 'expired') return Object.assign(base, { type: 'status', label: 'Limit expired', title: 'Credit limit expired', body: 'Your limit ended on Nov 10, 2026. Reapply to keep borrowing. It takes about 5 minutes.', cta: 'Reapply now', onCta: function () { APP.go('kyc-reapply'); } });
     /* frozen for 30 days (owner, 2026-12-22; it was "Limit paused"): the days left where the amount is, and Borrow off in its usual place */
@@ -67,20 +67,20 @@
     // MOCK(delay): the top's numbers and the loan card are a skeleton until B2 returns (logged out: nothing to load)
     var s = p.s, ready = APP.useLoad('home') || s.user === 'guest';
     var hd = headerFor(s), u = s.user;
-    /* loading (owner 2026-11-21): the App bar real; the top's label, amount, line and button area, and a loan card under a section title, as
-       skeleton blocks; the legal note real */
-    if (!ready) return h(CS.Page, { bg: 'brand', className: 'cs-home', still: true, scrollStyle: { overflow: 'hidden' } },
-      h(CS.HomeStage, { header: h(CS.HomeHeader, { appName: hd.appName, onBell: hd.onBell, loading: true }), foot: h(CS.Legal, { text: D.legal }) },
-        h('div', { className: 'cs-stack cs-gap-800', 'aria-hidden': true }, h(CS.SkSection, null, h(CS.SkLoanCard, { state: 'due' })))   /* the header holds the page's one "Loading" region */));
     /* the payments first, then the rest: a "Questions about …" notice comes right after them (owner, 2026-12-22; it used to be first) */
     var pay = h(Payments, { key: 'y', user: u }), legalNote = h(CS.Legal, { key: 'l', text: D.legal }), forYou = h(ForYou, { key: 'f' }), sheet;
     var ask = function (text) { return h('div', { key: 'n', className: 'cs-pad' }, h(CS.Notice, { text: text, action: 'Chat', onAction: function () { APP.go('chat'); } })); };
-    if (u === 'guest' || u === 'new') sheet = [h(Why, { key: 'w' }), legalNote];   /* no payments before the application is sent (owner, 2026-12-22) */
-    else if (u === 'review') sheet = [pay, ask('Questions about your application? Chat with our team, 8 AM – 8 PM.'),
-      h(CS.Section, { key: 'p', gap: 300 }, h(CS.ProgressSteps, { filled: 3 }), h(T, { t: 'paragraph-xsmall', style: { color: 'var(--content-secondary)' } }, 'Checking your details')), forYou, legalNote];
+    if (u === 'guest' || u === 'new') sheet = [h(Why, { key: 'w' }), legalNote];   /* guest, new and review: no payments card (owner, 2026-12-22) */
+    else if (u === 'review') sheet = [ask('Questions about your application? Chat with our team, 8 AM – 8 PM.'), forYou, legalNote];
     else if (u === 'declined') sheet = [pay, ask('Questions about this decision? Chat with our team.'), forYou, legalNote];
     else if (u === 'hold') sheet = [pay, ask('Questions about the pause? Chat with our team.'), forYou, legalNote];
     else sheet = [pay, forYou, legalNote]; /* no Pay / History row (owner, 2026-11-18) */
+    /* loading (owner 2026-11-21): the App bar real; the top's label, amount, line and button area, and a loan card under a section title, as
+       skeleton blocks; the legal note real. New and in review have no loan card, and their sheet is all static words: it is there at once */
+    if (!ready) return h(CS.Page, { bg: 'brand', className: 'cs-home', still: true, scrollStyle: { overflow: 'hidden' } },
+      h(CS.HomeStage, { header: h(CS.HomeHeader, { appName: hd.appName, onBell: hd.onBell, loading: true }), foot: h(CS.Legal, { text: D.legal }) },
+        u === 'new' || u === 'review' ? h('div', { className: 'cs-stack cs-gap-800' }, sheet.slice(0, -1))
+          : h('div', { className: 'cs-stack cs-gap-800', 'aria-hidden': true }, h(CS.SkSection, null, h(CS.SkLoanCard, { state: 'due' })))   /* the header holds the page's one "Loading" region */));
     /* the top stays put; the sheet rises over it (CS.HomeStage) — the legal note sits at the sheet's bottom when the content is short */
     var legal = sheet.pop();
     return h(CS.Page, { bg: 'brand', className: 'cs-home', still: true, scrollStyle: { overflow: 'hidden' } },   /* the brand top (owner 2026-11-21) */

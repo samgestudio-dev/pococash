@@ -604,6 +604,9 @@ img { display: block; }
 .cs-hhead--brand .cs-hhead__icon { background: var(--cs-brand-surface-ghost); color: var(--content-on-brand-surface); }   /* Home's bell, Borrow's back / edit: faint white with a white icon on the Ink top (owner 2026-12-18) */
 /* the Borrow top's slider and term chips in ink: raised rail, black fill and knob (ringed in the rail's colour), raised chips, the chosen one
    black (Dark flips; the raised surface is white in Light, gray850 in Dark) */
+.cs-hhead__steps { display: flex; flex-direction: column; gap: var(--space-300); margin-top: var(--space-300); }   /* 16 under the body, 8 to its line */
+.cs-hhead--brand .cs-steps i { background: var(--cs-brand-surface-ghost); }
+.cs-hhead--brand .cs-steps i.is-on { background: var(--bg-brand); }   /* Lime on the Ink top, like the slider */
 .cs-hhead--brand .cs-hhead__icon--plain { background: transparent; }   /* Borrow's amount edit: just the white icon, no circle (owner 2026-12-18) */
 .cs-hhead--brand .cs-slider__rail { background: var(--cs-brand-surface-ghost); }   /* faint white on the Ink top (owner 2026-12-18) */
 .cs-hhead--brand .cs-slider__fill { background: var(--bg-brand); }   /* Lime on the Ink top (the inverse fill would be Ink on Ink) */
@@ -943,8 +946,25 @@ img { display: block; }
 .cs-contact__head h2 { margin: 0; }
 .cs-contact__check { display: inline-grid; color: var(--content-positive); opacity: 0; transition: opacity var(--cs-dur-color); }   /* a contact is complete (CS.ContactFields) */
 .cs-contact__check.is-on { opacity: 1; }
-.cs-stepbar__label { display: block; }
-.cs-stepbar__label { color: var(--content-secondary); }
+.cs-stepbar__row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-500); }
+.cs-stepbar__label { display: block; color: var(--content-secondary); }
+.cs-stepbar__amount { flex: none; display: flex; align-items: center; height: var(--space-700); padding: 0 var(--space-300); border-radius: var(--radius-full); background: var(--color-ink); color: var(--color-lime300); }   /* what the finished steps added up to (CS.StepReward): as high as the label, so the bar stays 60 */
+[data-theme="dark"] .cs-stepbar__amount { background: var(--bg-tertiary); }   /* ink on an ink page would leave only the text */
+/* StepReward (reward.js): the ink screen between two applying steps. The ring is artwork (176) */
+.cs-reward { position: absolute; inset: 0; z-index: 44; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-800); padding: var(--space-800) var(--cs-page-x); background: var(--bg-brand-surface); color: var(--content-on-brand-surface); text-align: center; outline: none; overflow: hidden; }
+.cs-reward__say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* for screen readers only */
+.cs-reward__ring { position: relative; flex: none; width: 11rem; height: 11rem; }
+.cs-reward__piece, .cs-reward__ring svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
+.cs-reward__ring path, .cs-reward__ring circle { fill: none; stroke: var(--cs-brand-surface-ghost); stroke-linecap: round; }
+.cs-reward__ring .is-lime path, .cs-reward__ring .is-lime circle { stroke: var(--bg-brand); }
+.cs-reward__ripple { opacity: 0; }
+.cs-reward__mid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.cs-reward__note { color: var(--content-on-brand-surface-secondary); }
+.cs-reward__roll { position: relative; overflow: hidden; }
+.cs-reward__roll > span { display: block; white-space: nowrap; }
+.cs-reward__from { position: absolute; inset: 0; opacity: 0; }
+.cs-reward__text { display: flex; flex-direction: column; align-items: center; gap: var(--space-300); }
+.cs-reward__add { padding: var(--space-300) var(--space-600); border-radius: var(--radius-full); background: var(--bg-brand); color: var(--content-on-brand); margin-bottom: var(--space-300); }
 /* Tabs: a long label (a picked region / province) wraps to two lines at most, then … (owner, 2026-11-19) */
 .cs-tab__label { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; text-align: center; padding: 0 var(--space-100); }
 

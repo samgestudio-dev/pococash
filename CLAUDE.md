@@ -75,6 +75,7 @@ app/screens-apply.js    applying, 5 steps: (estimate →) email + marital status
 app/ph-places.js        the Philippines' regions → provinces → cities (PSA PSGC), for the place picker
 shared/cs-ui/           components: core.js (atoms, motion tokens CS.MT), layout.js (pages, bars, sheets, toasts), form.js, cards.js,
                         home.js, loan.js, apply.js (camera, calendar, suggestions, place picker), tune.js/.css (the Tune panel), cs-ui.css (tokens only), assets/icons (SVG, currentColor), assets/art (webp)
+shared/cs-ui/reward.js  CS.StepReward (the ring between applying steps)
 shared/gallery.js       every component's states · shared/stage.html draws one (Dev Mode's canvas)
 tokens/                 tokens.css / tokens.json from Figma variables (tools/build-tokens.py); Light + Dark ([data-theme])
 assets/fonts/           Nunito Sans for text and numbers (owner 2026-11-21) — variable, ₱ and ñ included, OFL
@@ -186,12 +187,13 @@ back to an older Figma frame. A Figma comparison or layout review checks this li
   "Loan amount" (the amount applied for, not the total paid back) at the foot; no Daily fee, no "Every 15 days". Above them, one fixed-height
   box (`CS.PromoTicker`, 48 = 2 lines, centred) where "Pay on time to borrow a bigger amount next time." and the waiver take turns.
 - Home (owner 2026-12-22): two fixed parts — borrowing on top, "Your payments" first in the sheet, same place and height in every state
-  ("No payments due" when empty). Not shown logged out or before the application is sent. A "Questions about …" notice comes right after the
+  ("No payments due" when empty). Not shown logged out, before the application is sent or while it is in review (its progress steps sit in the brand top, under the text). A "Questions about …" notice comes right after the
   payments (it used to be first), then For you: only the banner. Hidden: ratings and reviews, the Partner card (LoadCash). A loan open or on
   its way: the top shows its amount and Borrow is off (a faint white pill on the brand top). Frozen: "Borrowing paused for · 30 days".
 - One loan at a time, no temporary credit (owner 2026-12-22, `MAX_LOANS`, `TEMP` in data.js; docs/decisions/0015).
 - Applying (owner 2026-12-22): five steps; no work or income; two trusted contacts on one page (`CS.ContactFields`); the withdrawal account is
-  step 5 (`kyc-account`, the same form as `borrow-method`: `APP.useMethodForm`). E-wallets and banks both say "Account number". Ordering and paying
+  step 5 (`kyc-account`, the same form as `borrow-method`: `APP.useMethodForm`). Each finished step adds ₱500 from ₱0 (`D.STEP_ADD`) on a full ink screen: a five-piece ring
+  (`CS.StepReward`, `APP.reward`, option B), once per step, skippable, only the note "Final amount after review" (no "You could borrow"); the total stays right of the step. E-wallets and banks both say "Account number". Ordering and paying
   stay as they were.
 - Brand top (owner 2026-11-21): Home's top (`CS.HomeHeader`, Figma Home header · dashboard 161:618) and the Pay top are brand yellow with
   black text in Light and black (`color/black`) with white text in Dark — token `backgroundBrandSurface` / `--bg-brand-surface`; Home's

@@ -16,7 +16,7 @@
       p.right || h(CS.m.button, Object.assign({ type: 'button', className: 'cs-hhead__icon', 'aria-label': 'Messages', onClick: p.onBell }, CS.press(true)), h(CS.Icon, { name: 'bell' })));
   }
   /* HomeHeader (Home A, Figma Home header · dashboard 161:618): type: offer | status | welcome · label · amount · meta · metaIcon · title · body · cta (button label; primary) · onCta · onMeta · onBell
-     · appName · art (welcome: the hero picture) · loading (owner 2026-11-21: until B2 returns — the App bar real; the label, the amount, the line
+     · steps ({ filled, of, note }: a steps bar with its line under the body — the application being checked; owner 2026-12-22) · appName · art (welcome: the hero picture) · loading (owner 2026-11-21: until B2 returns — the App bar real; the label, the amount, the line
      under it and the button area are skeleton blocks in the theme's own colours; one "Loading" region) */
   /* BrandHeader (Figma Pay · Top, owner 2026-11-21): the yellow top for a HomeStage — the title stays put (as Home's App bar: the sheet rises
      to just under it) and the content under it (children) follows a pull, like Home's. On bgBrandSurface: yellow in Light, black in Dark.
@@ -51,6 +51,8 @@
             p.label && type === 'status' ? h(T, { t: 'label-xsmall', className: 'cs-hhead__label' }, p.label) : null,
             h(T, { t: type === 'welcome' ? 'heading-large' : 'heading-small', as: 'h1', className: 'cs-hhead__title' }, p.title),
             p.body ? h(T, { t: 'paragraph-medium', as: 'p', className: 'cs-hhead__body' }, p.body) : null,
+            p.steps ? h('div', { className: 'cs-hhead__steps' }, h(CS.ProgressSteps, { filled: p.steps.filled, of: p.steps.of }),
+              p.steps.note ? h(T, { t: 'paragraph-xsmall', className: 'cs-hhead__meta' }, p.steps.note) : null) : null,
             p.cta ? h('div', { style: { height: 'var(--space-300)' } }) : null),   /* the 8 spacer only sits above a CTA (Figma: no CTA → body is last) */
         p.cta ? h(CS.Button, { variant: 'onbrand', label: p.cta,   /* Lime with Ink text on the Ink top (PocoCash VI: lime on ink) */ disabled: p.ctaDisabled, onClick: p.onCta }) : null,
         p.children));

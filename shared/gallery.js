@@ -7,6 +7,7 @@
   var R = window.React, CS = window.CS, h = R.createElement;
   function noop() {}
   function pad(kids, bg) { return h('div', { style: { padding: '1rem', background: bg ? 'var(--bg-canvas)' : null, display: 'flex', flexDirection: 'column', gap: '0.75rem' } }, kids); }
+  function reward(n, title, still) { return h('div', { style: { position: 'relative', height: 640, margin: '-1rem' } }, h(CS.StepReward, { step: n, of: 5, from: '₱' + ((n - 1) * 500).toLocaleString('en-US'), to: '₱' + (n * 500).toLocaleString('en-US'), add: '+₱500', title: title, note: 'Final amount after review', still: still })); }
   function full(kids) { return h('div', { style: { margin: '-1rem' } }, kids); }
   function live(C, init) { return function () { return h(function Live() { var s = R.useState(init); return h(C, { v: s[0], set: s[1] }); }); }; }
   var D = { quote: 'Got my money in GCash the same afternoon. The fees were shown before I agreed, so no surprises.' };
@@ -73,8 +74,10 @@
     { id: 'bars', title: 'Bars and sheets', items: [
       { name: 'NavBar', desc: 'The native, non-editable bar of every secondary page (26:121, owner).', props: 'title · onBack · action · actionIcon · onAction',
         states: [['Back only', function () { return full(h(CS.NavBar, { title: 'Loan details', onBack: noop })); }], ['With text', function () { return full(h(CS.NavBar, { title: 'Inbox', onBack: noop, action: 'Help' })); }], ['With icon', function () { return full(h(CS.NavBar, { title: 'Loan details', onBack: noop, actionIcon: 'circle-help' })); }]] },
-      { name: 'StepBar', desc: 'The applying steps, fixed under the nav bar so they stay while the page scrolls (58:3545 Steps).', props: 'filled · of · label',
-        states: [['Step 1', function () { return full(h(CS.StepBar, { filled: 1, of: 5, label: 'About you' })); }], ['Step 4', function () { return full(h(CS.StepBar, { filled: 4, of: 5, label: 'Trusted contacts' })); }]] },
+      { name: 'StepBar', desc: 'The applying steps, fixed under the nav bar so they stay while the page scrolls (58:3545 Steps).', props: 'filled · of · label · amount · amountLabel',
+        states: [['Step 1', function () { return full(h(CS.StepBar, { filled: 1, of: 5, label: 'About you' })); }], ['Step 4 · amount', function () { return full(h(CS.StepBar, { filled: 4, of: 5, label: 'Trusted contacts', amount: '₱1,500', amountLabel: 'So far' })); }]] },
+      { name: 'StepReward', desc: 'An applying step is done and the amount grows (owner, 2026-12-22): ink fills the screen, the ring gains a piece, the amount rolls, then it leaves by itself. A tap skips it; the last step closes the ring.', props: 'step · of · from · to · add · title · note · onCover · onDone · still',
+        states: [['Step 1', function () { return reward(1, 'Details added'); }], ['Step 3 · at rest', function () { return reward(3, 'Selfie added', true); }], ['Last step', function () { return reward(5, 'All 5 steps done'); }], ['Last step · at rest', function () { return reward(5, 'All 5 steps done', true); }]] },
       { name: 'SheetHeader', desc: 'A sheet’s header (30:231).', props: 'title · type centered | close · onClose', states: [['Close', function () { return full(h(CS.SheetHeader, { title: 'Payment schedule', type: 'close' })); }], ['Centered', function () { return full(h(CS.SheetHeader, { title: 'Title' })); }]] },
       { name: 'Sheet · Handle row', desc: 'A bottom sheet: Handle row (331:24553, every sheet — owner, 2026-11-18) + SheetHeader + body + BottomBar. Drag the handle or the header (or the content at its top) down: past a quarter of its height or a quick flick closes it, otherwise it springs back.', props: 'open · onClose · header · footer · size tall · children',
         states: [['Open', live(function (p) { return full(h('div', { style: { position: 'relative', height: '30rem', overflow: 'hidden', background: 'var(--bg-canvas)' } },
@@ -274,11 +277,12 @@
         states: [['QR', function () { return h(CS.SkQRCard); }]] }
     ] },
     { id: 'home', title: 'Home', items: [
-      { name: 'HomeHeader', desc: 'Home A’s brand top (161:618): Ink with Paper text in Light, near-black in Dark (bgBrandSurface), the PocoCash lockup in the App bar; the CTA is Lime with Ink text (onbrand).', props: 'type offer | status | welcome · label · amount · meta · metaIcon · title · body · cta · ctaDisabled · onCta · onBell · loading',
+      { name: 'HomeHeader', desc: 'Home A’s brand top (161:618): Ink with Paper text in Light, near-black in Dark (bgBrandSurface), the PocoCash lockup in the App bar; the CTA is Lime with Ink text (onbrand).', props: 'type offer | status | welcome · steps · label · amount · meta · metaIcon · title · body · cta · ctaDisabled · onCta · onBell · loading',
         states: [['Offer', function () { return full(h(CS.HomeHeader, { type: 'offer', amount: '₱40,000', meta: '₱40,000 limit', metaIcon: false, cta: 'Borrow' })); }],
           ['Loan open', function () { return full(h(CS.HomeHeader, { type: 'offer', label: 'Amount borrowed', amount: '₱5,000', meta: 'Pay off this loan to borrow again.', metaIcon: false, cta: 'Borrow', ctaDisabled: true })); }],
           ['Frozen', function () { return full(h(CS.HomeHeader, { type: 'offer', label: 'Borrowing paused for', amount: '30 days', meta: 'You can borrow again on Dec 12, 2026.', metaIcon: false, cta: 'Borrow', ctaDisabled: true })); }],
           ['Status', function () { return full(h(CS.HomeHeader, { type: 'status', label: 'Borrowing paused', title: 'Pay to borrow again', body: 'Your payment was due Nov 9 and a late fee was added.', cta: 'Pay now' })); }],
+          ['Status · steps', function () { return full(h(CS.HomeHeader, { type: 'status', label: 'In review', title: 'Application in progress', body: 'We’re checking your details. This usually takes a few minutes.', steps: { filled: 3, of: 4, note: 'Checking your details' } })); }],
           ['Welcome', function () { return full(h(CS.HomeHeader, { type: 'welcome', title: 'Borrow up to ₱50,000', body: 'Get your limit in about 5 minutes.', cta: 'Log in or sign up' })); }],
           ['Loading', function () { return full(h(CS.HomeHeader, { loading: true })); }]] },
       { name: 'HomeOrderHeader · AmountSlider · TermChips', desc: 'The Borrow page’s dark order top (317:674): back bar, amount, slider, terms. Bar=Home (app name + bell) was Home B’s.', props: 'amount · min · max · step · onAmount · onEdit · terms · term · onTerm · bar (back) · title · onBack · onBell · maxLabel — AmountSlider: value · min · max · step · onChange · onEnd · light · ends (false) · minLabel · maxLabel',
