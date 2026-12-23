@@ -12,6 +12,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-23 · PocoCash
 
+- New icon `chevron-up` (chevron-down upside down): the Pay calendar's open month on short screens shows its fold arrow.
 - Pay calendar: today's ring is Paper on the Ink top; it was Ink on Ink in Light.
 - Pay calendar on short screens: the month title (a button there) is Paper on the Ink top; it was Ink on Ink.
 - Pay with nothing overdue: the white sheet rests 16 under the logo (y 64; it was 92), as much as above the logo. `CS.BrandHeader` has a new prop `bare`; there `CS.HomeStage` lets the list scroll at rest, since the sheet has no room left to rise.
