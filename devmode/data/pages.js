@@ -191,7 +191,7 @@ window.DM_PAGES = (function () {
         { name: '确认照片', en: 'Review', q: 'user=new', params: { state: 'review' } },
         { name: '检查中', en: 'Checking', q: 'user=new', params: { state: 'checking' } },
         { name: '失败', en: 'Failed', q: 'user=new', params: { state: 'failed' } }] },
-      { id: 'kyc-contact', name: '两个紧急联系人 · 第 4 步', en: 'Two trusted contacts · step 4', q: 'user=new', page: 'kyc-contact', states: [
+      { id: 'kyc-contact', name: '两个紧急联系人 · 第 4 步', en: 'Two emergency contacts · step 4', q: 'user=new', page: 'kyc-contact', states: [
         { name: '空白', en: 'Empty', q: 'user=new' },
         { name: '有错误', en: 'Errors', q: 'user=new', js: "setTimeout(function(){document.querySelector('.cs-bottombar .cs-btn').click()},300)" },
         { name: '填好了', en: 'Filled', q: 'user=new', js: "APP.set({kyc:{contact1Name:'Maria Santos',contact1No:'09175550123',contact2Name:'Jose Cruz',contact2No:'09185550199'}})" },
@@ -503,7 +503,7 @@ window.DM_PAGES = (function () {
     'kyc-selfie': {
       purpose: 'Step 3 of 5: a selfie with a liveness check.',
       entry: ['Selfie guide → "Open camera"'],
-      exits: ['Check passes → Two trusted contacts, step 4', 'Back arrow → Selfie guide'],
+      exits: ['Check passes → Two emergency contacts, step 4', 'Back arrow → Selfie guide'],
       rules: [
         'When the step is done the full-screen ring shows "+₱500" and the new total (CS.StepReward, about 1.7 s, a tap skips it; once per step), and the next page is there when it leaves (CSD.STEP_ADD, from I2).',
         'Full-screen face camera, dark in both themes: back button and "Confirm your identity" on top, an oval, a hint under it. No step bar.',
@@ -517,15 +517,15 @@ window.DM_PAGES = (function () {
       a11y: ['The hint is a live region (role=status), so each state is read out.', 'Back is labelled "Back", the shutter "Take photo".'],
       motion: ['Only the oval fades in, and pulses (opacity) while checking; no pulse with reduced motion.'],
       boundary: ['Mock: no real camera; the result comes from Tune → Selfie check after 1.5 s (fails only the first check of the visit).', 'Production-ready: CS.CameraView mode face (shared with the phone face check).', 'The liveness SDK is not chosen and may bring its own camera screen.'],
-      accept: ['Take → shutter → Review; Take again → Take; Next → Checking → Two trusted contacts.', 'Checking disables both buttons.', 'Failed shows the red oval and hint; the shutter goes to Review.', 'Each Dev Mode state matches; dark in both themes.'],
+      accept: ['Take → shutter → Review; Take again → Take; Next → Checking → Two emergency contacts.', 'Checking disables both buttons.', 'Failed shows the red oval and hint; the shutter goes to Review.', 'Each Dev Mode state matches; dark in both themes.'],
       questions: ['How many failed tries before the person is stopped or sent to manual review?'] },
     'kyc-contact': {
-      purpose: 'Step 4 of 5: two trusted contacts, both on one page.',
+      purpose: 'Step 4 of 5: two emergency contacts, both on one page.',
       entry: ['The selfie check passes'],
       exits: ['Next (all checks pass) → Your account, step 5', 'Back arrow → Selfie'],
       rules: [
         'When the step is done the full-screen ring shows "+₱500" and the new total (CS.StepReward, about 1.7 s, a tap skips it; once per step), and the next page is there when it leaves (CSD.STEP_ADD, from I2).',
-        'Nav "Add two contacts", step bar "Step 4 of 5 · Trusted contacts"; intro "We’ll only contact them if we can’t reach you."; small print on SEC rules.',
+        'Nav "Add two contacts", step bar "Step 4 of 5 · Emergency contacts"; intro "We’ll only contact them if we can’t reach you."; small print on SEC rules.',
         'Two grey blocks, one per person (owner, 2026-12-22, option B): "First contact" and "Second contact", each with a full name and a mobile number typed right in the block (no sheet, no extra tap). The two fields are lines split by a divider; the line under a field turns black on focus and red on an error. A green check shows by the title once a block is complete.',
         '"From contacts" by each title opens the phone\'s own (system) contact picker, never a list drawn by the app (owner, 2026-12-22); the chosen name and number fill the block, replacing what was there, and can still be changed. Closing it changes nothing.',
         'A chosen number is tidied (+63 917 … → 0917 …) and emojis leave the name. A landline shows "Choose a mobile number, like 0917 123 4567." at once, the other contact\'s number the "different number" error.',
@@ -542,8 +542,8 @@ window.DM_PAGES = (function () {
       questions: ['Is a relationship field needed?'] },
     'kyc-account': {
       purpose: 'Step 5 of 5: the account the loan is sent to, then submit the application.',
-      entry: ['Two trusted contacts → Next'],
-      exits: ['"Submit application" (valid) → the ring and Your application is in → Done → Home (application in review)', 'Back arrow → Two trusted contacts', 'Bank name → Choose your bank sheet'],
+      entry: ['Two emergency contacts → Next'],
+      exits: ['"Submit application" (valid) → the ring and Your application is in → Done → Home (application in review)', 'Back arrow → Two emergency contacts', 'Bank name → Choose your bank sheet'],
       rules: [
         'A valid account is sent at once, with no confirmation (owner, 2026-12-22); only changing the account later asks (borrow-method).',
         'After I8 succeeds the last ring closes ("All 5 steps done", ₱2,500, about 1.7 s) and turns into a check with "Your application is in" · "We’ll let you know within 2 hours"; it stays until Done (CS.StepReward then; owner, 2026-12-23). A tap before that goes to the check, never past it.',

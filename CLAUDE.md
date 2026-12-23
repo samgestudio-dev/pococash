@@ -87,7 +87,7 @@ app/screens-repay.js    the Repay tab: payments to tick, detail, scam tips, how 
 app/screens-account.js  the Account tab (theme switch in the header), log out, inbox, message
 app/screens-more.js     Loans (history, a loan's record, cancel), Help (FAQs, search, topic, article, chat), Settings (about, SEC, BIR, legal,
                         manage account, delete account), System (splash, error, offline, page missing, rating sheets)
-app/screens-apply.js    applying, 5 steps: (estimate →) email + marital status → ID + camera, check details → selfie guide → selfie → two trusted contacts → account; the face check for a changed account; change phone number
+app/screens-apply.js    applying, 5 steps: (estimate →) email + marital status → ID + camera, check details → selfie guide → selfie → two emergency contacts → account; the face check for a changed account; change phone number
 app/ph-places.js        the Philippines' regions → provinces → cities (PSA PSGC), for the place picker
 shared/cs-ui/           components: core.js (atoms, motion tokens CS.MT), layout.js (pages, bars, sheets, toasts), form.js, keyboard.js, cards.js,
                         home.js, loan.js, apply.js (camera, calendar, suggestions, place picker), tune.js/.css (the Tune panel), cs-ui.css (tokens only), assets/icons (SVG, currentColor), assets/art (webp)
@@ -235,7 +235,7 @@ back to an older Figma frame. A Figma comparison or layout review checks this li
 - Selfie guide (owner 2026-12-23): the ring in the middle of the free room, the tips on the bottom bar; a short screen keeps the plain order and scrolls.
 - "Tell us more" boxes grow with their text from 96 up, 500 characters at most (`CS.TextArea`, owner 2026-12-23).
 - One loan at a time, no temporary credit (owner 2026-12-22, `MAX_LOANS`, `TEMP` in data.js; docs/decisions/0015).
-- Applying (owner 2026-12-22): five steps; no work or income; two trusted contacts on one page, one grey block each with the fields typed right in it (`CS.ContactFields`, option B; no sheet or card to open: too many taps), typed or chosen "From contacts" (the system picker:
+- Applying (owner 2026-12-22): five steps; no work or income; two emergency contacts on one page, one grey block each with the fields typed right in it (`CS.ContactFields`, option B; no sheet or card to open: too many taps), typed or chosen "From contacts" (the system picker:
   never ask for the contacts permission or read the whole list); the withdrawal account is
   step 5 (`kyc-account`, the same form as `borrow-method`: `APP.useMethodForm`). Each finished step adds ₱500 from ₱0 (`D.STEP_ADD`) on a full ink screen: a five-piece ring
   (`CS.StepReward`, `APP.reward`, option B), once per step, skippable, only the note "Final amount after review" (no "You could borrow"); once sent, the last ring turns into a lime check, "Your application is in", and stays until Done (2026-12-23); the step bar shows no amount. E-wallets and banks both say "Account number". Step 3 opens on a guide (`kyc-selfie-guide`: why, four tips) before

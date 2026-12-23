@@ -15,7 +15,7 @@ screen is wrong. Owner: Sam.
 - **Home is two fixed parts** (owner, 2026-12-22): borrowing on top, "Your payments" below, always in the same place. With nothing to pay
   the card says "No payments due". "Your payments" does not show when logged out, before the application is sent, while it is in review or when a first
   application isn't approved (nothing was ever borrowed).
-- **Applying is five steps** (owner, 2026-12-22): email and marital status · ID · selfie · two trusted contacts · the account the loan is
+- **Applying is five steps** (owner, 2026-12-22): email and marital status · ID · selfie · two emergency contacts · the account the loan is
   sent to. No work or income. Borrow still shows the account and can change it.
 - **Each finished applying step adds ₱500, from ₱0** (owner, 2026-12-22), ₱2,500 after five. It is not a promise: always with "Final amount after review".
 - **An account number for both** (owner, 2026-12-22): e-wallets and banks both ask for an "Account number"; an e-wallet's is its mobile number
@@ -58,7 +58,6 @@ The owner's FAQs (Help) are shown word for word. These lines say something else 
 | What amount must I pay on each due date? | The small last amount is only an illustration, never billed; the last payable installment is due on day 180 | A small final payment on day 180 is owed (3 × ₱3,680 + ₱160); payments every 15 days |
 | What should I do if I entered the wrong payout details? · What happens if my disbursement fails? | Changing the saved account doesn't move a payout; follow support's retry instructions | After a failed transfer, "Change account" sends the money again by itself |
 | What are the requirements to use PocoCash? | A steady source of income | Applying no longer asks about work or income |
-| How do I complete my application? | Emergency contacts | "Trusted contacts" |
 | Can I change my registered mobile number … | Account recovery; ID replacement | Neither exists in the app |
 | Several | "repay", "repayment", "credit limit" | "pay", "payment"; no credit limit (Words, Each loan on its own) |
 

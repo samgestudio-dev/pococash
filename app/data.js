@@ -199,7 +199,7 @@
         'Payout-account changes use provider account checks, and ID replacement uses document and identity-consistency checks. If either check fails, your previous details remain active.'] }] }
   ];
 
-  /* what the phone's contact picker gives back, for the first and the second trusted contact */
+  /* what the phone's contact picker gives back, for the first and the second emergency contact */
   // MOCK(sample): only where the browser has no contact picker (APP.pickContact)
   D.sampleContacts = [{ name: 'Ana Reyes', number: '+63 917 555 0123' }, { name: 'Jose Cruz', number: '0908 555 0111' }];
 

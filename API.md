@@ -316,7 +316,7 @@ static, with some server data or one call; "No" = nothing from the server.
 | `kyc-details` Check the details | Yes | I5 OCR fields (or empty when manual), I1 gender list | I6 save | ID number format, 18+ (server checks too) |
 | `kyc-selfie-guide` Take a selfie, the guide · step 3 | No | — | — | Static |
 | `kyc-selfie` Selfie camera · step 3 | Yes | — | I7 selfie + liveness | Camera |
-| `kyc-contact` Two trusted contacts · step 4 | No | I2 draft | — (sent with I8) | System contact picker (no permission); 10–12 digits, 11 when it starts with 0, the two numbers differ |
+| `kyc-contact` Two emergency contacts · step 4 | No | I2 draft | — (sent with I8) | System contact picker (no permission); 10–12 digits, 11 when it starts with 0, the two numbers differ |
 | `kyc-account` Your account · step 5 | Yes | F1 channels | F3 account, then I8 submit → user state review | Same form and checks as `borrow-method` |
 | `pick` Option list (sheet) | Partly | I1 options | — | Selection |
 | `pick-date` Select date (sheet) | No | — | — | Calendar; limits (birth 1940 – today) could move to P1 |

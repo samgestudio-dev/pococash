@@ -27,6 +27,15 @@ window.DM_CHANGES = {
     { id: 'global', name: { zh: '全局', en: 'Whole app' } },
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   items: [
+    { id: 25,
+      title: { zh: '填资第 4 步改叫 Emergency contacts', en: 'Applying, step 4 is called Emergency contacts' },
+      type: 'improvement', areas: ['apply'],
+      scope: ['app/screens-apply.js', 'app/data.js', 'shared/cs-ui/apply.js', 'shared/gallery.js', 'devmode/data/pages.js', 'devmode/data/scenarios.parts/b-applying.js', 'API.md', 'PRODUCT.md', 'CLAUDE.md', 'devmode/data/scenarios.js'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-23：FAQ 和 App 不一致的地方，以 FAQ 为准。FAQ 用 emergency contacts，App 写的是 Trusted contacts。', en: 'The owner, 2026-12-23: where the FAQs and the app differ, the FAQs win. They say emergency contacts, the app said Trusted contacts.' },
+      verify: [
+        { zh: '填资第 4 步的进度条写 Step 4 of 5 · Emergency contacts', en: 'Step 4 of applying: the step bar reads Step 4 of 5 · Emergency contacts' }],
+      pages: ['kyc-contact'], components: ['ContactFields'], scenarios: ['pc-apply-contacts'], related: [21] },
     { id: 24,
       title: { zh: '逾期费：去掉“前 3 天不收”的说法', en: 'Late fee: no more "first 3 days free"' },
       type: 'improvement', areas: ['pay'],

@@ -12,6 +12,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-23 · PocoCash
 
+- Applying, step 4: "Emergency contacts", as in the FAQs (was Trusted contacts) (#25)
 - Late fee: no more "first 3 days free", as in the FAQs (#24)
 - Money arrives about 10 minutes after approval, as in the FAQs; the review still says within 2 hours (#23)
 - Pay: four ways to pay, as in the FAQs: QR code, Bills payment, Bank transfer (with online transfer), Offline payment (#22)
