@@ -12,7 +12,7 @@
      once the application is approved; logged out, before it is sent, while it is checked and when a first application isn’t approved there is nothing to pay, so no payments card */
   function headerFor(s) {
     var u = s.user, L = D.loan, pend = D.pending;
-    var base = { appName: 'PocoCash', onBell: function () { APP.go('inbox'); } };
+    var base = { appName: 'PocoCash', onContact: function () { APP.go('contact'); } };
     if (u === 'guest') return Object.assign(base, { type: 'welcome', title: 'Borrow up to ' + P(D.LIMIT), body: 'Get your limit in about 5 minutes. No collateral, no hidden fees.', cta: 'Log in or sign up', onCta: function () { APP.go('login'); } });
     // MOCK(tune): whether kyc-estimate shows comes from P1 features.loanEstimate
     if (u === 'new') return Object.assign(base, { type: 'welcome', title: 'See your limit in 5 minutes', body: 'Tell us about yourself and verify your ID. Checking won’t affect your credit.', cta: 'Check your limit', onCta: function () { APP.go((window.CS_TUNE || {}).estimate === 'on' ? 'kyc-estimate' : 'kyc-info'); } });
@@ -83,7 +83,7 @@
     /* loading (owner 2026-11-21): the App bar real; the top's label, amount, line and button area, and a loan card under a section title, as
        skeleton blocks; the legal note real. New, in review and declined have no loan card, and their sheet is static words: it is there at once (declined: without the web page of offers); frozen: the notice is real, over the loan card's skeleton */
     if (!ready) return h(CS.Page, { bg: 'brand', className: 'cs-home', still: true, scrollStyle: { overflow: 'hidden' } },
-      h(CS.HomeStage, { header: h(CS.HomeHeader, { appName: hd.appName, onBell: hd.onBell, loading: true }), foot: h(CS.Legal, { text: D.legal }) },
+      h(CS.HomeStage, { header: h(CS.HomeHeader, { appName: hd.appName, onContact: hd.onContact, loading: true }), foot: h(CS.Legal, { text: D.legal }) },
         /new|review|declined/.test(u) ? h('div', { className: 'cs-stack cs-gap-800' }, u === 'declined' ? sheet.slice(0, 2) : sheet.slice(0, -1))
           : h('div', { className: 'cs-stack cs-gap-800', 'aria-hidden': true }, u === 'hold' ? sheet[0] : null, h(CS.SkSection, null, h(CS.SkLoanCard, { state: 'due' })))   /* the header holds the page's one "Loading" region */));
     /* the top stays put; the sheet rises over it (CS.HomeStage) — the legal note sits at the sheet's bottom when the content is short */

@@ -69,7 +69,7 @@ window.DM_PAGES = (function () {
       { id: 'repay', name: '还款', en: 'Pay', q: O, tab: 'repay', states: [
         { name: '逾期', en: 'Overdue', q: O },
         { name: '还款中', en: 'Paying', q: A },
-        { name: '日历', en: 'Calendar', q: O, note: 'Tap the calendar button (top right), or pull the resting sheet down' },
+        { name: '日历', en: 'Calendar', q: O, note: 'Tap the calendar icon (left of the headset), or pull the resting sheet down' },
         { name: '无待还', en: 'Nothing to pay', q: 'loan=none' },
         { name: '未登录', en: 'Logged out', q: 'user=guest' },
         { name: '深色', en: 'Dark', q: O + '&theme=dark' },
@@ -222,7 +222,7 @@ window.DM_PAGES = (function () {
       entry: ['Bottom nav → Pay', 'Home loan card (tap the card) or the "Your loan" arrow (owner 2026-11-20)', 'Inbox → View loan, while loan history is off', 'Notifications / inbox links (later)'],
       rules: [
         'On open: a skeleton until the list loads (scam notice and "Upcoming" real, 4 payment rows shaped like PaymentRow, "Pay" disabled, the total a bar; Tune → Network → Stuck loading keeps it); then overdue payments first (red label + red info card), then upcoming.',
-        'Calendar (owner 2026-11-21, Figma Payment · calendar 616:33332 / 616:33679): the calendar button (top right), or a pull down past 72px on the resting sheet, swaps the top for the month calendar (‹ › months, Today; due days black, overdue red, today a ring, the chosen day white with a dot) and the sheet springs down under it with that day\'s payments (‹ › to the previous / next payment day; a row opens the payment detail). Back to the list: the button (now black) or a drag up on the sheet. The new content rises in while the sheet springs (no hard cut).',
+        'Calendar (owner 2026-11-21, Figma Payment · calendar 616:33332 / 616:33679): the calendar icon (left of the headset), or a pull down past 72px on the resting sheet, swaps the top for the month calendar (‹ › months, Today; due days black, overdue red, today a ring, the chosen day white with a dot) and the sheet springs down under it with that day\'s payments (‹ › to the previous / next payment day; a row opens the payment detail). Back to the list: the icon (now lime) or a drag up on the sheet. The new content rises in while the sheet springs (no hard cut).',
         'Calendar on small screens (owner 2026-11-21: two payment rows of the day must always fit above the bottom bar): the calendar takes the densest view that leaves room for two 72-px rows — the month (40-px days), then the compact month (32-px days, 4 between weeks), then one week (no day header; ‹ › and the swipe step weeks; the label reads "Payments on Tue, Nov 24"). In the week view the month title (with a chevron) or a pull down on the sheet opens the whole month over the rows; picking a day, the title, or a drag up folds it back. Re-measured on resize. Rough guide: 360×800 and 390×844 get the week, 412×915 the month (5 weeks) or compact (6 weeks). At 360×640 only one row fits even in the week view (the bottom bar and tabs take 232 px).',
         'Default selection: every overdue payment; if none is overdue, the next one.',
         'Pay in order: ticking a payment also ticks every earlier one; unticking one also unticks every later one. The person can never skip a payment.',

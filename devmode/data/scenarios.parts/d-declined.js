@@ -25,7 +25,7 @@
           notes: [dev('"Chat with us"，"Today · Usually replies in a few minutes"。MOCK(L5/L6)：演示 1.2 秒后自动回一句。', '"Chat with us", "Today · Usually replies in a few minutes". MOCK(L5/L6): the demo answers with one line after 1.2 s.')] },
         { id: 'chat-loading', page: 'chat', state: 'Loading', from: 'home', exception: 'timeout', action: tap('Chat', '（对话还没读出来）', ' (the thread hasn’t loaded yet)'),
           notes: [dev('骨架屏："Today" 那行是真的，5 个气泡是左右交替的色块，输入框是真的但不能用。演示：Tune → Network → Stuck loading（net=hold）。', 'Skeleton: the "Today" line real, 5 bubbles as blocks alternating in / out, the composer real but disabled. Demo: Tune → Network → Stuck loading (net=hold).')] },
-        { id: 'inbox', page: 'inbox', from: 'home', action: t('点右上角铃铛', 'Tap the bell at the top'),
+        { id: 'inbox', page: 'inbox', from: 'home', action: t('点底部 "Account" 标签，再点黑顶上的 "Messages"', 'Tap the "Account" tab, then "Messages" on its black top'),
           notes: [dev('MOCK(K1)：示例消息是写死的，被拒的人也会看到 "Your loan is approved"；正式 App 由 K1 按账号返回。', 'MOCK(K1): the sample messages are fixed, so a declined person also sees "Your loan is approved"; the real app gets them from K1 for the account.')] }] },
 
     { id: 'limit-expired', group: 'declined',

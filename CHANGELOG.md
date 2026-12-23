@@ -12,6 +12,8 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-23 · PocoCash
 
+- **Breaking** · The top right of `home`, `repay` and `account` is a plain white icon with no circle (`CS.CircleButton` look `onbrand`, with `on`). Home's bell is gone: it is Contact us now (`CS.HomeHeader` / `CS.HomeOrderHeader`: `onBell` → `onContact`), and `inbox` opens from `account` only. On `repay` Contact us is at the edge, the calendar left of it.
+- `account`: `CS.ThemeToggle` turns the moon into the sun and back instead of swapping icons (GSAP 3.15.0, new in `vendor/`; `CS.MT.THEME`). `icons/moon.svg` and `sun.svg` redrawn with a stroke of 2, like the headset.
 - The licensed company is real: Copperstone Lending Inc., SEC Registration No. 2021050012959-04, Certificate of Authority No. 3454, in one place (`CSD.COMPANY`) and used by the legal line (`home`, `borrow`), `sec`, `bir`, `about`, Terms of Service. 
 - `bir`: the real BIR registration: "BIR Registered", the picture (`CS.ImageSlot` `src`, new: on white in Light and Dark), "Certificate of Registration · RSN 044RC20250000010797" under it, the company. "Open BIR website" opens the link in the picture's QR code (`CSD.COMPANY.birUrl`). The TIN row is gone.
 - `sec`: "Check on the SEC website" opens the SEC's list of lending companies in a new tab (`CSD.COMPANY.secUrl`).

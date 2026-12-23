@@ -55,7 +55,7 @@ img { display: block; }
 /* Ink on Lime reads lighter than Paper on Ink, so the Lime CTAs' labels are Bold (owner 2026-12-18: Medium was too thin on Lime) */
 .cs-btn.cs-btn--primary, .cs-btn.cs-btn--brand, .cs-btn.cs-btn--onbrand, .cs-pill.cs-pill--brand { font-weight: var(--font-weight-bold); }
 .cs-btn[disabled] { background: var(--bg-state-disabled); color: var(--content-state-disabled); cursor: default; }
-.cs-btn--onbrand[disabled] { background: var(--cs-brand-surface-ghost); color: var(--content-on-brand-surface-secondary); }   /* off on the Ink top: faint white like the bell and the terms (owner, 2026-12-22) */
+.cs-btn--onbrand[disabled] { background: var(--cs-brand-surface-ghost); color: var(--content-on-brand-surface-secondary); }   /* off on the Ink top: faint white like the terms (owner, 2026-12-22) */
 .cs-btn--tertiary[disabled] { background: transparent; }
 
 /* ------------------------------------------------------------------ Pill button (10:73) */
@@ -71,6 +71,13 @@ img { display: block; }
 
 /* ------------------------------------------------------------------ Circle button (10:110) */
 .cs-circle { display: inline-grid; place-items: center; flex: none; width: var(--space-950); height: var(--space-950); border-radius: var(--radius-full); transition: background-color var(--cs-dur-morph-color) var(--cs-ease-soft), color var(--cs-dur-morph-color) var(--cs-ease-soft); }
+/* on the Ink brand top (owner 2026-12-23): just the white icon 24, no circle; a 48 tap area that reaches past the bar (40) and the page margin,
+   so the icon's own edge sits on the margin. On (the Pay calendar): Lime */
+.cs-circle--onbrand { width: var(--space-1200); height: var(--space-1200); margin: calc(-1 * var(--space-100)) 0; color: var(--content-on-brand-surface); }
+.cs-circle--onbrand:last-child { margin-right: calc(-1 * var(--space-500)); }
+.cs-circle.cs-circle--onbrand .cs-icon, .cs-sunmoon { width: var(--space-800); height: var(--space-800); }
+.cs-circle--onbrand.is-on { color: var(--bg-brand); }
+.cs-sunmoon { display: block; overflow: visible; }
 .cs-circle--48 { width: var(--space-1200); height: var(--space-1200); }
 .cs-circle--56 { width: var(--space-1400); height: var(--space-1400); }
 .cs-circle--filled { background: var(--bg-secondary); color: var(--content-primary); }
@@ -295,16 +302,15 @@ img { display: block; }
 .cs-page--promo { background: var(--bg-promo); }
 /* the Pay tab (owner 2026-11-21): a solid brand top (BrandHeader) and Home's sheet over it (HomeStage) */
 .cs-page--brand { background: var(--bg-brand-surface); }   /* Ink in Light, near-black in Dark (PocoCash VI: brand surfaces are Ink) */
-.cs-bhead { padding: var(--space-600) 0 var(--space-1000); color: var(--content-on-brand-surface); display: flex; flex-direction: column; gap: var(--space-600); }
+.cs-bhead { padding: var(--space-500) 0 var(--space-1000); color: var(--content-on-brand-surface); display: flex; flex-direction: column; gap: var(--space-600); }
 .cs-bhead .cs-hhead__content { gap: var(--space-600); }
-.cs-bhead .cs-hhead__bar { gap: var(--space-300); }
 /* MonthCalendar · CalendarDay (Figma 616:33332, 615:33624): on the yellow Pay top, in Light colours */
 .cs-mcal { display: flex; flex-direction: column; gap: var(--space-600); padding: 0 var(--cs-page-x); }
 .cs-bhead .cs-mcal { padding: 0; }
-/* raised things on the brand top (owner 2026-11-23: Light and Dark must behave the same): the floating calendar button, the Today pill and
-   the selected day sit on bgBrandSurfaceRaised — white on yellow, gray850 on black — so a tap shows as clearly in Dark as in Light
+/* raised things on the brand top (owner 2026-11-23: Light and Dark must behave the same): the Today pill and the
+   selected day sit on bgBrandSurfaceRaised — white on yellow, gray850 on black — so a tap shows as clearly in Dark as in Light
    (bgPrimary is gray950 in Dark: on the black top a selected day looked like Today's ring) */
-.cs-bhead .cs-circle--floating, .cs-bhead .cs-pill--white, .cs-bhead .cs-cday--selected { background: var(--bg-brand-surface-raised); }
+.cs-bhead .cs-pill--white, .cs-bhead .cs-cday--selected { background: var(--bg-brand-surface-raised); }
 /* secondary text on the Ink brand top: contentOnBrandSurfaceSecondary (gray300) */
 .cs-bhead .cs-mcal__wd, .cs-bhead .cs-amtsum__text { color: var(--content-on-brand-surface-secondary); }
 /* text and icons on the Ink brand top are Paper; the raised day, due and overdue days keep their own colours */
@@ -600,7 +606,7 @@ img { display: block; }
 /* ------------------------------------------------------------------ Home headers (130:564, 161:618), Borrow hero card (128:561) — fixed-dark surfaces:
    they keep the Light values in Dark mode (data-theme="light" on the block), so they look the same in both */
 .cs-hhead { display: flex; flex-direction: column; gap: var(--space-700); padding: var(--space-500) 0 var(--space-1100); background: var(--bg-inverse-primary); color: var(--content-inverse-primary); }
-.cs-hhead__bar { display: flex; align-items: center; padding: 0 var(--cs-page-x); }
+.cs-hhead__bar { display: flex; align-items: center; min-height: var(--space-1000); padding: 0 var(--cs-page-x); }   /* 40 on every top, so the logo and the button keep their place from tab to tab */
 .cs-hhead__bar > b { flex: 1 1 auto; }
 .cs-hhead__bar--back > b { text-align: center; }
 .cs-hhead__slot { flex: none; width: var(--space-1000); height: var(--space-1000); }
@@ -615,11 +621,11 @@ img { display: block; }
 .cs-hhead__meta .cs-icon { width: var(--space-600); height: var(--space-600); }
 .cs-hhead__title { margin: 0; }
 .cs-hhead__body { margin: 0; color: var(--content-inverse-secondary); }
-/* Home's brand top (161:618): bgBrandSurface, the theme's own text colours; the bell / back / edit circles on backgroundBrandSurfaceRaised
+/* Home's brand top (161:618): bgBrandSurface, the theme's own text colours; the back / edit circles on backgroundBrandSurfaceRaised
    (white in Light, gray850 in Dark — bgPrimary vanished on the black top; owner 2026-11-23: Light and Dark must behave the same) */
 .cs-hhead--brand { background: var(--bg-brand-surface); color: var(--content-on-brand-surface); }   /* Paper text on the Ink top (PocoCash VI) */
 .cs-hhead--brand .cs-hhead__label, .cs-hhead--brand .cs-hhead__meta, .cs-hhead--brand .cs-hhead__body { color: var(--content-on-brand-surface-secondary); }   /* the brand top's secondary text (gray300 on Ink) */
-.cs-hhead--brand .cs-hhead__icon { background: var(--cs-brand-surface-ghost); color: var(--content-on-brand-surface); }   /* Home's bell, Borrow's back / edit: faint white with a white icon on the Ink top (owner 2026-12-18) */
+.cs-hhead--brand .cs-hhead__icon { background: var(--cs-brand-surface-ghost); color: var(--content-on-brand-surface); }   /* Borrow's back / edit: faint white with a white icon on the Ink top (owner 2026-12-18) */
 /* the Borrow top's slider and term chips in ink: raised rail, black fill and knob (ringed in the rail's colour), raised chips, the chosen one
    black (Dark flips; the raised surface is white in Light, gray850 in Dark) */
 .cs-hhead__steps { display: flex; flex-direction: column; gap: var(--space-300); margin-top: var(--space-300); }   /* 16 under the body, 8 to its line */

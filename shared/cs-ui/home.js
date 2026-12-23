@@ -6,22 +6,22 @@
   'use strict';
   var CS = window.CS, R = window.React, M = window.Motion, h = CS.h, T = CS.Text, MT = CS.MT;
 
-  /* the App bar (Figma "Home header · dark" Bar=Home | Bar=Back, 317:674): app name + bell, or (bar: 'back') a back button in the
-     bell's circle, the title centred (Label/Large) and an empty slot of the same size on the right */
+  /* the App bar (Figma "Home header · dark" Bar=Home | Bar=Back, 317:674): the logo + Contact us (owner 2026-12-23: the headset, a plain white icon, always;
+     Messages is on Account), or (bar: 'back') a back button in a circle, the title centred (Label/Large) and an empty slot of the same size on the right */
   function Bar(p) {
     if (p.bar === 'back') return h('div', { className: 'cs-hhead__bar cs-hhead__bar--back' },
       h(CS.m.button, Object.assign({ type: 'button', className: 'cs-hhead__icon', 'aria-label': 'Back', onClick: p.onBack }, CS.press(true)), h(CS.Icon, { name: 'arrow-left' })),
       h(T, { t: 'label-large', as: 'b' }, p.title || ''), h('i', { className: 'cs-hhead__slot' }));
     return h('div', { className: 'cs-hhead__bar' }, h(CS.AppName, { name: p.appName }),
-      p.right || h(CS.m.button, Object.assign({ type: 'button', className: 'cs-hhead__icon', 'aria-label': 'Messages', onClick: p.onBell }, CS.press(true)), h(CS.Icon, { name: 'bell' })));
+      p.right || h(CS.CircleButton, { icon: 'headset', look: 'onbrand', label: 'Contact us', onClick: p.onContact }));
   }
-  /* HomeHeader (Home A, Figma Home header · dashboard 161:618): type: offer | status | welcome · label · amount · meta · metaIcon · title · body · cta (button label; primary) · onCta · onMeta · onBell
+  /* HomeHeader (Home A, Figma Home header · dashboard 161:618): type: offer | status | welcome · label · amount · meta · metaIcon · title · body · cta (button label; primary) · onCta · onMeta · onContact
      · steps ({ filled, of, note }: a steps bar with its line under the body — the application being checked; owner 2026-12-22) · appName · art (welcome: the hero picture) · loading (owner 2026-11-21: until B2 returns — the App bar real; the label, the amount, the line
      under it and the button area are skeleton blocks in the theme's own colours; one "Loading" region) */
   /* BrandHeader (Figma Pay · Top, owner 2026-11-21): the yellow top for a HomeStage — the title stays put (as Home's App bar: the sheet rises
      to just under it) and the content under it (children) follows a pull, like Home's. On bgBrandSurface: yellow in Light, black in Dark.
-     16 above the title, 16 between items, 40 under (24 to the resting sheet + the sheet's 16 overlap). · title · action (a button at the
-     title's right, e.g. the Pay calendar's; an array for several, 8 apart) · appName (owner 2026-11-23: the title row as Home's App bar —
+     12 above the 40 title row (as Home's, so the logo and the buttons keep their place from tab to tab), 16 between items, 40 under (24 to the resting sheet + the sheet's 16 overlap). · title · action (a button at the
+     title's right, e.g. the Pay calendar's; an array for several; CircleButton look 'onbrand': plain white icons, Contact us always at the edge) · appName (owner 2026-11-23: the title row as Home's App bar —
      the app name in Heading/XSmall instead of a page title; Figma Pay "Title row": App name + Contact us + Calendar) · children */
   CS.BrandHeader = function BrandHeader(p) {
     return h('div', { className: CS.cx('cs-bhead', p.className) },   /* Ink with Paper text in Light, near-black in Dark (PocoCash VI) */
@@ -106,7 +106,7 @@
   };
   /* HomeOrderHeader (the Borrow page's dark top, 317:639; was Home B): amount · min · max · onAmount(value) · onAmountEnd(value) (the slider let go)
      · onEdit · terms [labels] · term · onTerm · label
-     · bar ('back': back button + title, no bell) · title · onBack · onBell · appName · locked (no slider) · maxLabel (the slider's right label,
+     · bar ('back': back button + title, no Contact us) · title · onBack · onContact · appName · locked (no slider) · maxLabel (the slider's right label,
      e.g. "₱50,000 incl. ₱10,000 temporary credit" — Figma 318:28355 with temporary credit) */
   CS.HomeOrderHeader = function HomeOrderHeader(p) {
     /* the brand top too (owner 2026-11-21, Figma Home header · dark 317:674 now on bgBrandSurface): ink slider and term chips */
@@ -389,10 +389,51 @@
     return h('div', { className: CS.cx('cs-pad', p.className), style: { display: 'flex', gap: 'var(--space-300)' } }, (p.items || []).map(function (x, i) { return h(CS.QuickActionCard, Object.assign({ key: i }, x)); }));
   };
   /* ThemeToggle (199:660): the Account header's light / dark switch (owner, replaces the bell) · dark (the mode now) · onChange(dark)
-     Shows the moon in Light (tap → Dark) and the sun in Dark (tap → Light). */
+     Shows the moon in Light (tap → Dark) and the sun in Dark (tap → Light): just the white icon, no circle.
+     The icon never swaps (owner 2026-12-23): it is one drawing that turns from one into the other, on a GSAP timeline (times and curves:
+     MT.THEME). After web.dev's theme switch: a disc, a bite that slides over it, and rays, the bite only once the disc has grown.
+     Strokes of 2, as heavy and as large as the headset and the calendar beside it (owner 2026-12-23; the ends are icons/moon.svg and sun.svg): the crescent is the outline of a disc with a second
+     disc cut out of it. GSAP moves the numbers in one object and draw() writes them once per frame; a tap half-way turns round from there. */
+  var SUN = { r: 4, off: 0, bite: 18, turn: -45 }, MOON = { r: 9, off: 1, bite: 8.3, turn: 0 };   /* disc radius · disc off the middle (0–1) · how far the bite's middle is · turn (eight rays: 45° looks the same) */
+  var BITE_R = 9, OFF = [0.4, -0.4], RAD = Math.PI / 180;
+  function outline(v) {   /* the disc, less the bite */
+    var x = 12 + OFF[0] * v.off, y = 12 + OFF[1] * v.off, r = v.r, b = BITE_R, d = v.bite, n = function (q) { return q.toFixed(3); };
+    if (d >= r + b) return 'M' + n(x - r) + ' ' + n(y) + 'a' + n(r) + ' ' + n(r) + ' 0 1 1 ' + n(2 * r) + ' 0a' + n(r) + ' ' + n(r) + ' 0 1 1 ' + n(-2 * r) + ' 0Z';
+    var a = Math.acos(Math.max(-1, Math.min(1, (d * d + r * r - b * b) / (2 * d * r)))), t = -45 * RAD;
+    var p = function (g) { return n(x + r * Math.cos(g)) + ' ' + n(y + r * Math.sin(g)); };
+    return 'M' + p(t + a) + 'A' + n(r) + ' ' + n(r) + ' 0 ' + (a < Math.PI / 2 ? 1 : 0) + ' 1 ' + p(t - a) + 'A' + b + ' ' + b + ' 0 ' + (d * d + b * b < r * r ? 1 : 0) + ' 0 ' + p(t + a) + 'Z';
+  }
   CS.ThemeToggle = function ThemeToggle(p) {
-    return h(CS.m.button, Object.assign({ type: 'button', className: 'cs-circle cs-circle--floating', 'aria-label': p.dark ? 'Switch to light mode' : 'Switch to dark mode', onClick: function () { p.onChange && p.onChange(!p.dark); } }, CS.press(true)),
-      h(CS.AP, { mode: 'wait', initial: false }, h(CS.m.span, { key: p.dark ? 'sun' : 'moon', style: { display: 'grid' }, initial: { opacity: 0, rotate: -45, scale: 0.8 }, animate: { opacity: 1, rotate: 0, scale: 1, transition: MT.FADE }, exit: { opacity: 0, rotate: 45, scale: 0.8, transition: MT.FADE } },
-        h(CS.Icon, { name: p.dark ? 'sun' : 'moon', size: 20 }))));
+    var dark = !!p.dark, svg = R.useRef(null), st = R.useRef(null), tl = R.useRef(null);
+    if (!st.current) st.current = { v: Object.assign({}, dark ? SUN : MOON), rays: [0, 1, 2, 3, 4, 5, 6, 7].map(function () { return { k: dark ? 1 : 0 }; }), dark: dark };
+    function draw() {
+      var g = svg.current && svg.current.firstChild, s = st.current; if (!g) return;
+      g.setAttribute('transform', 'rotate(' + s.v.turn.toFixed(2) + ' 12 12)');
+      g.firstChild.setAttribute('d', outline(s.v));
+      s.rays.forEach(function (r, i) {
+        var el = g.childNodes[i + 1];
+        el.setAttribute('y1', (12 - (6 + 2 * r.k)).toFixed(3)); el.setAttribute('y2', (12 - (6 + 4 * r.k)).toFixed(3));
+        el.setAttribute('stroke-opacity', Math.max(0, Math.min(1, (r.k - 0.3) * 2.5)).toFixed(3));
+      });
+    }
+    R.useLayoutEffect(function () {
+      var s = st.current, G = window.gsap, Q = MT.THEME;
+      if (s.dark === dark) { draw(); return; }
+      s.dark = dark; if (tl.current) tl.current.kill();
+      var t = tl.current = G.timeline({ onUpdate: draw });
+      if (dark) t.to(s.v, { turn: SUN.turn, duration: Q.TURN, ease: Q.EASE_TURN }, 0)
+        .to(s.v, { bite: SUN.bite, duration: Q.BITE_OUT, ease: Q.EASE_IN }, 0)
+        .to(s.v, { r: SUN.r, off: SUN.off, duration: Q.SHRINK, ease: Q.EASE }, Q.SHRINK_AT)
+        .to(s.rays, { k: 1, duration: Q.RAYS_OUT, ease: Q.EASE_RAYS, stagger: Q.RAY_STEP }, Q.RAYS_AT);
+      else t.to(s.v, { turn: MOON.turn, duration: Q.TURN, ease: Q.EASE_TURN }, 0)
+        .to(s.rays, { k: 0, duration: Q.RAYS_IN, ease: Q.EASE_IN }, 0)
+        .to(s.v, { r: MOON.r, off: MOON.off, duration: Q.GROW, ease: Q.EASE }, Q.GROW_AT)
+        .to(s.v, { bite: MOON.bite, duration: Q.BITE_IN, ease: Q.EASE }, Q.BITE_AT);
+      if (CS.reduce) t.progress(1); else t.timeScale(1 / MT.SLOW);   /* reduced motion: the end at once · ?slow=10 for checking */
+    }, [dark]);
+    R.useEffect(function () { return function () { if (tl.current) tl.current.kill(); }; }, []);
+    return h(CS.m.button, Object.assign({ type: 'button', className: 'cs-circle cs-circle--onbrand', 'aria-label': dark ? 'Switch to light mode' : 'Switch to dark mode', onClick: function () { p.onChange && p.onChange(!dark); } }, CS.press(true)),
+      h('svg', { ref: svg, className: 'cs-sunmoon', viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
+        h('g', null, h('path', null), st.current.rays.map(function (r, i) { return h('line', { key: i, x1: 12, x2: 12, transform: 'rotate(' + i * 45 + ' 12 12)' }); }))));
   };
 })();

@@ -80,6 +80,12 @@
     /* REWARD (ms, owner 2026-12-22): an applying step is done and the amount grows (CS.StepReward): the ink fades in, the ring settles, its piece
        grows from its first end (DOT: that end showing), the amount rolls, the + pill rises; LATE: how long the page change waits for a frame that never comes; it leaves at HOLD (HOLD_LAST after the last step, whose ring closes with a ripple). 1.7 s in all, 2.4 s the last */
     REWARD: { IN: 160, LATE: 300, RING: 320, FILL_AT: 240, DOT: 60, FILL: 480, ROLL_AT: 280, ROLL: 440, ADD_AT: 320, ADD: 280, RIPPLE: 640, HOLD: 1500, HOLD_LAST: 2200, OUT: 180 },
+    /* THEME (s, owner 2026-12-23): the Account switch's sun ↔ moon (CS.ThemeToggle, a GSAP timeline, so the curves are GSAP's names).
+       Sun → moon: the rays pull in, the disc grows, and only then does the bite slide over it. Moon → sun: the bite leaves, the disc shrinks,
+       the rays come out one after the other, clockwise. About 0.5 s and 0.6 s; TURN runs under the whole of it */
+    THEME: { TURN: 0.45, RAYS_IN: 0.12, GROW_AT: 0.08, GROW: 0.3, BITE_AT: 0.14, BITE_IN: 0.38,
+      BITE_OUT: 0.22, SHRINK_AT: 0.03, SHRINK: 0.34, RAYS_AT: 0.2, RAYS_OUT: 0.28, RAY_STEP: 0.018,
+      EASE: 'power3.out', EASE_IN: 'power1.in', EASE_TURN: 'power2.out', EASE_RAYS: 'back.out(2)' },
     PULSE: { duration: 1.2 }                                  /* the face check breathing, loops */
   };
   CS.bezier = function (e) { return 'cubic-bezier(' + e.join() + ')'; };
@@ -219,11 +225,13 @@
       disabled: !!p.disabled, onClick: p.disabled ? undefined : p.onClick, style: p.style }, p.disabled ? {} : CS.press()),
       p.icon ? h(CS.Icon, { name: p.icon, size: lg ? 20 : 16 }) : null, p.label || p.children);
   };
-  /* CircleButton (10:110): + disabled · type (submit in a form) · icon · look: filled | floating | inverse · size: 36 | 48 | 56 · label (for screen readers) · onClick */
+  /* CircleButton (10:110): + disabled · type (submit in a form) · icon · look: filled | floating | inverse | onbrand (owner 2026-12-23: the top right of Home, Pay and
+     Account — just the white icon 24, no circle, in a 48 tap area, its edge on the page margin) · on (onbrand: a button that stays on, the Pay calendar: Lime)
+     · size: 36 | 48 | 56 · label (for screen readers) · onClick */
   CS.CircleButton = function CircleButton(p) {
     var s = p.size || 36;
-    return h(CS.m.button, Object.assign({ type: p.type || 'button', disabled: p.disabled, className: CS.cx('cs-circle', 'cs-circle--' + (p.look || 'filled'), s !== 36 && 'cs-circle--' + s, p.disabled && 'is-disabled', p.className),
-      'aria-label': p.label || p.icon, onClick: p.onClick, style: p.style }, p.disabled ? {} : CS.press(true)), h(CS.Icon, { name: p.icon }));
+    return h(CS.m.button, Object.assign({ type: p.type || 'button', disabled: p.disabled, className: CS.cx('cs-circle', 'cs-circle--' + (p.look || 'filled'), s !== 36 && 'cs-circle--' + s, p.on && 'is-on', p.disabled && 'is-disabled', p.className),
+      'aria-label': p.label || p.icon, 'aria-pressed': p.on == null ? undefined : !!p.on, onClick: p.onClick, style: p.style }, p.disabled ? {} : CS.press(true)), h(CS.Icon, { name: p.icon }));
   };
   /* Badge (18:126): label · tone: neutral | positive | accent | negative | brand | warning */
   CS.Badge = function Badge(p) {

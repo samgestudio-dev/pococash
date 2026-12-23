@@ -100,7 +100,7 @@ Change the ramp by changing that rule, never one hex by hand.
 | `backgroundBrand` | `--bg-brand` | `orange300` #FF7700 | `orange300` #FF7700 | Main action on dark, chips that are on |
 | `backgroundBrandStrong` | `--bg-brand-strong` | `orange400` #E06811 | `orange400` #E06811 | Strong / pressed brand |
 | `backgroundBrandSurface` | `--bg-brand-surface` | `orange300` #FF7700 | `gray975` #0A0A0A | Brand page tops (Home, Pay): orange in Light, warm near-black in Dark |
-| `backgroundBrandSurfaceRaised` | `--bg-brand-surface-raised` | `white` #FFFFFF | `gray850` #323232 | Raised things on a brand top — Pay (calendar button off, Today pill, selected day), Home (bell), Borrow (back / edit circles, slider rail and knob ring, term chips off): stand out on orange and on black alike (owner 2026-11-23) |
+| `backgroundBrandSurfaceRaised` | `--bg-brand-surface-raised` | `white` #FFFFFF | `gray850` #323232 | Raised things on a brand top — Pay (Today pill, selected day), Borrow (back / edit circles, slider rail and knob ring, term chips off): stand out on orange and on black alike (owner 2026-11-23) |
 | `backgroundBrandSurfaceButton` | `--bg-brand-surface-button` | `white` #FFFFFF | `orange300` #FF7700 | The main button on a brand top (Button Variant=On brand) |
 | `backgroundPromo` | `--bg-promo` | `orange50` #FFFBF9 | `amber950` #291F0E | Promo pages (submitting) |
 | `backgroundAccentLight` | `--bg-accent-light` | `blue50` #EEF0FE | `blue950` #142152 | Info notices |
@@ -320,6 +320,7 @@ caret) are named in cs-ui.css; the splash keeps its own set at the top of splash
 | `CROSS` | old out 0.2 s · new in at 0.04 s over 0.28 s, EASE | Content that changes in place with a direction: the calendar's month and day |
 | `MORPH` (spring) | stiffness 240 · damping 30 | The Pay list ↔ calendar switch |
 | `MORPH_COLOR` / `MORPH_ROWS` | 0.29 s / 0.34 s after 0.055 s, 0.032 s a row · `EASE_SOFT` (0.22, 0.61, 0.36, 1) | Beside that spring: the calendar button's colour, the weeks coming in |
+| `THEME` (GSAP) | sun → moon 0.52 s: rays in 0.12 s, the disc grows 0.3 s from 0.08 s, the bite slides over it 0.38 s from 0.14 s · moon → sun 0.6 s: bite out 0.22 s, the disc shrinks 0.34 s, rays out 0.28 s each from 0.2 s, 0.018 s apart, clockwise · power3.out, power1.in, back.out(2) for the rays | Account's theme switch (`CS.ThemeToggle`): one drawing that turns from one icon into the other. The only place GSAP is used |
 | `PICK` | 0.24 s EASE | A picked calendar day grows to its size, no bounce |
 | `COLOR` / `STEP` | 0.15 s / 0.3 s | A colour or border that changes state / a progress step filling |
 | `TICKER` | 0.4 s EASE | The Borrow page's offers sliding up |

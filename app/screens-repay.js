@@ -114,9 +114,9 @@
     function page(top, sheet, bottom, withCal) {
       var on = withCal && cal;
       var flip = function (v) { cs[1](v); };
-      /* the title row as Home's App bar (owner 2026-11-23: "依旧显示cashsaya和客服入口+calendar。不要pay"): CashSaya, Contact us, the calendar */
-      var action = [h(CS.CircleButton, { key: 'c', icon: 'headset', look: 'floating', label: 'Contact us', onClick: function () { APP.go('contact'); } }),
-        withCal ? h(CS.CircleButton, { key: 'k', icon: 'calendar', look: on ? 'inverse' : 'floating', label: on ? 'Back to the list' : 'Show the calendar', onClick: function () { flip(!cal); } }) : null];
+      /* the title row as Home's App bar (owner 2026-11-23: "依旧显示cashsaya和客服入口+calendar。不要pay"): the logo, the calendar, Contact us */
+      var action = [withCal ? h(CS.CircleButton, { key: 'k', icon: 'calendar', look: 'onbrand', on: on, label: on ? 'Back to the list' : 'Show the calendar', onClick: function () { flip(!cal); } }) : null,
+        h(CS.CircleButton, { key: 'c', icon: 'headset', look: 'onbrand', label: 'Contact us', onClick: function () { APP.go('contact'); } })];   /* Contact us at the edge, in Home's place; the calendar left of it (owner 2026-12-23) */
       /* switching list ↔ calendar (owner 2026-11-21: "参考 perasure 的 morph"): one spring for everything (MT.MORPH 240 / 30). Both views stay
          mounted (CS.Morph panes), so a switch mounts nothing: the old top and sheet content fade out lifting a little, the new ones fade in;
          the calendar doesn't rise — it fades in early and stays still while the sheet slides down on the same spring (springRest: MT.MORPH)

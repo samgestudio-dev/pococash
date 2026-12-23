@@ -23,7 +23,7 @@ Generated 2026-11-19 from `shared/gallery.js` and the doc comments; 115 componen
 | `CS.Text` | Text in one of the Figma text styles (`.cs-t-*`). | — | — |
 | `CS.Button` | Full-width 56 button; one Primary (ink) per screen, Brand (yellow) on dark tops. | `Button` (Basics) | `10:42` |
 | `CS.PillButton` | Pill button for in-content actions, small 36 or large 48. | `PillButton` (Basics) | `10:73` |
-| `CS.CircleButton` | Round icon button, 36 / 48 / 56. | `CircleButton` (Basics) | `10:110` |
+| `CS.CircleButton` | Round icon button, 36 / 48 / 56; `onbrand`: a plain white icon on the brand top, no circle. | `CircleButton` (Basics) | `10:110` |
 | `CS.Badge` | Small status label (Overdue, Due in n days, Recommended). | `Badge` (Basics) | `18:126` |
 | `CS.MaskTrack` | Sliding selection drawn as a mask, so a label never changes colour early; used by SideRail, Segmented, BottomNav. | — | — |
 | `CS.Chip` | Selectable chip; On is yellow on dark, ink on light. | `Chip` (Basics) | `18:115` |
@@ -168,7 +168,7 @@ Shown while a page's first read is out (`APP.useLoad`); Tune → Network → "St
 | `CS.HomeSheet` | The white sheet over a dark top. | `HomeSheet · Section · Legal` (Home) | — |
 | `CS.HomeStage` | Home and Borrow: the dark top stays, the sheet rises over it and can be dragged. | `HomeStage` (Home) | — |
 | `CS.QuickActions` | Two QuickActionCards side by side (unused on Home). | `QuickActionCard · QuickActions` (Rows and cards) | — |
-| `CS.ThemeToggle` | The Account header's Light / Dark switch. | `ThemeToggle` (Home) | `199:660` |
+| `CS.ThemeToggle` | The Account header's Light / Dark switch; the moon turns into the sun and back (GSAP). | `ThemeToggle` (Home) | `199:660` |
 
 ## loan.js · Loan pieces used on several pages
 

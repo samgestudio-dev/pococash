@@ -19,7 +19,7 @@ library, plus the documents developers and QA need to build the production app f
 
 ## Run it locally
 
-Needs Python 3 only (no npm, no install). React, React DOM and Motion are in `vendor/`.
+Needs Python 3 only (no npm, no install). React, React DOM, Motion and GSAP are in `vendor/`.
 
 ```sh
 python3 tools/dev-server.py           # serves the repo at http://<this computer>:8787/cashsaya/app/ and reloads on every file change
@@ -77,7 +77,7 @@ The production app will be rebuilt against a real backend. This table says what 
 | `app/data.js` (plans, fees, late fees, `was()` old prices, sample loans, help articles), fake delays, OTP that always works | **Mock** | Numbers are illustrative. In production every amount, date and breakdown comes from the server (API.md); the app computes nothing |
 | QR code drawing, payment numbers, countdowns, `METHODS` / `UNAVAILABLE` lists | **Mock** | Replaced by API data (API.md H2, H3). Each page's Handoff panel lists its mocks under "boundary" |
 | Tune (`shared/cs-ui/tune.js`, `CS_TUNE`), `devmode/`, `tools/`, `?fast=1`, `?tune=0`, `shared/stage.html`, `shared/gallery.js` | **Demo-only** | Do not ship. Tune states map to server states (API.md §3) |
-| `vendor/` (react 18.3.1, react-dom 18.3.1, motion 14.4.0) | Third-party | Use the package version named in the file |
+| `vendor/` (react 18.3.1, react-dom 18.3.1, motion 14.4.0, gsap 3.15.0) | Third-party | Use the package version named in the file |
 | `assets/fonts/` (Geist, Geist Mono) | Reference | The fonts to ship (variable, ₱ and ñ included) |
 
 Each JS / CSS file in `app/` and `shared/` starts with a `/* @handoff reference | mock | demo-only … */` line, and every mock inside
@@ -102,7 +102,7 @@ shared/cs-ui/        component library (README.md = index), cs-ui.css (tokens on
 shared/gallery.js    every component's states · shared/stage.html draws one state (Dev Mode's canvas)
 tokens/              figma-vars.json (source) → tokens.css / tokens.json (generated)
 assets/fonts/        Geist and Geist Mono
-vendor/              React, React DOM, Motion (no CDN)
+vendor/              React, React DOM, Motion, GSAP (no CDN)
 devmode/             what Dev Mode reads: data/pages.js (pages, states, HANDOFF), data/status.js, data/index.js (generated),
                      data/iterations.js, data/figma-links.js
 tools/               dev-server.py, phone-server.command, build-tokens.py, devmode-index.py (regenerates devmode/data/index.js),

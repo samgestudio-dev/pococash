@@ -79,7 +79,7 @@ shared/cs-ui/reward.js  CS.StepReward (the ring between applying steps)
 shared/gallery.js       every component's states · shared/stage.html draws one (Dev Mode's canvas)
 tokens/                 tokens.css / tokens.json from Figma variables (tools/build-tokens.py); Light + Dark ([data-theme])
 assets/fonts/           Nunito Sans for text and numbers (owner 2026-11-21) — variable, ₱ and ñ included, OFL
-vendor/                 react@18.3.1, react-dom@18.3.1, motion@14.4.0 — no CDN, no build step
+vendor/                 react@18.3.1, react-dom@18.3.1, motion@14.4.0, gsap@3.15.0 (only the theme switch's sun ↔ moon) — no CDN, no build step
 devmode/                what Dev Mode reads: app.js (the adapter), data/pages.js, index.js (made by tools/devmode-index.py), iterations.js,
                         status.js, figma-links.js, inspector.js (a copy of the platform's, for local tools)
 tools/                  build-tokens.py, devmode-index.py, devmode-mcp-data.mjs, dev-server.py (local server for a phone on the same
@@ -208,7 +208,10 @@ back to an older Figma frame. A Figma comparison or layout review checks this li
   black text in Light and black (`color/black`) with white text in Dark — token `backgroundBrandSurface` / `--bg-brand-surface`; Home's
   CTA ("Pay now", "Borrow" …) is the primary button (black; white in Dark). Borrow's top too (`CS.HomeOrderHeader`, Home header · dark
   317:674): the amount slider and term chips in ink (white rail and chips, black fill, knob and chosen chip; Dark flips).
-- Pay tab (owner 2026-11-21): a solid yellow top (no gradient) with the title row as Home's App bar — CashSaya, Contact us (headset → Contact us), the calendar; no "Pay" (owner 2026-11-23) — and the overdue summary (`CS.AmountSummary`, no card, its lines
+- Top right of the three tabs (owner 2026-12-23): plain white icons, no circle (`CS.CircleButton` look `onbrand`, 24 in a 48 tap area, stroke 2). Home and
+  Pay always have Contact us (headset) at the edge, logged out too; Pay's calendar sits left of it, Lime when on. Home has no bell: Messages is on
+  Account. Account has the theme switch, which never swaps icons: the moon turns into the sun and back (`CS.ThemeToggle`, a GSAP timeline, `CS.MT.THEME`).
+- Pay tab (owner 2026-11-21): a solid yellow top (no gradient) with the title row as Home's App bar — the logo, the calendar, Contact us (headset → Contact us); no "Pay" (owner 2026-11-23) — and the overdue summary (`CS.AmountSummary`, no card, its lines
   rising in turn); the scam tip is a one-line `CS.NoticeStrip` above the bottom bar, always shown; the bottom bar is one row — the total ("Total · n selected" + amount) left, "Pay" right, 128 wide (`CS.BottomBar` `total`, Figma Buttons=Total 643:34854, 2026-11-23); the list in Home's sheet (`CS.HomeStage` + `CS.BrandHeader`: handle, drag, rises to just under "Pay"; corners radius500 like every sheet; the Pay button stays black) from its first label to the bottom bar. In Dark the
   top is black (brand top, above).
 - Illustrations (PocoCash, owner 2026-12-21, replaces the 3D renders): flat character scenes — one recurring bearded man in a purple jacket and
@@ -216,12 +219,12 @@ back to an older Figma frame. A Figma comparison or layout review checks this li
   pale-lime blob; with an object → full body on a background that fits the meaning, not bushes and clouds every time (only hero-borrow keeps
   those). No boxes, no money, no text, no illustration tokens. One transparent `<name>.webp` for Light and Dark (no `-dark` file; only the
   older quick-* tiles keep one); a redraw bumps `ART_V` in core.js. Look, palette and scene list: DESIGN.md → Illustrations.
-- Pay calendar (owner 2026-11-21): the calendar button (top right) or a pull down on the resting sheet swaps the yellow top for the month
-  calendar and the sheet shows the chosen day's payments; the button (black when on) or a drag up goes back; the content rises in while the
-  sheet springs. ‹ › are plain icons, Today a white pill. Light and Dark behave the same (owner 2026-11-23): the calendar button (off), Today and the
+- Pay calendar (owner 2026-11-21): the calendar icon (left of the headset) or a pull down on the resting sheet swaps the yellow top for the month
+  calendar and the sheet shows the chosen day's payments; the icon (Lime when on) or a drag up goes back; the content rises in while the
+  sheet springs. ‹ › are plain icons, Today a white pill. Light and Dark behave the same (owner 2026-11-23): Today and the
   selected day sit on `backgroundBrandSurfaceRaised` (white on yellow, gray850 on black), so a picked day reads as clearly in Dark as in Light.
 - Pay list sheet (owner 2026-11-23): it rises however short the list (`riseShort`), the bottom bar drags it like the list does, and the
-  list ↔ calendar switch lowers a risen sheet (`restKey`). Home keeps its rule: a short sheet only gives. Home's and Borrow's brand tops do the same (bell, back / edit circles, slider
+  list ↔ calendar switch lowers a risen sheet (`restKey`). Home keeps its rule: a short sheet only gives. Home's and Borrow's brand tops do the same (back / edit circles, slider
   rail, knob ring, term chips off).
 - Popups (owner 2026-12-18): a sheet's second footer button (Not now, Cancel, Contact us …) is text only — no fill, content-tertiary, 48 high,
   4 under the main button, the bar 8 at the foot (cs-ui.css, `.cs-sheet .cs-bottombar`). Pages' bottom bars keep the filled second button.
