@@ -50,6 +50,14 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **2026-12-23 · Small phones: large text one step down** (owner: "适配一下小屏手机", picked "大字降一档"). Already in the demo. **Figma to change**:
+  - Variables: Typography gets `font/size/22`. New collection **Type scale**, modes **Regular** (390 and wider) and **Compact** (under 390), aliases to `font/size/*` / `font/lineHeight/*`:
+    `type/headingXXLarge` 40/48 → 36/44 · `headingXLarge` 36/44 → 32/40 · `headingLarge` 32/40 → 28/36 · `headingMedium` 28/36 → 24/32 · `headingSmall` 24/32 → 22/28 ·
+    `displayLarge` 48/56 → 40/48 · `displayMedium` 36/44 → 32/40 (each has `/size` and `/lineHeight`). The text styles `Heading/XXLarge` … `Small`, `Mono/DisplayLarge` and `DisplayMedium` bind to them.
+  - The 360 × 800 screens (Screens · Core, Light and Dark) use the Compact mode; any 390+ frame uses Regular. Styles of 20 and smaller don't change.
+  - Native nav bar: Leading / Trailing slots 64 → 48 (scale1200), so long titles fit. Loan status card with a payment is 179 high in Compact (183 in Regular); the empty card the same.
+  - 340 and under is the demo's only (margin 12, tighter contact / profile / scam-tip boxes); no Figma frame.
+
 - **2026-12-22 · Home, first application not approved** (owner: "首贷被拒也不会显示your payments"). Already in the demo. **Figma to change** (Light and Dark): delete "Your payments" from the
   Not approved frame; the sheet starts with the "Questions about this decision?" notice, then For you, then the web page of offers. Pushed 2026-12-22 in e5c94a5.
 

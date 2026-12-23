@@ -18,6 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
 src = json.load(open(os.path.join(ROOT, "tokens", "figma-vars.json")))
 C = src["collections"]
+COMPACT_BELOW = 390   # screens narrower than this take the Type scale's Compact mode
 WEIGHT = {"Regular": 400, "Medium": 500, "Bold": 700}
 
 
@@ -29,6 +30,8 @@ def css_var(name):
         return "--font-" + "-".join(leaf[1:]).replace("lineHeight", "line-height")
     if leaf[0] == "theme":
         return None
+    if leaf[0] == "type":   # type/headingSmall/size → --type-heading-small-size
+        return "--type-" + re.sub(r"(?<=[a-z])(?=[A-Z])", "-", "-".join(leaf[1:])).lower()
     n = leaf[-1]
     n = re.sub(r"^(content|background|border|shadow)", "", n) if len(leaf) > 1 else n
     prefix = {"content": "--content-", "background": "--bg-", "border": "--border-", "shadow": "--shadow-"}.get(leaf[0], "--")
@@ -86,6 +89,11 @@ for n, (t, v) in C["Typography"]["vars"].items():
     else:
         v = rem(v)
     lines.append(f"  {css_var(n)}: {v};")
+# type scale: the size and line height of the large text styles, Regular; Compact comes after :root (owner, 2026-12-23)
+scale = C["Type scale"]["vars"]
+lines.append("  /* type scale · Regular */")
+for n, row in scale.items():
+    lines.append(f"  {css_var(n)}: {ref(row[1])};")
 # semantic light
 lines.append("  /* semantic · Light */")
 sem = C["Color"]["vars"]
@@ -98,6 +106,11 @@ for name, shadows in src["effects"]:
     s = ", ".join(f"{e['x']}px {e['y']}px {e['r']}px {e['s']}px var({flat(e['c'])})" for e in shadows)
     lines.append(f"  --elevation-{name.split('/')[-1]}: {s};")
 lines.append("  color-scheme: light;\n}")
+lines.append(f"/* type scale · Compact: phones narrower than {COMPACT_BELOW} (360, 375 …): large text goes one step down; 20 and smaller stays */")
+lines.append(f"@media (max-width: {COMPACT_BELOW - 0.02:g}px) {{ :root {{")
+for n, row in scale.items():
+    lines.append(f"  {css_var(n)}: {ref(row[2])};")
+lines.append("} }")
 lines.append('[data-theme="dark"] {')
 for n, row in sem.items():
     if row[0] != "C" or row[1] == row[2]:

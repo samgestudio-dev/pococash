@@ -151,6 +151,7 @@
   --font-size-16: 1rem;
   --font-size-18: 1.125rem;
   --font-size-20: 1.25rem;
+  --font-size-22: 1.375rem;
   --font-size-24: 1.5rem;
   --font-size-28: 1.75rem;
   --font-size-32: 2rem;
@@ -167,6 +168,21 @@
   --font-line-height-44: 2.75rem;
   --font-line-height-48: 3rem;
   --font-line-height-56: 3.5rem;
+  /* type scale · Regular */
+  --type-heading-xxlarge-size: var(--font-size-40);
+  --type-heading-xxlarge-line-height: var(--font-line-height-48);
+  --type-heading-xlarge-size: var(--font-size-36);
+  --type-heading-xlarge-line-height: var(--font-line-height-44);
+  --type-heading-large-size: var(--font-size-32);
+  --type-heading-large-line-height: var(--font-line-height-40);
+  --type-heading-medium-size: var(--font-size-28);
+  --type-heading-medium-line-height: var(--font-line-height-36);
+  --type-heading-small-size: var(--font-size-24);
+  --type-heading-small-line-height: var(--font-line-height-32);
+  --type-display-large-size: var(--font-size-48);
+  --type-display-large-line-height: var(--font-line-height-56);
+  --type-display-medium-size: var(--font-size-36);
+  --type-display-medium-line-height: var(--font-line-height-44);
   /* semantic · Light */
   --content-primary: var(--color-ink);
   --content-secondary: var(--color-gray800);
@@ -226,6 +242,23 @@
   --elevation-floating: 0px 4px 16px 0px var(--shadow-floating);
   color-scheme: light;
 }
+/* type scale · Compact: phones narrower than 390 (360, 375 …): large text goes one step down; 20 and smaller stays */
+@media (max-width: 389.98px) { :root {
+  --type-heading-xxlarge-size: var(--font-size-36);
+  --type-heading-xxlarge-line-height: var(--font-line-height-44);
+  --type-heading-xlarge-size: var(--font-size-32);
+  --type-heading-xlarge-line-height: var(--font-line-height-40);
+  --type-heading-large-size: var(--font-size-28);
+  --type-heading-large-line-height: var(--font-line-height-36);
+  --type-heading-medium-size: var(--font-size-24);
+  --type-heading-medium-line-height: var(--font-line-height-32);
+  --type-heading-small-size: var(--font-size-22);
+  --type-heading-small-line-height: var(--font-line-height-28);
+  --type-display-large-size: var(--font-size-40);
+  --type-display-large-line-height: var(--font-line-height-48);
+  --type-display-medium-size: var(--font-size-32);
+  --type-display-medium-line-height: var(--font-line-height-40);
+} }
 [data-theme="dark"] {
   --content-primary: var(--color-paper);
   --content-secondary: var(--color-gray300);
@@ -317,11 +350,11 @@
   color-scheme: light;
 }
 /* text styles */
-.cs-t-heading-xxlarge { font-family: var(--font-family-sans); font-weight: var(--font-weight-bold); font-size: var(--font-size-40); line-height: var(--font-line-height-48); letter-spacing: -0.01em; }
-.cs-t-heading-xlarge { font-family: var(--font-family-sans); font-weight: var(--font-weight-bold); font-size: var(--font-size-36); line-height: var(--font-line-height-44); letter-spacing: -0.01em; }
-.cs-t-heading-large { font-family: var(--font-family-sans); font-weight: var(--font-weight-bold); font-size: var(--font-size-32); line-height: var(--font-line-height-40); letter-spacing: -0.01em; }
-.cs-t-heading-medium { font-family: var(--font-family-sans); font-weight: var(--font-weight-bold); font-size: var(--font-size-28); line-height: var(--font-line-height-36); letter-spacing: -0.01em; }
-.cs-t-heading-small { font-family: var(--font-family-sans); font-weight: var(--font-weight-bold); font-size: var(--font-size-24); line-height: var(--font-line-height-32); letter-spacing: -0.01em; }
+.cs-t-heading-xxlarge { font-family: var(--font-family-sans); font-weight: var(--font-weight-bold); font-size: var(--type-heading-xxlarge-size); line-height: var(--type-heading-xxlarge-line-height); letter-spacing: -0.01em; }
+.cs-t-heading-xlarge { font-family: var(--font-family-sans); font-weight: var(--font-weight-bold); font-size: var(--type-heading-xlarge-size); line-height: var(--type-heading-xlarge-line-height); letter-spacing: -0.01em; }
+.cs-t-heading-large { font-family: var(--font-family-sans); font-weight: var(--font-weight-bold); font-size: var(--type-heading-large-size); line-height: var(--type-heading-large-line-height); letter-spacing: -0.01em; }
+.cs-t-heading-medium { font-family: var(--font-family-sans); font-weight: var(--font-weight-bold); font-size: var(--type-heading-medium-size); line-height: var(--type-heading-medium-line-height); letter-spacing: -0.01em; }
+.cs-t-heading-small { font-family: var(--font-family-sans); font-weight: var(--font-weight-bold); font-size: var(--type-heading-small-size); line-height: var(--type-heading-small-line-height); letter-spacing: -0.01em; }
 .cs-t-heading-xsmall { font-family: var(--font-family-sans); font-weight: var(--font-weight-bold); font-size: var(--font-size-20); line-height: var(--font-line-height-28); letter-spacing: 0.00em; }
 .cs-t-label-large { font-family: var(--font-family-sans); font-weight: var(--font-weight-medium); font-size: var(--font-size-18); line-height: var(--font-line-height-24); letter-spacing: 0.00em; }
 .cs-t-label-medium { font-family: var(--font-family-sans); font-weight: var(--font-weight-medium); font-size: var(--font-size-16); line-height: var(--font-line-height-20); letter-spacing: 0.00em; }
@@ -331,8 +364,8 @@
 .cs-t-paragraph-medium { font-family: var(--font-family-sans); font-weight: var(--font-weight-regular); font-size: var(--font-size-16); line-height: var(--font-line-height-24); letter-spacing: 0.00em; }
 .cs-t-paragraph-small { font-family: var(--font-family-sans); font-weight: var(--font-weight-regular); font-size: var(--font-size-14); line-height: var(--font-line-height-20); letter-spacing: 0.00em; }
 .cs-t-paragraph-xsmall { font-family: var(--font-family-sans); font-weight: var(--font-weight-regular); font-size: var(--font-size-12); line-height: var(--font-line-height-20); letter-spacing: 0.00em; }
-.cs-t-mono-display-large { font-family: var(--font-family-mono); font-weight: var(--font-weight-bold); font-size: var(--font-size-48); line-height: var(--font-line-height-56); letter-spacing: -0.01em; }
-.cs-t-mono-display-medium { font-family: var(--font-family-mono); font-weight: var(--font-weight-bold); font-size: var(--font-size-36); line-height: var(--font-line-height-44); letter-spacing: -0.01em; }
+.cs-t-mono-display-large { font-family: var(--font-family-mono); font-weight: var(--font-weight-bold); font-size: var(--type-display-large-size); line-height: var(--type-display-large-line-height); letter-spacing: -0.01em; }
+.cs-t-mono-display-medium { font-family: var(--font-family-mono); font-weight: var(--font-weight-bold); font-size: var(--type-display-medium-size); line-height: var(--type-display-medium-line-height); letter-spacing: -0.01em; }
 .cs-t-mono-label-medium { font-family: var(--font-family-mono); font-weight: var(--font-weight-regular); font-size: var(--font-size-16); line-height: var(--font-line-height-20); letter-spacing: 0.00em; }
 .cs-t-annotation-large { font-family: var(--font-family-sans); font-weight: var(--font-weight-medium); font-size: var(--font-size-40); line-height: var(--font-line-height-48); letter-spacing: 0.00em; }
 .cs-t-annotation-medium { font-family: var(--font-family-sans); font-weight: var(--font-weight-medium); font-size: var(--font-size-32); line-height: var(--font-line-height-40); letter-spacing: 0.00em; }

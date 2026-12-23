@@ -13,7 +13,7 @@
   --cs-sysbars: calc(var(--cs-status) + var(--space-800));   /* status bar 32 + gesture bar 24: drawn in Figma's 800 frame, not on the demo's screen (.cs-center) */
   --cs-bottombar-h: calc(var(--space-1400) + 2 * var(--space-600));   /* Bottom bar with one button, 88 (30:250) */
   --cs-pay-row: 4.5rem;                         /* Payment row, a fixed 72 (39:332): no scale token */
-  --cs-duecard-h: 11.4375rem;                   /* Loan status card with a payment, 183 (34:263): the empty card is as tall */
+  --cs-duecard-h: calc(8.6875rem + var(--type-display-medium-line-height));   /* Loan status card with a payment, 183 (34:263), 179 on small phones (its amount is smaller): the empty card is as tall */
   --cs-selfie-h: 18.75rem;                      /* Selfie viewfinder, a fixed 300 (57:374): no scale token */
 }
 
@@ -205,7 +205,7 @@ img { display: block; }
 .cs-amount__range { color: var(--content-tertiary); }
 .cs-amount.is-error .cs-amount__range { color: var(--content-negative); }
 /* typed (the Enter amount sheet, Figma Amount field): the amount itself is the input — a 44 row, no box */
-.cs-amount__input { height: var(--space-1100); padding: 0; border: 0; outline: 0; background: transparent; color: var(--content-primary); caret-color: var(--content-primary); }
+.cs-amount__input { height: var(--type-display-medium-line-height); padding: 0; border: 0; outline: 0; background: transparent; color: var(--content-primary); caret-color: var(--content-primary); }
 .cs-amount__input::placeholder { color: var(--content-tertiary); }
 
 /* ------------------------------------------------------------------ Segmented control, Tabs (26:193, 26:161) */
@@ -240,12 +240,12 @@ img { display: block; }
 .cs-status__sys { display: flex; gap: var(--space-100); }
 .cs-status__sys i { display: block; width: 0.875rem; height: 0.625rem; border-radius: var(--radius-100); background: currentColor; }
 .cs-status__sys i:last-child { width: var(--space-700); }
-.cs-navbar { display: flex; align-items: center; height: var(--space-1400); padding: 0 var(--space-600); flex: none; background: var(--bg-primary); color: var(--content-primary); }
-.cs-navbar__side { display: flex; align-items: center; width: var(--space-1600); height: var(--space-800); flex: none; }
+.cs-navbar { display: flex; align-items: center; height: var(--space-1400); padding: 0 var(--cs-page-x); flex: none; background: var(--bg-primary); color: var(--content-primary); }
+.cs-navbar__side { display: flex; align-items: center; width: var(--space-1200); height: var(--space-800); flex: none; }
 .cs-navbar__side--end { justify-content: flex-end; }
 .cs-navbar__title { flex: 1 1 auto; min-width: 0; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cs-navbar__btn { display: flex; align-items: center; gap: var(--space-600); min-height: var(--cs-tap); }
-.cs-sheethead { display: flex; align-items: center; height: var(--space-1600); padding: 0 var(--space-600); flex: none; background: var(--bg-primary);
+.cs-sheethead { display: flex; align-items: center; height: var(--space-1600); padding: 0 var(--cs-page-x); flex: none; background: var(--bg-primary);
   box-shadow: inset 0 calc(-1 * var(--border-width-100)) 0 var(--border-opaque); }
 .cs-sheethead__side { display: flex; align-items: center; width: var(--space-1000); height: var(--space-800); flex: none; }
 .cs-sheethead__title { flex: 1 1 auto; min-width: 0; text-align: center; font-weight: var(--font-weight-bold); }   /* every popup's title is bold (owner 2026-12-21) */
@@ -1086,3 +1086,14 @@ img { display: block; }
 }
 @keyframes cs-fade-in { from { opacity: 0; } }
 @keyframes cs-fade-out { to { opacity: 0; } }
+
+/* ---- Very small phones, 340 wide and under (320 …): tighter sides, so nothing is cut (owner, 2026-12-23). Large text already went one step
+   down under 390 (the Type scale's Compact mode, tokens.css); body text, buttons and tap targets keep their size. ---- */
+@media (max-width: 340px) {
+  :root { --cs-page-x: var(--space-500); }                        /* page side margin 16 → 12 */
+  .cs-nstrip { padding-left: var(--space-300); padding-right: var(--space-300); }   /* the scam tip stays one whole line */
+  .cs-profile__chip { flex: 1 1 auto; padding: 0 var(--space-300); }                /* "Active loans" gets the room "Messages" doesn't need */
+  .cs-profile, .cs-contact { padding-left: var(--space-500); padding-right: var(--space-500); }
+  .cs-profile__head { gap: var(--space-300); }                    /* the masked number stays on one line */
+  .cs-contact__head .cs-pill .cs-icon { display: none; }          /* "Second contact" and its check stay on one line */
+}

@@ -91,7 +91,9 @@ tools/                  build-tokens.py, devmode-index.py, devmode-mcp-data.mjs,
 
 ## Rules
 
-- **Responsive, no zoom** (owner): the app fills the phone's width at 1:1 (`width=device-width`); no fit modes, no capped zoom. Check at 360,
+- **Responsive, no zoom** (owner): the app fills the phone's width at 1:1 (`width=device-width`); no fit modes, no capped zoom. Under 390 wide
+  the text styles from 24 up go one step down by themselves (tokens: Type scale, Compact; owner, 2026-12-23: 48→40, 36→32, 32→28, 28→24, 24→22); 20 and smaller, buttons
+  and tap targets never change; 340 and under also gets a 12 margin. Never set a size for a width in a page. Check at 320, 360,
   390 and 430 px wide.
 - **Sizes in rem** (1rem = 16 design px), from the tokens; px only for hairlines and shadows. Styles only from the tokens (`--content-*`,
   `--bg-*`, `--border-*`, `--space-*`, `--radius-*`, text classes `.cs-t-*`); a value with no token goes in `:root` of cs-ui.css as `--cs-*`.
@@ -124,6 +126,7 @@ tools/                  build-tokens.py, devmode-index.py, devmode-mcp-data.mjs,
 - **Never the person's name** in the app (owner): the Account header shows the masked number.
 - **Tune** (`shared/cs-ui/tune.js`, settings in `app/index.html`): every state that can't be reached by tapping (account, loan, temporary
   credit, theme, code / ID / selfie outcomes, payment result, inbox, network). Any Tune key also works in the address (`?loan=overdue`).
+- The plain address (`app/`) opens on the splash, then Home (owner, 2026-12-23); a link with `page`, `tab`, `sheet`, `toast` or `fast`, and a Tune change, skip it.
 - Links: `?page=<screen>&params=<json>` opens a page, `?tab=repay|account`, `?sheet=<sheet>`, `?tune=0` hides the Tune button, `?fast=1`
   skips first-load skeletons.
 - **New screen** → `app/screens-*.js` (register `APP.screens[id]` / `APP.sheets[id]`), add it to `devmode/data/pages.js` (with its states),

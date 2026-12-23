@@ -34,6 +34,7 @@ tokens/tokens.json            ← the same values as W3C design tokens (DTCG), L
 | Size | one | Fixed component sizes: `sizeWheelColumn` (264), `sizeCameraBottom` (118) | `--size-*` (rem) |
 | Opacity | one | `opacityDisabled`, `opacityWheelNear`, `opacityWheelFar` (Figma stores 0–100) | `--opacity-*` (0–1) |
 | Typography | one | Families, weights, sizes, line heights | `--font-*` |
+| Type scale | Regular, Compact | Size and line height of the text styles from 24 up; Compact = screens under 390 wide | `--type-*` (Compact in a media query) |
 | text styles | — | `Heading/*`, `Label/*`, `Paragraph/*`, `Mono/*` | `.cs-t-*` classes |
 | effects | — | `Elevation/floating` | `--elevation-*` |
 
@@ -55,6 +56,7 @@ tokens/tokens.json            ← the same values as W3C design tokens (DTCG), L
 | `opacityWheelNear` (70) | `--opacity-wheel-near` (0.7) | camelCase becomes `-` |
 | `sizeWheelColumn` (264) | `--size-wheel-column` (16.5rem) | Lengths are rem |
 | `font/size/16` | `--font-size-16` | |
+| `type/headingSmall/size` | `--type-heading-small-size` | |
 | Text style `Label/Medium` | `.cs-t-label-medium` | `/` and camelCase become `-` |
 | Text style `Mono/DisplayLarge` | `.cs-t-mono-display-large` | |
 | Effect `Elevation/floating` | `--elevation-floating` | |
@@ -65,7 +67,7 @@ tokens/tokens.json            ← the same values as W3C design tokens (DTCG), L
 - `:root` holds the Light values. `[data-theme="dark"]` on `<html>` (or any element) switches the semantic colours to Dark.
 - `[data-theme="light"]` forces Light on a subtree. Surfaces that stay dark in both themes (Home's top, the camera) use it, so their
   inverse colours don't flip.
-- Only the **semantic** tokens change between modes. Spacing, radius, type and strokes are the same in both.
+- Only the **semantic** tokens change between modes. Spacing, radius, type and strokes are the same in both. (Type changes with the screen's width instead: Type scale, Regular / Compact.)
 
 ## Porting to another platform
 

@@ -1,8 +1,8 @@
   /* ================= New users & log in (drafted from app/screens-auth.js, app/screens-home.js, app/screens-more.js) ================= */
   /* notes used on more than one step of this part */
   var NEW = {
-    splash: dev('演示打开时不经过启动页（只有 ?page=splash 才显示）。启动页只有 Logo 和产品名：图形在屏幕中间一笔画出（绿色先出），缩小左移，产品名逐个字母淡入，最后是横版 Logo（约 1.7 秒，含短暂停留，CS.Splash），P1 读完且 Logo 出来后原地淡出，进入首页；演示里 P1 固定 1.2 秒。正式 App 在 P1 读完后离开（先处理强制更新 / 维护）。',
-      'The demo does not open on the splash (only ?page=splash shows it). The splash: only the logo and the product name: the symbol draws in with one sweep in the middle of the screen (lime first), shrinks and slides left, and the name’s letters fade in one after another, ending as the horizontal logo (about 1.7 s with a short hold, CS.Splash); it fades out over Home once P1 has loaded and the logo is in; in the demo P1 takes a fixed 1.2 s. The real app leaves once P1 has loaded (force update / maintenance first).'),
+    splash: dev('直接打开演示地址会先进启动页，再到首页；带 page、tab 等参数的链接会跳过。启动页只有 Logo 和产品名：图形在屏幕中间一笔画出（绿色先出），缩小左移，产品名逐个字母淡入，最后是横版 Logo（约 1.7 秒，含短暂停留，CS.Splash），P1 读完且 Logo 出来后原地淡出，进入首页；演示里 P1 固定 1.2 秒。正式 App 在 P1 读完后离开（先处理强制更新 / 维护）。',
+      'The plain demo address opens on the splash, then Home; links with a page or tab skip it. The splash: only the logo and the product name: the symbol draws in with one sweep in the middle of the screen (lime first), shrinks and slides left, and the name’s letters fade in one after another, ending as the horizontal logo (about 1.7 s with a short hold, CS.Splash); it fades out over Home once P1 has loaded and the logo is in; in the demo P1 takes a fixed 1.2 s. The real app leaves once P1 has loaded (force update / maintenance first).'),
     sending: dev('演示：发送页固定 1.6 秒后进入输入验证码；正式 App 在 A1 返回后进入，发送失败时显示 A1 的错误（还没设计）。',
       'Demo: the sending page moves on after a fixed 1.6 s; the real app moves on when A1 returns, and shows its error if sending fails (not designed yet).'),
     otpMock: dev('演示：服务器校验验证码（A2：WRONG_CODE { triesLeft } / LOCKED { retryIn }）由 Tune → Verification code → Wrong first 或输入 000000 来模拟；第 5 次错误后锁定。',

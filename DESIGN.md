@@ -20,7 +20,7 @@ Warm ink and bright brand orange (#FF7700), bold Nunito Sans headlines, big Nuni
 
 | Trait | What it means |
 |---|---|
-| **Phone first** | Designed at 360 × 800; fills any phone at 1:1 — no zoom, no fit modes. Sizes are rem (1 rem = 16 px), checked at 360, 390 and 430. |
+| **Phone first** | Designed at 360 × 800; fills any phone at 1:1 — no zoom, no fit modes. Sizes are rem (1 rem = 16 px), checked at 320, 360, 390 and 430. |
 | **Brand top, white sheet** | Home, Pay and Borrow have a brand top (orange in Light, warm near-black in Dark, white text on both — `backgroundBrandSurface`); it stays put and a white sheet with a Handle row rises over it. Everything else is a white page with the native nav bar. |
 | **One action per screen** | One primary button (orange #FF7700 with white text, full width, 56) per screen, in the bottom bar; on a brand top the main button is On brand (white on the orange top, orange on the Dark top). Secondary actions are pills or links. |
 | **Plain money talk** | Amounts as ₱1,234.00 in Nunito Sans. "Pay", never "repay". Never the person's name. Short, friendly English for the Philippines. |
@@ -145,13 +145,17 @@ One variable family with ₱ and ñ: **Nunito Sans** for everything, money, phon
 style (Figma) or a `.cs-t-*` class (code) — never loose font settings. Headings from 24 up are tracked −1 %. Labels are Medium, body
 Regular, headings and amounts Bold. `Annotation/*` styles are for Figma canvas notes only, never in the app.
 
-| Style (Figma) | CSS class | Font | Size / line | Tracking | Use |
+**Two sizes for large text** (owner, 2026-12-23): on phones narrower than 390 (360, 375 …) every style from 24 up goes one step down —
+the Type scale's *Compact* mode, in brackets below; from 390 up it is *Regular*. Styles of 20 and smaller (body, buttons,
+labels) never change. The text style does it by itself (`--type-*` in tokens.css); never set a size for a width in a page.
+
+| Style (Figma) | CSS class | Font | Size / line, 390 and wider (under 390) | Tracking | Use |
 |---|---|---|---|---|---|
-| `Heading/XXLarge` | `.cs-t-heading-xxlarge` | Nunito Sans Bold 700 | 40 / 48 | -1 % | Welcome hero titles |
-| `Heading/XLarge` | `.cs-t-heading-xlarge` | Nunito Sans Bold 700 | 36 / 44 | -1 % | Big headlines (rare) |
-| `Heading/Large` | `.cs-t-heading-large` | Nunito Sans Bold 700 | 32 / 40 | -1 % | Welcome and result titles |
-| `Heading/Medium` | `.cs-t-heading-medium` | Nunito Sans Bold 700 | 28 / 36 | -1 % | Page heads on secondary pages |
-| `Heading/Small` | `.cs-t-heading-small` | Nunito Sans Bold 700 | 24 / 32 | -1 % | Card titles, status tops |
+| `Heading/XXLarge` | `.cs-t-heading-xxlarge` | Nunito Sans Bold 700 | 40 / 48 (36 / 44) | -1 % | Welcome hero titles |
+| `Heading/XLarge` | `.cs-t-heading-xlarge` | Nunito Sans Bold 700 | 36 / 44 (32 / 40) | -1 % | Big headlines (rare) |
+| `Heading/Large` | `.cs-t-heading-large` | Nunito Sans Bold 700 | 32 / 40 (28 / 36) | -1 % | Welcome and result titles |
+| `Heading/Medium` | `.cs-t-heading-medium` | Nunito Sans Bold 700 | 28 / 36 (24 / 32) | -1 % | Page heads on secondary pages |
+| `Heading/Small` | `.cs-t-heading-small` | Nunito Sans Bold 700 | 24 / 32 (22 / 28) | -1 % | Card titles, status tops |
 | `Heading/XSmall` | `.cs-t-heading-xsmall` | Nunito Sans Bold 700 | 20 / 28 | 0 | Section headers, app name |
 | `Label/Large` | `.cs-t-label-large` | Nunito Sans Medium 500 | 18 / 24 | 0 | Buttons, nav bar and sheet titles (sheet titles and the main buttons at Bold 700, owner 2026-12-21) |
 | `Label/Medium` | `.cs-t-label-medium` | Nunito Sans Medium 500 | 16 / 20 | 0 | Row titles, totals |
@@ -161,8 +165,8 @@ Regular, headings and amounts Bold. `Annotation/*` styles are for Figma canvas n
 | `Paragraph/Medium` | `.cs-t-paragraph-medium` | Nunito Sans Regular 400 | 16 / 24 | 0 | Body text |
 | `Paragraph/Small` | `.cs-t-paragraph-small` | Nunito Sans Regular 400 | 14 / 20 | 0 | Subtitles, notices, meta |
 | `Paragraph/XSmall` | `.cs-t-paragraph-xsmall` | Nunito Sans Regular 400 | 12 / 20 | 0 | Legal, helper and error text |
-| `Mono/DisplayLarge` | `.cs-t-mono-display-large` | Nunito Sans Bold 700 | 48 / 56 | -1 % | Big amounts on dark tops |
-| `Mono/DisplayMedium` | `.cs-t-mono-display-medium` | Nunito Sans Bold 700 | 36 / 44 | -1 % | Amounts in cards and sheets |
+| `Mono/DisplayLarge` | `.cs-t-mono-display-large` | Nunito Sans Bold 700 | 48 / 56 (40 / 48) | -1 % | Big amounts on dark tops |
+| `Mono/DisplayMedium` | `.cs-t-mono-display-medium` | Nunito Sans Bold 700 | 36 / 44 (32 / 40) | -1 % | Amounts in cards and sheets |
 | `Mono/LabelMedium` | `.cs-t-mono-label-medium` | Nunito Sans Regular 400 | 16 / 20 | 0 | Numbers and codes in rows |
 
 ---
@@ -339,7 +343,7 @@ header, or from the content when it is scrolled to its top. A list's own scroll 
 - Say "pay" and "payment"; show the masked number (0917 ••• 6789).
 - Start every sheet with the Handle row; keep searchable sheets at full height.
 - Make the component — with its states — before a screen uses it.
-- Check Light and Dark, at 360, 390 and 430 wide.
+- Check Light and Dark, at 320, 360, 390 and 430 wide.
 - Use the method logos (32) for e-wallets and banks.
 
 **Don't**
@@ -361,8 +365,9 @@ hairlines and shadows.
 
 | Width / topic | Behaviour |
 |---|---|
-| 360 (design) | The Figma frame: 360 × 800, page margin 16, content 328. |
-| 390 · 430 | The page fills the width; margins stay 16, so content grows. Text, gaps and bars do not scale. |
+| 340 and under (320) | Page margin 12; the contact, profile and scam-tip boxes are a little tighter so nothing is cut (cs-ui.css, last block). Large text as at 360. |
+| 360 (design) · 375 | The Figma frame: 360 × 800, page margin 16, content 328. Large text one step down (Compact, §03). |
+| 390 · 430 | Large text at full size (Regular). The page fills the width; margins stay 16, so content grows. Gaps and bars do not scale. |
 | Sheets | Up to the screen − 64; searchable lists (banks, payment methods, city) are fixed at the screen − 56. |
 | Touch targets | Pills and chips 36, circle buttons 36–56, rows and main buttons 56. |
 | Safe areas | Status bar 32 on top; the gesture bar (24) under the last bar. |

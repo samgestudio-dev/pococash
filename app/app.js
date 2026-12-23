@@ -20,11 +20,18 @@
   APP.themeOf = function (pref) { return pref === 'dark' || (pref === 'system' && sysDark()) ? 'dark' : 'light'; };
   function applyTheme(t) { document.documentElement.setAttribute('data-theme', t); var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === 'dark' ? '#121212' : '#ffffff'; }
 
+  /* opening the app starts on the splash, then Home (owner, 2026-12-23). Not when the address asks for a place (page, tab, sheet, toast) or
+     skips loading (?fast=1: Dev Mode), nor on the reload after a Tune change (tune.js leaves a note), nor on Stuck loading (its skeletons are the point) */
+  function fresh() {
+    var tuned = false; try { tuned = !!sessionStorage.getItem('cs.tuned'); sessionStorage.removeItem('cs.tuned'); } catch (e) {}
+    return !tuned && T.net !== 'hold' && !['page', 'tab', 'sheet', 'toast', 'fast'].some(function (k) { return q.has(k); });
+  }
+
   var S0 = {
     // MOCK(tune): the user and loan state come from B1 / B2 after login, the theme from the saved choice; Tune sets them here
     user: T.user || 'approved', loan: T.loan || 'none',
     tab: q.get('tab') || 'home',
-    stack: q.get('page') ? [{ name: q.get('page'), key: key(q.get('page')), params: parse(q.get('params')) }] : [],
+    stack: q.get('page') ? [{ name: q.get('page'), key: key(q.get('page')), params: parse(q.get('params')) }] : fresh() ? [{ name: 'splash', key: key('splash'), params: {} }] : [],
     sheet: q.get('sheet') ? { name: q.get('sheet'), params: parse(q.get('sheetParams')) } : null,
     toasts: [], theme: APP.themeOf(T.theme || 'light'),
     order: { amount: window.CSD.defaultAmount, agreed: false, nudge: false }

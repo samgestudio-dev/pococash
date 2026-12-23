@@ -10,6 +10,12 @@ Each entry links to the commit. Page specs are in Dev Mode (https://samge.studio
 How to add an entry: one line under today's date, `area: what changed (pages · components)`, commit id at the end; mark **Breaking** when
 it applies; when a `ready` page changes, also set it to `changed` in `devmode/data/status.js`.
 
+## 2026-12-23 · PocoCash
+
+- Small phones: under 390 wide the text styles from 24 up are one step smaller (new tokens `--type-*`, `--font-size-22`; `tokens.json` → `type.*` with `regular` / `compact`). No page or component changes; from 390 up nothing changes. 340 wide and under: page margin 12 (`--cs-page-x`), tighter `CS.ContactFields`, `CS.ProfileCard`, `CS.NoticeStrip`.
+- `CS.NavBar`: the side slots are 48, not 64, so long titles have more room; `CS.AmountField`'s input is as high as its text style.
+- Opening the app (`app/` with no page, tab or sheet in the address) starts on the `splash`, then Home; it leaves after 4 s at the latest once loaded.
+
 ## 2026-12-22 · PocoCash
 
 - **Breaking** · Applying is five steps: work and income are gone from step 1 (`kyc-info`: email, marital status), step 4 takes two trusted contacts (`kyc-contact`, new `CS.ContactFields`), and the withdrawal account is the new step 5 (`kyc-account`). `CS.toFirstError` scrolls to the first wrong field. Both e-wallets and banks ask for an "Account number" (`borrow-method`, `kyc-account`; bank 8–16 digits).

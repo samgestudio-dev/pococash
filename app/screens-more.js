@@ -231,7 +231,11 @@
     // MOCK(delay): the first call (P1) "returns" after 1.2 s (×3 on Tune → Network → Slow, never on Stuck loading); production leaves once
     // P1 has loaded (force update / maintenance first) and the logo is in — until then the logo's ring turns now and then (CS.Splash loading)
     R.useEffect(function () { if (hold) return; var t = setTimeout(function () { ld[1](false); }, 1200 * ((window.CS_TUNE || {}).net === 'slow' ? 3 : 1)); return function () { clearTimeout(t); }; }, []);
-    return h(CS.Page, { bg: 'primary', still: true }, h(CS.Splash, { loading: ld[0], onDone: function () { if (!p.params.stay) APP.home(); } }));
+    var left = R.useRef(false);
+    function leave() { if (p.params.stay || left.current) return; left.current = true; APP.home(); }
+    /* the app opens here, so it never gets stuck: loaded for 4 s and still here (the browser paused the animation) → Home anyway */
+    R.useEffect(function () { if (ld[0]) return; var t = setTimeout(leave, 4000); return function () { clearTimeout(t); }; }, [ld[0]]);
+    return h(CS.Page, { bg: 'primary', still: true }, h(CS.Splash, { loading: ld[0], onDone: leave }));
   };
   APP.screens.splash.fade = true;   // it fades out over Home instead of sliding away like "back" (CS.Pages)
   function sysPage(art, title, body, btn, act) {

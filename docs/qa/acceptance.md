@@ -20,7 +20,7 @@ Result per check: ✅ pass · ⚠️ pass with a note · ❌ fail. A deviation i
 Build / commit: `<sha>` · Tester: · Date: · Devices: (rows from devices.md)
 
 ### Layout and visual
-- [ ] Every page fills the phone width at 1:1 with no zoom, no fit mode and no horizontal scroll, at **360, 390 and 430** px wide.
+- [ ] Every page fills the phone width at 1:1 with no zoom, no fit mode and no horizontal scroll, at **320, 360, 390 and 430** px wide.
 - [ ] Page margin is 16 at every width; content grows with the width, text and bars do not scale.
 - [ ] Only tokens: no new hex colours, raw sizes or loose font settings (px only for hairlines and shadows). Text uses the `.cs-t-*`
       styles (or their platform equivalent).

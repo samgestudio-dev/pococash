@@ -27,6 +27,7 @@
     Object.keys(patch).forEach(function (k) { saved[k] = patch[k]; });
     try { localStorage.setItem(cfg.key, JSON.stringify(saved)); } catch (e) {}
     var u = new URL(location.href); cfg.settings.forEach(function (s) { u.searchParams.delete(s.key); });
+    try { sessionStorage.setItem('cs.tuned', '1'); } catch (e) {}   /* app.js: no splash on this reload */
     location.replace(u.href);
   }
   var panel, catcher;

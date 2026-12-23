@@ -43,7 +43,7 @@ window.DM_PAGES = (function () {
       { id: 'schedule', name: '还款计划', en: 'Payment schedule', kind: 'sheet', page: 'borrow', js: sheet('schedule', { amount: 10000 }), states: [
         { name: '3 期', en: '3 payments', js: sheet('schedule', { amount: 10000 }) },
         { name: '8 期', en: '8 payments', js: sheet('schedule', { amount: 10000, term: 2 }) }] },
-      { id: 'amount', name: '修改金额', en: 'Change amount', kind: 'sheet', page: 'borrow', js: sheet('amount', { max: 50000 }) },
+      { id: 'amount', name: '修改金额', en: 'Change amount', kind: 'sheet', page: 'borrow', js: sheet('amount', { max: 40000 }) },
       { id: 'verify', name: '验证 · 发送验证码', en: 'Verify · send code', kind: 'sheet', page: 'borrow', js: sheet('verify', { amount: 10000 }), states: [
         { name: '正常', en: 'Default', js: sheet('verify', { amount: 10000 }) },
         { name: '短信发送失败', en: 'SMS failed', q: 'otp=fail', js: sheet('verify', { amount: 10000 }) }] },
@@ -598,7 +598,7 @@ window.DM_PAGES = (function () {
       rules: ['"How much do you need?" with ₱, digits only, starting with the current amount; the keyboard opens.',
         'Helper "Borrow ₱500 – ₱x"; out of range the field turns red with "Enter an amount from ₱500 to ₱x." and Confirm is disabled.',
         'Chips ₱5,000 · ₱10,000 · ₱20,000 (only those up to the max) and Max; the chip equal to the value is on.'],
-      states: [['Default', 'APP.open("amount", {max: 50000})'], ['Out of range', 'type 100']],
+      states: [['Default', 'APP.open("amount", {max: 40000})'], ['Out of range', 'type 100']],
       data: ['C1 min / max / step / chips. Nothing is sent on Confirm; Borrow re-quotes (D1).'],
       edge: ['Empty field: no red, but Confirm disabled.', 'The keyboard must not cover Confirm.', 'Pasted "₱5,000": digits kept.'],
       boundary: ['Production-ready: TextField, Chip.'],
