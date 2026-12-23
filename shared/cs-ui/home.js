@@ -48,7 +48,7 @@
       type === 'welcome' ? h(CS.Art, { name: p.art || 'hero-borrow', className: 'cs-hhead__art' }) : null,
       h('div', { className: 'cs-hhead__content', style: type === 'offer' ? null : { gap: 'var(--space-300)' } },
         type === 'offer' ? h('div', { className: 'cs-hhead__amount' },
-          h(T, { t: 'label-xsmall', className: 'cs-hhead__label' }, p.label || 'Available to borrow'),
+          h(T, { t: 'label-xsmall', className: 'cs-hhead__label' }, p.label || 'You can borrow up to'),
           h('div', { className: 'cs-hhead__row' }, h(T, { t: 'mono-display-large', num: true }, p.amount)),
           p.meta ? h(p.onMeta ? 'button' : 'div', { type: p.onMeta ? 'button' : undefined, className: 'cs-hhead__meta', onClick: p.onMeta }, p.metaIcon !== false ? h(CS.Icon, { name: p.metaIcon || 'info' }) : null, h(T, { t: 'paragraph-small' }, p.meta), p.onMeta ? h(CS.Icon, { name: 'chevron-right' }) : null) : null)
           : h(R.Fragment, null,

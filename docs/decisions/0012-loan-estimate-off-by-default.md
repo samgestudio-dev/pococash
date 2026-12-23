@@ -10,7 +10,7 @@ The applying flow starts with an optional estimate screen (Figma 58:3453). The o
 while keeping the estimate available.
 
 ## Decision
-The estimate is behind a switch, **off by default**. Off: "Check your limit" on Home opens step 1 (Basic information). On: it opens the
+The estimate is behind a switch, **off by default**. Off: "Get started" on Home opens step 1 (Basic information). On: it opens the
 estimate first. The Figma screen stays.
 
 ## Consequences

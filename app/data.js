@@ -79,7 +79,7 @@
   D.canBorrow = D.loans.length < D.MAX_LOANS && !/review|sending|failed/.test(loanState);
   D.FREEZE_DAYS = 30;   /* a frozen account can borrow again after 30 days (owner, 2026-12-22) */
 
-  /* credit: the approved limit, what is on loan, what is left. No temporary credit (owner, 2026-12-22): TEMP is 0 */
+  /* the most a person can borrow, what is on loan, what is left (never called a limit in the app: owner, 2026-12-23). No temporary credit (owner, 2026-12-22): TEMP is 0 */
   // MOCK(C1): min, max and step come from C1, and so does what is available
   D.LIMIT = 40000; D.TEMP = 0;
   D.MIN = 500; D.STEP = 100;   /* owner 2026-12-23: loans go up in steps of ₱100 (₱12,200, never ₱12,222) */
@@ -122,7 +122,7 @@
   /* help centre (Figma 61:5769): topics → articles. Copy is the demo's own until the real articles exist. */
   // MOCK(L1): help topics and articles come from L1 / L2 (a CMS)
   D.help = [
-    { id: 'borrow', title: 'Credit limit & borrowing', icon: 'hand-coins', articles: [
+    { id: 'borrow', title: 'Borrowing', icon: 'hand-coins', articles: [
       { id: 'limit', title: 'How to borrow more', body: ['We look at your application and how you pay. Paying on time is the best way to borrow a bigger amount next time.'], more: [['What to do', 'Pay every payment on or before its due date. We’ll tell you in the app when you can borrow more.']] },
       { id: 'cost', title: 'How much does a loan cost?', body: ['Every loan is 180 days. You pay every 15 days, then a small final payment on day 180. You see every payment before you confirm.'] },
       { id: 'again', title: 'Can I borrow again before my loan is paid off?', body: ['Not yet. You can have one loan at a time. Once it’s paid in full, you can borrow again.'] }] },

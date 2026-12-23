@@ -13,13 +13,13 @@
   function headerFor(s) {
     var u = s.user, L = D.loan, pend = D.pending;
     var base = { appName: 'PocoCash', onContact: function () { APP.go('contact'); } };
-    if (u === 'guest') return Object.assign(base, { type: 'welcome', title: 'Borrow up to ' + P(D.LIMIT), body: 'Get your limit in about 5 minutes. No collateral, no hidden fees.', cta: 'Log in or sign up', onCta: function () { APP.go('login'); } });
+    if (u === 'guest') return Object.assign(base, { type: 'welcome', title: 'Borrow up to ' + P(D.LIMIT), body: 'Apply in about 5 minutes. No collateral, no hidden fees.', cta: 'Log in or sign up', onCta: function () { APP.go('login'); } });
     // MOCK(tune): whether kyc-estimate shows comes from P1 features.loanEstimate
-    if (u === 'new') return Object.assign(base, { type: 'welcome', title: 'See your limit in 5 minutes', body: 'Tell us about yourself and verify your ID. Checking won’t affect your credit.', cta: 'Check your limit', onCta: function () { APP.go((window.CS_TUNE || {}).estimate === 'on' ? 'kyc-estimate' : 'kyc-info'); } });
+    if (u === 'new') return Object.assign(base, { type: 'welcome', title: 'See how much you can borrow', body: 'Tell us about yourself and verify your ID. It takes about 5 minutes.', cta: 'Get started', onCta: function () { APP.go((window.CS_TUNE || {}).estimate === 'on' ? 'kyc-estimate' : 'kyc-info'); } });
     // MOCK(B1): the dates below (reapply, expired, unlock) come from B1 declined / expired / hold, not typed here
     if (u === 'review') return Object.assign(base, { type: 'status', label: 'In review', title: 'Application in progress', body: 'We’re checking your details. This usually takes a few minutes. We’ll text you when it’s done.', steps: { filled: 3, of: 4, note: 'Checking your details' } });
     if (u === 'declined') return Object.assign(base, { type: 'status', label: 'Not approved', title: 'Application wasn’t approved', body: 'You can apply again on Dec 12, 2026. We can’t share the exact reasons, but our team can help with questions.' });
-    if (u === 'expired') return Object.assign(base, { type: 'status', label: 'Limit expired', title: 'Credit limit expired', body: 'Your limit ended on Nov 10, 2026. Reapply to keep borrowing. It takes about 5 minutes.', cta: 'Reapply now', onCta: function () { APP.go('kyc-reapply'); } });
+    if (u === 'expired') return Object.assign(base, { type: 'status', label: 'Approval expired', title: 'Reapply to keep borrowing', body: 'Your approval ended on Nov 10, 2026. Reapplying takes about 5 minutes.', cta: 'Reapply now', onCta: function () { APP.go('kyc-reapply'); } });
     /* frozen for 30 days (owner, 2026-12-22; it was "Limit paused"): the days left where the amount is, and Borrow off in its usual place */
     if (u === 'hold') return Object.assign(base, { type: 'offer', label: 'Borrowing paused for', amount: D.FREEZE_DAYS + ' days', meta: 'You can borrow again on ' + D.date(D.add(D.today, D.FREEZE_DAYS)) + '.', metaIcon: false, cta: 'Borrow', ctaDisabled: true });
     /* everything about borrowing is said here and nowhere else, one state at a time (owner, 2026-12-23): the transfer that failed takes Borrow's place … */
@@ -30,7 +30,7 @@
       onMeta: function () { APP.go('loan', { id: 'pending' }); }, cta: 'Borrow', ctaDisabled: true });
     /* … and a loan being paid says how much was borrowed, with Borrow off (owner, 2026-12-22: one at a time) */
     if (!D.canBorrow) return Object.assign(base, { type: 'offer', label: 'Amount borrowed', amount: P(L.principal), meta: 'Pay off this loan to borrow again.', metaIcon: false, cta: 'Borrow', ctaDisabled: true });
-    return Object.assign(base, { type: 'offer', label: 'Available to borrow', amount: P(D.credit.available), meta: P(D.LIMIT) + ' limit', metaIcon: false, cta: 'Borrow', onCta: function () { APP.go('borrow'); } });
+    return Object.assign(base, { type: 'offer', label: 'You can borrow up to', amount: P(D.credit.available), meta: 'Any amount from ' + P(D.MIN), metaIcon: false, cta: 'Borrow', onCta: function () { APP.go('borrow'); } });
   }
 
   /* "Pay now" on Home (owner 2026-11-20): Choose how to pay for what the card shows (the overdue amount, or the next payment); a method opens its pay page */

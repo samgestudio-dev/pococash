@@ -42,7 +42,7 @@ For borrow, account deletion and phone change, the code goes with the action its
 
 `nextPayment` follows PRODUCT.md: the payment due soonest across all open loans, or, if any is overdue, the one most days late. The server picks it.
 
-### C · Credit limit → "how much you can borrow"
+### C · How much you can borrow
 
 PRODUCT.md: no credit line. The API should speak of an **offer for the next loan**, not a limit that is used up. The expired
 and frozen (30 days) states are kept for now; temporary credit is gone (owner, 2026-12-22).
@@ -371,7 +371,7 @@ Typed into the demo today, but likely to change without an app release. Suggeste
 | Legal entity: Copperstone Lending Inc., SEC Registration No. 2021050012959-04, Certificate of Authority No. 3454, head office in Taguig, BIR RSN 044RC20250000010797 and its picture (`D.COMPANY`); "© 2026 …" | `D.legal`, sec, bir, about, home "Why CashSaya" | M2 |
 | Support: hotline (02) 8000 0000, help@cashsaya.ph, WhatsApp, hours "8 AM – 8 PM", "Usually replies in a few minutes", agent name in chat | contact, account, faqs, home notices, chat | M2 / L5 |
 | Social links | account | M2 |
-| FAQ topics and articles (some still speak of a credit limit — see PRODUCT.md "Still to look at") | `D.help` | L1 / L2 (a CMS) |
+| FAQ topics and articles | `D.help` | L1 / L2 (a CMS) |
 | Terms, Privacy, Loan Agreement, Disclosure Statement, "Last updated" | `D.docs` | M1, E2, G4 with versions (consents store the version) |
 | Fees: total = principal × 1.12, final payment 1.6 %, payment split (33 % principal, 3 % interest, rest service fee), "price before discount" +25 %, late fee 2.5 % | `data.js` (`RATE`, `FINAL`, `was`, `lateFee`) | Server only (D1, H1). Never on the phone |
 | Late payment rule: no fee for 3 days, a fee each day from day 4 | FAQ, loan-record, payment-detail notices | P1 `rules.graceDays`, copy from the server |
@@ -403,8 +403,8 @@ Loan estimate, Payment methods, Payment result, Inbox. Device or demo only: Them
    payment on day 180, so D1 takes a `termId`; the term list itself is still open.
 2. **Two loans on the Pay tab:** the demo lists only one loan's payments (`D.loan`). H1 returns all; how should the tab group them?
 3. **From PRODUCT.md, not decided:** can someone apply while a loan is in review or being sent? Do open loans lower the next offer (C1 `max`)?
-4. **Credit-line words:** the API avoids "limit", but "limit expired" is kept. Does the backend still
-   have a limit with an expiry date behind them, and what should the fields be called?
+4. **An approval that expires:** the app says "Approval expired", never "limit" (owner, 2026-12-23). Does the backend have an expiry date
+   for it, and what should the field be called?
 5. **Device data:** the permission screen lists device info, installed apps, location and SMS. What is collected, when (A6), and is it
    allowed by Google Play and the NPC?
 6. **Phone change:** only when logged in (Account), or also for people who lost their number? Today "No longer have access to your

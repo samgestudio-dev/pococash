@@ -47,13 +47,12 @@
         { id: 'rec', page: 'loan-record', state: 'Active', cost: { inputs: 0 }, action: t('点标着 "Active" 的那一笔（今天借的）', 'Tap the loan marked "Active" (taken today)'),
           notes: [NL.cancel24, dev('"Active · sent to GCash ••• 4057"；Details、Payment plan、Documents。', '"Active · sent to GCash ••• 4057"; Details, Payment plan, Documents.')] },
         { id: 'cancel', page: 'cancel-loan', cost: { inputs: 1 }, action: tap('Cancel my loan'),
-          notes: [dev('"Want to cancel this loan?"、三条须知、必选一个原因（MOCK(I1) cancelReasons）、"Tell us more (optional)" 随内容变高，最多 500 字。没选原因点确认：提示 "Pick a reason to continue."。', '"Want to cancel this loan?", three things to know, one reason required (MOCK(I1) cancelReasons), "Tell us more (optional)" up to 500 characters. Confirming without a reason: toast "Pick a reason to continue."'),
-            ask('"Your credit limit returns once we receive your payment." 还在说额度（PRODUCT.md "Still to look at"），改成什么？', '"Your credit limit returns once we receive your payment." still speaks of a credit line (PRODUCT.md "Still to look at"). What should it say?')] },
+          notes: [dev('"Want to cancel this loan?"、三条须知、必选一个原因（MOCK(I1) cancelReasons）、"Tell us more (optional)" 随内容变高，最多 500 字。没选原因点确认：提示 "Pick a reason to continue."。', '"Want to cancel this loan?", three things to know, one reason required (MOCK(I1) cancelReasons), "Tell us more (optional)" up to 500 characters. Confirming without a reason: toast "Pick a reason to continue."')] },
         { id: 'return', page: 'pay', state: 'Return a loan', cost: { inputs: 0 }, action: t('选一个原因，点 "Confirm cancellation"', 'Pick a reason, tap "Confirm cancellation"'),
           notes: [dev('默认用 GCash app 退还；"Change payment method" 可换成二维码或转账，仍是退还模式。演示问题：金额显示 ₱10,000，不是取消页的 ₱5,000。', 'Returns by GCash app by default; "Change payment method" can switch to QR or transfer, still in return mode. Demo bug: the amount shows ₱10,000, not the ₱5,000 on the cancel page.')] },
         { id: 'done', page: 'loan-cancelled', cost: { inputs: 0 }, action: tap('Open GCash', '，在 GCash 里付款', ', pay in GCash'),
           notes: [dev('"Your loan is cancelled · We received … No interest or fees were charged."，按钮 "Done" 回首页；没有返回箭头。没有确认中和失败（见还款组 "24 小时内退还借款"）。', '"Your loan is cancelled · We received … No interest or fees were charged.", "Done" goes Home; no back arrow. No confirming and no failure (see "Return a loan within 24 hours" in Paying).')] },
-        { id: 'home2', page: 'home', state: 'Credit ready · no loan', cost: { inputs: 0 }, action: tap('Done') },
+        { id: 'home2', page: 'home', state: 'Can borrow · no loan', cost: { inputs: 0 }, action: tap('Done') },
         { id: 'stay', page: 'loan-record', state: 'Active', from: 'cancel', cost: { inputs: 0 }, action: tap('I changed my mind') }] },
 
     { id: 'history-in-review', group: 'loans',
@@ -78,4 +77,4 @@
         { id: 'acc', page: 'account', state: 'Logged in', cost: { inputs: 0 }, action: tab('Account') },
         { id: 'hist', page: 'history', state: 'Empty', cost: { inputs: 0 }, exception: 'empty', action: tap('Loan history', '（收款账户下面）', ' (under the payout account)'),
           notes: [dev('"No loans yet" · "After you borrow, each loan and its status will show here."，没有按钮（负责人：空状态不加自造的操作）。借款记录关掉时，点 0 笔什么也不发生。', '"No loans yet" · "After you borrow, each loan and its status will show here.", no button (owner: no invented actions). With loan history off, tapping 0 loans does nothing.')] },
-        { id: 'apply', page: 'kyc-info', state: 'Empty', action: t('返回，点底部 "Home" 标签，再点 "Check your limit"', 'Go back, tap the "Home" tab, then "Check your limit"') }] });
+        { id: 'apply', page: 'kyc-info', state: 'Empty', action: t('返回，点底部 "Home" 标签，再点 "Get started"', 'Go back, tap the "Home" tab, then "Get started"') }] });

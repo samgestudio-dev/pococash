@@ -82,7 +82,7 @@
         { id: 'app', page: 'pay', state: 'App', cost: { inputs: 0 }, action: t('在 "Pay in app" 下点 "GCash app"', 'Tap "GCash app" under "Pay in app"'),
           notes: [dev('页头写 "Due <第一期日期> · 4 payments"。', 'The head says "Due <first date> · 4 payments".')] },
         { id: 'back', page: 'repay', state: 'Nothing to pay', cost: { inputs: 0 }, action: tap('Open GCash', '，在 GCash 里付款后回到 PocoCash', ', pay in GCash, come back to PocoCash'), notes: [NR.back, NR.tune] },
-        { id: 'home', page: 'home', state: 'Credit ready · no loan', cost: { inputs: 0 }, action: tab('Home') },
+        { id: 'home', page: 'home', state: 'Can borrow · no loan', cost: { inputs: 0 }, action: tab('Home') },
         { id: 'empty', page: 'repay', state: 'Nothing to pay', cost: { inputs: 0 }, exception: 'empty', action: tab('Pay'),
           notes: [dev('"Nothing to pay right now"，没有按钮（空状态不加自造的操作，负责人规则）。', '"Nothing to pay right now", no button (no invented actions on empty states, owner’s rule).')] }] },
 

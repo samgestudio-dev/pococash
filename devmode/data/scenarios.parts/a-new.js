@@ -48,7 +48,7 @@
         { id: 'back-login', page: 'login', from: 'otp', cost: { inputs: 1 }, action: tap('Use a different number') },
         { id: 'apply', page: 'kyc-info', state: 'Empty', from: 'otp', cost: { inputs: 2 }, action: t('输入正确的 6 位验证码（输满自动校验）', 'Type the right 6-digit code (it checks itself once all 6 are in)'), notes: [NEW.who] },
         { id: 'home-new', page: 'home', state: 'New user', cost: { inputs: 0 }, action: t('点左上角返回箭头', 'Tap the back arrow at the top'),
-          notes: [dev('填资下面就是首页，返回回不到验证码页；从 "Check your limit" 可以再进来。', 'Home is right under applying, so Back cannot return to the code page; "Check your limit" opens applying again.')] },
+          notes: [dev('填资下面就是首页，返回回不到验证码页；从 "Get started" 可以再进来。', 'Home is right under applying, so Back cannot return to the code page; "Get started" opens applying again.')] },
         { id: 'badnumber', page: 'login', state: 'Number not valid', from: 'login', exception: 'fail', cost: { inputs: 1 }, action: t('号码没填对，点 "Continue"', 'Type a number that isn’t valid, tap "Continue"'),
           notes: [dev('只在点 Continue 时检查；一改动就回到正常样式。', 'Checked only on Continue; any change brings back the normal look.')] }] },
 
@@ -64,7 +64,7 @@
         { id: 'login', page: 'login', cost: { inputs: 1 }, action: tap('Log in or sign up') },
         { id: 'sending', page: 'sending', cost: { inputs: 0, wait: true }, action: t('输入手机号，点 "Continue"', 'Type the mobile number, tap "Continue"'), notes: [NEW.sending] },
         { id: 'otp', page: 'otp', state: 'Typing', cost: { inputs: 1 }, action: auto('验证码发出后进入', 'once the code is sent') },
-        { id: 'in', page: 'home', state: 'Credit ready · no loan', cost: { inputs: 0 }, action: t('输入正确的 6 位验证码', 'Type the right 6-digit code'), notes: [NEW.who] },
+        { id: 'in', page: 'home', state: 'Can borrow · no loan', cost: { inputs: 0 }, action: t('输入正确的 6 位验证码', 'Type the right 6-digit code'), notes: [NEW.who] },
         { id: 'wrong', page: 'otp', state: 'Wrong code', from: 'otp', cost: { inputs: 1 }, exception: 'fail', action: t('输入错误的 6 位验证码', 'Type a wrong 6-digit code') }] },
 
     { id: 'pc-log-in-wrong-code', group: 'new',
@@ -95,16 +95,15 @@
 
     { id: 'pc-open-app-new-user', group: 'new',
       title: t('已登录、还没申请的人再次打开 App', 'Open the app again, logged in but not applied yet'),
-      who: t('登录过但还没申请额度的新用户', 'A new user who has logged in but not applied yet'),
+      who: t('登录过但还没申请借款的新用户', 'A new user who has logged in but not applied yet'),
       goal: t('回到首页，开始申请', 'Get back to Home and start applying'),
       na: [{ exception: 'declined', why: t('只是打开首页，没有提交任何需要批准的东西，不会被拒。', 'Only Home opens; nothing is sent for approval, so nothing can be declined.') }],
       steps: [
         { id: 'splash', page: 'splash', cost: { inputs: 0 }, notes: [NEW.splash] },
         { id: 'loading', page: 'home', state: 'Loading', cost: { inputs: 0, wait: true }, action: auto('启动页之后进入首页，等待账户状态（B1 / B2）', 'Home after the splash, waiting for the account state (B1 / B2)'), notes: [NEW.skeleton] },
         { id: 'home', page: 'home', state: 'New user', cost: { inputs: 0 }, action: auto('数据读到后，骨架换成新用户首页', 'once the data is in, the skeleton gives way to the new-user Home'),
-          notes: [dev('新用户首页的标题是 “See your limit in 5 minutes”，下面是 “Why PocoCash” 和法律说明。没提交申请前不显示 “Your payments”，也没有 For you（负责人 2026-12-22）。', 'The new-user top says “See your limit in 5 minutes”; under it come “Why PocoCash” and the legal note. “Your payments” does not show before the application is sent, and there is no For you (owner, 2026-12-22).'),
-            ask('“See your limit in 5 minutes” / “Check your limit” 还在讲额度（credit line），PRODUCT.md 说这些文案还没定。', '“See your limit in 5 minutes” / “Check your limit” still speak of a credit line; PRODUCT.md lists this copy as not decided yet.')] },
-        { id: 'apply', page: 'kyc-info', state: 'Empty', cost: { inputs: 2 }, action: tap('Check your limit', '（申请的每一步见「申请额度」）', ' (each step of the application in “Apply for a limit”)') },
+          notes: [dev('新用户首页的标题是 “See how much you can borrow”，下面是 “Why PocoCash” 和法律说明。没提交申请前不显示 “Your payments”，也没有 For you（负责人 2026-12-22）。', 'The new-user top says “See how much you can borrow”; under it come “Why PocoCash” and the legal note. “Your payments” does not show before the application is sent, and there is no For you (owner, 2026-12-22).')] },
+        { id: 'apply', page: 'kyc-info', state: 'Empty', cost: { inputs: 2 }, action: tap('Get started', '（申请的每一步见「申请借款」）', ' (each step of the application in “Apply to borrow”)') },
         { id: 'stuck', page: 'home', state: 'Loading', from: 'loading', cost: { inputs: 0, wait: true }, exception: 'timeout', action: t('网络很慢：骨架一直不消失', 'A very slow network: the skeleton never goes away'),
           notes: [ask('首页一直加载时多久算超时？超时后显示 “Something went wrong” 页，还是在首页里给重试？现在没有设计。',
             'How long can Home stay loading before it counts as a timeout? After that, the “Something went wrong” page, or a retry on Home itself? Not designed yet.')] },

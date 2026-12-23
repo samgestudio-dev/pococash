@@ -27,7 +27,7 @@ window.DM_PAGES = (function () {
       { id: 'contact', name: '联系我们', en: 'Contact us', page: 'contact' }] },
     { id: 'home', name: '首页', en: 'Home', pages: [
       { id: 'home', name: '首页', en: 'Home', tab: 'home', states: [
-        { name: '额度可用 · 未借款', en: 'Credit ready · no loan' },
+        { name: '可以借款 · 未借款', en: 'Can borrow · no loan' },
         { name: '还款中', en: 'Paying', q: A },
         { name: '逾期', en: 'Overdue', q: O },
         { name: '借款审核中', en: 'Loan in review', q: 'loan=review' },
@@ -37,7 +37,7 @@ window.DM_PAGES = (function () {
         { name: '新用户', en: 'New user', q: 'user=new' },
         { name: '申请审核中', en: 'Application in review', q: 'user=review' },
         { name: '申请未通过', en: 'Not approved', q: 'user=declined' },
-        { name: '额度已过期', en: 'Limit expired', q: 'user=expired&loan=active' },
+        { name: '审批已过期', en: 'Approval expired', q: 'user=expired&loan=active' },
         { name: '冷冻 30 天', en: 'Frozen for 30 days', q: 'user=hold' },
         { name: '冷冻 · 还款中', en: 'Frozen · paying', q: 'user=hold&loan=active' },
         { name: '深色', en: 'Dark', q: 'theme=dark' },
@@ -199,7 +199,7 @@ window.DM_PAGES = (function () {
         { name: '填写', en: 'Empty', q: 'user=new' },
         { name: '银行', en: 'Bank', q: 'user=new', js: then(click('.cs-page button', 'Online bank')) },
         { name: '有错误', en: 'Errors', q: 'user=new', js: then(click('.cs-page button', 'Online bank'), NEXT) }] },
-      { id: 'step-reward', name: '每步完成 · 额度增加', en: 'Step done · amount grows', code: 'kyc-info', q: 'user=new', page: 'kyc-info', note: '真实 App 里约 2 秒后自己进入下一步，点一下跳过；这里停住给人看', noteEn: 'In the app it goes on by itself after about 2 seconds, a tap skips it; held still here', js: reward(1, 'Details added'), states: [
+      { id: 'step-reward', name: '每步完成 · 金额增加', en: 'Step done · amount grows', code: 'kyc-info', q: 'user=new', page: 'kyc-info', note: '真实 App 里约 2 秒后自己进入下一步，点一下跳过；这里停住给人看', noteEn: 'In the app it goes on by itself after about 2 seconds, a tap skips it; held still here', js: reward(1, 'Details added'), states: [
         { name: '第 1 步', en: 'Step 1', js: reward(1, 'Details added') },
         { name: '第 5 步 · 圆环合拢', en: 'Step 5', js: reward(5, 'All 5 steps done') },
         { name: '已提交', en: 'Submitted', js: reward(5, 'All 5 steps done', true) }] }] },
@@ -345,14 +345,14 @@ window.DM_PAGES = (function () {
     /* ——— Applying (KYC) ——— */
     'kyc-estimate': {
       purpose: 'Shows a sample loan before applying, so a new user sees roughly how much they could borrow and what it costs.',
-      entry: ['Home (new user) → "Check your limit", only when the estimate is on (Tune → Loan estimate: On; production: P1 features.loanEstimate). Off: that button goes straight to step 1.'],
+      entry: ['Home (new user) → "Get started", only when the estimate is on (Tune → Loan estimate: On; production: P1 features.loanEstimate). Off: that button goes straight to step 1.'],
       exits: ['"Continue to apply" → Basic info (step 1)', '"Payment schedule" link → Payment schedule sheet', 'Back arrow → Home'],
       rules: [
         'A blue notice: "This is only an estimate. The amount you can borrow depends on your application."',
         'The estimated amount (big, no pencil), the range under it, then "180-day loan · you pay every 15 days".',
         'Details: Daily fee, Loan term 180 days, First payment, Every 15 days × 3, Final payment with its date, and the total.',
         'The note under the details says the amounts and dates are examples only.'],
-      states: [['Default', TUNE + 'user=new&estimate=on, then Home → Check your limit (or ?page=kyc-estimate)']],
+      states: [['Default', TUNE + 'user=new&estimate=on, then Home → Get started (or ?page=kyc-estimate)']],
       data: ['C2 GET /offer/estimate — estimate, range, sample quote (D1 shape).'],
       edge: ['C2 fails: go straight to step 1 rather than block applying (to confirm).', 'Six-figure amounts fit the big amount line at 360 px.'],
       content: ['Fixed: the notice, the 180-day line, the note. Server: every amount and date.', 'Say "amount you can borrow", never "credit limit" (PRODUCT.md).'],
@@ -362,7 +362,7 @@ window.DM_PAGES = (function () {
       questions: ['Where does an estimate come from before the person has applied (C2)? Is the range still needed?', 'The ₱12,500 is typed into the screen, which breaks the one-set-of-numbers rule.'] },
     'kyc-info': {
       purpose: 'Step 1 of 5: email and marital status.',
-      entry: ['Home (new user) → Check your limit, or Loan estimate → Continue to apply', 'Home (limit expired) → "Reapply now" → the same page titled "Reapply" (kyc-reapply)'],
+      entry: ['Home (new user) → Get started, or Loan estimate → Continue to apply', 'Home (approval expired) → "Reapply now" → the same page titled "Reapply" (kyc-reapply)'],
       exits: ['Next (all checks pass) → Your ID, step 2', 'Back arrow → previous page (answers are kept for this visit)', 'Marital status → its option list'],
       rules: [
         'When the step is done the full-screen ring shows "+₱500" and the new total (CS.StepReward, about 1.7 s, a tap skips it; once per step), and the next page is there when it leaves (CSD.STEP_ADD, from I2).',
@@ -382,7 +382,7 @@ window.DM_PAGES = (function () {
       accept: ['The step bar shows "Step 1 of 5 · About you" and does not scroll away.', 'Only Email and Marital status are there.', '"maria@g" suggests maria@gmail.com; tapping it fills the field.',
         'Next with a bad email flags it, with the toast.', 'Changing a flagged field removes its error at once.', 'Reapply starts filled and shows the notice.', 'A valid form opens Your ID.', 'Errors state matches Dev Mode; Light and Dark match.'],
       deviation: ['Field order and copy are fixed. The suggestion domains may move to config.'],
-      questions: ['Is marital status required? The demo checks only the email.', 'Reapply is offered from "Limit expired" only. Should "Not approved" offer it after the reapply date?'] },
+      questions: ['Is marital status required? The demo checks only the email.', 'Reapply is offered from "Approval expired" only. Should "Not approved" offer it after the reapply date?'] },
     pick: {
       purpose: 'One sheet for every fixed list: marital status, gender, ID type.',
       entry: ['A select field on Basic info, Your ID or Check the details'],
@@ -609,7 +609,7 @@ window.DM_PAGES = (function () {
       purpose: 'Confirms the account is gone.',
       entry: ['Delete my account → Verify it’s you: the code is right'],
       exits: ['"Close" → Home, logged out'],
-      rules: ['Owner, 2026-12-23: a page, not a toast. No back arrow. "Your account is deleted" · "Your credit history and data are removed."'],
+      rules: ['Owner, 2026-12-23: a page, not a toast. No back arrow. "Your account is deleted" · "Your loan history and data are removed."'],
       states: [['Default', TUNE + 'user=guest, ?page=account-deleted']],
       data: ['None: static text, shown once O2 answers 204. The session is already over.'],
       edge: ['A back gesture does what Close does.'],

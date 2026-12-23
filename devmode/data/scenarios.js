@@ -58,9 +58,9 @@ window.DM_SCENARIOS = (function () {
 
   var groups = [
     { id: 'new', name: t('新用户与登录', 'New users & log in') },
-    { id: 'applying', name: t('申请额度', 'Applying') },
+    { id: 'applying', name: t('申请借款', 'Applying') },
     { id: 'borrow', name: t('借款', 'Borrowing') },
-    { id: 'declined', name: t('被拒与额度受限', 'Declined & limit on hold') },
+    { id: 'declined', name: t('被拒与暂停借款', 'Declined & borrowing on hold') },
     { id: 'repay', name: t('还款中 / 逾期', 'Paying / overdue') },
     { id: 'loans', name: t('借款记录（暂停中，可能不上线）', 'Loan history (parked, may not ship)') },
     { id: 'account', name: t('账户与帮助（消息暂未上线）', 'Account & help (messages not built yet)') },
@@ -120,7 +120,7 @@ window.DM_SCENARIOS = (function () {
         { id: 'back-login', page: 'login', from: 'otp', cost: { inputs: 1 }, action: tap('Use a different number') },
         { id: 'apply', page: 'kyc-info', state: 'Empty', from: 'otp', cost: { inputs: 2 }, action: t('输入正确的 6 位验证码（输满自动校验）', 'Type the right 6-digit code (it checks itself once all 6 are in)'), notes: [NEW.who] },
         { id: 'home-new', page: 'home', state: 'New user', cost: { inputs: 0 }, action: t('点左上角返回箭头', 'Tap the back arrow at the top'),
-          notes: [dev('填资下面就是首页，返回回不到验证码页；从 "Check your limit" 可以再进来。', 'Home is right under applying, so Back cannot return to the code page; "Check your limit" opens applying again.')] },
+          notes: [dev('填资下面就是首页，返回回不到验证码页；从 "Get started" 可以再进来。', 'Home is right under applying, so Back cannot return to the code page; "Get started" opens applying again.')] },
         { id: 'badnumber', page: 'login', state: 'Number not valid', from: 'login', exception: 'fail', cost: { inputs: 1 }, action: t('号码没填对，点 "Continue"', 'Type a number that isn’t valid, tap "Continue"'),
           notes: [dev('只在点 Continue 时检查；一改动就回到正常样式。', 'Checked only on Continue; any change brings back the normal look.')] }] },
 
@@ -136,7 +136,7 @@ window.DM_SCENARIOS = (function () {
         { id: 'login', page: 'login', cost: { inputs: 1 }, action: tap('Log in or sign up') },
         { id: 'sending', page: 'sending', cost: { inputs: 0, wait: true }, action: t('输入手机号，点 "Continue"', 'Type the mobile number, tap "Continue"'), notes: [NEW.sending] },
         { id: 'otp', page: 'otp', state: 'Typing', cost: { inputs: 1 }, action: auto('验证码发出后进入', 'once the code is sent') },
-        { id: 'in', page: 'home', state: 'Credit ready · no loan', cost: { inputs: 0 }, action: t('输入正确的 6 位验证码', 'Type the right 6-digit code'), notes: [NEW.who] },
+        { id: 'in', page: 'home', state: 'Can borrow · no loan', cost: { inputs: 0 }, action: t('输入正确的 6 位验证码', 'Type the right 6-digit code'), notes: [NEW.who] },
         { id: 'wrong', page: 'otp', state: 'Wrong code', from: 'otp', cost: { inputs: 1 }, exception: 'fail', action: t('输入错误的 6 位验证码', 'Type a wrong 6-digit code') }] },
 
     { id: 'pc-log-in-wrong-code', group: 'new',
@@ -167,16 +167,15 @@ window.DM_SCENARIOS = (function () {
 
     { id: 'pc-open-app-new-user', group: 'new',
       title: t('已登录、还没申请的人再次打开 App', 'Open the app again, logged in but not applied yet'),
-      who: t('登录过但还没申请额度的新用户', 'A new user who has logged in but not applied yet'),
+      who: t('登录过但还没申请借款的新用户', 'A new user who has logged in but not applied yet'),
       goal: t('回到首页，开始申请', 'Get back to Home and start applying'),
       na: [{ exception: 'declined', why: t('只是打开首页，没有提交任何需要批准的东西，不会被拒。', 'Only Home opens; nothing is sent for approval, so nothing can be declined.') }],
       steps: [
         { id: 'splash', page: 'splash', cost: { inputs: 0 }, notes: [NEW.splash] },
         { id: 'loading', page: 'home', state: 'Loading', cost: { inputs: 0, wait: true }, action: auto('启动页之后进入首页，等待账户状态（B1 / B2）', 'Home after the splash, waiting for the account state (B1 / B2)'), notes: [NEW.skeleton] },
         { id: 'home', page: 'home', state: 'New user', cost: { inputs: 0 }, action: auto('数据读到后，骨架换成新用户首页', 'once the data is in, the skeleton gives way to the new-user Home'),
-          notes: [dev('新用户首页的标题是 “See your limit in 5 minutes”，下面是 “Why PocoCash” 和法律说明。没提交申请前不显示 “Your payments”，也没有 For you（负责人 2026-12-22）。', 'The new-user top says “See your limit in 5 minutes”; under it come “Why PocoCash” and the legal note. “Your payments” does not show before the application is sent, and there is no For you (owner, 2026-12-22).'),
-            ask('“See your limit in 5 minutes” / “Check your limit” 还在讲额度（credit line），PRODUCT.md 说这些文案还没定。', '“See your limit in 5 minutes” / “Check your limit” still speak of a credit line; PRODUCT.md lists this copy as not decided yet.')] },
-        { id: 'apply', page: 'kyc-info', state: 'Empty', cost: { inputs: 2 }, action: tap('Check your limit', '（申请的每一步见「申请额度」）', ' (each step of the application in “Apply for a limit”)') },
+          notes: [dev('新用户首页的标题是 “See how much you can borrow”，下面是 “Why PocoCash” 和法律说明。没提交申请前不显示 “Your payments”，也没有 For you（负责人 2026-12-22）。', 'The new-user top says “See how much you can borrow”; under it come “Why PocoCash” and the legal note. “Your payments” does not show before the application is sent, and there is no For you (owner, 2026-12-22).')] },
+        { id: 'apply', page: 'kyc-info', state: 'Empty', cost: { inputs: 2 }, action: tap('Get started', '（申请的每一步见「申请借款」）', ' (each step of the application in “Apply to borrow”)') },
         { id: 'stuck', page: 'home', state: 'Loading', from: 'loading', cost: { inputs: 0, wait: true }, exception: 'timeout', action: t('网络很慢：骨架一直不消失', 'A very slow network: the skeleton never goes away'),
           notes: [ask('首页一直加载时多久算超时？超时后显示 “Something went wrong” 页，还是在首页里给重试？现在没有设计。',
             'How long can Home stay loading before it counts as a timeout? After that, the “Something went wrong” page, or a retry on Home itself? Not designed yet.')] },
@@ -214,17 +213,17 @@ window.DM_SCENARIOS = (function () {
 
   scenarios.push(
     { id: 'pc-apply-for-limit', group: 'applying',
-      title: t('申请额度（完整流程）', 'Apply for a limit'),
+      title: t('申请借款（完整流程）', 'Apply to borrow'),
       who: t('登录了、还没申请的新用户', 'A new user, logged in, not applied yet'),
       goal: t('填完 5 步申请，提交审核', 'Fill in the 5 steps and send the application for review'),
       steps: [
         { id: 'home', page: 'home', state: 'New user', cost: { inputs: 0 } },
-        { id: 'est', page: 'kyc-estimate', from: 'home', cost: { inputs: 0 }, action: tap('Check your limit', '（打开了借款估算时；之后点 "Continue to apply" 进入同一个第 1 步）', ' (with the loan estimate on; "Continue to apply" then opens the same step 1)'),
+        { id: 'est', page: 'kyc-estimate', from: 'home', cost: { inputs: 0 }, action: tap('Get started', '（打开了借款估算时；之后点 "Continue to apply" 进入同一个第 1 步）', ' (with the loan estimate on; "Continue to apply" then opens the same step 1)'),
           notes: [dev('只有 Tune → Loan estimate 打开时才有这页（默认关，直接进第 1 步）；正式 App 由 P1 features.loanEstimate 决定。滑杆只改这一页的估算。',
             'This page shows only when Tune → Loan estimate is on (off by default: straight to step 1); in the real app P1 features.loanEstimate decides. The slider only moves the estimate on this page.'),
-            ask('还没申请时估算从哪里来（C2）？₱12,500 是写死在页面里的，范围用的是额度。',
-              'Where does an estimate come from before the person has applied (C2)? The ₱12,500 is typed into the screen, and the range is the limit.')] },
-        { id: 'info', page: 'kyc-info', state: 'Empty', from: 'home', cost: { inputs: 2 }, action: tap('Check your limit', '（默认：直接进第 1 步）', ' (by default: straight to step 1)'),
+            ask('还没申请时估算从哪里来（C2）？₱12,500 是写死在页面里的，范围是 D.MIN 到 D.LIMIT。',
+              'Where does an estimate come from before the person has applied (C2)? The ₱12,500 is typed into the screen, and the range is D.MIN to D.LIMIT.')] },
+        { id: 'info', page: 'kyc-info', state: 'Empty', from: 'home', cost: { inputs: 2 }, action: tap('Get started', '（默认：直接进第 1 步）', ' (by default: straight to step 1)'),
           notes: [dev('只有邮箱和婚姻状况两栏，工作和收入已去掉（负责人 2026-12-22）。导航栏和 “Step 1 of 5 · About you” 固定在顶部不随内容滚动（负责人 2026-11-19）。每个选择栏打开对应的选项表（见「填写第 1 步」）。',
             'Only email and marital status; work and income were removed (owner, 2026-12-22). The nav bar and “Step 1 of 5 · About you” stay fixed above the scroll (owner, 2026-11-19). Each select field opens its sheet (see “Fill in step 1”).')] },
         { id: 'reward', page: 'step-reward', state: 'Step 1', cost: { inputs: 0 }, action: t('填好，点 "Next"', 'Fill it in, tap "Next"'),
@@ -376,18 +375,18 @@ window.DM_SCENARIOS = (function () {
         { id: 'contact', page: 'kyc-contact', state: 'Empty', cost: { inputs: 4 }, action: auto('第二次核验通过，进入第 4 步', 'the second check passes, step 4 opens') }] },
 
     { id: 'pc-reapply', group: 'applying',
-      title: t('额度过期后重新申请', 'Reapply after the limit expires'),
-      who: t('额度已过期的老用户', 'A returning user whose limit has expired'),
+      title: t('审批过期后重新申请', 'Reapply after the approval expires'),
+      who: t('审批已过期的老用户', 'A returning user whose approval has expired'),
       goal: t('用上次的资料重新申请', 'Apply again, starting from last time’s answers'),
       steps: [
-        { id: 'expired', page: 'home', state: 'Limit expired', cost: { inputs: 0 } },
+        { id: 'expired', page: 'home', state: 'Approval expired', cost: { inputs: 0 } },
         { id: 'reapply', page: 'kyc-info', state: 'Reapply', cost: { inputs: 0 }, action: tap('Reapply now'),
           notes: [dev('同一个第 1 步，标题改成 “Reapply”，栏位填好上次的答案，上方提示 “We kept your details from last time. Update anything that changed, then continue.”（MOCK：上次的答案写在 screens-apply.js 的 LAST，正式来自 I2 previous）。',
             'The same step 1 titled “Reapply”, filled with last time’s answers under “We kept your details from last time. Update anything that changed, then continue.” (MOCK: last time’s answers are LAST in screens-apply.js; production uses I2 previous).'),
-            ask('只有 “Limit expired” 能重新申请。“Not approved” 到了可再申请的日期后，要不要也给入口？', 'Only “Limit expired” offers Reapply. Should “Not approved” offer it once the reapply date has passed?')] },
+            ask('只有 “Approval expired” 能重新申请。“Not approved” 到了可再申请的日期后，要不要也给入口？', 'Only “Approval expired” offers Reapply. Should “Not approved” offer it once the reapply date has passed?')] },
         { id: 'id', page: 'kyc-id', state: 'Empty', cost: { inputs: 1 }, action: t('核对后点 "Next"', 'Check the answers, tap "Next"'),
           notes: [pain(2, '第 1 步保留了上次的资料，但证件、核对信息、自拍和联系人都从头再来，虽然这个人上次已经核验过。', 'Step 1 keeps last time’s answers, but the ID, the details, the selfie and the contact all start from scratch, though this person was verified last time.')] },
-        { id: 'contact', page: 'kyc-contact', state: 'Empty', cost: { inputs: 4 }, action: t('重新拍证件、核对信息、自拍（同「申请额度」）', 'Photograph the ID, check the details and take the selfie again (as in “Apply for a limit”)') },
+        { id: 'contact', page: 'kyc-contact', state: 'Empty', cost: { inputs: 4 }, action: t('重新拍证件、核对信息、自拍（同「申请借款」）', 'Photograph the ID, check the details and take the selfie again (as in “Apply to borrow”)') },
         { id: 'account', page: 'kyc-account', state: 'Empty', cost: { inputs: 1 }, action: t('填好两位联系人，点 "Next"', 'Fill in both contacts, tap "Next"'), notes: [APPLY.account] },
         { id: 'submitted', page: 'step-reward', state: 'Submitted', cost: { inputs: 0 }, action: tap('Submit application', '（账户已填好）', ' (with the account filled in)'), notes: [APPLY.submit] },
         { id: 'sent', page: 'home', state: 'Application in review', cost: { inputs: 0, wait: true }, action: tap('Done') }] },
@@ -409,8 +408,8 @@ window.DM_SCENARIOS = (function () {
         { id: 'stuck', page: 'home', state: 'Loading', from: 'loading', cost: { inputs: 0, wait: true }, exception: 'timeout', action: t('网络很慢：骨架一直不消失', 'A very slow network: the skeleton never goes away') },
         { id: 'still', page: 'home', state: 'Application in review', from: 'loading', cost: { inputs: 0, wait: true }, action: auto('还在审核中', 'still in review') },
         { id: 'declined', page: 'home', state: 'Not approved', from: 'still', cost: { inputs: 0 }, exception: 'declined', action: auto('审核结束，没有通过', 'the review ends: not approved'),
-          notes: [dev('“Application wasn’t approved”，写明可以再申请的日期（MOCK：日期来自 B1 declined，演示写死 Dec 12, 2026）；接下来见「被拒与额度受限」。', '“Application wasn’t approved”, with the date they can apply again (MOCK: the date comes from B1 declined; the demo types Dec 12, 2026); what follows is in “Declined & limit on hold”.')] },
-        { id: 'approved', page: 'home', state: 'Credit ready · no loan', from: 'still', cost: { inputs: 0 }, action: auto('审核通过，首页显示可借金额', 'approved: Home shows the amount to borrow'),
+          notes: [dev('“Application wasn’t approved”，写明可以再申请的日期（MOCK：日期来自 B1 declined，演示写死 Dec 12, 2026）；接下来见「被拒与暂停借款」。', '“Application wasn’t approved”, with the date they can apply again (MOCK: the date comes from B1 declined; the demo types Dec 12, 2026); what follows is in “Declined & borrowing on hold”.')] },
+        { id: 'approved', page: 'home', state: 'Can borrow · no loan', from: 'still', cost: { inputs: 0 }, action: auto('审核通过，首页显示可借金额', 'approved: Home shows the amount to borrow'),
           notes: [ask('结果出来时怎么通知？首页说 “We’ll text you when it’s done”，要不要同时发 App 推送和 Inbox 消息？', 'How is the outcome told? Home says “We’ll text you when it’s done”; should a push and an Inbox message go out too?')] }] },
 
     { id: 'pc-apply-contacts', group: 'applying',
@@ -484,9 +483,8 @@ window.DM_SCENARIOS = (function () {
       goal: t('选好金额，同意协议，验证后提交借款', 'Pick an amount, agree, confirm with a code and send the loan'),
       na: [NBorrow.noEmpty],
       steps: [
-        { id: 'home', page: 'home', state: 'Credit ready · no loan', cost: { inputs: 0 },
-          notes: [dev('首页固定两块（负责人 2026-12-22）：上面借款，下面 "Your payments"；没有要还的就显示 "No payments due"，位置和高度不变。', 'Home has two fixed parts (owner, 2026-12-22): borrowing on top, "Your payments" below; with nothing to pay the card says "No payments due" in the same place at the same height.'),
-            ask('顶部的 "Available to borrow" 和 "₱40,000 limit" 都是额度说法，PRODUCT.md 说没有额度。要不要换？', '"Available to borrow" and "₱40,000 limit" on the top are credit-line words; PRODUCT.md says there is no credit line. Change them?')] },
+        { id: 'home', page: 'home', state: 'Can borrow · no loan', cost: { inputs: 0 },
+          notes: [dev('首页固定两块（负责人 2026-12-22）：上面借款，下面 "Your payments"；没有要还的就显示 "No payments due"，位置和高度不变。', 'Home has two fixed parts (owner, 2026-12-22): borrowing on top, "Your payments" below; with nothing to pay the card says "No payments due" in the same place at the same height.')] },
         { id: 'borrow', page: 'borrow', state: 'Default', cost: { inputs: 1 }, action: tap('Borrow'),
           notes: [NBorrow.order, NBorrow.quote] },
         { id: 'agreement', page: 'legal', state: 'Loan Agreement', from: 'borrow', cost: { inputs: 0 }, action: tap('Loan Agreement', '（协议那句里的链接）', ' (the link in the agreement line)') },
@@ -692,7 +690,7 @@ window.DM_SCENARIOS = (function () {
 
 
   /* ======== part: d-declined.js ======== */
-  /* ================= Declined & limit on hold (d-declined) ================= */
+  /* ================= Declined & borrowing on hold (d-declined) ================= */
   /* notes used on more than one step here */
   var NDecl = {
     forYou: dev('被拒的首页在 For you 下面嵌入 CredFlux 的网页（其他贷款选择，CS.WebEmbed）：网页报高度（0 就收起）、点产品时由 App 用外部浏览器打开一次（T2）；它发 diversion:hello 时 App 回 diversion:theme，带上当前深浅色的整套颜色，切换深浅色会再发一次。规则和颜色对照见 API.md “The offers page”。演示用 shared/embed-sample.html：真实页面的布局、我们的字号，示例产品。',
@@ -700,8 +698,7 @@ window.DM_SCENARIOS = (function () {
     dates: dev('MOCK(B1)：顶部的日期（可重新申请日、到期日、解锁日）来自 B1 的 declined / expired / hold，不写在页面里。', 'MOCK(B1): the dates in the top (reapply, expired, unlock) come from B1 declined / expired / hold, never typed into the screen.'),
     questionsFirst: dev('"Questions about …" 提示总在面板最上面，"Your payments" 紧跟其后（负责人 2026-12-23）；"Chat" 打开在线客服。', 'The "Questions about …" notice is always first in Home’s sheet and "Your payments" comes right after it (owner, 2026-12-23); "Chat" opens the chat.'),
     payNow: dev('"Pay now" 打开 Choose how to pay，金额是卡片上那一期，选一种方式进它的还款页（负责人 2026-11-20）。', '"Pay now" opens Choose how to pay for the amount the card shows; a method opens its pay page (owner 2026-11-20).'),
-    card: dev('点 "Your payments" 卡片或标题旁的箭头进还款页的列表（负责人 2026-11-20）。', 'The "Your payments" card and the arrow by its title open the Pay tab’s list (owner 2026-11-20).'),
-    limitWords: ask('"Credit limit expired" / "Your limit …" 都是额度说法。PRODUCT.md 说这个状态暂时保留（Kept for now），文案要不要改？', '"Credit limit expired" / "Your limit …" are credit-line words. PRODUCT.md keeps this state for now: should the copy change?')
+    card: dev('点 "Your payments" 卡片或标题旁的箭头进还款页的列表（负责人 2026-11-20）。', 'The "Your payments" card and the arrow by its title open the Pay tab’s list (owner 2026-11-20).')
   };
 
   scenarios.push(
@@ -714,28 +711,28 @@ window.DM_SCENARIOS = (function () {
           notes: [dev('顶部 "Not approved" · "Application wasn’t approved" · "You can apply again on Dec 12, 2026. We can’t share the exact reasons, but our team can help with questions."，没有按钮；面板里先是 "Questions about this decision? Chat with our team."，再是 For you。首贷被拒不显示 "Your payments"（负责人 2026-12-22）。',
             'The top: "Not approved" · "Application wasn’t approved" · "You can apply again on Dec 12, 2026. We can’t share the exact reasons, but our team can help with questions.", no button; the sheet starts with "Questions about this decision? Chat with our team.", then For you. No "Your payments" when a first application is declined (owner, 2026-12-22).'),
             NDecl.dates, NDecl.forYou,
-            opp(2, '到了可以重新申请的日期，首页没有任何入口（重新申请页只从 "Limit expired" 的 "Reapply now" 进）。到期那天可以把顶部换成 "Apply again" 按钮。',
-              'When the reapply date comes, Home has no way in (the reapply page opens only from "Reapply now" on "Limit expired"). On that date the top could offer an "Apply again" button.')] },
+            opp(2, '到了可以重新申请的日期，首页没有任何入口（重新申请页只从 "Approval expired" 的 "Reapply now" 进）。到期那天可以把顶部换成 "Apply again" 按钮。',
+              'When the reapply date comes, Home has no way in (the reapply page opens only from "Reapply now" on "Approval expired"). On that date the top could offer an "Apply again" button.')] },
         { id: 'chat', page: 'chat', action: tap('Chat', '（"Questions about this decision?" 提示里）', ' (in the "Questions about this decision?" notice)'),
           notes: [dev('"Chat with us"，"Today · Usually replies in a few minutes"。MOCK(L5/L6)：演示 1.2 秒后自动回一句。', '"Chat with us", "Today · Usually replies in a few minutes". MOCK(L5/L6): the demo answers with one line after 1.2 s.')] },
         { id: 'chat-loading', page: 'chat', state: 'Loading', from: 'home', exception: 'timeout', action: tap('Chat', '（对话还没读出来）', ' (the thread hasn’t loaded yet)'),
           notes: [dev('骨架屏："Today" 那行是真的，5 个气泡是左右交替的色块，输入框是真的但不能用。演示：Tune → Network → Stuck loading（net=hold）。', 'Skeleton: the "Today" line real, 5 bubbles as blocks alternating in / out, the composer real but disabled. Demo: Tune → Network → Stuck loading (net=hold).')] }] },
 
     { id: 'limit-expired', group: 'declined',
-      title: t('额度过期，重新申请', 'Limit expired: reapply'),
-      who: t('额度过期、还有一笔在还的用户', 'A user whose limit expired, with a loan still being paid'),
+      title: t('审批过期，重新申请', 'Approval expired: reapply'),
+      who: t('审批过期、还有一笔在还的用户', 'A user whose approval expired, with a loan still being paid'),
       goal: t('重新申请以便继续借款，同时照常还款', 'Reapply to keep borrowing, and keep paying the open loan'),
       steps: [
-        { id: 'home', page: 'home', state: 'Limit expired', cost: { inputs: 0 },
-          notes: [dev('顶部 "Limit expired" · "Credit limit expired" · "Your limit ended on Nov 10, 2026. Reapply to keep borrowing. It takes about 5 minutes."，按钮 "Reapply now"；面板里有 "Your payments" 和 For you。',
-            'The top: "Limit expired" · "Credit limit expired" · "Your limit ended on Nov 10, 2026. Reapply to keep borrowing. It takes about 5 minutes.", button "Reapply now"; the sheet has "Your payments" and For you.'),
-            NDecl.dates, NDecl.forYou, NDecl.limitWords] },
+        { id: 'home', page: 'home', state: 'Approval expired', cost: { inputs: 0 },
+          notes: [dev('顶部 "Approval expired" · "Reapply to keep borrowing" · "Your approval ended on Nov 10, 2026. Reapplying takes about 5 minutes."，按钮 "Reapply now"；面板里有 "Your payments" 和 For you。',
+            'The top: "Approval expired" · "Reapply to keep borrowing" · "Your approval ended on Nov 10, 2026. Reapplying takes about 5 minutes.", button "Reapply now"; the sheet has "Your payments" and For you.'),
+            NDecl.dates, NDecl.forYou] },
         { id: 'reapply', page: 'kyc-info', state: 'Reapply', cost: { inputs: 0 }, action: tap('Reapply now'),
           notes: [dev('标题 "Reapply"，提示 "We kept your details from last time. Update anything that changed, then continue."，邮箱和婚姻状况按上次的填好。MOCK(I2)：上次的答案来自 I2 previous。',
             'Titled "Reapply", with "We kept your details from last time. Update anything that changed, then continue."; email and marital status are filled in from last time. MOCK(I2): last time’s answers come from I2 previous.')] },
         { id: 'id', page: 'kyc-id', state: 'Empty', cost: { inputs: 3 }, action: tap('Next'),
           notes: [pain(1, '基本信息保留了，证件却要重新选类型、重新拍正反面。', 'The basic information is kept, but the ID has to be picked and photographed again, front and back.')] },
-        { id: 'contact', page: 'kyc-contact', state: 'Empty', cost: { inputs: 4 }, action: t('拍证件、核对信息、自拍（每一步见「申请额度」）', 'Add the ID, check the details, take the selfie (each step in the application scenarios)') },
+        { id: 'contact', page: 'kyc-contact', state: 'Empty', cost: { inputs: 4 }, action: t('拍证件、核对信息、自拍（每一步见「申请借款」）', 'Add the ID, check the details, take the selfie (each step in the application scenarios)') },
         { id: 'account', page: 'kyc-account', state: 'Empty', cost: { inputs: 1 }, action: t('填好两位联系人，点 "Next"', 'Fill in both contacts, tap "Next"') },
         { id: 'review', page: 'home', state: 'Application in review', cost: { inputs: 0, wait: true }, action: tap('Submit application', '（账户已填好）', ' (with the account filled in)') },
         { id: 'pay', page: 'pay-methods', from: 'home', cost: { inputs: 1 }, action: tap('Pay now', '（"Your payments" 卡片上）', ' (on the "Your payments" card)'), notes: [NDecl.payNow] },
@@ -844,7 +841,7 @@ window.DM_SCENARIOS = (function () {
         { id: 'app', page: 'pay', state: 'App', cost: { inputs: 0 }, action: t('在 "Pay in app" 下点 "GCash app"', 'Tap "GCash app" under "Pay in app"'),
           notes: [dev('页头写 "Due <第一期日期> · 4 payments"。', 'The head says "Due <first date> · 4 payments".')] },
         { id: 'back', page: 'repay', state: 'Nothing to pay', cost: { inputs: 0 }, action: tap('Open GCash', '，在 GCash 里付款后回到 PocoCash', ', pay in GCash, come back to PocoCash'), notes: [NR.back, NR.tune] },
-        { id: 'home', page: 'home', state: 'Credit ready · no loan', cost: { inputs: 0 }, action: tab('Home') },
+        { id: 'home', page: 'home', state: 'Can borrow · no loan', cost: { inputs: 0 }, action: tab('Home') },
         { id: 'empty', page: 'repay', state: 'Nothing to pay', cost: { inputs: 0 }, exception: 'empty', action: tab('Pay'),
           notes: [dev('"Nothing to pay right now"，没有按钮（空状态不加自造的操作，负责人规则）。', '"Nothing to pay right now", no button (no invented actions on empty states, owner’s rule).')] }] },
 
@@ -990,13 +987,12 @@ window.DM_SCENARIOS = (function () {
         { id: 'rec', page: 'loan-record', state: 'Active', cost: { inputs: 0 }, action: t('点标着 "Active" 的那一笔（今天借的）', 'Tap the loan marked "Active" (taken today)'),
           notes: [NL.cancel24, dev('"Active · sent to GCash ••• 4057"；Details、Payment plan、Documents。', '"Active · sent to GCash ••• 4057"; Details, Payment plan, Documents.')] },
         { id: 'cancel', page: 'cancel-loan', cost: { inputs: 1 }, action: tap('Cancel my loan'),
-          notes: [dev('"Want to cancel this loan?"、三条须知、必选一个原因（MOCK(I1) cancelReasons）、"Tell us more (optional)" 随内容变高，最多 500 字。没选原因点确认：提示 "Pick a reason to continue."。', '"Want to cancel this loan?", three things to know, one reason required (MOCK(I1) cancelReasons), "Tell us more (optional)" up to 500 characters. Confirming without a reason: toast "Pick a reason to continue."'),
-            ask('"Your credit limit returns once we receive your payment." 还在说额度（PRODUCT.md "Still to look at"），改成什么？', '"Your credit limit returns once we receive your payment." still speaks of a credit line (PRODUCT.md "Still to look at"). What should it say?')] },
+          notes: [dev('"Want to cancel this loan?"、三条须知、必选一个原因（MOCK(I1) cancelReasons）、"Tell us more (optional)" 随内容变高，最多 500 字。没选原因点确认：提示 "Pick a reason to continue."。', '"Want to cancel this loan?", three things to know, one reason required (MOCK(I1) cancelReasons), "Tell us more (optional)" up to 500 characters. Confirming without a reason: toast "Pick a reason to continue."')] },
         { id: 'return', page: 'pay', state: 'Return a loan', cost: { inputs: 0 }, action: t('选一个原因，点 "Confirm cancellation"', 'Pick a reason, tap "Confirm cancellation"'),
           notes: [dev('默认用 GCash app 退还；"Change payment method" 可换成二维码或转账，仍是退还模式。演示问题：金额显示 ₱10,000，不是取消页的 ₱5,000。', 'Returns by GCash app by default; "Change payment method" can switch to QR or transfer, still in return mode. Demo bug: the amount shows ₱10,000, not the ₱5,000 on the cancel page.')] },
         { id: 'done', page: 'loan-cancelled', cost: { inputs: 0 }, action: tap('Open GCash', '，在 GCash 里付款', ', pay in GCash'),
           notes: [dev('"Your loan is cancelled · We received … No interest or fees were charged."，按钮 "Done" 回首页；没有返回箭头。没有确认中和失败（见还款组 "24 小时内退还借款"）。', '"Your loan is cancelled · We received … No interest or fees were charged.", "Done" goes Home; no back arrow. No confirming and no failure (see "Return a loan within 24 hours" in Paying).')] },
-        { id: 'home2', page: 'home', state: 'Credit ready · no loan', cost: { inputs: 0 }, action: tap('Done') },
+        { id: 'home2', page: 'home', state: 'Can borrow · no loan', cost: { inputs: 0 }, action: tap('Done') },
         { id: 'stay', page: 'loan-record', state: 'Active', from: 'cancel', cost: { inputs: 0 }, action: tap('I changed my mind') }] },
 
     { id: 'history-in-review', group: 'loans',
@@ -1021,7 +1017,7 @@ window.DM_SCENARIOS = (function () {
         { id: 'acc', page: 'account', state: 'Logged in', cost: { inputs: 0 }, action: tab('Account') },
         { id: 'hist', page: 'history', state: 'Empty', cost: { inputs: 0 }, exception: 'empty', action: tap('Loan history', '（收款账户下面）', ' (under the payout account)'),
           notes: [dev('"No loans yet" · "After you borrow, each loan and its status will show here."，没有按钮（负责人：空状态不加自造的操作）。借款记录关掉时，点 0 笔什么也不发生。', '"No loans yet" · "After you borrow, each loan and its status will show here.", no button (owner: no invented actions). With loan history off, tapping 0 loans does nothing.')] },
-        { id: 'apply', page: 'kyc-info', state: 'Empty', action: t('返回，点底部 "Home" 标签，再点 "Check your limit"', 'Go back, tap the "Home" tab, then "Check your limit"') }] });
+        { id: 'apply', page: 'kyc-info', state: 'Empty', action: t('返回，点底部 "Home" 标签，再点 "Get started"', 'Go back, tap the "Home" tab, then "Get started"') }] });
 
 
   /* ======== part: g-account.js ======== */
@@ -1071,7 +1067,7 @@ window.DM_SCENARIOS = (function () {
           notes: [dev('"View loan" 去哪里：有在还的借款 → 还款页；借款在审核、放款中或放款失败 → 借款详情；都没有 → 首页（借款记录关着时）。正式 App 由 K2 的 action.target 决定。',
             'Where "View loan" goes: a loan being paid → the Pay tab; a loan in review, being sent or failed → its details; none → Home (with loan history off). In the real app K2’s action.target decides.')] },
         { id: 'view', page: 'repay', state: 'Paying', cost: { inputs: 0 }, action: tap('View loan', '（有在还的借款：进入还款页）', ' (a loan being paid: the Pay tab)') },
-        { id: 'view-none', page: 'home', state: 'Credit ready · no loan', from: 'approved', cost: { inputs: 0 },
+        { id: 'view-none', page: 'home', state: 'Can borrow · no loan', from: 'approved', cost: { inputs: 0 },
           action: tap('View loan', '（没有借款：直接回首页）', ' (no loan: straight back to Home)'),
           notes: [dev('演示里每个消息中心都有 "Your loan is approved"，没有借款也有，所以会走到这里；正式消息来自服务端。', 'In the demo every inbox has "Your loan is approved", even with no loan, so this happens; real messages come from the server.'),
             ask('借款已经还清或取消后，旧消息的 "View loan" 应该打开什么？', 'Once that loan is paid off or cancelled, what should an old message’s "View loan" open?')] },
@@ -1124,9 +1120,7 @@ window.DM_SCENARIOS = (function () {
       steps: [
         { id: 'acc', page: 'account', state: 'Logged in', cost: { inputs: 0 } },
         { id: 'faqs', page: 'faqs', state: 'Topics', cost: { inputs: 0 }, action: tap('Help'),
-          notes: [dev('主题和文章来自 L1 / L2（公开，不用登录）；未登录时我的页也有 Help。', 'Topics and articles come from L1 / L2 (public, no login needed); Account has Help when logged out too.'),
-            ask('第一个主题叫 "Credit limit & borrowing"，和没有额度的产品规则不一致（PRODUCT.md "Still to look at"）。',
-              'The first topic is "Credit limit & borrowing": at odds with the no-credit-line rule (PRODUCT.md "Still to look at").')] },
+          notes: [dev('主题和文章来自 L1 / L2（公开，不用登录）；未登录时我的页也有 Help。', 'Topics and articles come from L1 / L2 (public, no login needed); Account has Help when logged out too.')] },
         { id: 'topic', page: 'help-topic', cost: { inputs: 0 }, action: t('在 "Explore all topics" 里点一个主题（例如 "Payments"）', 'Tap a topic under "Explore all topics" (e.g. "Payments")') },
         { id: 'article', page: 'faq', state: 'Default', cost: { inputs: 0 }, action: t('点一个问题（例如 "Can I pay early?"）', 'Tap a question (e.g. "Can I pay early?")'),
           notes: [dev('"Was this article helpful?" 的回答发给 L4，之后显示 "Thanks for your feedback."。', 'The answer to "Was this article helpful?" goes to L4, then "Thanks for your feedback." shows.')] },
@@ -1136,7 +1130,7 @@ window.DM_SCENARIOS = (function () {
           action: t('在 "Was this article helpful?" 点 "No"，再点提示里的 "Contact us"', 'Tap "No" under "Was this article helpful?", then "Contact us" in the toast'),
           notes: [pain(1, '"Contact us" 只在一条 2.6 秒后消失的提示里；错过了，文章页上就没有别的联系入口，只能返回。', '"Contact us" is only in a toast that goes after 2.6 s; miss it and the article has no other way to contact us, only Back.')] },
         { id: 'notice', page: 'contact', from: 'faqs', cost: { inputs: 0 }, action: tap('Contact us', '（"Still need help?" 提示里）', ' (in the "Still need help?" notice)') },
-        { id: 'limit', page: 'faq', state: 'Default', from: 'faqs', cost: { inputs: 0 }, action: t('进 "Credit limit & borrowing"，点 "How to borrow more"', 'Open "Credit limit & borrowing", tap "How to borrow more"') },
+        { id: 'limit', page: 'faq', state: 'Default', from: 'faqs', cost: { inputs: 0 }, action: t('进 "Borrowing"，点 "How to borrow more"', 'Open "Borrowing", tap "How to borrow more"') },
         { id: 'faqs-slow', page: 'faqs', state: 'Loading', from: 'acc', exception: 'timeout', cost: { inputs: 0 }, action: tap('Help', '（网络慢）', ' (slow network)'),
           notes: [NC.skel, dev('帮助中心加载中：标题、搜索框和 "Explore all topics" 是真的，主题行是骨架。', 'Help loading: the title, the search field and "Explore all topics" are real; the topic rows are skeletons.')] },
         { id: 'topic-slow', page: 'help-topic', state: 'Loading', from: 'topic', exception: 'timeout', cost: { inputs: 0 }, action: t('点一个主题（网络慢）', 'Tap a topic (slow network)') },
@@ -1221,7 +1215,7 @@ window.DM_SCENARIOS = (function () {
         { id: 'bir-slow', page: 'bir', state: 'Loading', from: 'about', exception: 'timeout', cost: { inputs: 0 }, action: tap('BIR registration', '（网络慢）', ' (slow network)') },
         { id: 'legal-slow', page: 'legal', state: 'Loading', from: 'about', exception: 'timeout', cost: { inputs: 0 }, action: tap('Terms of Service', '（网络慢）', ' (slow network)'),
           notes: [NC.skel, dev('文件加载中："Last updated" 一行和 3 节标题加正文是骨架，文件名在导航栏里是真的。', 'Document loading: the "Last updated" line and 3 sections of heading and lines are skeletons; the title in the nav bar is real.')] },
-        { id: 'home', page: 'home', state: 'Credit ready · no loan', from: 'acc', cost: { inputs: 0 }, action: tab('Home') },
+        { id: 'home', page: 'home', state: 'Can borrow · no loan', from: 'acc', cost: { inputs: 0 }, action: tab('Home') },
         { id: 'borrow', page: 'borrow', state: 'Default', cost: { inputs: 0 }, action: tap('Borrow') },
         { id: 'disclosure', page: 'legal', state: 'Disclosure', cost: { inputs: 0 }, action: t('点勾选框里的 "Loan Disclosure Statement" 链接', 'Tap the "Loan Disclosure Statement" link in the tick box') }] },
 
@@ -1240,9 +1234,7 @@ window.DM_SCENARIOS = (function () {
           notes: [dev('原因来自 I1，可以不选："Continue" 一直能点；"Tell us more (optional)" 随内容变高，最多 500 字。原因和说明随 O2 一起发出。', 'The reasons come from I1 and are optional: "Continue" always works; "Tell us more (optional)" takes up to 500 characters. Both go out with O2.')] },
         { id: 'confirm', page: 'delete-account', state: 'Confirm', cost: { inputs: 0 },
           action: t('选一个原因（可不选），点 "Continue"（没有借款、没有申请在审核）', 'Pick a reason (optional), tap "Continue" (no loan, no application in review)'),
-          notes: [dev('"Continue" 先问 O1 能不能注销；演示看有没有借款、待放款或申请在审核。', '"Continue" asks O1 whether the account can be deleted; the demo checks for a loan, a loan being sent or an application in review.'),
-            ask('确认弹窗写 "Your credit limit resets, and your credit history and data are removed."，还在说额度（PRODUCT.md "Still to look at"）。',
-              'The confirm sheet says "Your credit limit resets, and your credit history and data are removed.", still speaking of a limit (PRODUCT.md "Still to look at").')] },
+          notes: [dev('"Continue" 先问 O1 能不能注销；演示看有没有借款、待放款或申请在审核。', '"Continue" asks O1 whether the account can be deleted; the demo checks for a loan, a loan being sent or an application in review.')] },
         { id: 'verify', page: 'delete-account', state: 'Verify', cost: { inputs: 1, wait: true }, action: tap('Delete account'),
           notes: [dev('打开时用 A1（purpose delete_account）发验证码；演示自己输入 814270（?auto=0 时不会）。', 'Opening it sends a code with A1 (purpose delete_account); the demo types 814270 by itself (not with ?auto=0).'),
             ask('"Resend code in 0:59" 在演示里不倒数，也没有 "Resend" 和 "Get the code another way"。注销的验证码要和登录一样能重发、换渠道吗？',
@@ -1391,14 +1383,14 @@ window.DM_SCENARIOS = (function () {
         { exception: 'empty', why: t('没读到和「没有内容」是两回事：读取失败不能显示成空状态。', 'Not being able to read is not the same as having nothing: a failed read never shows an empty state.') },
         { exception: 'declined', why: t('这里只是读取数据，没有审批。', 'This only reads data; nothing is approved.') }],
       steps: [
-        { id: 'page', page: 'home', state: 'Credit ready · no loan', cost: { inputs: 0 } },
+        { id: 'page', page: 'home', state: 'Can borrow · no loan', cost: { inputs: 0 } },
         { id: 'loading', page: 'repay', state: 'Loading', exception: 'timeout', cost: { inputs: 0, wait: true }, action: t('打开任何一个要读数据的页面（例：底部 "Pay" 标签），网很慢', 'Open any page that reads data (here the "Pay" tab) on a slow connection'),
           notes: [dev('有数据要读的页面都先显示自己的骨架；各页的骨架在 Pages 里的「加载中」。演示：Tune → Network → Slow / Stuck loading。', 'Every page that reads data shows its own skeleton first; each one is the page’s “Loading” state in Pages. Demo: Tune → Network → Slow / Stuck loading.')] },
         { id: 'error', page: 'system-error', exception: 'fail', cost: { inputs: 0 }, action: auto('服务器出错，没读到', 'the server fails and nothing is read'),
           notes: [dev('只用于「读取」失败。提交失败（Next、Submit、Pay …）要留在原页保留填写内容，那些画面大多还没设计：运行 node tools/check-scenarios.mjs --gaps 可以列出。', 'Only for reads that fail. When sending fails (Next, Submit, Pay …) the person stays on the page with their answers kept; most of those are still to design: node tools/check-scenarios.mjs --gaps lists them.')] },
         { id: 'offline', page: 'system-offline', from: 'page', exception: 'offline', cost: { inputs: 0 }, action: t('手机断网后打开一个页面', 'Open a page with the phone offline'),
           notes: [dev('演示里只能用地址打开（?page=system-offline）；正式 App 看手机的连接状态。', 'In the demo it only opens from the address (?page=system-offline); the real app watches the phone’s connection.')] },
-        { id: 'back', page: 'home', state: 'Credit ready · no loan', cost: { inputs: 0 }, action: tap('Try again', '（网络恢复后）', ' (once the connection is back)') }] });
+        { id: 'back', page: 'home', state: 'Can borrow · no loan', cost: { inputs: 0 }, action: tap('Try again', '（网络恢复后）', ' (once the connection is back)') }] });
 
   (function () {
     var BY = {}; scenarios.forEach(function (s) { BY[s.id] = s; });

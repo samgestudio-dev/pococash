@@ -1,4 +1,4 @@
-  /* ================= Declined & limit on hold (d-declined) ================= */
+  /* ================= Declined & borrowing on hold (d-declined) ================= */
   /* notes used on more than one step here */
   var NDecl = {
     forYou: dev('被拒的首页在 For you 下面嵌入 CredFlux 的网页（其他贷款选择，CS.WebEmbed）：网页报高度（0 就收起）、点产品时由 App 用外部浏览器打开一次（T2）；它发 diversion:hello 时 App 回 diversion:theme，带上当前深浅色的整套颜色，切换深浅色会再发一次。规则和颜色对照见 API.md “The offers page”。演示用 shared/embed-sample.html：真实页面的布局、我们的字号，示例产品。',
@@ -6,8 +6,7 @@
     dates: dev('MOCK(B1)：顶部的日期（可重新申请日、到期日、解锁日）来自 B1 的 declined / expired / hold，不写在页面里。', 'MOCK(B1): the dates in the top (reapply, expired, unlock) come from B1 declined / expired / hold, never typed into the screen.'),
     questionsFirst: dev('"Questions about …" 提示总在面板最上面，"Your payments" 紧跟其后（负责人 2026-12-23）；"Chat" 打开在线客服。', 'The "Questions about …" notice is always first in Home’s sheet and "Your payments" comes right after it (owner, 2026-12-23); "Chat" opens the chat.'),
     payNow: dev('"Pay now" 打开 Choose how to pay，金额是卡片上那一期，选一种方式进它的还款页（负责人 2026-11-20）。', '"Pay now" opens Choose how to pay for the amount the card shows; a method opens its pay page (owner 2026-11-20).'),
-    card: dev('点 "Your payments" 卡片或标题旁的箭头进还款页的列表（负责人 2026-11-20）。', 'The "Your payments" card and the arrow by its title open the Pay tab’s list (owner 2026-11-20).'),
-    limitWords: ask('"Credit limit expired" / "Your limit …" 都是额度说法。PRODUCT.md 说这个状态暂时保留（Kept for now），文案要不要改？', '"Credit limit expired" / "Your limit …" are credit-line words. PRODUCT.md keeps this state for now: should the copy change?')
+    card: dev('点 "Your payments" 卡片或标题旁的箭头进还款页的列表（负责人 2026-11-20）。', 'The "Your payments" card and the arrow by its title open the Pay tab’s list (owner 2026-11-20).')
   };
 
   scenarios.push(
@@ -20,28 +19,28 @@
           notes: [dev('顶部 "Not approved" · "Application wasn’t approved" · "You can apply again on Dec 12, 2026. We can’t share the exact reasons, but our team can help with questions."，没有按钮；面板里先是 "Questions about this decision? Chat with our team."，再是 For you。首贷被拒不显示 "Your payments"（负责人 2026-12-22）。',
             'The top: "Not approved" · "Application wasn’t approved" · "You can apply again on Dec 12, 2026. We can’t share the exact reasons, but our team can help with questions.", no button; the sheet starts with "Questions about this decision? Chat with our team.", then For you. No "Your payments" when a first application is declined (owner, 2026-12-22).'),
             NDecl.dates, NDecl.forYou,
-            opp(2, '到了可以重新申请的日期，首页没有任何入口（重新申请页只从 "Limit expired" 的 "Reapply now" 进）。到期那天可以把顶部换成 "Apply again" 按钮。',
-              'When the reapply date comes, Home has no way in (the reapply page opens only from "Reapply now" on "Limit expired"). On that date the top could offer an "Apply again" button.')] },
+            opp(2, '到了可以重新申请的日期，首页没有任何入口（重新申请页只从 "Approval expired" 的 "Reapply now" 进）。到期那天可以把顶部换成 "Apply again" 按钮。',
+              'When the reapply date comes, Home has no way in (the reapply page opens only from "Reapply now" on "Approval expired"). On that date the top could offer an "Apply again" button.')] },
         { id: 'chat', page: 'chat', action: tap('Chat', '（"Questions about this decision?" 提示里）', ' (in the "Questions about this decision?" notice)'),
           notes: [dev('"Chat with us"，"Today · Usually replies in a few minutes"。MOCK(L5/L6)：演示 1.2 秒后自动回一句。', '"Chat with us", "Today · Usually replies in a few minutes". MOCK(L5/L6): the demo answers with one line after 1.2 s.')] },
         { id: 'chat-loading', page: 'chat', state: 'Loading', from: 'home', exception: 'timeout', action: tap('Chat', '（对话还没读出来）', ' (the thread hasn’t loaded yet)'),
           notes: [dev('骨架屏："Today" 那行是真的，5 个气泡是左右交替的色块，输入框是真的但不能用。演示：Tune → Network → Stuck loading（net=hold）。', 'Skeleton: the "Today" line real, 5 bubbles as blocks alternating in / out, the composer real but disabled. Demo: Tune → Network → Stuck loading (net=hold).')] }] },
 
     { id: 'limit-expired', group: 'declined',
-      title: t('额度过期，重新申请', 'Limit expired: reapply'),
-      who: t('额度过期、还有一笔在还的用户', 'A user whose limit expired, with a loan still being paid'),
+      title: t('审批过期，重新申请', 'Approval expired: reapply'),
+      who: t('审批过期、还有一笔在还的用户', 'A user whose approval expired, with a loan still being paid'),
       goal: t('重新申请以便继续借款，同时照常还款', 'Reapply to keep borrowing, and keep paying the open loan'),
       steps: [
-        { id: 'home', page: 'home', state: 'Limit expired', cost: { inputs: 0 },
-          notes: [dev('顶部 "Limit expired" · "Credit limit expired" · "Your limit ended on Nov 10, 2026. Reapply to keep borrowing. It takes about 5 minutes."，按钮 "Reapply now"；面板里有 "Your payments" 和 For you。',
-            'The top: "Limit expired" · "Credit limit expired" · "Your limit ended on Nov 10, 2026. Reapply to keep borrowing. It takes about 5 minutes.", button "Reapply now"; the sheet has "Your payments" and For you.'),
-            NDecl.dates, NDecl.forYou, NDecl.limitWords] },
+        { id: 'home', page: 'home', state: 'Approval expired', cost: { inputs: 0 },
+          notes: [dev('顶部 "Approval expired" · "Reapply to keep borrowing" · "Your approval ended on Nov 10, 2026. Reapplying takes about 5 minutes."，按钮 "Reapply now"；面板里有 "Your payments" 和 For you。',
+            'The top: "Approval expired" · "Reapply to keep borrowing" · "Your approval ended on Nov 10, 2026. Reapplying takes about 5 minutes.", button "Reapply now"; the sheet has "Your payments" and For you.'),
+            NDecl.dates, NDecl.forYou] },
         { id: 'reapply', page: 'kyc-info', state: 'Reapply', cost: { inputs: 0 }, action: tap('Reapply now'),
           notes: [dev('标题 "Reapply"，提示 "We kept your details from last time. Update anything that changed, then continue."，邮箱和婚姻状况按上次的填好。MOCK(I2)：上次的答案来自 I2 previous。',
             'Titled "Reapply", with "We kept your details from last time. Update anything that changed, then continue."; email and marital status are filled in from last time. MOCK(I2): last time’s answers come from I2 previous.')] },
         { id: 'id', page: 'kyc-id', state: 'Empty', cost: { inputs: 3 }, action: tap('Next'),
           notes: [pain(1, '基本信息保留了，证件却要重新选类型、重新拍正反面。', 'The basic information is kept, but the ID has to be picked and photographed again, front and back.')] },
-        { id: 'contact', page: 'kyc-contact', state: 'Empty', cost: { inputs: 4 }, action: t('拍证件、核对信息、自拍（每一步见「申请额度」）', 'Add the ID, check the details, take the selfie (each step in the application scenarios)') },
+        { id: 'contact', page: 'kyc-contact', state: 'Empty', cost: { inputs: 4 }, action: t('拍证件、核对信息、自拍（每一步见「申请借款」）', 'Add the ID, check the details, take the selfie (each step in the application scenarios)') },
         { id: 'account', page: 'kyc-account', state: 'Empty', cost: { inputs: 1 }, action: t('填好两位联系人，点 "Next"', 'Fill in both contacts, tap "Next"') },
         { id: 'review', page: 'home', state: 'Application in review', cost: { inputs: 0, wait: true }, action: tap('Submit application', '（账户已填好）', ' (with the account filled in)') },
         { id: 'pay', page: 'pay-methods', from: 'home', cost: { inputs: 1 }, action: tap('Pay now', '（"Your payments" 卡片上）', ' (on the "Your payments" card)'), notes: [NDecl.payNow] },

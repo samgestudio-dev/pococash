@@ -31,9 +31,8 @@
       goal: t('选好金额，同意协议，验证后提交借款', 'Pick an amount, agree, confirm with a code and send the loan'),
       na: [NBorrow.noEmpty],
       steps: [
-        { id: 'home', page: 'home', state: 'Credit ready · no loan', cost: { inputs: 0 },
-          notes: [dev('首页固定两块（负责人 2026-12-22）：上面借款，下面 "Your payments"；没有要还的就显示 "No payments due"，位置和高度不变。', 'Home has two fixed parts (owner, 2026-12-22): borrowing on top, "Your payments" below; with nothing to pay the card says "No payments due" in the same place at the same height.'),
-            ask('顶部的 "Available to borrow" 和 "₱40,000 limit" 都是额度说法，PRODUCT.md 说没有额度。要不要换？', '"Available to borrow" and "₱40,000 limit" on the top are credit-line words; PRODUCT.md says there is no credit line. Change them?')] },
+        { id: 'home', page: 'home', state: 'Can borrow · no loan', cost: { inputs: 0 },
+          notes: [dev('首页固定两块（负责人 2026-12-22）：上面借款，下面 "Your payments"；没有要还的就显示 "No payments due"，位置和高度不变。', 'Home has two fixed parts (owner, 2026-12-22): borrowing on top, "Your payments" below; with nothing to pay the card says "No payments due" in the same place at the same height.')] },
         { id: 'borrow', page: 'borrow', state: 'Default', cost: { inputs: 1 }, action: tap('Borrow'),
           notes: [NBorrow.order, NBorrow.quote] },
         { id: 'agreement', page: 'legal', state: 'Loan Agreement', from: 'borrow', cost: { inputs: 0 }, action: tap('Loan Agreement', '（协议那句里的链接）', ' (the link in the agreement line)') },

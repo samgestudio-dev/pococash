@@ -8,14 +8,14 @@
         { exception: 'empty', why: t('没读到和「没有内容」是两回事：读取失败不能显示成空状态。', 'Not being able to read is not the same as having nothing: a failed read never shows an empty state.') },
         { exception: 'declined', why: t('这里只是读取数据，没有审批。', 'This only reads data; nothing is approved.') }],
       steps: [
-        { id: 'page', page: 'home', state: 'Credit ready · no loan', cost: { inputs: 0 } },
+        { id: 'page', page: 'home', state: 'Can borrow · no loan', cost: { inputs: 0 } },
         { id: 'loading', page: 'repay', state: 'Loading', exception: 'timeout', cost: { inputs: 0, wait: true }, action: t('打开任何一个要读数据的页面（例：底部 "Pay" 标签），网很慢', 'Open any page that reads data (here the "Pay" tab) on a slow connection'),
           notes: [dev('有数据要读的页面都先显示自己的骨架；各页的骨架在 Pages 里的「加载中」。演示：Tune → Network → Slow / Stuck loading。', 'Every page that reads data shows its own skeleton first; each one is the page’s “Loading” state in Pages. Demo: Tune → Network → Slow / Stuck loading.')] },
         { id: 'error', page: 'system-error', exception: 'fail', cost: { inputs: 0 }, action: auto('服务器出错，没读到', 'the server fails and nothing is read'),
           notes: [dev('只用于「读取」失败。提交失败（Next、Submit、Pay …）要留在原页保留填写内容，那些画面大多还没设计：运行 node tools/check-scenarios.mjs --gaps 可以列出。', 'Only for reads that fail. When sending fails (Next, Submit, Pay …) the person stays on the page with their answers kept; most of those are still to design: node tools/check-scenarios.mjs --gaps lists them.')] },
         { id: 'offline', page: 'system-offline', from: 'page', exception: 'offline', cost: { inputs: 0 }, action: t('手机断网后打开一个页面', 'Open a page with the phone offline'),
           notes: [dev('演示里只能用地址打开（?page=system-offline）；正式 App 看手机的连接状态。', 'In the demo it only opens from the address (?page=system-offline); the real app watches the phone’s connection.')] },
-        { id: 'back', page: 'home', state: 'Credit ready · no loan', cost: { inputs: 0 }, action: tap('Try again', '（网络恢复后）', ' (once the connection is back)') }] });
+        { id: 'back', page: 'home', state: 'Can borrow · no loan', cost: { inputs: 0 }, action: tap('Try again', '（网络恢复后）', ' (once the connection is back)') }] });
 
   (function () {
     var BY = {}; scenarios.forEach(function (s) { BY[s.id] = s; });

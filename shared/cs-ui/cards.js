@@ -92,7 +92,7 @@
      active (34:190) / overdue (34:207), owner 2026-11-18: label + status badge ("Due in 12 days" / "Overdue 3 days"), the amount (· old: a
      struck-through earlier amount), a divider, then the due date (· dueLabel · dueDate; calendar / triangle-alert) on the left and the
      large primary pill "Pay now" on the right (space between). The defaults are Figma's sample words; pages pass their own. */
-  var LS = { offer: { title: 'Available to borrow', pill: ['Borrow', 'brand'] },
+  var LS = { offer: { title: 'You can borrow up to', pill: ['Borrow', 'brand'] },
     active: { title: 'Next payment', badge: ['Due in 12 days', 'neutral'], pill: ['Pay now', 'primary'], dueLabel: 'Due date', dueIcon: 'calendar' },
     overdue: { title: 'Overdue amount', badge: ['Overdue 3 days', 'negative'], pill: ['Pay now', 'primary'], dueLabel: 'Was due', dueIcon: 'triangle-alert' },
     review: { title: 'Application', badge: ['In review', 'accent'] }, paid: { title: 'All paid', badge: ['Paid off', 'positive'] } };

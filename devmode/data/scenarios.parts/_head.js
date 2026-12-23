@@ -58,9 +58,9 @@ window.DM_SCENARIOS = (function () {
 
   var groups = [
     { id: 'new', name: t('新用户与登录', 'New users & log in') },
-    { id: 'applying', name: t('申请额度', 'Applying') },
+    { id: 'applying', name: t('申请借款', 'Applying') },
     { id: 'borrow', name: t('借款', 'Borrowing') },
-    { id: 'declined', name: t('被拒与额度受限', 'Declined & limit on hold') },
+    { id: 'declined', name: t('被拒与暂停借款', 'Declined & borrowing on hold') },
     { id: 'repay', name: t('还款中 / 逾期', 'Paying / overdue') },
     { id: 'loans', name: t('借款记录（暂停中，可能不上线）', 'Loan history (parked, may not ship)') },
     { id: 'account', name: t('账户与帮助（消息暂未上线）', 'Account & help (messages not built yet)') },

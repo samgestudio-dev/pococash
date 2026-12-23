@@ -50,6 +50,8 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **No credit limit wording** (owner 2026-12-23, change #32). Home header: label "You can borrow up to", meta "Any amount from ₱500"; logged out "Apply in about 5 minutes. …"; new user "See how much you can borrow" · "Get started"; expired: "Approval expired" · "Reapply to keep borrowing". Help topic "Borrowing". Cancel my loan, Delete account and Account deleted: see PRODUCT.md. `HomeOrderHeader` loses its temporary credit state.
+
 - **Removed: Payment result, confirming and received** (owner 2026-12-23, change #31). Open GCash goes back to the Pay list; Save to gallery and Copy payment number stay on their page. Only the failed page stays.
 
 - **Toggle, On** (owner 2026-12-23, change #30): the knob is `backgroundPrimary` in both states (white on Ink in Light, black on Lime in Dark); it was black on Ink in Light.

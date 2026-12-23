@@ -77,7 +77,7 @@
       h(CS.Stack, { gap: 700, style: { padding: 'var(--space-600) 0 var(--space-800)' } },
         h(CS.Stack, { gap: 600 },
           h(CS.PageHead, { title: 'Want to cancel this loan?' }),
-          h(CS.Section, { title: 'What you need to know', gap: 600 }, h(CS.Steps, { marker: 'bullet', items: ['You’ll pay back the ' + P2(x.amount) + ' you received. No interest or fees.', 'Pay it back within 24 hours of getting the money.', 'Your credit limit returns once we receive your payment.'] }))),
+          h(CS.Section, { title: 'What you need to know', gap: 600 }, h(CS.Steps, { marker: 'bullet', items: ['You’ll pay back the ' + P2(x.amount) + ' you received. No interest or fees.', 'Pay it back within 24 hours of getting the money.', 'You can borrow again once we receive your payment.'] }))),
         h(CS.Section, { title: 'Why are you cancelling?', pad: false, gap: 700 }, radioList(CANCEL, r[0], r[1])),
         pad(h(CS.TextArea, { label: 'Tell us more (optional)', value: t[0], placeholder: 'Type your reason', max: 500, onChange: t[1] }))));
   };
@@ -236,12 +236,12 @@
   APP.sheets['delete-confirm'] = APP.sheet(function () {
     return { header: { title: 'Delete your account?' },
       footer: { buttons: [{ label: 'Delete account', onClick: function () { APP.close(); setTimeout(function () { APP.open('delete-verify'); }, 260); } }, { label: 'Cancel', variant: 'secondary', onClick: APP.close }] },
-      body: pad(h(T, { t: 'paragraph-medium', style: { color: 'var(--content-secondary)' } }, 'Your credit limit resets, and your credit history and data are removed. This can’t be undone.'), { padding: 'var(--space-300) var(--cs-page-x) var(--space-600)' }) };
+      body: pad(h(T, { t: 'paragraph-medium', style: { color: 'var(--content-secondary)' } }, 'Your loan history and data are removed. This can’t be undone.'), { padding: 'var(--space-300) var(--cs-page-x) var(--space-600)' }) };
   });
   /* the account is gone (owner, 2026-12-23): its feedback page, over Home logged out */
   APP.screens['account-deleted'] = function AccountDeleted() {
     return h(CS.Page, { top: h(CS.NavBar, { title: 'Delete my account', onBack: false }), bottom: h(CS.BottomBar, { buttons: [{ label: 'Close', onClick: APP.back }] }) },
-      h('div', { className: 'cs-center' }, h(CS.Result, { art: 'loan-cancelled', title: 'Your account is deleted', body: 'Your credit history and data are removed.' })));
+      h('div', { className: 'cs-center' }, h(CS.Result, { art: 'loan-cancelled', title: 'Your account is deleted', body: 'Your loan history and data are removed.' })));
   };
   APP.sheets['delete-verify'] = APP.sheet(function () {
     var c = R.useState(''), auto = !/[?&]auto=0/.test(location.search);

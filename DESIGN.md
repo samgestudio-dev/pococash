@@ -390,7 +390,6 @@ hairlines and shadows.
 ### Known gaps
 
 - 21 method logos are still bitmaps (no vector found): AllBank, PBCOM, PBB, Malayan, Sterling, Cebuana …
-- Home and Account still speak of a credit limit ("Available to borrow", "₱40,000 limit") — not decided yet.
 - The Pay tab lists one loan only when two are open — not designed yet.
 - A few Footer / Header spacers keep plain sizes (157, 88) with no token.
 - Small pieces drawn on screens (calendar days, dots, number badges) should become components.

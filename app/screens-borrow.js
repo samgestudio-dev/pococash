@@ -77,8 +77,7 @@
         o.nudge ? h(T, { t: 'paragraph-xsmall', style: { color: 'var(--content-negative)' } }, 'Please tick the box to agree first.') : null) },
       h(CS.HomeStage, { header: h(CS.HomeOrderHeader, { bar: 'back', title: 'Borrow', onBack: APP.back, amount: amount, min: D.MIN, max: mx, step: D.STEP,
           onAmount: function (v) { lv[1](function (s) { return { v: v, from: s.from }; }); },
-          onAmountEnd: function (v) { if (v !== APP.S.order.amount) APP.set(function (s) { return { order: Object.assign({}, s.order, { amount: v }) }; }); }, onEdit: function () { APP.open('amount', { max: mx }); }, terms: D.TERMS, term: term, onTerm: function (i) { set({ term: i }); }, label: 'Disbursement amount',
-          maxLabel: D.credit.temp ? P(mx) + ' incl. ' + P(D.credit.temp) + ' temporary credit' : null }),   /* Figma 318:28355: the temporary credit in the slider's right label */   /* no meta line under the terms: Figma's header is 324 */
+          onAmountEnd: function (v) { if (v !== APP.S.order.amount) APP.set(function (s) { return { order: Object.assign({}, s.order, { amount: v }) }; }); }, onEdit: function () { APP.open('amount', { max: mx }); }, terms: D.TERMS, term: term, onTerm: function (i) { set({ term: i }); }, label: 'Disbursement amount' }),   /* no meta line under the terms: Figma's header is 324 */
         foot: h(CS.Rise, { i: 3 }, h(CS.Legal, { text: D.legal })) }, h('div', { className: 'cs-stack cs-gap-800' },
         /* the order details first, the promo box under them, then where the money goes (owner, 2026-12-23; "Send money to" used to be first) */
         h(CS.Rise, { i: 0 }, h(CS.OrderDetails, { rows: rows, totalLabel: 'First payment amount', total: ready ? P2(pl.rows[0].amount) : null, onSchedule: function () { APP.open('schedule', { amount: amount, term: term }); } })),

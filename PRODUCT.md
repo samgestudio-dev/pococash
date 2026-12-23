@@ -21,8 +21,8 @@ screen is wrong. Owner: Sam.
 - **An account number for both** (owner, 2026-12-22): e-wallets and banks both ask for an "Account number"; an e-wallet's is its mobile number
   (9… or 09…), starting with the person's own; a bank's is 8–16 digits.
 - **There is no credit line.** CashSaya has no credit limit that is used up and given back, no "available credit", no "on loan" amount taken
-  out of a limit, no limit that grows (exception kept for now: the expired state — see below). Words like *credit*, *credit limit*, *limit*, *bonus*
-  and *available to borrow* are not used for this.
+  out of a limit, no limit that grows. Words like *credit*, *credit limit*, *limit*, *bonus*
+  and *available to borrow* are not used anywhere in the app (owner, 2026-12-23): Home says "You can borrow up to".
 - What a person can borrow next is shown as **how much you can borrow** for the next loan (the amount offered after review), not as a
   balance of a limit.
 
@@ -40,7 +40,7 @@ screen is wrong. Owner: Sam.
 
 ## Kept for now (owner, 2026-11-18)
 
-- The **limit expired** home state stays for now. (Temporary credit is gone and limit paused became frozen: owner, 2026-12-22.)
+- The expired home state stays for now, as "Approval expired" (owner, 2026-12-23). (Temporary credit is gone and limit paused became frozen: owner, 2026-12-22.)
 
 ## Changed (2026-11-18)
 
@@ -48,20 +48,8 @@ screen is wrong. Owner: Sam.
   the reminder no longer says the limit grows.
 - KYC · estimate: "Estimated credit limit" → "Estimated amount you can borrow".
 
-## Still to look at
+## Changed (2026-12-23)
 
-These screens still speak of a credit line; not decided yet.
-
-| Where | Says now |
-|---|---|
-| Home header (no loan) | "AVAILABLE TO BORROW ₱40,000" · "₱40,000 limit" |
-| Home A / B, new user | "See your limit in 5 minutes" · "Check your limit" · "Checking won’t affect your credit." · "Get your limit in about 5 minutes" |
-| Account | (gone 2026-12-23: the logged-out line and "Grow your limit"; the article is "How to borrow more", inside Help) |
-| Loans · cancel | "Your credit limit returns once we receive your payment." |
-| Help · FAQs | topic "Credit limit & borrowing" |
-| ~~Help · FAQ "Can I borrow again before my loan is paid off?"~~ | solved: `app/data.js` says one loan at a time |
-| ~~Home B with a loan~~ | solved (2026-11-18): Home B is binned, Home is the dashboard only, ordering is its own Borrow page (Figma + local demo) |
-| Settings · delete confirm | "Your credit limit resets, and your credit history and data are removed." |
-
-The demo (`app/data.js` `CSD.credit` and the screens above) has the same credit-line model and follows once Figma
-is changed.
+- All credit limit wording is gone (change #32): Home "You can borrow up to ₱40,000 · Any amount from ₱500", new user "See how much you can borrow" · "Get started", "Approval expired";
+  Help topic "Borrowing"; Cancel my loan "You can borrow again once we receive your payment."; delete "Your loan history and data are removed."
+  In the code `D.LIMIT` is only the most a person can borrow; it never shows as a limit.

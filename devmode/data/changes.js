@@ -27,6 +27,17 @@ window.DM_CHANGES = {
     { id: 'global', name: { zh: '全局', en: 'Whole app' } },
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   items: [
+    { id: 32,
+      title: { zh: '全 App 不再出现 credit limit 的说法', en: 'No more credit limit wording anywhere in the app' },
+      type: 'improvement', areas: ['global'],
+      scope: ['API.md', 'DESIGN.md', 'PRODUCT.md', 'app/data.js', 'app/screens-auth.js', 'app/screens-borrow.js', 'app/screens-home.js', 'app/screens-more.js', 'devmode/data/pages.js', 'devmode/data/scenarios.js', 'devmode/data/scenarios.parts/*.js', 'docs/decisions/0003-no-credit-line.md', 'docs/decisions/0012-loan-estimate-off-by-default.md', 'docs/qa/acceptance.md', 'shared/cs-ui/cards.js', 'shared/cs-ui/home.js', 'shared/gallery.js'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-23：整个 App 没有 credit limit 这个概念，所有相关文案都要替换。', en: 'The owner, 2026-12-23: the app has no such thing as a credit limit; replace all the copy about it.' },
+      verify: [
+        { zh: '首页（没有借款）：You can borrow up to ₱40,000 · Any amount from ₱500', en: 'Home (no loan): You can borrow up to ₱40,000 · Any amount from ₱500' },
+        { zh: '首页（未登录、新用户、审批过期）不再出现 limit', en: 'Home (logged out, new user, approval expired): no "limit"' },
+        { zh: 'Help 第一个主题是 Borrowing；注销确认和取消借款也不再说 limit', en: 'Help’s first topic is Borrowing; the delete confirm and Cancel my loan don’t speak of a limit' }],
+      pages: ['home', 'faqs', 'cancel-loan', 'delete-account', 'account-deleted'], components: ['HomeHeader', 'LoanStatusCard'], scenarios: ['limit-expired', 'pc-apply-for-limit'], related: [] },
     { id: 31,
       title: { zh: '还款后不再有确认中和成功两页', en: 'Paying has no confirming and received pages' },
       type: 'removal', areas: ['pay'],
