@@ -370,6 +370,10 @@
   APP.screens['phone-face'] = function PhoneFace(p) {
     return h(FaceCheck, { state: { live: 'take', preview: 'review' }[p.params.state] || p.params.state, tries: faceTries, onPass: function () { APP.go('phone-new', { from: p.params.from }); } });
   };
+  APP.screens['phone-done'] = function PhoneDone(p) {
+    return h(CS.Page, { top: h(CS.NavBar, { title: 'Change phone number', onBack: false }), bottom: h(CS.BottomBar, { buttons: [{ label: 'Done', onClick: APP.back }] }) },
+      h('div', { className: 'cs-center' }, h(CS.Result, { art: 'caught-up', title: 'Your number is updated', body: 'Use ' + (p.params.masked || APP.S.phoneMasked || D.phoneMasked) + ' to log in from now on.' })));
+  };
   APP.screens['phone-new'] = function PhoneNew(p) {
     var v = R.useState(''), e = R.useState(null), sent = R.useState(!!p.params.code), code = R.useState(''), way = R.useState(0), left = R.useState(59), sec = left[0];
     var old = APP.S.oldPhone || '9171236789';
@@ -385,9 +389,9 @@
       // MOCK(delay): production confirms with N4 and shows the phoneMasked it returns
       var nv = v[0] || '9171231234', masked = '0' + nv.slice(0, 3) + ' ••• ' + nv.slice(-4), t = setTimeout(function () {
         APP.set({ phoneMasked: masked });
-        /* from Log in (no access to the old number): back to Log in with the new number filled in; from Account: back to Manage */
-        if (p.params.from === 'login') { APP.reset('login', { value: nv }); APP.toast('Your phone number is updated. Log in with ' + masked + '.'); return; }
-        APP.reset('manage'); APP.toast('Your phone number is updated. Use ' + masked + ' to log in.'); }, 500);
+        /* the feedback page (owner, 2026-12-23), over the page Done goes back to: from Log in (no access to the old number) Log in with the new number filled in, from Account Manage */
+        if (p.params.from === 'login') APP.reset('login', { value: nv }); else APP.reset('manage');
+        APP.go('phone-done', { masked: masked }); }, 500);
       return function () { clearTimeout(t); };
     }, [code[0]]);
     var shown = '+63 ••• ••• ' + (v[0] || '9171231234').slice(-4);

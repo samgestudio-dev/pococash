@@ -253,7 +253,8 @@ window.DM_PAGES = (function () {
         { name: '拍摄', en: 'Take' }, { name: '确认照片', en: 'Review', params: { state: 'review' } }, { name: '检查中', en: 'Checking', params: { state: 'checking' } },
         { name: '失败', en: 'Failed', params: { state: 'failed' } }] },
       { id: 'phone-new', name: '换手机号 · 新号码', en: 'Change phone · new number', page: 'phone-new', states: [
-        { name: '输入', en: 'Enter' }, { name: '和旧号码一样', en: 'Same number', q: 'auto=0', js: then(type('.cs-page input', '9171236789'), NEXT) }, { name: '验证码', en: 'Code', q: 'auto=0', params: { code: true } }] }] },
+        { name: '输入', en: 'Enter' }, { name: '和旧号码一样', en: 'Same number', q: 'auto=0', js: then(type('.cs-page input', '9171236789'), NEXT) }, { name: '验证码', en: 'Code', q: 'auto=0', params: { code: true } }] },
+      { id: 'phone-done', name: '换手机号 · 已完成', en: 'Change phone · done', page: 'phone-done', params: { masked: '0917 ••• 1234' } }] },
     { id: 'system', name: '系统', en: 'System', pages: [
       { id: 'splash', name: '启动页', en: 'Splash', page: 'splash', params: { stay: 1 }, states: [
         { name: '打开', en: 'Opening' }, { name: '还在加载', en: 'Still loading', params: { stay: 1, loading: 1 } }] },
@@ -592,18 +593,28 @@ window.DM_PAGES = (function () {
     'phone-new': {
       purpose: 'Phone change, last step: enter the new number and confirm it with a code.',
       entry: ['Face check passes'],
-      exits: ['Correct code → Manage account (stack replaced) with a toast; started from Log in → Log in with the new number filled in and "Your phone number is updated. Log in with 0928 ••• 1234."', '"Use a different number" → back to entering the number', 'Back arrow'],
+      exits: ['Correct code → Your number is updated (phone-done)', '"Use a different number" → back to entering the number', 'Back arrow'],
       rules: [
         'Enter: "Your new phone number" · "We’ll send a verification code to this number."; +63 field; "Send code" checks the format and that it is not the previous number ("This is your previous number. Enter the new one.").',
         'Code: "Enter the 6-digit code sent to your new number +63 ••• ••• 1234", six boxes, "Didn’t get it? Resend in 0:59", Resend (disabled) and "Use a different number"; no bottom bar.',
         '"Get the code another way": SMS · Call · Viber · WhatsApp; tapping one sends a new code that way (toast "We sent a new code by Viber.").',
-        'The 6th digit confirms: Manage account shows the new masked number; toast "Your phone number is updated. Use 0917 ••• 1234 to log in."'],
+        'The 6th digit confirms: the feedback page phone-done, and Manage account shows the new masked number.'],
       states: [['Enter', '?page=phone-new'], ['Same number', 'enter 917 123 6789, then Send code'], ['Code', TUNE + 'auto=0 + params {code: true}']],
       data: ['N3 POST /phone-change/{id}/new-number {newPhone, channel} → otpId, resendIn; SAME_AS_OLD, IN_USE · N4 POST …/confirm {otpId, code} → phoneMasked.'],
       edge: ['Wrong code (N4): red boxes and copy like the borrow code sheet (to design); lock after too many.', 'IN_USE: error on the number field (copy to write).', 'Resend counts down from resendIn and turns on at 0.', 'Double tap on Send code / the channel chips: one N3 each.'],
       boundary: ['Mock: the code types itself (427815) unless auto=0; any 6 digits pass; the countdown text never changes; the masked number always starts "0917".', 'Production-ready: PageHead, TextField, OTP, PillButton, Chip.'],
-      accept: ['Bad format and the previous number each show their error.', 'Send code switches to the code view with the masked new number.', 'A channel chip shows its toast.', '"Use a different number" returns to an empty code and the number field.', 'The 6th digit lands on Manage account with the new number and toast.', 'Light and Dark match.'],
-      questions: ['Copy for a wrong code, a locked code and IN_USE.', 'The toast and Manage account show "0917 ••• " + the last 4 digits whatever the new number is.'] },
+      accept: ['Bad format and the previous number each show their error.', 'Send code switches to the code view with the masked new number.', 'A channel chip shows its toast.', '"Use a different number" returns to an empty code and the number field.', 'The 6th digit opens Your number is updated with the new number.', 'Light and Dark match.'],
+      questions: ['Copy for a wrong code, a locked code and IN_USE.', 'The feedback page and Manage account show the first 4 and the last 4 digits of the new number.'] },
+    'phone-done': {
+      purpose: 'Confirms the new number, the one to log in with.',
+      entry: ['Change phone · new number: the code is right'],
+      exits: ['"Done" → Manage account with the new number; started from Log in → Log in with the new number filled in'],
+      rules: ['Owner, 2026-12-23: a page, not a toast. No back arrow. "Your number is updated" · "Use 0917 ••• 1234 to log in from now on."'],
+      states: [['Default', '?page=phone-done']],
+      data: ['N4 phoneMasked.'],
+      edge: ['A back gesture does what Done does: the code page is gone.'],
+      boundary: ['Production-ready: Result.'],
+      accept: ['Shows the new masked number.', 'Done lands on Manage account, or on Log in when it started there.'] },
 
     /* ——— Borrow ——— */
     borrow: {

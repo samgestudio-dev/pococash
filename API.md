@@ -349,6 +349,7 @@ static, with some server data or one call; "No" = nothing from the server.
 | `phone-selfie` Change phone number · selfie intro | No | — | — | Static |
 | `phone-face` Confirm your identity | Yes | — | N2 | Camera, oval |
 | `phone-new` Change phone number · new number | Yes | — | N3 send code, N4 confirm | Format, "same as old" (server too) |
+| `phone-done` Your number is updated | Partly | `phoneMasked` from N4 | — | Static |
 | `rating` Rate us on Google Play? / Sorry to hear that (sheets over `borrow-done`) | Partly | P1 `rating.storeUrl` | P3 (optional) | — |
 | `rating-good` Rate us on Google Play? (sheet) | Partly | P1 store URL | P3 (optional) | Opens the store |
 | `rating-bad` Sorry to hear that (sheet) | No | — | P3 (optional) | → contact |

@@ -12,6 +12,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-23 · PocoCash
 
+- Changing the phone number ends on a page with the new number instead of a toast (#15)
 - Changing where the loan goes ends on a page with the new account (and the amount sent again after a failed transfer) instead of a toast (#14)
 - Payment received: a details block with the amount, how many payments, how it was paid and the next payment (#13)
 - Loan request submitted: the page shows the amount, the account and the first payment, and asks "Enjoying PocoCash?" in place; no rating sheet over Home any more. `CS.Result` takes `rows` (#12)

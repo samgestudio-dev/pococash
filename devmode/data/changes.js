@@ -27,6 +27,16 @@ window.DM_CHANGES = {
     { id: 'global', name: { zh: '全局', en: 'Whole app' } },
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   items: [
+    { id: 15,
+      title: { zh: '换手机号：完成后有成功页', en: 'Changing the phone number ends on a feedback page' },
+      type: 'improvement', areas: ['account', 'login'],
+      scope: ['app/screens-apply.js', 'devmode/data/pages.js', 'devmode/data/scenarios.js', 'devmode/data/scenarios.parts/g-account.js', 'API.md'],
+      state: 'open',
+      why: { zh: '负责人要求状态更新不能只有一个 toast。以后要用新号码登录，这句话不能一闪而过。', en: 'The owner: a status update needs more than a toast. People log in with the new number from now on, so that must not flash by.' },
+      verify: [
+        { zh: '从 Account 换号：输完验证码出现成功页，点 Done 回到 Manage account，显示新号码', en: 'From Account: after the code a page confirms it, and Done goes back to Manage account with the new number' },
+        { zh: '从登录页换号：点 Done 回到登录页，新号码已填好', en: 'From Log in: Done goes back to Log in with the new number filled in' }],
+      pages: ['phone-done', 'phone-new'], components: ['Result'], scenarios: ['change-phone', 'change-phone-from-login'], related: [12] },
     { id: 14,
       title: { zh: '更改收款账户：完成后有成功页', en: 'Changing where the loan goes ends on a feedback page' },
       type: 'improvement', areas: ['borrow', 'account'],

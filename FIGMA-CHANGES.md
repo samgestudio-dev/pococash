@@ -50,6 +50,8 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **New page: Your number is updated** (owner 2026-12-23, change #15). `Result` with art caught-up, one line, button Done. Replaces the toast.
+
 - **New page: Your account is changed** (owner 2026-12-23, change #14). `Result` with art caught-up, rows Send to (plus Amount after a failed transfer), button Done. Replaces the two "Withdrawal method …" toasts.
 
 - **Payment received: details block** (owner 2026-12-23, change #13). Body "Thank you. We’ve updated your payments." and `Result` rows: Amount, Payments, Paid with, Next payment. Confirming and Failed unchanged.
