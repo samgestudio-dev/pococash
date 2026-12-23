@@ -27,6 +27,16 @@ window.DM_CHANGES = {
     { id: 'global', name: { zh: '全局', en: 'Whole app' } },
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   items: [
+    { id: 33,
+      title: { zh: '填资第一步删掉 Contact 小标题', en: 'Basic information: no "Contact" title' },
+      type: 'removal', areas: ['apply'],
+      scope: ['app/screens-apply.js'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-23：基本信息页删掉 Contact 标题。', en: 'The owner, 2026-12-23: remove the Contact title on Basic information.' },
+      verify: [
+        { zh: '首页（新用户）→ Get started：进度条下面直接是 Email 和 Marital status', en: 'Home (new user) → Get started: Email and Marital status come right under the step bar' },
+        { zh: '首页（审批过期）→ Reapply now：同一页，提示下面直接是 Email', en: 'Home (approval expired) → Reapply now: the same page, Email right under the notice' }],
+      pages: ['kyc-info'], components: [], scenarios: ['pc-apply-step-1'], related: [] },
     { id: 32,
       title: { zh: '全 App 不再出现 credit limit 的说法', en: 'No more credit limit wording anywhere in the app' },
       type: 'improvement', areas: ['global'],

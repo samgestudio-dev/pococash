@@ -15,7 +15,6 @@
   var P = D.peso, P2 = D.peso2;
   var AUTO = !/[?&]auto=0/.test(location.search);
   function pad(kids, style) { return h('div', { className: 'cs-pad', style: style }, kids); }
-  function sec(title) { return h(T, { t: 'heading-xsmall', as: 'h2', style: { margin: 0 } }, title); }   /* the Body's 20 gap above and below (58:3545) */
 
   /* the application's answers (APP.S.kyc); "reapply" starts from last time's */
   // MOCK(I2): last application's answers for Reapply come from I2 previous
@@ -123,7 +122,6 @@
     return h(CS.Page, { top: stepTop(h(CS.NavBar, { title: re ? 'Reapply' : 'Basic information', onBack: APP.back }), 1, 'About you'), bottom: h(CS.BottomBar, { buttons: [{ label: 'Next', onClick: next }] }) },
       h(CS.Stack, { gap: 700, style: { padding: 'var(--space-100) 0 var(--space-800)' } }, re ? pad(h(CS.Notice, { tone: 'info', text: 'We kept your details from last time. Update anything that changed, then continue.' })) : null,
         h(CS.Stack, { pad: true, gap: 700 },
-          sec('Contact'),
           h('div', null, text('email', 'Email', 'name@gmail.com', E.get('email'), { type: 'email', inputMode: 'email', onFocus: function () { ef[1](true); }, onBlur: function () { setTimeout(function () { ef[1](false); }, 120); } }),
             h(CS.Suggestions, { items: sugg, onPick: function (x) { put({ email: x }); ef[1](false); } })),
           select('marital', 'Marital status'))));
