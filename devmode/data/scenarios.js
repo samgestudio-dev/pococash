@@ -771,7 +771,7 @@ window.DM_SCENARIOS = (function () {
             NR.hold] },
         { id: 'wait', page: 'pay-result', state: 'Confirming', cost: { inputs: 0, wait: true }, action: tap('Open GCash', '，在 GCash 里付款后回到 PocoCash', ', pay in GCash, come back to PocoCash'), notes: [NR.poll] },
         { id: 'ok', page: 'pay-result', state: 'Received', cost: { inputs: 0 }, action: auto('确认到账后淡入 "Payment received"', 'once confirmed it crossfades to "Payment received"'),
-          notes: [dev('写出付了多少、几期，以及下一期的金额和日期；按钮 "Done" 回首页。没有返回箭头。', 'Says what was paid and for how many payments, then the next payment’s amount and date; "Done" goes Home. No back arrow.'), NR.tune] },
+          notes: [dev('明细写出金额、期数、付款方式和下一期的金额、日期（负责人 2026-12-23）；按钮 "Done" 回首页。没有返回箭头。', 'A grey block says the amount, how many payments, how it was paid and the next payment’s amount and date (owner 2026-12-23); "Done" goes Home. No back arrow.'), NR.tune] },
         { id: 'list', page: 'repay', state: 'Paying', from: 'home', cost: { inputs: 0 }, action: t('点 "Your payments" 卡片（或标题旁的 → 箭头）', 'Tap the "Your payments" card (or the → arrow by its title)'), notes: [NR.payTop, NR.order] },
         { id: 'list-load', page: 'repay', state: 'Loading', from: 'home', cost: { inputs: 0, wait: true }, exception: 'timeout', action: t('点底部 "Pay" 标签（H1 还没返回）', 'Tap the "Pay" tab (H1 not back yet)'),
           notes: [NR.skel, ask('列表加载失败时怎么办？目前每个标签都没有单独设计，交接文档说先用 System · Error 加重试。', 'What if the list fails to load? No tab has its own design yet; the handoff says use System · Error with Retry for now.')] },

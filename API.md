@@ -292,7 +292,7 @@ static, with some server data or one call; "No" = nothing from the server.
 | `scams` Protect yourself from scams (sheet) | No | — | — | 3 static pages |
 | `pay-methods` Choose how to pay (sheet) | Yes | H2 categories, groups, methods, availability, badges | — | Search filter, side rail |
 | `pay` Payment | Yes | H3: amount, hold time, deep link / QR payload and expiry / biller, payment number and steps; for a return: amount and 24 h deadline | H3 on open | Countdown display, copy number, save QR to gallery, open GCash |
-| `pay-result` Payment | Yes | H4 status and next payment | H4 Poll | Crossfade between states |
+| `pay-result` Payment | Yes | H4 status, amount, number of payments, method and next payment | H4 Poll | Crossfade between states |
 
 ### Loans
 

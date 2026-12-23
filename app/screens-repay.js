@@ -290,7 +290,8 @@
       return function () { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); clearTimeout(t4); }; }, []);
     var next = payments()[a.n || 1];
     var R0 = { wait: [null, null, null, 'Back to home'],
-      ok: ['payment-received', 'Payment received', a.ret ? 'You returned ' + P2(a.amount) + '. Your loan is cancelled, with no interest or fees.' : 'You paid ' + P2(a.amount) + ' for ' + a.n + (a.n > 1 ? ' payments.' : ' payment.') + (next ? ' Your next payment is ' + P2(next.amount) + ' on ' + D.short(next.row.date) + '.' : ''), 'Done'],
+      ok: ['payment-received', 'Payment received', a.ret ? 'You returned ' + P2(a.amount) + '. Your loan is cancelled, with no interest or fees.' : 'Thank you. We’ve updated your payments.', 'Done',
+        a.ret ? null : [['Amount', P2(a.amount)], ['Payments', String(a.n || 1)], ['Paid with', a.via || 'GCash']].concat(next ? [['Next payment', P2(next.amount) + ' · ' + D.short(next.row.date)]] : [])],
       fail: ['error', 'Your payment didn’t go through', 'No money was taken. Try again, or choose another way to pay.', 'Try again'] }[s];
     function act() { if (s === 'fail') { APP.back(); APP.tab('repay'); return; } APP.home(); }
     var wait = s === 'wait';
@@ -300,6 +301,6 @@
             h(CS.Art, { name: 'submitting', style: { width: '100%', maxWidth: '20rem', margin: '0 auto', aspectRatio: '1' } }),
             h(CS.SubmittingCard, { title: 'We’re confirming your payment', rows: [['banknote', P2(a.amount) + ' via ' + (a.via || 'GCash')], ['clock', 'Usually takes a few minutes']],
               filled: filled, note: 'You can leave this page. We’ll text you when it’s done.' }))
-        : h(CS.m.div, Object.assign({ key: s, className: 'cs-center' }, CS.fade()), h(CS.Result, { art: R0[0], title: R0[1], body: R0[2] }))));
+        : h(CS.m.div, Object.assign({ key: s, className: 'cs-center' }, CS.fade()), h(CS.Result, { art: R0[0], title: R0[1], body: R0[2], rows: R0[4] }))));
   };
 })();

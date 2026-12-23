@@ -27,6 +27,17 @@ window.DM_CHANGES = {
     { id: 'global', name: { zh: '全局', en: 'Whole app' } },
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   items: [
+    { id: 13,
+      title: { zh: '还款成功页：加明细', en: 'Payment received: the details in a block' },
+      type: 'improvement', areas: ['pay'],
+      scope: ['app/screens-repay.js', 'devmode/data/pages.js', 'devmode/data/scenarios.js', 'devmode/data/scenarios.parts/e-repay.js', 'API.md'],
+      state: 'open',
+      why: { zh: '负责人要求状态更新要有反馈页，这一页还要让人核对明细。原来金额、期数、下一期全挤在一句话里。', en: 'The owner wants a feedback page people can check. The amount, the count and the next payment were all in one sentence.' },
+      verify: [
+        { zh: '还款成功：明细有金额、期数、付款方式、下一期还款', en: 'After a payment: the amount, how many payments, how it was paid and the next payment' },
+        { zh: '一次付清所有期数时没有“下一期还款”这一行', en: 'Paying everything at once leaves out the next payment row' },
+        { zh: '确认中和失败页不变', en: 'Confirming and failed look the same as before' }],
+      pages: ['pay-result'], components: ['Result'], scenarios: [], related: [12] },
     { id: 12,
       title: { zh: '借款提交成功页：加明细和评价', en: 'Loan request submitted: what was ordered, and a question on the page' },
       type: 'improvement', areas: ['borrow'],

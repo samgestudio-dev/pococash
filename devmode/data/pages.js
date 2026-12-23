@@ -332,7 +332,7 @@ window.DM_PAGES = (function () {
     'pay-result': {
       purpose: 'Tells the person what happened to their payment.',
       rules: ['Starts as "We\'re confirming your payment" in the Borrow sending look (owner 2026-11-20): promo page, the Submitting art, a card with "₱amount via method", "Usually takes a few minutes", steps (1 → 3 while checking, 4 on success) and "You can leave this page. We\'ll text you when it\'s done."; after the check it becomes "Payment received" or "Your payment didn\'t go through" on the plain page.',
-        'Received: the amount paid and the next payment (amount, date); button "Back to home".', 'Failed: "No money was taken"; "Try again" goes back to the Pay tab.',
+        'Received: "Thank you. We’ve updated your payments." and a grey block (owner 2026-12-23): Amount, Payments (how many), Paid with, Next payment (amount · date; left out when nothing is left to pay); button "Done".', 'Failed: "No money was taken"; "Try again" goes back to the Pay tab.',
         'Still confirming: the person can leave; a text message follows.', 'Confirming: the art at the top, the card 12 above the bottom bar (owner 2026-11-20).', 'No back arrow (the payment is done or in progress).'],
       states: [['Received', TUNE + 'pay=ok'], ['Confirming', TUNE + 'pay=slow'], ['Failed', TUNE + 'pay=fail']],
       data: ['H4 GET /payments/{id} — poll every 3 s for about 30 s, then leave it on "confirming"'],

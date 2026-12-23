@@ -50,6 +50,8 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **Payment received: details block** (owner 2026-12-23, change #13). Body "Thank you. We’ve updated your payments." and `Result` rows: Amount, Payments, Paid with, Next payment. Confirming and Failed unchanged.
+
 - **Loan request submitted: details and a question on the page** (owner 2026-12-23, change #12). "Your loan request is in" · one line · a grey block (backgroundSecondary, radius400, padding scale600) with Amount, Send to, First payment · "Enjoying PocoCash?" Yes / No.
   The rating sheet over Home (63:6402) is gone; its two follow-ups (63:6460, 63:6518) open over this page. PocoCash has no Figma file of its own.
 
