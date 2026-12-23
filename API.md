@@ -37,8 +37,9 @@ For borrow, account deletion and phone change, the code goes with the action its
 
 | Id | Method + path | Accepts → returns (key fields) | Screens | When |
 |---|---|---|---|---|
-| B1 | `GET /me` | `{ phoneMasked: "0917 ••• 6789", userState: new\|review\|approved\|declined\|expired\|hold, application: { step: 3, of: 4, label } (review), declined: { reapplyAt }, expired: { expiredAt }, hold: { unlockBy }, counts: { activeLoans, unreadMessages } }`. Guest = no token. | account, manage, history, delete-account; drives every tab | Open of each tab, after login / borrow / pay |
+| B1 | `GET /me` | `{ phoneMasked: "0917 ••• 6789", userState: new\|review\|approved\|declined\|expired\|hold, application: { step: 3, of: 4, label } (review), declined: { reapplyAt }, expired: { expiredAt }, hold: { unlockBy }, counts: { activeLoans, unreadMessages }, notifications: { payments, loans, offers } }`. Guest = no token. | account, manage, history, delete-account; drives every tab | Open of each tab, after login / borrow / pay |
 | B2 | `GET /home` | One call for Home on slow phones: `{ me (B1), offer (C1, short), nextPayment: { loanId, n, amount, dueDate, overdue, daysLate, lateFee, daysLeft } \| null, openLoan: { id, principal } \| null (one at a time), pendingLoan: { id, state: review\|sending\|failed, amount, toAccountMasked } \| null, banners (P2) }` | home | Open, pull-to-refresh, app back in front |
+| B3 | `PATCH /me/notifications` | `{ payments?, loans?, offers? }` (booleans) → the same object. New users: payments and loans true, offers false | notifications | Action (each switch); on an error move the switch back and show a toast |
 
 `nextPayment` follows PRODUCT.md: the payment due soonest across all open loans, or, if any is overdue, the one most days late. The server picks it.
 
@@ -195,6 +196,8 @@ The pages are web pages inside the native app. What is below is drawn or done by
 | T1 | `toast.show` | `{ id, message, icon (default circle-check), action: { label }\|null, durationMs: 2600 }` → nothing; when the action is tapped the app calls back `toast.action { id }` | every page and sheet (`APP.toast`) | Action |
 
 | T2 | `browser.open` | `{ url }` → nothing; opens the phone's own browser, once, with the url unchanged (no preloading: opening it is what counts as the click) | home, not approved (a tap on an offer) | Action |
+| T3 | `notifications.status` | — → `{ allowed: true\|false, asked: true\|false }`, the phone's own permission | account (the row says "Off"), notifications | Open, app back in front |
+| T4 | `notifications.enable` | — → nothing; never asked: the system prompt; refused before: the app's page in the phone's settings | notifications ("Turn on") | Action, then T3 again |
 
 **Toasts are native** (owner, 2026-12-23; [decision 0016](docs/decisions/0016-toasts-are-native.md)). The demo draws them in the page only because it has no app around it.
 
@@ -340,6 +343,7 @@ static, with some server data or one call; "No" = nothing from the server.
 | `sec` SEC registration | Yes | M2: SEC no., Certificate of Authority no., company, head office, SEC check URL | — | Copy, open browser |
 | `bir` BIR registration | Yes | M2: company name, RSN (`birSealNo`), its picture (`birSealImageUrl`), BIR URL (the link in the picture's QR code); the TIN isn't shown | — | Open browser |
 | `legal` (title = document) | Yes | M1, or E2 / G4 for a loan's own documents | — | — |
+| `notifications` Notifications | Yes | The three switches (B1) | B3 save | The phone's permission (T3), "Turn on" (T4) |
 | `manage` Manage account | Partly | Masked phone (B1) | — | Links |
 | `delete-account` Delete my account | Partly | Reasons (I1) | O1 check (Continue) | Reason pick, note ≤500 |
 | `cant-delete` Unable to delete account (sheet) | Yes | O1 reason | — | — |

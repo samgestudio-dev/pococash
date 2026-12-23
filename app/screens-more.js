@@ -195,6 +195,20 @@
     if (!ready) return h(CS.Page, { top: h(CS.NavBar, { title: d.title, onBack: APP.back }) }, h(CS.SkArticle, { titleLines: 0, sections: 3, gap: 600 }));
     return h(CS.Page, { top: h(CS.NavBar, { title: d.title, onBack: APP.back }) }, h(CS.Article, { meta: 'Last updated ' + d.updated, sections: d.sections, gap: 600, quiet: true }));
   };
+  /* Notifications (owner, 2026-12-23), from Account: what the app may send to this phone. Payments and loans start on, offers off (marketing is
+     the person's choice). Notifications off in the phone's settings: a notice with "Turn on", the switches grey but keeping their choice. */
+  var NOTIFY = [['payments', 'Payment reminders', 'When a payment is due or late'], ['loans', 'Loan updates', 'When a loan is approved or sent'], ['offers', 'Offers and news', 'Promos and what’s new in the app']];
+  APP.screens.notifications = function Notifications(p) {
+    var on = p.s.notify, push = p.s.push;
+    // MOCK(B3): the switch moves at once; production saves it with B3 and moves it back, with a toast, if that fails
+    function set(k) { return function (v) { APP.set(function (s) { var n = Object.assign({}, s.notify); n[k] = v; return { notify: n }; }); }; }
+    // MOCK(T4): the bridge opens the phone's settings (or its prompt, if never asked) and the page reads T3 again when the person is back; the demo just turns them on
+    function allow() { APP.set({ push: true }); }
+    return h(CS.Page, { top: h(CS.NavBar, { title: 'Notifications', onBack: APP.back }) },
+      push ? null : h('div', { className: 'cs-pad', style: { paddingTop: 'var(--space-400)' } }, h(CS.Notice, { icon: 'bell', text: 'Notifications are off on your phone.', action: 'Turn on', onAction: allow })),
+      h('div', { style: { paddingTop: 'var(--space-300)' } }, NOTIFY.map(function (x, i) {
+        return h(CS.ListRow, { key: x[0], title: x[1], sub: x[2], trailing: 'toggle', on: on[x[0]], onToggle: set(x[0]), disabled: !push, divider: i < NOTIFY.length - 1 }); })));
+  };
   APP.screens.manage = function Manage(p) {
     // MOCK(delay): the masked number is a skeleton until B1 returns
     var ready = APP.useLoad('manage');

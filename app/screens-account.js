@@ -36,8 +36,8 @@
   }
   /* Account (owner 2026-12-23, "A": the same black top and white sheet as Home and Pay — a tab, so no back button). Top: the logo and the theme
      switch, the masked number (→ Manage account). Sheet: a few plain rows, no titles — where the loan is sent (only
-     once they have applied), Contact us, Help, About · Log out · the social accounts, the company and the version, split by grey bands (one above and one under Log out — owner).
-     Logged out: a welcome with Log in; no payout account or Log out. Messages (the inbox) isn't built yet: its row shows only with Tune → Messages on (APP.hasMessages). */
+     once they have applied), Notifications, Contact us, Help, About · Log out · the social accounts, the company and the version, split by grey bands (one above and one under Log out — owner).
+     Logged out: a welcome with Log in; no payout account, Notifications or Log out. Messages (the inbox) isn't built yet: its row shows only with Tune → Messages on (APP.hasMessages). */
   APP.tabs.account = function Account(p) {
     // MOCK(delay): the masked number and the payout account are a skeleton until B1 returns
     var s = p.s, dark = s.theme === 'dark', ready = APP.useLoad('account'), guest = s.user === 'guest', unread = !guest && APP.hasMessages() ? APP.unread() : 0;
@@ -49,6 +49,7 @@
     var rows = [!guest && s.user !== 'new' ? (ready ? payout() : { icon: 'wallet', title: 'Where we send your loan', loading: true }) : null,
       !guest && s.user !== 'new' && APP.hasHistory() ? { icon: 'history', title: 'Loan history', onClick: go('history') } : null,
       !guest && APP.hasMessages() ? { icon: 'mail', title: 'Messages', value: unread ? unread + ' new' : null, onClick: go('inbox') } : null,
+      guest ? null : { icon: 'bell', title: 'Notifications', value: s.push ? null : 'Off', onClick: go('notifications') },   /* owner, 2026-12-23 */
       { icon: 'headset', title: 'Contact us', onClick: go('contact') },
       { icon: 'circle-help', title: 'Help', onClick: go('faqs') }, { icon: 'info', title: 'About PocoCash', onClick: go('about') }].filter(Boolean);
     var list = [h(CS.LinkSection, { key: 'do', rows: rows }),

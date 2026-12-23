@@ -1294,6 +1294,22 @@ window.DM_SCENARIOS = (function () {
           notes: [dev('这一行变成红字 "Transfer failed. Change account"。从这里换账户和首页卡片一样会重新放款（fix：F3 之后发 F4）。', 'The row turns to a red "Transfer failed. Change account". A change from here also sends the loan again, as Home’s card does (fix: F4 after F3).')] },
         { id: 'fix', page: 'borrow-method', state: 'Form', cost: { inputs: 2 }, action: tap('Where we send your loan') }] },
 
+    { id: 'notifications', group: 'account',
+      title: t('设置 App 通知', 'Choose which notifications to get'),
+      who: t('登录了、想少收或多收通知的用户', 'A logged-in user who wants fewer or more notifications'),
+      goal: t('选好要收哪些通知；手机系统关掉了通知时，先打开', 'Choose what to be told about; when the phone blocks notifications, turn them on first'),
+      na: [{ exception: 'empty', why: t('开关是固定的三项，没有可能为空的列表。', 'The switches are a fixed three; there is no list that could be empty.') },
+        { exception: 'declined', why: t('改通知不需要任何批准，不会被拒。', 'Changing notifications needs no approval, so nothing can be declined.') }],
+      steps: [
+        { id: 'acc', page: 'account', state: 'Logged in', cost: { inputs: 0 } },
+        { id: 'set', page: 'notifications', state: 'Default', cost: { inputs: 1 }, action: tap('Notifications'),
+          notes: [dev('付款提醒和借款进度默认开，优惠和资讯默认关。值来自 B1，点一下马上变，用 B3 保存；保存失败要弹回去并提示。', 'Payment reminders and loan updates start on, offers and news off. The values come from B1; a tap moves the switch at once and B3 saves it. If that fails, move it back and say so.'),
+            ask('验证码、逾期这类必须送达的消息，关掉推送后还发短信吗？', 'With notifications off, do must-reach messages such as an overdue payment still go out by SMS?')] },
+        { id: 'acc-off', page: 'account', state: 'Notifications off', cost: { inputs: 0 },
+          action: t('手机系统里关掉了 PocoCash 的通知', 'PocoCash’s notifications are off in the phone’s settings') },
+        { id: 'off', page: 'notifications', state: 'Off on the phone', cost: { inputs: 0 }, action: tap('Notifications'),
+          notes: [dev('App 从 T3 知道系统权限。点 "Turn on" 用 T4：从没问过就弹系统授权，拒绝过就打开系统设置；回到 App 再读一次 T3。开关变灰，但保留原来的选择。', 'The app knows the phone’s permission from T3. "Turn on" uses T4: the system prompt if never asked, the phone’s settings if refused; back in the app, read T3 again. The switches go grey but keep their choice.')] }] },
+
     { id: 'change-phone', group: 'account',
       title: t('更换手机号（人脸核验通过 / 失败）', 'Change the phone number (face check passes or fails)'),
       who: t('换了手机号、还能登录的用户', 'A user with a new number who can still log in'),

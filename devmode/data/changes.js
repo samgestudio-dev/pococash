@@ -27,6 +27,17 @@ window.DM_CHANGES = {
     { id: 'global', name: { zh: '全局', en: 'Whole app' } },
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   items: [
+    { id: 29,
+      title: { zh: '我的页加通知设置', en: 'Account has notification settings' },
+      type: 'feature', areas: ['account'],
+      scope: ['API.md', 'CLAUDE.md', 'app/app.js', 'app/screens-account.js', 'app/screens-more.js', 'devmode/data/pages.js', 'devmode/data/scenarios.js', 'devmode/data/scenarios.parts/g-account.js'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-23：Account 需要增加 App 通知设置。', en: 'The owner, 2026-12-23: Account needs settings for the app’s notifications.' },
+      verify: [
+        { zh: 'Account → Notifications：三个开关，付款提醒和借款进度默认开，优惠和资讯默认关', en: 'Account → Notifications: three switches; payment reminders and loan updates start on, offers and news off' },
+        { zh: 'Tune → Notifications on the phone → Off：Account 那行写着 Off，页面顶部提示去打开，开关变灰', en: 'Tune → Notifications on the phone → Off: the row on Account says Off, the page asks to turn them on and the switches are grey' },
+        { zh: '没登录时没有这一行', en: 'No row when logged out' }],
+      pages: ['account', 'notifications'], components: ['ListRow', 'Notice', 'Toggle'], scenarios: ['notifications'], api: { zh: 'B1 加 notifications；新增 B3（保存）、T3 和 T4（系统通知权限、打开系统设置）', en: 'B1 gains notifications; new B3 (save), T3 and T4 (the phone’s permission, opening its settings)' }, related: [] },
     { id: 28,
       title: { zh: 'FAQ 相关的改动全部回滚', en: 'The FAQ changes are all taken back' },
       type: 'removal', areas: ['help', 'borrow', 'pay', 'apply', 'account'],
