@@ -28,7 +28,7 @@ window.DM_CHANGES = {
     { id: 1,
       title: { zh: '改动按 GitHub PR 的规则记录', en: 'Changes are recorded like GitHub pull requests' },
       type: 'feature', areas: ['devmode'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-23', commits: ['0eef8c6'],
       why: { zh: '按推送写版本号，很难找到某个功能是哪次改的。', en: 'With a version number per push it was hard to find when something changed.' },
       verify: [
         { zh: '“改动”里一条只讲一件事，可以按类型和位置筛选', en: 'In Changes, each entry is about one thing and can be filtered by type and area' },
