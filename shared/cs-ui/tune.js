@@ -59,7 +59,20 @@
     document.body.appendChild(catcher); document.body.appendChild(panel);
     if (cfg.button) { var b = document.createElement('button'); b.type = 'button'; b.className = 'cs-tune-btn cs-tune-btn--float'; b.textContent = 'Tune'; b.addEventListener('click', open); document.body.appendChild(b); }
   }
+  /* keyboard(on): Tune → Keyboard draws a stand-in at the bottom of the screen while a field has the cursor (a computer has none). Returns
+     its height, or 0 (keyboard.js asks). A press on it keeps the cursor in the field */
+  var keys;
+  function keyboard(on) {
+    if (!window.CS_TUNE || window.CS_TUNE.keyboard !== 'on') return 0;
+    if (!keys) {
+      keys = document.createElement('div'); keys.id = 'csTuneKeys'; keys.setAttribute('aria-hidden', 'true');
+      keys.innerHTML = '123456789 0⌫'.split('').map(function (k) { return '<i' + (/\d/.test(k) ? '' : ' class="no"') + '>' + k + '</i>'; }).join('');
+      keys.addEventListener('mousedown', function (e) { e.preventDefault(); }); document.body.appendChild(keys); keys.offsetHeight;
+    }
+    keys.classList.toggle('on', on);
+    return on ? keys.offsetHeight : 0;
+  }
   function open() { if (panel) { panel.classList.add('on'); catcher.classList.add('on'); } }
   function close() { if (panel) { panel.classList.remove('on'); catcher.classList.remove('on'); } }
-  window.CSTune = { setup: setup, open: open, close: close, get: function (k) { return window.CS_TUNE ? window.CS_TUNE[k] : undefined; } };
+  window.CSTune = { setup: setup, open: open, close: close, keyboard: keyboard, get: function (k) { return window.CS_TUNE ? window.CS_TUNE[k] : undefined; } };
 })();

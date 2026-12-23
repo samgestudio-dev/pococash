@@ -16,7 +16,7 @@ OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, 'devmode', 'data'
 UI = os.path.join(ROOT, 'shared', 'cs-ui')
 APPDIR = os.path.join(ROOT, 'app')
 DS_FILE, APP_FILE = '24j0AprGCJZunZCCnZtRfD', '24j0AprGCJZunZCCnZtRfD'   # Figma: CashSaya Core (components and screens)
-FILES = ['core.js', 'layout.js', 'form.js', 'cards.js', 'skeleton.js', 'home.js', 'loan.js', 'apply.js']
+FILES = ['core.js', 'layout.js', 'form.js', 'keyboard.js', 'cards.js', 'skeleton.js', 'home.js', 'loan.js', 'apply.js']
 
 
 def read(p):

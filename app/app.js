@@ -39,19 +39,20 @@
   var setRef = null;
   APP.S = S0;
   APP.set = function (patch) { setRef && setRef(function (s) { var n = Object.assign({}, s, typeof patch === 'function' ? patch(s) : patch); APP.S = n; return n; }); };
-  APP.go = function (name, params) { APP.set(function (s) { return { stack: s.stack.concat([{ name: name, key: key(name), params: params || {} }]), sheet: null }; }); };
-  APP.back = function () { APP.set(function (s) { return s.sheet ? { sheet: null } : { stack: s.stack.slice(0, -1) }; }); };
-  APP.reset = function (name, params) { APP.set({ stack: name ? [{ name: name, key: key(name), params: params || {} }] : [], sheet: null }); };
-  APP.tab = function (name) { APP.set({ tab: name, stack: [], sheet: null }); };
-  APP.home = function () { APP.set({ tab: 'home', stack: [], sheet: null }); };
-  APP.open = function (name, params) { APP.set({ sheet: { name: name, params: params || {} } }); };
-  APP.close = function () { APP.set({ sheet: null }); };
+  /* the keyboard goes before another page or a sheet comes, except to a page that types at once (Sc.keyboard: sending → the code) */
+  APP.go = function (name, params) { if (!(APP.screens[name] || {}).keyboard) CS.hideKeyboard(); APP.set(function (s) { return { stack: s.stack.concat([{ name: name, key: key(name), params: params || {} }]), sheet: null }; }); };
+  APP.back = function () { CS.hideKeyboard(); APP.set(function (s) { return s.sheet ? { sheet: null } : { stack: s.stack.slice(0, -1) }; }); };
+  APP.reset = function (name, params) { CS.hideKeyboard(); APP.set({ stack: name ? [{ name: name, key: key(name), params: params || {} }] : [], sheet: null }); };
+  APP.tab = function (name) { CS.hideKeyboard(); APP.set({ tab: name, stack: [], sheet: null }); };
+  APP.home = function () { CS.hideKeyboard(); APP.set({ tab: 'home', stack: [], sheet: null }); };
+  APP.open = function (name, params) { CS.hideKeyboard(); APP.set({ sheet: { name: name, params: params || {} } }); };
+  APP.close = function () { CS.hideKeyboard(); APP.set({ sheet: null }); };
   APP.toast = function (message, o) { var id = key('t'); APP.set(function (s) { return { toasts: s.toasts.concat([Object.assign({ id: id, message: message }, o)]) }; });
     setTimeout(function () { APP.set(function (s) { return { toasts: s.toasts.filter(function (t) { return t.id !== id; }) }; }); }, (o && o.ms) || 2600); };
   /* a Philippine mobile number as typed: 9 and 10 digits, or 09 and 11 digits (owner's field list 028) */
   APP.mobile = function (x) { var d = String(x || '').replace(/\D/g, '').replace(/^63(?=9\d{9})/, ''); return d.slice(0, d[0] === '0' ? 11 : 10); };
   /* an applying step is done: the amount grows on a full screen (CS.StepReward), the page changes underneath once it is covered (cover), done runs after */
-  APP.reward = function (o) { APP.set(function (s) { return s.reward ? {} : { reward: Object.assign({ key: key('reward') }, o) }; }); };
+  APP.reward = function (o) { CS.hideKeyboard(); APP.set(function (s) { return s.reward ? {} : { reward: Object.assign({ key: key('reward') }, o) }; }); };
   APP.setTheme = function (t) { try { localStorage.setItem('pococash.theme', t); } catch (e) {} CS.themeFade(function () { APP.set({ theme: t }); applyTheme(t); }); };   /* the page fades over (owner 2026-12-23) */
   /* something that takes a moment (a network call): Tune → Network slows it */
   // MOCK(delay): a fixed wait standing in for a network call; production awaits the real request (Tune → Network: slow triples it)
@@ -90,6 +91,7 @@
     var st = R.useState(S0), s = st[0]; setRef = st[1]; APP.S = s;
     R.useEffect(function () { applyTheme(s.theme); }, [s.theme]);
     R.useEffect(function () { CS.tintTop(); }, [s.stack, s.tab, s.user, s.reward]);
+    R.useEffect(function () { CS.keyboardMoved(); }, [s.stack, s.sheet]);
     R.useEffect(function () { if (!s.busy) return; CS.tintTop(1); return function () { CS.tintTop(-1); }; }, [!!s.busy]);   /* the phone's bar above the page follows its top */
     R.useEffect(function () { var f = function (e) { if (e.key === 'Escape' && !APP.S.reward) APP.back(); }; window.addEventListener('keydown', f); return function () { window.removeEventListener('keydown', f); }; }, []);
     var entries = [{ key: 'tabs', el: h(Tabs, { s: s }) }].concat(s.stack.map(function (e) {

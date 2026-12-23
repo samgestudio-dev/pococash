@@ -14,3 +14,9 @@
 #csTune .ts { display: flex; flex-wrap: wrap; gap: 6px; }
 #csTune .ts button.on { background: #000000; color: #fff; }
 #csTune .tn { color: #5e5e5e; font-size: 12px; margin-top: 6px; }
+/* the stand-in keyboard (Tune → Keyboard) */
+#csTuneKeys { position: fixed; left: 0; right: 0; bottom: 0; z-index: 49; height: 300px; box-sizing: border-box; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 8px 6px 34px;
+  background: #cdd0d6; color: #000000; font: 400 22px/1 system-ui, sans-serif; transform: translateY(100%); visibility: hidden; transition: transform 0.25s, visibility 0s 0.25s; user-select: none; -webkit-user-select: none; }
+#csTuneKeys.on { transform: none; visibility: visible; transition: transform 0.25s; }
+#csTuneKeys i { display: grid; place-items: center; border-radius: 6px; background: #ffffff; font-style: normal; }
+#csTuneKeys i.no { background: none; }

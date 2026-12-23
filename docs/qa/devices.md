@@ -30,6 +30,7 @@ The prototype runs in the browser; the production app may be native or web. Use 
 
 | Condition | How | Priority |
 |---|---|---|
+| Keyboard | Every field: whole field and its error in view, the main button on the keyboard and tappable, nothing left shifted after it closes; small phone (D1) and iOS 26 | Must |
 | Light and Dark | System setting (production) or Tune → Theme / Account header switch (prototype) | Must, every page |
 | Slow network | Chrome DevTools "Slow 3G" or a real 3G/4G edge | Must for first load, lists, payments |
 | Offline | Airplane mode mid-flow | Must (System · Offline state) |

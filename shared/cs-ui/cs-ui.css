@@ -399,6 +399,10 @@ body { isolation: isolate; }
 .cs-logo { display: block; flex: none; width: var(--space-900); height: var(--space-900); object-fit: contain; }
 .cs-logo--24 { width: var(--space-800); height: var(--space-800); }   /* a brand logo in an icon's place (Contact us → WhatsApp) */
 .cs-scrimwrap { position: absolute; inset: 0; z-index: 20; }
+/* the phone's keyboard is up (keyboard.js): the page or sheet in use ends at its top edge, the colour runs on under it. tight: no room for the whole field, so the bottom bar stays behind it */
+[data-kb] { padding-bottom: var(--cs-kb); }
+[data-kb='tight'] > .cs-bottombar { display: none; }
+[data-kb] > .cs-composer { padding-bottom: var(--space-500); }
 /* Handle row (331:24553): 36×4 pill, 8 above and below — every sheet has it; it and the header are where the drag starts */
 .cs-sheet__grab { display: grid; place-items: center; padding: var(--space-300) 0; flex: none; touch-action: none; cursor: grab; }
 .cs-sheet__grab i { width: var(--space-950); height: var(--space-100); border-radius: var(--radius-full); background: var(--bg-tertiary); }

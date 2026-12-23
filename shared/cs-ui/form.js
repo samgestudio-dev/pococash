@@ -5,17 +5,20 @@
   'use strict';
   var CS = window.CS, R = window.React, h = CS.h, T = CS.Text, MT = CS.MT;
 
+  /* autoFocus: the cursor goes in as the piece appears, without the browser's own scroll (React's autoFocus scrolls: in a sheet still sliding in it moved the whole app) */
+  function useFocus(on) { var ref = R.useRef(null); R.useLayoutEffect(function () { if (on && ref.current) ref.current.focus({ preventScroll: true }); }, []); return ref; }
+
   /* TextField (18:70): label · value · placeholder · helper · prefix (+63) · state: empty | filled | focused | error | disabled (default from value)
      · type · inputMode · maxLength · onChange(value) · onFocus · onBlur · clear (show ✕ when filled) · autoFocus · readOnly · onClick (a field that opens a picker)
      · row (no box of its own: a line in a grey block that holds several fields, a small label over the text; the line under it shows focus and error — ContactFields)
      Text that does not fit ends in "…" (owner). */
   CS.TextField = function TextField(p) {
-    var f = R.useState(false), focus = f[0];
+    var f = R.useState(false), focus = f[0], ref = useFocus(p.autoFocus);
     var st = p.state || (p.disabled ? 'disabled' : p.error ? 'error' : focus ? 'focused' : p.value ? 'filled' : 'empty');
     var input = p.readOnly || p.onClick
       ? h(T, { t: 'paragraph-medium', className: CS.cx('cs-field__input', !p.value && 'is-placeholder'), style: { lineHeight: 'var(--space-1200)' } }, p.value || p.placeholder)
-      : h('input', { className: 'cs-field__input cs-t-paragraph-medium', value: p.value || '', placeholder: p.placeholder, type: p.type || 'text', inputMode: p.inputMode,
-          maxLength: p.maxLength, disabled: st === 'disabled', autoFocus: p.autoFocus, autoComplete: 'off',
+      : h('input', { ref: ref, className: 'cs-field__input cs-t-paragraph-medium', value: p.value || '', placeholder: p.placeholder, type: p.type || 'text', inputMode: p.inputMode,
+          maxLength: p.maxLength, disabled: st === 'disabled', autoComplete: 'off',
           onChange: function (e) { p.onChange && p.onChange(e.target.value); }, onFocus: function () { f[1](true); p.onFocus && p.onFocus(); }, onBlur: function () { f[1](false); p.onBlur && p.onBlur(); } });
     return h('label', { className: CS.cx('cs-field', p.row && 'cs-field--row', 'is-' + st, p.className), onClick: p.onClick },
       p.label ? h(T, { t: p.row ? 'paragraph-small' : 'label-medium', className: 'cs-field__label' }, p.label) : null,
@@ -52,8 +55,9 @@
   /* SearchField (18:96): value · placeholder · onChange(value) · autoFocus · action ({ icon, label, onClick, busy } — Figma "Show action": a 20 icon
      button at the right end, e.g. the city picker's locate-fixed; busy dims it while it works) */
   CS.SearchField = function SearchField(p) {
+    var ref = useFocus(p.autoFocus);
     return h('label', { className: CS.cx('cs-search', p.className) }, h(CS.Icon, { name: 'search' }),
-      h('input', { className: 'cs-t-paragraph-medium', value: p.value || '', placeholder: p.placeholder, autoFocus: p.autoFocus, onChange: function (e) { p.onChange && p.onChange(e.target.value); } }),
+      h('input', { ref: ref, className: 'cs-t-paragraph-medium', value: p.value || '', placeholder: p.placeholder, onChange: function (e) { p.onChange && p.onChange(e.target.value); } }),
       p.value ? h('button', { type: 'button', className: 'cs-field__clear', 'aria-label': 'Clear', onClick: function () { p.onChange && p.onChange(''); } }, h(CS.Icon, { name: 'circle-x' })) : null,
       p.action ? h(CS.m.button, Object.assign({ type: 'button', className: CS.cx('cs-search__action', p.action.busy && 'is-busy'), 'aria-label': p.action.label, 'aria-busy': p.action.busy ? 'true' : undefined,
         disabled: !!p.action.busy, onClick: function (e) { e.preventDefault(); p.action.onClick && p.action.onClick(); } }, p.action.busy ? {} : CS.press(true)), h(CS.Icon, { name: p.action.icon })) : null);
@@ -76,11 +80,11 @@
      · onChange(text) (typed: the amount is an input in Mono/DisplayMedium, no box and no pencil — the Enter amount sheet's Amount field) · value
      (the typed text) · placeholder · autoFocus · error (the range line in red) */
   CS.AmountField = function AmountField(p) {
-    var typed = !!p.onChange;
+    var typed = !!p.onChange, ref = useFocus(typed && p.autoFocus);
     return h(typed ? 'label' : 'div', { className: CS.cx('cs-amount', typed && 'cs-amount--input', p.error && 'is-error', p.className) },
       h(T, { t: 'label-medium', className: 'cs-amount__label' }, p.label),
       h('div', { className: 'cs-amount__row' }, typed
-        ? h('input', { className: 'cs-amount__value cs-amount__input cs-num cs-t-mono-display-medium', value: p.value == null ? '' : p.value, placeholder: p.placeholder, inputMode: 'numeric', autoFocus: p.autoFocus, autoComplete: 'off',
+        ? h('input', { ref: ref, className: 'cs-amount__value cs-amount__input cs-num cs-t-mono-display-medium', value: p.value == null ? '' : p.value, placeholder: p.placeholder, inputMode: 'numeric', autoComplete: 'off',
             'aria-label': p.label, 'aria-invalid': p.error || undefined, onChange: function (e) { p.onChange(e.target.value); } })
         : h(T, { t: 'mono-display-medium', num: true, className: 'cs-amount__value' }, typeof p.amount === 'number' ? CS.peso(p.amount) : p.amount),
         typed || p.edit === false ? null : h(CS.CircleButton, { icon: 'pencil', label: 'Change amount', onClick: p.onEdit })),

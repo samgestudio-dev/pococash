@@ -87,6 +87,7 @@
       BITE_OUT: 0.22, SHRINK_AT: 0.03, SHRINK: 0.34, RAYS_AT: 0.2, RAYS_OUT: 0.28, RAY_STEP: 0.018,
       EASE: 'power3.out', EASE_IN: 'power1.in', EASE_TURN: 'power2.out', EASE_RAYS: 'back.out(2)' },
     THEME_FADE: { duration: 0.36, ease: EASE_SOFT },          /* … while the whole page fades from Light to Dark or back under it (CS.themeFade) */
+    KEYBOARD: { duration: 0.25, ease: EASE },                 /* the bottom bar and an open sheet going up and down with the phone's keyboard (keyboard.js) */
     PULSE: { duration: 1.2 }                                  /* the face check breathing, loops */
   };
   CS.bezier = function (e) { return 'cubic-bezier(' + e.join() + ')'; };

@@ -36,6 +36,7 @@
     return h(CS.Page, { top: h(CS.NavBar, { title: 'Log in', onBack: APP.back }) },
       h('div', { className: 'cs-center' }, h(CS.Result, { art: 'sending-code', artSize: 160, title: 'Sending your code…', body: 'This may take a few seconds.' })));
   };
+  APP.screens.sending.keyboard = true;   /* the keyboard stays up for the code */
   /* Verification code (43:1275 · error 43:1377 · resent 43:1465 · too many tries 187:1613) */
   APP.screens.otp = function Otp(p) {
     /* the opening state: params.state (Dev Mode: 'error' | 'locked') or the older params.locked */

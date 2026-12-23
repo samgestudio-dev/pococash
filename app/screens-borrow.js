@@ -191,7 +191,6 @@
     /* a changed account is read back (Edit goes back to the form as it was), then the person takes a selfie; only a passed face check saves it (owner, 2026-12-22) */
     function save() {
       var m = f.check(), done; if (!m) return;
-      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();   /* the keyboard goes before the sheet comes */
       APP.open('account-check', { method: m, onConfirm: function () { if (done) return; done = true; APP.go('method-selfie-guide', { method: m, fix: p.params.fix }); } });   /* once: a double tap must not open two pages */
     }
     return h(CS.Page, { top: h(CS.NavBar, { title: 'Where we send your loan', onBack: APP.back }), bottom: h(CS.BottomBar, { buttons: [{ label: 'Save', onClick: save }] }) }, f.body);

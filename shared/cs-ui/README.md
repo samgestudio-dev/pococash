@@ -7,7 +7,7 @@ Plain React 18 with `React.createElement` (`CS.h`); no JSX, no build step. Every
 - **States** live in [`shared/gallery.js`](../gallery.js): one entry per component (or a few related ones), with its props and a list of states.
 - **Figma** nodes are in the file **CashSaya Core** (`24j0AprGCJZunZCCnZtRfD`), mostly on the Components page. The ids below are the ones named in the code comments; open them as `https://www.figma.com/design/24j0AprGCJZunZCCnZtRfD/?node-id=<id with - for :>`.
 - **Props** are listed in the doc comment above each `CS.<Name> = function …` and in the gallery entry's `props` line. Every state is a prop.
-- **Load order** (see `app/index.html`): react, react-dom, motion, then `core.js`, `layout.js`, `form.js`, `cards.js`, `skeleton.js`, `home.js`, `loan.js`, `apply.js`.
+- **Load order** (see `app/index.html`): react, react-dom, motion, then `core.js`, `layout.js`, `form.js`, `keyboard.js`, `cards.js`, `skeleton.js`, `home.js`, `loan.js`, `apply.js`.
 
 Rules for changing a component (from [DESIGN.md](../../DESIGN.md) and [docs/decisions](../../docs/decisions/README.md)): make the change in the component, never patch it from a page; add or update its gallery states in the same change; re-check every page that uses it (Dev Mode lists the pages per component).
 
@@ -79,6 +79,12 @@ Generated 2026-11-19 from `shared/gallery.js` and the doc comments; 115 componen
 | `CS.ProgressSteps` | The steps bar (n of 4). | `ProgressSteps` (Forms) | `34:372` |
 | `CS.StepBar` | Applying steps fixed under the nav bar, outside the scroll. | `StepBar` (Bars and sheets) | `58:3545` |
 | `CS.ChatComposer` | Type a message and send; `disabled` while the thread loads. | `ChatComposer` (Rows and cards) | `187:15104` |
+
+## keyboard.js · The phone's keyboard (owner 2026-12-23)
+
+No component: it works by itself for every `CS.Page` and `CS.Sheet`. The bottom bar sits on the keyboard, the content between the bars scrolls, the field in use shows whole (label, helper, error). `CS.hideKeyboard()` closes it,
+`CS.keyboardMoved()` places things again after the page or the sheet changed. **In a native app** use the system's own: iOS `keyboardLayoutGuide` / SwiftUI's keyboard safe area, Android `WindowInsets.ime` with `adjustResize`; the bar then
+follows the keyboard frame by frame. Keep the rules: what stays, what scrolls, 16 clear, and the bottom bar behind the keyboard when a whole field doesn't fit.
 
 ## cards.js · Rows, cards and content blocks
 

@@ -274,7 +274,7 @@
      gets its own layer (will-change) only while it is dragged or settling back. */
   var upMax = 0; function UP_MAX() { return upMax || (upMax = 6 * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16)); }   /* 96 design px (= --space-2400) in screen px */
   function SheetPanel(p) {
-    var ref = R.useRef(null), body = R.useRef(null), dy = M.useMotionValue(0), close = R.useRef(p.onClose); close.current = p.onClose;
+    var ref = R.useRef(null), body = R.useRef(null), here = M.useIsPresent(), dy = M.useMotionValue(0), close = R.useRef(p.onClose); close.current = p.onClose;
     R.useEffect(function () {
       var el = ref.current, sc = body.current, anim = null, g = null, tall = 0;
       var height = function () { return tall || (tall = el.offsetHeight || 1); };
@@ -326,7 +326,7 @@
       el.addEventListener('touchend', end); el.addEventListener('touchcancel', end); el.addEventListener('pointerdown', md);
       return function () { off(); if (anim) anim.stop(); el.removeEventListener('touchstart', ts); el.removeEventListener('touchmove', tm); el.removeEventListener('touchend', end); el.removeEventListener('touchcancel', end); el.removeEventListener('pointerdown', md); };
     }, []);
-    return h(CS.m.div, { ref: ref, className: CS.cx('cs-sheet', p.size === 'tall' && 'cs-sheet--tall', p.size === 'full' && 'cs-sheet--full', p.className), role: 'dialog', 'aria-modal': true,
+    return h(CS.m.div, { ref: ref, className: CS.cx('cs-sheet', p.size === 'tall' && 'cs-sheet--tall', p.size === 'full' && 'cs-sheet--full', p.className), role: 'dialog', 'aria-modal': true, 'data-leaving': here ? undefined : '',
         initial: CS.reduce ? false : { transform: 'translateY(100%)' }, animate: { transform: 'translateY(0%)', transition: moveT(MT.SHEET_IN) },
         exit: { transform: 'translateY(100%)', transition: moveT(MT.SHEET_OUT) } },
       h('div', { className: 'cs-sheet__grab', 'aria-hidden': true }, h('i')),

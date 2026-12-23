@@ -73,7 +73,7 @@ app/screens-more.js     Loans (history, a loan's record, cancel), Help (FAQs, se
                         manage account, delete account), System (splash, error, offline, page missing, rating sheets)
 app/screens-apply.js    applying, 5 steps: (estimate →) email + marital status → ID + camera, check details → selfie guide → selfie → two trusted contacts → account; the face check for a changed account; change phone number
 app/ph-places.js        the Philippines' regions → provinces → cities (PSA PSGC), for the place picker
-shared/cs-ui/           components: core.js (atoms, motion tokens CS.MT), layout.js (pages, bars, sheets, toasts), form.js, cards.js,
+shared/cs-ui/           components: core.js (atoms, motion tokens CS.MT), layout.js (pages, bars, sheets, toasts), form.js, keyboard.js, cards.js,
                         home.js, loan.js, apply.js (camera, calendar, suggestions, place picker), tune.js/.css (the Tune panel), cs-ui.css (tokens only), assets/icons (SVG, currentColor), assets/art (webp)
 shared/cs-ui/reward.js  CS.StepReward (the ring between applying steps)
 shared/gallery.js       every component's states · shared/stage.html draws one (Dev Mode's canvas)
@@ -113,6 +113,10 @@ tools/                  build-tokens.py, devmode-index.py, devmode-mcp-data.mjs,
   bottom from iOS 26 on). It calls itself for pages, tabs, the theme and `CS.Sheet`; a page with a new kind of top or foot needs adding to `readTop`.
   Safari 26 keeps the **first** colour of a fixed strip 10 px thin or less and of a fixed layer as big as the screen, so: `.cs-edge` stays 16 high (8 above the
   screen), `.cs-app` keeps `z-index: -1`, and never add another screen-sized fixed layer. Keep a page's first 8 px empty. iPad keeps the first colour after a tap.
+- **The keyboard never covers a field** (owner, 2026-12-23): `shared/cs-ui/keyboard.js` does it for every page and sheet, so a new field needs nothing. The nav bar stays, the bottom bar sits on
+  the keyboard, only the content scrolls: the field with its label and its error in view, 16 clear. A sheet goes up as a whole. No room for a whole field (small phones): the bottom bar stays behind
+  the keyboard. The keyboard goes when a page or sheet opens and on a tap beside the fields; a page that types at once keeps it (`APP.screens.x.keyboard = true` on the page before it). Fields focus with
+  `preventScroll`, never React's `autoFocus`. See it on a computer: Tune → Keyboard (`?keyboard=on`). Real phones only: how closely the bar follows the keyboard.
 - **Motion** (owner: direct and clean, like Trading 212): Motion (`vendor/motion@14.4.0`, `LazyMotion` + `m`, strict) with the values in
   `CS.MT` (core.js) — page push 0.28 s tween; springs are react-motion's presets (owner, 2026-11-18: noWobble 170/26 for sheets and
   sliding indicators, stiff 210/20 for toasts; `CS.MT.spring(name)`; Tune → Springs compares them), press scale 0.97, content rises in (`CS.Rise`). A sliding selection (side rail, segmented, bottom nav) is a `CS.MaskTrack`: a clipped copy

@@ -12,6 +12,8 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-23 · PocoCash
 
+- Every page and sheet with a field: the phone's keyboard no longer covers the field or the bottom bar (`shared/cs-ui/keyboard.js`, new; `CS.MT.KEYBOARD`; viewport `interactive-widget=resizes-content`). Fields take the cursor without
+  scrolling the page (`CS.TextField`, `CS.SearchField`, `CS.AmountField`). Native apps use the system's own (README of cs-ui).
 - Every page: the browser's bars above and below the page have the colour of the page's top and foot (`CS.tintTop`, `.cs-edge`, new; `CS.Shell`, `CS.Page`, `CS.Sheet` call it), they were always white; they follow every page, sheet and theme change. In a native app: draw the page's ground under the status bar, with light icons on the black tops and dark icons on the light pages.
 - **Breaking** · The top right of `home`, `repay` and `account` is a plain white icon with no circle (`CS.CircleButton` look `onbrand`, with `on`). Home's bell is gone: it is Contact us now (`CS.HomeHeader` / `CS.HomeOrderHeader`: `onBell` → `onContact`), and `inbox` opens from `account` only. On `repay` Contact us is at the edge, the calendar left of it.
 - `account`: `CS.ThemeToggle` turns the moon into the sun and back instead of swapping icons (GSAP 3.15.0, new in `vendor/`; `CS.MT.THEME`). `icons/moon.svg` and `sun.svg` redrawn with a stroke of 2, like the headset.
