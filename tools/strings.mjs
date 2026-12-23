@@ -52,17 +52,19 @@ async function chrome() {
   const send = (method, params = {}, sessionId) => new Promise((ok, no) => { wait[++n] = [ok, no]; ws.send(JSON.stringify({ id: n, method, params, sessionId })); });
   return { send, close: () => { ws.close(); p.kill(); setTimeout(() => fs.rmSync(dir, { recursive: true, force: true }), 500).unref(); } };
 }
-/* runs in the page: the strings on it, seen (drawn inside the screen) or only there · plain: text on screen that is no string · cut: ids whose text is cut off */
+/* runs in the page: the strings on it, seen (2: drawn inside the screen) or only there (1: further down, or read aloud), in the order they stand on the screen; a page or
+   sheet covered by the one on top does not count · plain: text on screen that is no string · cut: ids whose text is cut off */
 const COLLECT = `(function(){
-  var I=CS_I18N,W=innerWidth,H=innerHeight,ids={},plain=[],cut=[];
+  var I=CS_I18N,W=innerWidth,H=innerHeight,ids={},pos={},plain=[],cut=[],LAYER='.cs-sheet,.cs-page',last=function(q,e){var l=(e||document).querySelectorAll(q);return l[l.length-1];},front=last('.cs-sheet:not([data-leaving])')||last('.cs-page',last('.cs-pagewrap:not([data-leaving]):not([data-gone])'));
   function top(el,r){var x=Math.min(W-1,Math.max(0,r.left+Math.min(r.width/2,20))),y=r.top+r.height/2;if(y<0||y>=H||r.width<1)return false;var e=document.elementFromPoint(x,y);return !!e&&(e===el||el.contains(e)||e.contains(el));}
-  function add(t,el,r,attr){var l=I.idsIn(t),on=!!r&&top(el,r);l.forEach(function(id){ids[id]=Math.max(ids[id]||0,on&&!attr?2:1);});return l;}
+  function add(t,el,r,attr){var l=I.idsIn(t),on=!!r&&top(el,r);if(!on&&front&&el.closest(LAYER)!==front)return l;l.forEach(function(id){ids[id]=Math.max(ids[id]||0,on&&!attr?2:1);var p=r?Math.round(r.top)*1000+Math.round(r.left):9e9;if(!(pos[id]<=p))pos[id]=p;});return l;}
   var w=document.createTreeWalker(document.getElementById('root'),NodeFilter.SHOW_TEXT),n;
   while(n=w.nextNode()){var t=n.nodeValue;if(!t.trim())continue;var el=n.parentElement;if(el.closest('.cs-tune-btn,style,script'))continue;var g=document.createRange();g.selectNodeContents(n);var r=g.getBoundingClientRect(),l=add(t,el,r);
     if(!l.length){if(/[A-Za-z]{3,}/.test(t)&&top(el,r))plain.push(t.trim());}
     else if(r.width){var c=el,out=false;for(var i=0;c&&i<4;i++,c=c.parentElement){var s=getComputedStyle(c);if((s.overflowX==='hidden'||s.textOverflow==='ellipsis')&&c.scrollWidth>c.clientWidth+1){var b=c.getBoundingClientRect();if(r.right>b.right+1||s.textOverflow==='ellipsis')out=true;}}if(r.right>W+1&&r.left<W&&top(el,r))out=true;if(out)cut=cut.concat(l);}}
   document.querySelectorAll('#root [aria-label],#root [placeholder],#root [alt],#root [title]').forEach(function(e){['aria-label','placeholder','alt','title'].forEach(function(a){var v=e.getAttribute(a);if(v)add(v,e,e.getBoundingClientRect(),a!=='placeholder');});});
-  return JSON.stringify({ids:ids,plain:plain,cut:cut,err:window.__err||null});})()`;
+  Object.keys(ids).sort(function(a,b){return pos[a]-pos[b];}).forEach(function(id,i){pos[id]=i;});
+  return JSON.stringify({ids:ids,pos:pos,plain:plain,cut:cut,err:window.__err||null});})()`;
 /* places that are no state of their own in pages.js but show texts of their own: every help article, the Account's other values */
 function extras(P) {
   const x = {}, add = (page, st) => { if (P.byId[page]) x['x' + Object.keys(x).length] = { page, ...st }; };
@@ -104,7 +106,7 @@ async function crawl(P, X) {
           await c.send('Page.navigate', { url: u.href }, s); for (let k = 0; k < 100; k++) { await sleep(60); if (await run("document.readyState==='complete'&&!!(window.APP&&APP.S&&document.querySelector('#root *'))").catch(() => 0)) break; }
           await sleep(250); const js = P.js(j.p, j.st); if (js) { await run('void(' + JSON.stringify('') + ');' + js + ';0').catch(e => errs.push(name + ' script: ' + e.message.split('\n')[0])); await sleep(900 + 250 * (js.match(/setTimeout\(function/g) || []).length); }
           await sleep(450); const r = JSON.parse(await run(COLLECT)); if (r.err) errs.push(name + ' ' + lang + ': ' + r.err);
-          if (lang === 'en') { for (const id in r.ids) (at[id] = at[id] || []).push([j.p.id, j.i, r.ids[id]]); r.plain.forEach(t => { (plain[t] = plain[t] || []).push(name); }); r.cut.forEach(id => { (cut[id] = cut[id] || {}).en = 1; }); }
+          if (lang === 'en') { for (const id in r.ids) (at[id] = at[id] || []).push([j.p.id, j.i, r.ids[id], r.pos[id]]); r.plain.forEach(t => { (plain[t] = plain[t] || []).push(name); }); r.cut.forEach(id => { (cut[id] = cut[id] || {}).en = 1; }); }
           else r.cut.forEach(id => { const o = cut[id] = cut[id] || {}; (o.tl = o.tl || []).push([j.p.id, j.i]); });
         } catch (e) { errs.push(name + ' ' + lang + ': ' + e.message.split('\n')[0]); }
       }
@@ -122,12 +124,12 @@ function write(src, at, cut, P, X) {
   const byCode = {}; Object.values(P.byId).forEach(p => { byCode[p.page && p.kind !== 'sheet' ? p.page : p.code] = byCode[p.page && p.kind !== 'sheet' ? p.page : p.code] || p.id; byCode[p.id] = p.id; });
   const rows = Object.keys(T.en).map(id => {
     const o = { id, kind: meta[id].kind, en: T.en[id] }; LANGS.slice(1).forEach(l => { if (T[l.id][id] != null) o[l.id] = T[l.id][id]; });
-    if (meta[id].note) o.note = meta[id].note; o.src = src[id]; o.at = (at[id] || []).slice(0, 40);
+    if (meta[id].note) o.note = meta[id].note; o.src = src[id]; o.at = (at[id] || []).slice(0, 200);
     const twin = /_one$/.test(id) ? id.replace(/_one$/, '_other') : /_other$/.test(id) ? id.replace(/_other$/, '_one') : null;
-    if (!o.at.length && twin && at[twin]) { o.at = at[twin].slice(0, 40); o.as = twin; }   /* the other number of the same text is the one on screen */
+    if (!o.at.length && twin && at[twin]) { o.at = at[twin].slice(0, 200); o.as = twin; }   /* the other number of the same text is the one on screen */
     if (!o.at.length) { const w = [...new Set((src[id] || []).map(owner).map(x => byCode[x]).filter(Boolean))]; if (w.length) o.near = w; }   /* never seen on a page by itself (a toast, an error): the page its code belongs to */
     if (cut[id]) o.cut = cut[id]; return o; });
-  fs.writeFileSync(ROOT + OUT, '/* Made by tools/strings.mjs (build): do not edit. Every text of the app for Dev Mode → Strings.\n   kind · en, tl: the texts in the app · note: for the translator · vars: an example of each {variable} · src: the code · at: [page, state (x…: one of extra), 2 = on the screen, 1 = further down or read aloud] in devmode/data/pages.js, or [c:Component, state] ·\n   as: at is where the same text with the other number shows · near: not seen on a page by itself, the page its code belongs to · cut: where the Taglish text is cut off at 360 wide */\n'
+  fs.writeFileSync(ROOT + OUT, '/* Made by tools/strings.mjs (build): do not edit. Every text of the app for Dev Mode → Strings.\n   kind · en, tl: the texts in the app · note: for the translator · vars: an example of each {variable} · src: the code · at: [page, state (x…: one of extra), 2 = on the screen, 1 = further down or read aloud, its place on the page from the top] in devmode/data/pages.js, or [c:Component, state] ·\n   as: at is where the same text with the other number shows · near: not seen on a page by itself, the page its code belongs to · cut: where the Taglish text is cut off at 360 wide */\n'
     + 'window.DM_STRINGS = { langs: ' + JSON.stringify(LANGS) + ', files: ' + JSON.stringify(Object.fromEntries(LANGS.map(l => [l.id, DIR + l.id + '.js']))) + ', vars: ' + JSON.stringify(VARS) + ', extra: ' + JSON.stringify(X) + ', strings: [\n' + rows.map(r => JSON.stringify(r)).join(',\n') + '\n] };\n');
   return rows;
 }

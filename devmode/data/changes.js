@@ -32,7 +32,7 @@ window.DM_CHANGES = {
       type: 'feature', areas: ['devmode'],
       scope: ['CLAUDE.md', 'README.md', 'devmode/app.js', 'devmode/data/strings.js', 'devmode/data/strings.meta.json', 'shared/strings/i18n.js', 'tools/strings.mjs'],
       state: 'open',
-      why: { zh: '负责人 2026-12-23：文案可以导出、审核、修改，列表能定位到对应页面并高亮。工具打开 App 的每个页面和状态，记下每条文案出现在哪里、哪条 Taglish 在 360 宽会被截断，写成 Dev Mode 读的数据；审核结果也由它写回 App。', en: 'The owner, 2026-12-23: the texts can be exported, reviewed and changed, and a row in the list opens its page with the text marked. The tool opens every page and state of the app, notes where each text shows and which Taglish one is cut off at 360 wide, and writes what Dev Mode reads; it also writes the reviewed texts back into the app.' },
+      why: { zh: '负责人 2026-12-23：文案可以导出、审核、修改，列表能定位到对应页面并高亮。工具打开 App 的每个页面和状态，记下每条文案出现在哪里、哪条 Taglish 在 360 宽会被截断，写成 Dev Mode 读的数据；每页只算最上面一层的文字（盖在下面的页面不算），按屏幕上从上到下的顺序。审核结果也由它写回 App。', en: 'The owner, 2026-12-23: the texts can be exported, reviewed and changed, and a row in the list opens its page with the text marked. The tool opens every page and state of the app, notes where each text shows and which Taglish one is cut off at 360 wide, and writes what Dev Mode reads. A page counts only the texts of its top layer (not the page a sheet covers), in the order they stand on the screen. It also writes the reviewed texts back into the app.' },
       verify: [
         { zh: 'Dev Mode → Strings：每条都有英文、Taglish、类型和出现的页面', en: 'Dev Mode → Strings: every row has the English, the Taglish, its kind and the pages it shows on' },
         { zh: 'node tools/strings.mjs check 没有报错', en: 'node tools/strings.mjs check reports nothing' }],
