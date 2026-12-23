@@ -27,6 +27,16 @@ window.DM_CHANGES = {
     { id: 'global', name: { zh: '全局', en: 'Whole app' } },
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   items: [
+    { id: 10,
+      title: { zh: '下单页明细：去掉最后一期，底部改成第一期要还的金额', en: 'Borrow order details: no final payment, the foot is what the first payment costs' },
+      type: 'improvement', areas: ['borrow'],
+      scope: ['app/screens-borrow.js', 'shared/gallery.js', 'devmode/data/pages.js', 'devmode/data/scenarios.parts/c-borrow.js', 'CLAUDE.md'],
+      state: 'open',
+      why: { zh: '负责人要求。借款金额在顶部和按钮上已经有了；用户更想知道借完下一期要还多少。', en: 'Asked by the owner. The loan amount is already in the top and on the button; what people need is how much the next payment after borrowing is.' },
+      verify: [
+        { zh: '下单页明细只有 Loan term、First payment 两行，底部是 First payment amount', en: 'Order details has two rows, Loan term and First payment, and First payment amount at the foot' },
+        { zh: '拖动金额、切换 3 / 6 / 8 期，金额跟着变，并等于 View payment schedule 里第一期的本金 + 利息 + 服务费', en: 'Drag the amount or change 3 / 6 / 8 payments: it follows, and equals payment 1 in View payment schedule: principal + interest + service fee' }],
+      pages: ['borrow'], components: ['OrderDetails'], scenarios: [], related: [] },
     { id: 9,
       title: { zh: '小屏日历展开后，标题旁补上收起箭头', en: 'The open month has its fold arrow on small phones' },
       type: 'fix', areas: ['pay'],

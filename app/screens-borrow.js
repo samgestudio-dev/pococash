@@ -61,8 +61,9 @@
     if (live.from !== o.amount) { live = { v: o.amount, from: o.amount }; lv[1](live); }
     // MOCK(D1): the order rows come from a D1 quote, re-quoted when the slider is released or the term changes
     var mx = max(), amount = Math.min(live.v, mx), pl = D.planFor(amount, term);
-    /* the same rows for every term (owner, 2026-11-21: no Daily fee, no "Every 15 days"; the foot is the amount applied for, not the total paid back) */
-    var rows = ready ? [['Loan term', D.TERM_DAYS + ' days'], ['First payment', D.date(pl.first)], ['Final payment · ' + D.date(pl.last), P2(pl.final)]] : [['Loan term'], ['First payment'], ['Final payment']];
+    /* the same rows for every term (owner, 2026-11-21: no Daily fee, no "Every 15 days"; 2026-12-23: no final payment, and the foot is what the
+       first payment costs — the next one due after borrowing — not the loan amount, which the top and the button already show) */
+    var rows = ready ? [['Loan term', D.TERM_DAYS + ' days'], ['First payment', D.date(pl.first)]] : [['Loan term'], ['First payment']];
     var set = function (x) { APP.set({ order: Object.assign({}, o, x) }); };
     /* the saved account no longer works (Figma 566:31069 / 566:31408) until a new one is chosen on Withdrawal method: no order — Get opens
        the sheet that says so again (566:31220 / 566:31553) */
@@ -80,7 +81,7 @@
           maxLabel: D.credit.temp ? P(mx) + ' incl. ' + P(D.credit.temp) + ' temporary credit' : null }),   /* Figma 318:28355: the temporary credit in the slider's right label */   /* no meta line under the terms: Figma's header is 324 */
         foot: h(CS.Rise, { i: 3 }, h(CS.Legal, { text: D.legal })) }, h('div', { className: 'cs-stack cs-gap-800' },
         /* the order details first, the promo box under them, then where the money goes (owner, 2026-12-23; "Send money to" used to be first) */
-        h(CS.Rise, { i: 0 }, h(CS.OrderDetails, { rows: rows, totalLabel: 'Loan amount', total: ready ? P2(amount) : null, onSchedule: function () { APP.open('schedule', { amount: amount, term: term }); } })),
+        h(CS.Rise, { i: 0 }, h(CS.OrderDetails, { rows: rows, totalLabel: 'First payment amount', total: ready ? P2(pl.rows[0].amount) : null, onSchedule: function () { APP.open('schedule', { amount: amount, term: term }); } })),
         /* Figma Perks · Promo ticker 561:31374 (owner, 2026-11-21): the bigger next loan first, then the waiver, in one fixed-height box, for every term */
         h(CS.Rise, { i: 1 }, h(CS.PromoTicker, { items: [{ icon: 'hand-coins', text: 'Pay on time to borrow a bigger amount next time.' },
           { text: 'Settle early and we waive 100% of the final payment’s interest & fees.' }] })),

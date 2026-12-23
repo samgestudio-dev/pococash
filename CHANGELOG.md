@@ -12,6 +12,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-23 · PocoCash
 
+- Borrow · Order details: no final payment row; the foot is "First payment amount" (the next payment due after borrowing) instead of "Loan amount".
 - New icon `chevron-up` (chevron-down upside down): the Pay calendar's open month on short screens shows its fold arrow.
 - Pay calendar: today's ring is Paper on the Ink top; it was Ink on Ink in Light.
 - Pay calendar on short screens: the month title (a button there) is Paper on the Ink top; it was Ink on Ink.
