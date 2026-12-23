@@ -166,6 +166,8 @@ tools/                  build-tokens.py, devmode-index.py, devmode-mcp-data.mjs,
 - **Every text is a string** (owner, 2026-12-23): never type a text a person reads into a page or component. Add it to `shared/strings/en.js` **and** `tl.js` (Taglish: Tagalog with the
   English words people use for money), then `tx('area.id')`; a whole sentence with {variables}, never joined pieces; a number with `tx.n` (`_one` / `_other`); tables built once go in `tx.each`.
   Changing an English text = check its Taglish in the same commit. Legal documents stay English until Legal translates them. Not strings: dates, amounts, names of banks, e-wallets, IDs.
+  A new or changed text also needs its kind (and a note when it can be misread) in `devmode/data/strings.meta.json`, then `node tools/strings.mjs build` (needs Chrome, 2 minutes; `--fast` when no page changed): Dev Mode →
+  Strings reads `devmode/data/strings.js`. **Reviewed texts** (owner: "同步文案"): export JSON there, `node tools/strings.mjs apply <file>`; a text to delete is listed with where the code uses it: show the owner the pages first.
 - **@handoff / MOCK markers** (for the developers who port the app): every JS / CSS file in `app/` and `shared/` starts with one header
   line, right before its first comment — `/* @handoff reference — … */`, `/* @handoff reference (behaviour) · mock (data) — data from API <ids> */`
   (screen files), `/* @handoff mock — replaced by API <ids> */` or `/* @handoff demo-only — do not ship */`. A new file gets one. A new mock

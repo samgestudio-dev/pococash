@@ -18,6 +18,8 @@
   function known(l) { return l === 'pseudo' || I.LANGS.some(function (x) { return x.id === l; }); }
   I.saved = function () { return known(saved()) ? saved() : null; };
   I.forced = known(tune);   /* the address or Tune says which: nothing else picks one */
+  /* Dev Mode → Strings draws this page in a frame: the reviewed texts are there from the first draw (the same shape as I.preview) */
+  if (I.mark && window.parent !== window) try { over = window.parent.DM_STRINGS_PREVIEW || over; } catch (e) {}
   I.lang = known(tune) ? tune : known(saved()) ? saved() : 'en';
   /* the phone's own language, for the choice already ticked on the first opening */
   // MOCK(T5): in the app the bridge says which languages the phone prefers

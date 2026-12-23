@@ -19,5 +19,6 @@ window.DM_APP = {
   skill: null, exComp: 'PaymentRow',
   draft: true,                                 /* not final (owner) */
   changes: true,                               /* devmode/data/changes.js: changes recorded like GitHub pull requests instead of iterations (owner, 2026-12-23) */
+  strings: true,                               /* devmode/data/strings.js: every text of the app in each language, for the Strings tab (owner, 2026-12-23) */
   scenarios: true                              /* the platform loads devmode/data/scenarios.js (Scenarios and Insights tabs) only when this is set */
 };

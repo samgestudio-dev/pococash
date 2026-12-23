@@ -39,6 +39,7 @@ python3 tools/dev-server.py           # serves the repo at http://<this computer
 
 Every text is a string with an id: `shared/strings/en.js` (English, the source) and `tl.js` (Taglish), read by `shared/strings/i18n.js` (`tx('pay.total')`, `tx.n('common.days', n)`).
 Port the two tables as string resources; `_one` / `_other` are plural forms, `{name}` a variable. The kinds and notes for translators are in `devmode/data/strings.meta.json`.
+The texts are reviewed in Dev Mode → Strings; `tools/strings.mjs` makes its data and writes the reviewed texts back.
 
 ## Read in this order
 
