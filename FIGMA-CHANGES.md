@@ -50,43 +50,43 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
-- **Loan status card** (34:263, owner 2026-12-23, change #34): "Pay now" is the small Pill button (36), not the large one (48); the card is 4 lower (179), the empty card too.
+- **Loan status card** (34:263, owner 2026-12-23, change #34): "Pay now" is the small Pill button (36), not the large one (48); the card is 4 lower (179), the empty card too. Pushed 2026-12-23 in 89d843a.
 
-- **Basic information** (owner 2026-12-23, change #33): the "Contact" title above Email is gone (Reapply too).
+- **Basic information** (owner 2026-12-23, change #33): the "Contact" title above Email is gone (Reapply too). Pushed 2026-12-23 in 86c6ece.
 
-- **No credit limit wording** (owner 2026-12-23, change #32). Home header: label "You can borrow up to", meta "Any amount from ₱500"; logged out "Apply in about 5 minutes. …"; new user "See how much you can borrow" · "Get started"; expired: "Approval expired" · "Reapply to keep borrowing". Help topic "Borrowing". Cancel my loan, Delete account and Account deleted: see PRODUCT.md. `HomeOrderHeader` loses its temporary credit state.
+- **No credit limit wording** (owner 2026-12-23, change #32). Home header: label "You can borrow up to", meta "Any amount from ₱500"; logged out "Apply in about 5 minutes. …"; new user "See how much you can borrow" · "Get started"; expired: "Approval expired" · "Reapply to keep borrowing". Help topic "Borrowing". Cancel my loan, Delete account and Account deleted: see PRODUCT.md. `HomeOrderHeader` loses its temporary credit state. Pushed 2026-12-23 in d787989.
 
-- **Removed: Payment result, confirming and received** (owner 2026-12-23, change #31). Open GCash goes back to the Pay list; Save to gallery and Copy payment number stay on their page. Only the failed page stays.
+- **Removed: Payment result, confirming and received** (owner 2026-12-23, change #31). Open GCash goes back to the Pay list; Save to gallery and Copy payment number stay on their page. Only the failed page stays. Pushed 2026-12-23 in 8ff2066.
 
-- **Toggle, On** (owner 2026-12-23, change #30): the knob is `backgroundPrimary` in both states (white on Ink in Light, black on Lime in Dark); it was black on Ink in Light.
+- **Toggle, On** (owner 2026-12-23, change #30): the knob is `backgroundPrimary` in both states (white on Ink in Light, black on Lime in Dark); it was black on Ink in Light. Pushed 2026-12-23 in 70fd83e.
 
-- **New page: Permissions, from Account** (owner 2026-12-23, change #29), a new row on Account (icon shield-check, under "Where we send your loan"; value "Notifications off" / "Location off" / "2 off" when the phone blocks one). Nav bar, two `List row` with toggle: Notifications (bell), Location (map-pin). On: the toggle is locked (new state, 40 %). Off: "Turn on in your phone’s settings".
+- **New page: Permissions, from Account** (owner 2026-12-23, change #29), a new row on Account (icon shield-check, under "Where we send your loan"; value "Notifications off" / "Location off" / "2 off" when the phone blocks one). Nav bar, two `List row` with toggle: Notifications (bell), Location (map-pin). On: the toggle is locked (new state, 40 %). Off: "Turn on in your phone’s settings". Pushed 2026-12-23 in 8fbf292, 18a16cf.
 
-- **First opening** (owner 2026-12-23, change #19): splash → Permissions (no back arrow) → Log in (no back arrow) → code → a new user: applying step 1 · a returning user: Home. Figma still has Permissions after the code.
+- **First opening** (owner 2026-12-23, change #19): splash → Permissions (no back arrow) → Log in (no back arrow) → code → a new user: applying step 1 · a returning user: Home. Figma still has Permissions after the code. Pushed 2026-12-23 in 4a7d8b7.
 
-- **Removed: toasts "Photo added." and "Camera allowed."** (owner 2026-12-23, change #18). Nothing to draw.
+- **Removed: toasts "Photo added." and "Camera allowed."** (owner 2026-12-23, change #18). Nothing to draw. Pushed 2026-12-23 in 326b171.
 
-- **Application submitted: the last ring's outcome** (owner 2026-12-23, change #17). StepReward, after the ring closes: a lime check (stroke 12, as the ring) in place of the amount, "Your application is in" · "We’ll let you know within 2 hours", button Done (onbrand) at the foot. Ink in Light and Dark.
+- **Application submitted: the last ring's outcome** (owner 2026-12-23, change #17). StepReward, after the ring closes: a lime check (stroke 12, as the ring) in place of the amount, "Your application is in" · "We’ll let you know within 2 hours", button Done (onbrand) at the foot. Ink in Light and Dark. Pushed 2026-12-23 in c22bea2.
 
-- **New page: Your account is deleted** (owner 2026-12-23, change #16). `Result` with art loan-cancelled, one line, button Close. Replaces the toast.
+- **New page: Your account is deleted** (owner 2026-12-23, change #16). `Result` with art loan-cancelled, one line, button Close. Replaces the toast. Pushed 2026-12-23 in 340bd81.
 
-- **New page: Your number is updated** (owner 2026-12-23, change #15). `Result` with art caught-up, one line, button Done. Replaces the toast.
+- **New page: Your number is updated** (owner 2026-12-23, change #15). `Result` with art caught-up, one line, button Done. Replaces the toast. Pushed 2026-12-23 in ad1bbfb.
 
-- **New page: Your account is changed** (owner 2026-12-23, change #14). `Result` with art caught-up, rows Send to (plus Amount after a failed transfer), button Done. Replaces the two "Withdrawal method …" toasts.
+- **New page: Your account is changed** (owner 2026-12-23, change #14). `Result` with art caught-up, rows Send to (plus Amount after a failed transfer), button Done. Replaces the two "Withdrawal method …" toasts. Pushed 2026-12-23 in 4143985.
 
-- **Payment received: details block** (owner 2026-12-23, change #13). Body "Thank you. We’ve updated your payments." and `Result` rows: Amount, Payments, Paid with, Next payment. Confirming and Failed unchanged.
+- **Payment received: details block** (owner 2026-12-23, change #13). Body "Thank you. We’ve updated your payments." and `Result` rows: Amount, Payments, Paid with, Next payment. Confirming and Failed unchanged. Pushed 2026-12-23 in 5cdb5dd.
 
 - **Loan request submitted: details and a question on the page** (owner 2026-12-23, change #12). "Your loan request is in" · one line · a grey block (backgroundSecondary, radius400, padding scale600) with Amount, Send to, First payment · "Enjoying PocoCash?" Yes / No.
-  The rating sheet over Home (63:6402) is gone; its two follow-ups (63:6460, 63:6518) open over this page. PocoCash has no Figma file of its own.
+  The rating sheet over Home (63:6402) is gone; its two follow-ups (63:6460, 63:6518) open over this page. PocoCash has no Figma file of its own. Pushed 2026-12-23 in 30f0810.
 
 - **2026-12-23 · Borrow · Send money to: the gap under the title** (owner: "send money to 里面间距是不是有问题"). Already in the demo. **Figma to change** (Borrow · order, Light and Dark): title → account row `scale0`
-  (the row has its own 12), title → notice and notice → row `scale500` (12).
+  (the row has its own 12), title → notice and notice → row `scale500` (12). Pushed 2026-12-23 in ee92342.
 
 - **2026-12-23 · Borrow order details** (owner: "把final payment删掉，loan amount改成借款后下一期要还的金额"). Already in the demo. **Figma to change** (Borrow · order, every term, Light and Dark): delete the
-  Final payment row; the foot "Loan amount" → "First payment amount" with the first payment (₱10,000, 3 payments: ₱3,680.00).
+  Final payment row; the foot "Loan amount" → "First payment amount" with the first payment (₱10,000, 3 payments: ₱3,680.00). Pushed 2026-12-23 in d2e4498.
 
 - **2026-12-23 · Pay: the sheet closer to the logo** (owner: "白卡高度不对，距离顶部pococash距离太多了"). Already in the demo. **Figma to change** (Pay, Light and Dark: nothing overdue, nothing to pay,
-  logged out, loading): the sheet's top at y 64 (was 92), 16 under the logo. Overdue and the calendar stay.
+  logged out, loading): the sheet's top at y 64 (was 92), 16 under the logo. Overdue and the calendar stay. Pushed 2026-12-23 in 682bd88.
 
 - **2026-12-23 · No purple ramp** (owner: "删掉紫色"). Already in the demo (tokens rebuilt). PocoCash has no Figma file of its own yet: both existing files are CashSaya's, so they
   were not touched. **When the PocoCash file is made**: leave out `color/purple50`–`950` (nothing aliases them). Pushed 2026-12-23 in 6b607e1.
