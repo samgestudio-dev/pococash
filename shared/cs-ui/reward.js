@@ -34,6 +34,7 @@
       var u = run.current; if (u.leaving || last.current.still) return;
       u.leaving = true; clearTimeout(u.t1); clearTimeout(u.t2);
       if (!u.covered) { cover(); }
+      box.current.classList.add('is-leaving'); CS.tintTop();   // the phone's bar goes with it
       var now = getComputedStyle(box.current).opacity;   // skipped while it was still coming in: go out from there
       u.list.push(u.out = box.current.animate([{ opacity: now }, { opacity: 0 }], { duration: MT.REWARD.OUT * MT.SLOW, easing: 'linear', fill: 'forwards' }));
       u.out.onfinish = function () { if (last.current.onDone) last.current.onDone(); };

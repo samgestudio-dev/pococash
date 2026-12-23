@@ -12,6 +12,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-23 · PocoCash
 
+- Every page: the browser's bar above the page has the colour of the page's top (`CS.tintTop`, `.cs-edge`, new; `CS.Shell`, `CS.Page`, `CS.Sheet` call it), it was always white. In a native app: draw the page's ground under the status bar, with light icons on the black tops and dark icons on the light pages.
 - **Breaking** · The top right of `home`, `repay` and `account` is a plain white icon with no circle (`CS.CircleButton` look `onbrand`, with `on`). Home's bell is gone: it is Contact us now (`CS.HomeHeader` / `CS.HomeOrderHeader`: `onBell` → `onContact`), and `inbox` opens from `account` only. On `repay` Contact us is at the edge, the calendar left of it.
 - `account`: `CS.ThemeToggle` turns the moon into the sun and back instead of swapping icons (GSAP 3.15.0, new in `vendor/`; `CS.MT.THEME`). `icons/moon.svg` and `sun.svg` redrawn with a stroke of 2, like the headset.
 - Light ↔ Dark fades over the whole page in 0.36 s instead of cutting (`CS.themeFade`, new; `CS.MT.THEME_FADE`). A native app: the same crossfade of a snapshot.

@@ -107,6 +107,10 @@ tools/                  build-tokens.py, devmode-index.py, devmode-mcp-data.mjs,
   horizontal rails / pagers.
 - **Light and Dark**: everything follows `[data-theme]` on `<html>`. A surface that stays dark in both themes (Home's top, `CS.HomeHeader`)
   sets `data-theme="light"` on itself, so its inverse colours don't flip in Dark. Test both themes (Tune → Theme, or the Account header's switch).
+- **The phone's bar above the page** (owner, 2026-12-23: Safari's top must not stay white) continues the colour of the page's own top: `CS.tintTop` (layout.js)
+  reads it from the page's ground, its nav bar, the splash or the reward screen, darker under a sheet, and sets both `theme-color` (iOS 15–18, Android Chrome) and
+  `.cs-edge` (iOS 26 on, which ignores theme-color and looks at what is fixed to the top edge). It calls itself for pages, tabs, the theme and `CS.Sheet`; a page with a
+  new kind of top needs adding to `readTop`. Keep a page's first 8 px empty, and nothing else fixed at the top edge.
 - **Motion** (owner: direct and clean, like Trading 212): Motion (`vendor/motion@14.4.0`, `LazyMotion` + `m`, strict) with the values in
   `CS.MT` (core.js) — page push 0.28 s tween; springs are react-motion's presets (owner, 2026-11-18: noWobble 170/26 for sheets and
   sliding indicators, stiff 210/20 for toasts; `CS.MT.spring(name)`; Tune → Springs compares them), press scale 0.97, content rises in (`CS.Rise`). A sliding selection (side rail, segmented, bottom nav) is a `CS.MaskTrack`: a clipped copy

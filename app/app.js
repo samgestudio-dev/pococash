@@ -18,7 +18,7 @@
   /* the theme: Tune (system | light | dark) or the Account page's switch (kept on this phone) */
   function sysDark() { return !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); }
   APP.themeOf = function (pref) { return pref === 'dark' || (pref === 'system' && sysDark()) ? 'dark' : 'light'; };
-  function applyTheme(t) { document.documentElement.setAttribute('data-theme', t); var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === 'dark' ? '#121212' : '#ffffff'; }
+  function applyTheme(t) { document.documentElement.setAttribute('data-theme', t); CS.tintTop(); }
 
   /* opening the app starts on the splash, then Home (owner, 2026-12-23). Not when the address asks for a place (page, tab, sheet, toast) or
      skips loading (?fast=1: Dev Mode), nor on the reload after a Tune change (tune.js leaves a note), nor on Stuck loading (its skeletons are the point) */
@@ -89,6 +89,8 @@
   function App() {
     var st = R.useState(S0), s = st[0]; setRef = st[1]; APP.S = s;
     R.useEffect(function () { applyTheme(s.theme); }, [s.theme]);
+    R.useEffect(function () { CS.tintTop(); }, [s.stack, s.tab, s.user, s.reward]);
+    R.useEffect(function () { if (!s.busy) return; CS.tintTop(1); return function () { CS.tintTop(-1); }; }, [!!s.busy]);   /* the phone's bar above the page follows its top */
     R.useEffect(function () { var f = function (e) { if (e.key === 'Escape' && !APP.S.reward) APP.back(); }; window.addEventListener('keydown', f); return function () { window.removeEventListener('keydown', f); }; }, []);
     var entries = [{ key: 'tabs', el: h(Tabs, { s: s }) }].concat(s.stack.map(function (e) {
       var Sc = APP.screens[e.name] || function () { return h(Missing, { name: e.name }); };

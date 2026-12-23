@@ -14,7 +14,33 @@
      The page, sheet and toast slides animate a `transform` string, which Motion does not count there, so they use moveT() below. */
   CS.Shell = function Shell(p) {
     return h(M.LazyMotion, { features: M.domAnimation, strict: true }, h(M.MotionConfig, { reducedMotion: 'user' },
-      h('div', { className: CS.cx('cs-app', p.className) }, p.children)));
+      h('div', { className: CS.cx('cs-app', p.className) }, p.children, h('i', { className: 'cs-edge', 'aria-hidden': true }))));
+  };
+  /* tintTop(): the phone's own bar above the page continues the colour of the page's top (owner 2026-12-23: Safari's was always white): the black
+     top on the three tabs and Borrow, white (or the theme's) on the others, darker under a pop-up's scrim. Called whenever the page, tab,
+     theme, sheet or a page's ground changes; at most once a frame, it only reads styles, no layout.
+     Two ways in, because browsers differ: <meta name="theme-color"> (Safari up to iOS 18, Chrome on Android) and .cs-edge, a strip fixed to
+     the top edge (Safari from iOS 26 ignores the meta and takes the colour of what is fixed there; cs-ui.css shows it on iOS only). */
+  var tint = { raf: 0, sheets: 0, on: false, last: '' };
+  function rgba(c) { var m = String(c).match(/[\d.]+/g) || []; return m.length < 3 ? null : { r: +m[0], g: +m[1], b: +m[2], a: m[3] == null ? 1 : +m[3] }; }
+  function groundOf(el) { var c = el && rgba(getComputedStyle(el).backgroundColor); return c && c.a > 0.99 ? c : null; }
+  function readTop() {
+    tint.raf = 0;
+    var app = document.querySelector('.cs-app'), edge = app && app.querySelector(':scope > .cs-edge'), meta = document.querySelector('meta[name="theme-color"]'); if (!edge) return;
+    var wraps = app.querySelectorAll('.cs-pagewrap:not([data-leaving]):not([data-gone])'), wrap = wraps[wraps.length - 1] || app;
+    var pages = wrap.querySelectorAll('.cs-page'), page = pages[pages.length - 1];
+    var c = groundOf(app.querySelector('.cs-reward:not(.is-leaving)')) || groundOf(page && page.querySelector('.cs-splash, :scope > .cs-navbar')) || groundOf(page) || groundOf(app); if (!c) return;
+    var o = tint.sheets > 0 && rgba(getComputedStyle(document.documentElement).getPropertyValue('--bg-overlay'));
+    var mix = function (k) { return Math.round(o ? c[k] * (1 - o.a) + o[k] * o.a : c[k]); }, col = 'rgb(' + [mix('r'), mix('g'), mix('b')].join(', ') + ')';
+    if (col === tint.last) return;
+    var t = tint.move; tint.last = col;
+    edge.style.transition = tint.on && t && !CS.reduce ? 'background-color ' + t.duration + 's ' + (t.ease === 'linear' ? 'linear' : CS.bezier(t.ease)) : 'none'; tint.on = true;
+    edge.style.backgroundColor = col; if (meta) meta.content = col;
+  }
+  CS.tintTop = function (scrim) {   /* scrim: 1 when a scrim comes over the page, -1 when it goes; nothing: the page itself may have changed */
+    if (scrim) { tint.sheets += scrim; tint.move = scrim > 0 ? MT.SCRIM_IN : MT.SCRIM_OUT; }
+    else if (!tint.raf) tint.move = MT.PAGE;
+    if (!tint.raf) tint.raf = requestAnimationFrame(readTop);
   };
 
   /* moveT(transition): the transition for a slide written as a `transform` string — as given, or, when the phone asks for less motion,
@@ -151,6 +177,7 @@
      stays put) · bottom (BottomBar / BottomNav, stays put) · gradient (the faint top gradient of tab pages) · scrollRef · still (no pull past the ends: pages with their own gesture —
      Home's sheet, the cameras, the splash; every other page bounces, owner 2026-11-19) · children: the scrolling content */
   CS.Page = function Page(p) {
+    R.useEffect(function () { CS.tintTop(); if (!/fadebg/.test(p.className || '')) return; var t = setTimeout(function () { CS.tintTop(); }, MT.FADE.duration * 1000 + 40); return function () { clearTimeout(t); }; }, [p.bg, p.theme, p.className]);   /* fadebg: the ground is still fading, read it again once it is there */
     return h('section', { className: CS.cx('cs-page', p.bg && p.bg !== 'primary' && 'cs-page--' + p.bg, p.className), 'data-theme': p.theme },
       p.gradient ? h('div', { className: 'cs-page-gradient' }) : null,
       p.top || null,
@@ -302,6 +329,7 @@
   }
   CS.Sheet = function Sheet(p) {
     var scrim = R.useRef(null);
+    R.useEffect(function () { if (!p.open) return; CS.tintTop(1); return function () { CS.tintTop(-1); }; }, [!!p.open]);   /* the phone's bar above the page darkens with it */
     return h(CS.AP, { onExitComplete: p.onExited }, p.open ? [
       h(CS.m.div, { key: 'scrim', className: 'cs-scrimwrap', initial: { opacity: 0 }, animate: { opacity: 1, transition: MT.SCRIM_IN }, exit: { opacity: 0, transition: MT.SCRIM_OUT }, onClick: p.onClose },
         h('div', { className: 'cs-scrim', ref: scrim })),

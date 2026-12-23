@@ -306,6 +306,10 @@ img { display: block; }
 
 /* ------------------------------------------------------------------ The phone: app frame, screen, scroller (layout.js) */
 .cs-app { position: fixed; inset: 0; overflow: hidden; background: var(--bg-primary); }
+/* the strip Safari (iOS 26 on) takes its top bar's colour from: fixed to the top edge, full width, at least 6 high, opaque, the colour of the page's own top
+   (CS.tintTop), so it doesn't show. Nothing sits in a page's first 8. iPhone and iPad only */
+.cs-edge { display: none; position: fixed; z-index: 48; top: 0; left: 0; right: 0; height: var(--space-300); }
+@supports (-webkit-touch-callout: none) { .cs-edge { display: block; } }
 .cs-page { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--bg-primary); overflow: hidden; }
 .cs-page--canvas { background: var(--bg-canvas); }
 .cs-page--dark { background: var(--bg-always-dark); }
@@ -696,7 +700,7 @@ img { display: block; }
 .cs-page:has(.cs-hstage) > .cs-bottombar { touch-action: none; }   /* a HomeStage page's bottom bar drags the sheet (CS.HomeStage); taps still work */
 
 /* ------------------------------------------------------------------ Tune button (prototype only) */
-.cs-tune-btn { position: fixed; z-index: 50; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top) + 0.25rem); height: 1.375rem; padding: 0 var(--space-300);
+.cs-tune-btn { position: fixed; z-index: 50; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top) + 0.5rem); height: 1.375rem; padding: 0 var(--space-300);
   border-radius: var(--radius-full); background: rgba(0, 0, 0, 0.62); color: #fff; font: 600 0.75rem/1 var(--font-family-sans); }
 
 /* ------------------------------------------------------------------ Spinner (Loader) */
