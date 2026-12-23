@@ -50,6 +50,8 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **Application submitted: the last ring's outcome** (owner 2026-12-23, change #17). StepReward, after the ring closes: a lime check (stroke 12, as the ring) in place of the amount, "Your application is in" · "We’ll let you know within 2 hours", button Done (onbrand) at the foot. Ink in Light and Dark.
+
 - **New page: Your account is deleted** (owner 2026-12-23, change #16). `Result` with art loan-cancelled, one line, button Close. Replaces the toast.
 
 - **New page: Your number is updated** (owner 2026-12-23, change #15). `Result` with art caught-up, one line, button Done. Replaces the toast.

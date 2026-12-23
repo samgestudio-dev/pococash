@@ -1058,7 +1058,12 @@ button.cs-hhead__meta::after { content: ''; position: absolute; inset: calc(var(
 .cs-reward__roll { position: relative; overflow: hidden; padding: var(--space-500) 0; -webkit-mask-image: linear-gradient(transparent, #000 var(--space-500), #000 calc(100% - var(--space-500)), transparent); mask-image: linear-gradient(transparent, #000 var(--space-500), #000 calc(100% - var(--space-500)), transparent); }   /* the amounts roll through a soft window, never cut hard */
 .cs-reward__roll > span { display: block; white-space: nowrap; }
 .cs-reward__from { position: absolute; left: 0; right: 0; top: var(--space-500); opacity: 0; }
-.cs-reward__text { display: flex; flex-direction: column; align-items: center; gap: var(--space-300); }
+.cs-reward__texts { display: grid; justify-items: center; align-items: start; }   /* the two texts share one place, so nothing moves when one takes over */
+.cs-reward__text, .cs-reward__then { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; gap: var(--space-300); }
+.cs-reward__wipe { position: absolute; inset: 0; overflow: hidden; }
+.cs-reward__foot { position: absolute; left: var(--cs-page-x); right: var(--cs-page-x); bottom: var(--space-600); display: flex; flex-direction: column; }
+.cs-reward:not(.is-then) .cs-reward__after { visibility: hidden; }
+.cs-reward.is-then .cs-reward__roll, .cs-reward.is-then .cs-reward__text { opacity: 0; }
 .cs-reward__add { padding: var(--space-300) var(--space-600); border-radius: var(--radius-full); background: var(--bg-brand); color: var(--content-on-brand); margin-bottom: var(--space-300); }
 /* Tabs: a long label (a picked region / province) wraps to two lines at most, then … (owner, 2026-11-19) */
 .cs-tab__label { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; text-align: center; padding: 0 var(--space-100); }

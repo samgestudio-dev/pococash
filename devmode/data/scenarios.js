@@ -186,8 +186,8 @@ window.DM_SCENARIOS = (function () {
       'The demo has no preview / retake after a shot, but API.md I4 says “Use photo”. Which is it? Manual shutter only, or auto-capture with edge detection?'),
     selfieMock: dev('演示：自拍和活体检测发给 I7，用 1.5 秒的等待加 Tune → Selfie check（Fails first：这次访问第一次核验失败）代替。活体 SDK 还没选，可能自带相机页面。',
       'Demo: the selfie and liveness go to I7, faked by a 1.5 s wait and Tune → Selfie check (Fails first: the visit’s first check fails). The liveness SDK is not chosen yet and may bring its own camera screen.'),
-    submit: dev('提交后（I8）账户变成审核中，填过的答案清空，页面栈重置到首页，返回回不到表单；首页弹出 “Your application is in. We’ll let you know within 2 hours.”。连点只提交一次。',
-      'After submitting (I8) the account is in review, the answers are cleared and the stack resets to Home, so Back cannot return to the form; Home shows “Your application is in. We’ll let you know within 2 hours.”. A double tap submits once.'),
+    submit: dev('提交后（I8）账户变成审核中，填过的答案清空，页面栈重置到首页，返回回不到表单；圆环变成对勾，写 “Your application is in” · “We’ll let you know within 2 hours”，停住直到点 Done（负责人 2026-12-23）。连点只提交一次。',
+      'After submitting (I8) the account is in review, the answers are cleared and the stack resets to Home, so Back cannot return to the form; the ring turns into a check with “Your application is in” · “We’ll let you know within 2 hours” and stays until Done (owner, 2026-12-23). A double tap submits once.'),
     account: dev('收款账户从借款时移到这里（负责人 2026-12-22）：和 “Withdrawal method” 是同一个表单，电子钱包和银行卡都叫 “Account number”；电子钱包默认带入本人手机号，银行卡号 8–16 位。借款页仍显示这个账户，也能改。点 “Submit application” 直接提交，不弹确认；之后更改账户才会弹窗核对，并要过活体识别（负责人 2026-12-22）。',
       'The account moved here from borrowing (owner, 2026-12-22): the same form as “Withdrawal method”; e-wallets and banks both ask for an “Account number”; an e-wallet’s starts with the person’s own mobile number, a bank’s is 8–16 digits. Borrow still shows the account and can change it. “Submit application” sends it at once, with no confirmation; only changing the account later asks, and needs a face check (owner, 2026-12-22).'),
     contacts: dev('两个联系人在同一页：各填姓名和手机号，填好一位标题旁出现绿勾。号码 10–12 位（0 开头要正好 11 位），两个号码不能相同（0917… 和 917… 算同一个）。点 "Next" 一次标出所有错误，并滚到第一个。',
@@ -247,7 +247,8 @@ window.DM_SCENARIOS = (function () {
         { id: 'account', page: 'kyc-account', state: 'Empty', from: 'contact', cost: { inputs: 1 }, action: t('填好两位联系人，点 "Next"', 'Fill in both contacts, tap "Next"'), notes: [APPLY.account] },
         { id: 'reward5', page: 'step-reward', state: 'Step 5', cost: { inputs: 0 }, action: tap('Submit application', '（账户已填好）', ' (with the account filled in)'),
           notes: [dev('最后一步：圆环合拢，金额到 ₱2,500。', 'The last step closes the ring at ₱2,500.')] },
-        { id: 'sent', page: 'home', state: 'Application in review', cost: { inputs: 0, wait: true }, action: auto('动画结束，回到首页', 'the ring leaves over Home'), notes: [APPLY.submit] }] },
+        { id: 'submitted', page: 'step-reward', state: 'Submitted', cost: { inputs: 0 }, action: auto('圆环合拢后', 'once the ring has closed'), notes: [APPLY.submit] },
+        { id: 'sent', page: 'home', state: 'Application in review', cost: { inputs: 0, wait: true }, action: tap('Done') }] },
 
     { id: 'pc-apply-step-1', group: 'applying',
       title: t('填写第 1 步：邮箱和婚姻状况', 'Fill in step 1: email and marital status'),
@@ -370,7 +371,8 @@ window.DM_SCENARIOS = (function () {
           notes: [pain(2, '第 1 步保留了上次的资料，但证件、核对信息、自拍和联系人都从头再来，虽然这个人上次已经核验过。', 'Step 1 keeps last time’s answers, but the ID, the details, the selfie and the contact all start from scratch, though this person was verified last time.')] },
         { id: 'contact', page: 'kyc-contact', state: 'Empty', cost: { inputs: 4 }, action: t('重新拍证件、核对信息、自拍（同「申请额度」）', 'Photograph the ID, check the details and take the selfie again (as in “Apply for a limit”)') },
         { id: 'account', page: 'kyc-account', state: 'Empty', cost: { inputs: 1 }, action: t('填好两位联系人，点 "Next"', 'Fill in both contacts, tap "Next"'), notes: [APPLY.account] },
-        { id: 'sent', page: 'home', state: 'Application in review', cost: { inputs: 0, wait: true }, action: tap('Submit application', '（账户已填好）', ' (with the account filled in)'), notes: [APPLY.submit] }] },
+        { id: 'submitted', page: 'step-reward', state: 'Submitted', cost: { inputs: 0 }, action: tap('Submit application', '（账户已填好）', ' (with the account filled in)'), notes: [APPLY.submit] },
+        { id: 'sent', page: 'home', state: 'Application in review', cost: { inputs: 0, wait: true }, action: tap('Done') }] },
 
     { id: 'pc-wait-for-review', group: 'applying',
       title: t('提交后等待审核结果', 'Wait for the review after applying'),
@@ -378,7 +380,8 @@ window.DM_SCENARIOS = (function () {
       goal: t('知道申请在审核中，之后看到结果', 'Know the application is in review, then see the outcome'),
       steps: [
         { id: 'account', page: 'kyc-account', state: 'Empty', cost: { inputs: 1 } },
-        { id: 'review', page: 'home', state: 'Application in review', cost: { inputs: 0, wait: true }, action: tap('Submit application', '（账户已填好）', ' (with the account filled in)'),
+        { id: 'submitted', page: 'step-reward', state: 'Submitted', cost: { inputs: 0 }, action: tap('Submit application', '（账户已填好）', ' (with the account filled in)') },
+        { id: 'review', page: 'home', state: 'Application in review', cost: { inputs: 0, wait: true }, action: tap('Done'),
           notes: [APPLY.submit, dev('审核中的首页：状态 “In review · Application in progress”，进度条和 “Checking your details” 在黑色顶部的文字下面；白色窗口里是 “Questions about your application?” 提示和 "Chat"，然后 For you。审核中不显示 “Your payments”（负责人 2026-12-22）。',
             'Home in review: “In review · Application in progress”; the progress steps and “Checking your details” sit in the black top under the text; the sheet has the “Questions about your application?” notice with "Chat", then For you. No “Your payments” while in review (owner, 2026-12-22).'),
             ask('提交后的提示说 “within 2 hours”，审核中的首页说 “a few minutes”，以哪个为准？', 'The toast after submitting says “within 2 hours”; Home in review says “a few minutes”. Which is right?')] },
@@ -422,7 +425,8 @@ window.DM_SCENARIOS = (function () {
         { id: 'nobank', page: 'banks', state: 'No results', exception: 'empty', cost: { inputs: 1 }, action: t('搜一个列表里没有的银行', 'Search for a bank that isn’t listed') },
         { id: 'errors', page: 'kyc-account', state: 'Errors', from: 'bank', exception: 'fail', cost: { inputs: 2 }, action: tap('Submit application', '（没选银行、没填账号）', ' (no bank, no number)') },
         { id: 'reward', page: 'step-reward', state: 'Step 5', from: 'banks', cost: { inputs: 1 }, action: t('选好银行，填账号，点 "Submit application"', 'Pick the bank, type the number, tap "Submit application"') },
-        { id: 'sent', page: 'home', state: 'Application in review', cost: { inputs: 0, wait: true }, action: auto('动画结束，回到首页', 'the ring leaves over Home'), notes: [APPLY.submit] }] });
+        { id: 'submitted', page: 'step-reward', state: 'Submitted', cost: { inputs: 0 }, action: auto('圆环合拢后', 'once the ring has closed'), notes: [APPLY.submit] },
+        { id: 'sent', page: 'home', state: 'Application in review', cost: { inputs: 0, wait: true }, action: tap('Done') }] });
 
   unreachable.push(
     { page: 'kyc-details', state: 'Manual', why: t('识别失败弹层去掉了 “Enter details myself”（负责人 2026-12-18），手动填写页暂时没有入口，代码保留，等以后决定。', 'The ID failed sheet lost “Enter details myself” (owner, 2026-12-18), so the manual details page has no way in for now; the code stays for a later decision.') });

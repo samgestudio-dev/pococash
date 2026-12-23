@@ -82,8 +82,9 @@
     PICK: { duration: 0.24, ease: EASE },                     /* a picked calendar day grows to its size, no bounce (owner, 2026-12-22) */
     TICKER: { duration: 0.4, ease: EASE },                    /* the Borrow page's offers: the next line slides up */
     /* REWARD (ms, owner 2026-12-22): an applying step is done and the amount grows (CS.StepReward): the ink fades in, the ring settles, its piece
-       grows from its first end (DOT: that end showing), the amount rolls, the + pill rises; LATE: how long the page change waits for a frame that never comes; it leaves at HOLD (HOLD_LAST after the last step, whose ring closes with a ripple). 1.7 s in all, 2.4 s the last */
-    REWARD: { IN: 160, LATE: 300, RING: 320, FILL_AT: 240, DOT: 60, FILL: 480, ROLL_AT: 280, ROLL: 440, ADD_AT: 320, ADD: 280, RIPPLE: 640, HOLD: 1500, HOLD_LAST: 2200, OUT: 180 },
+       grows from its first end (DOT: that end showing), the amount rolls, the + pill rises; LATE: how long the page change waits for a frame that never comes; it leaves at HOLD, 1.7 s in all. The last step's ring closes with a ripple and at HOLD_LAST turns into
+       the outcome (owner 2026-12-23): the amount goes (THEN_OUT), the check is wiped in (CHECK), the two lines and the button rise (THEN_IN), and it stays */
+    REWARD: { IN: 160, LATE: 300, RING: 320, FILL_AT: 240, DOT: 60, FILL: 480, ROLL_AT: 280, ROLL: 440, ADD_AT: 320, ADD: 280, RIPPLE: 640, HOLD: 1500, HOLD_LAST: 1700, THEN_OUT: 160, THEN_IN: 280, CHECK: 320, OUT: 180 },
     /* THEME (s, owner 2026-12-23): the Account switch's sun ↔ moon (CS.ThemeToggle, a GSAP timeline, so the curves are GSAP's names).
        Sun → moon: the rays pull in, the disc grows, and only then does the bite slide over it. Moon → sun: the bite leaves, the disc shrinks,
        the rays come out one after the other, clockwise. About 0.5 s and 0.6 s; TURN runs under the whole of it */

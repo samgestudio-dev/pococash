@@ -234,7 +234,7 @@ back to an older Figma frame. A Figma comparison or layout review checks this li
 - Applying (owner 2026-12-22): five steps; no work or income; two trusted contacts on one page, one grey block each with the fields typed right in it (`CS.ContactFields`, option B; no sheet or card to open: too many taps), typed or chosen "From contacts" (the system picker:
   never ask for the contacts permission or read the whole list); the withdrawal account is
   step 5 (`kyc-account`, the same form as `borrow-method`: `APP.useMethodForm`). Each finished step adds ₱500 from ₱0 (`D.STEP_ADD`) on a full ink screen: a five-piece ring
-  (`CS.StepReward`, `APP.reward`, option B), once per step, skippable, only the note "Final amount after review" (no "You could borrow"); the step bar shows no amount. E-wallets and banks both say "Account number". Step 3 opens on a guide (`kyc-selfie-guide`: why, four tips) before
+  (`CS.StepReward`, `APP.reward`, option B), once per step, skippable, only the note "Final amount after review" (no "You could borrow"); once sent, the last ring turns into a lime check, "Your application is in", and stays until Done (2026-12-23); the step bar shows no amount. E-wallets and banks both say "Account number". Step 3 opens on a guide (`kyc-selfie-guide`: why, four tips) before
   the camera. Step 5 submits with no confirmation; only changing the account (`borrow-method`, Save) asks "Is this account correct?" (`CS.AccountCheck`,
   whole number), then a liveness check like step 3 (`method-selfie-guide` → `method-selfie`); only a pass saves it. The rest of ordering and
   paying stays as it was.

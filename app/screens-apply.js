@@ -85,11 +85,12 @@
   var STEPS = 5;
   function stepTop(nav, n, label) { return [R.cloneElement(nav, { key: 'nav' }), h(CS.StepBar, { key: 'steps', filled: n, of: STEPS, label: label })]; }
   /* A finished step adds to the amount (owner, 2026-12-22): once per step in an application (K().earned is the highest step already shown), so going back and
-     tapping Next again just goes on. Only a promise until the review, so it says "Final amount after review". */
-  function stepDone(n, title, next, after) {
-    if ((K().earned || 0) >= n) { next(); if (after) after(); return; }
-    APP.reward({ show: { step: n, of: STEPS, from: P((n - 1) * D.STEP_ADD), to: P(n * D.STEP_ADD), add: '+' + P(D.STEP_ADD), title: title, note: 'Final amount after review' },
-      cover: function () { put({ earned: n }); next(); }, done: after });
+     tapping Next again just goes on. Only a promise until the review, so it says "Final amount after review".
+     then: the last step only, what the ring turns into once the application is sent (owner, 2026-12-23) */
+  function stepDone(n, title, next, then) {
+    if ((K().earned || 0) >= n) { next(); return; }
+    APP.reward({ show: { step: n, of: STEPS, from: P((n - 1) * D.STEP_ADD), to: P(n * D.STEP_ADD), add: '+' + P(D.STEP_ADD), title: title, note: 'Final amount after review', then: then },
+      cover: function () { put({ earned: n }); next(); } });
   }
 
   /* Your loan estimate */
@@ -338,7 +339,7 @@
       var m = f.check(); if (!m) return;
       // MOCK(F3, I8): saves the account with F3, then submits the application with I8; userState review comes back from it
       once.run(function () { return APP.wait(1200).then(function () { stepDone(5, 'All 5 steps done',
-        function () { APP.saveMethod(m); APP.set({ user: 'review', kyc: {} }); APP.home(); }, function () { APP.toast('Your application is in. We’ll let you know within 2 hours.'); }); }); });
+        function () { APP.saveMethod(m); APP.set({ user: 'review', kyc: {} }); APP.home(); }, { title: 'Your application is in', note: 'We’ll let you know within 2 hours', button: 'Done' }); }); });
     }
     return h(CS.Page, { top: stepTop(h(CS.NavBar, { title: 'Add your account', onBack: APP.back }), 5, 'Withdrawal method'), bottom: h(CS.BottomBar, { buttons: [{ label: once.busy ? 'Submitting…' : 'Submit application', disabled: once.busy, onClick: submit }] }) }, f.body);
   };

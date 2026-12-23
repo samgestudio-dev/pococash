@@ -12,6 +12,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-23 · PocoCash
 
+- Applying, last step: the closed ring turns into a lime check with "Your application is in" and stays until Done, instead of leaving for a toast (#17)
 - Deleting the account ends on a page that says so instead of a toast (#16)
 - Changing the phone number ends on a page with the new number instead of a toast (#15)
 - Changing where the loan goes ends on a page with the new account (and the amount sent again after a failed transfer) instead of a toast (#14)

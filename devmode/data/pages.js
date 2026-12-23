@@ -11,7 +11,7 @@ window.DM_PAGES = (function () {
   function type(sel, text, n) { return "var e=document.querySelectorAll('" + sel + "')[" + (n || 0) + "];Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,'" + text + "');e.dispatchEvent(new Event('input',{bubbles:true}));"; }
   function click(sel, text) { return "[].filter.call(document.querySelectorAll('" + sel + "'),function(e){return !e.disabled" + (text ? "&&e.textContent.trim()==='" + text + "'" : '') + "})[0].click();"; }
   function then() { return [].map.call(arguments, function (js, i) { return 'setTimeout(function(){' + js + '},' + (400 + i * 250) + ')'; }).join(';'); }
-  function reward(n, title) { return "APP.reward({show:{step:" + n + ",of:5,from:'₱" + ((n - 1) * 500).toLocaleString('en-US') + "',to:'₱" + (n * 500).toLocaleString('en-US') + "',add:'+₱500',title:'" + title + "',note:'Final amount after review',still:true}})"; }
+  function reward(n, title, then) { return "APP.reward({show:{step:" + n + ",of:5,from:'₱" + ((n - 1) * 500).toLocaleString('en-US') + "',to:'₱" + (n * 500).toLocaleString('en-US') + "',add:'+₱500',title:'" + title + "',note:'Final amount after review',still:true" + (then ? ",then:{title:'Your application is in',note:'We’ll let you know within 2 hours',button:'Done'}" : '') + "}})"; }
   var NEXT = click('.cs-page .cs-bottombar .cs-btn');
   var SECTIONS = [
     { id: 'start', name: '启动与登录', en: 'Start & log in', pages: [
@@ -203,7 +203,8 @@ window.DM_PAGES = (function () {
         { name: '有错误', en: 'Errors', q: 'user=new', js: then(click('.cs-page button', 'Online bank'), NEXT) }] },
       { id: 'step-reward', name: '每步完成 · 额度增加', en: 'Step done · amount grows', code: 'kyc-info', q: 'user=new', page: 'kyc-info', note: '真实 App 里约 2 秒后自己进入下一步，点一下跳过；这里停住给人看', noteEn: 'In the app it goes on by itself after about 2 seconds, a tap skips it; held still here', js: reward(1, 'Details added'), states: [
         { name: '第 1 步', en: 'Step 1', js: reward(1, 'Details added') },
-        { name: '第 5 步 · 圆环合拢', en: 'Step 5', js: reward(5, 'All 5 steps done') }] }] },
+        { name: '第 5 步 · 圆环合拢', en: 'Step 5', js: reward(5, 'All 5 steps done') },
+        { name: '已提交', en: 'Submitted', js: reward(5, 'All 5 steps done', true) }] }] },
     { id: 'loans', name: '借款记录（搁置 · 可能不上，Tune 默认关）', en: 'Loans (parked · may not ship; off in Tune by default)', pages: [
       { id: 'history', name: '借款记录', en: 'Loan history', q: 'history=on', page: 'history', states: [
         { name: '有记录', en: 'With loans', q: A + '&history=on' },
@@ -542,21 +543,21 @@ window.DM_PAGES = (function () {
     'kyc-account': {
       purpose: 'Step 5 of 5: the account the loan is sent to, then submit the application.',
       entry: ['Two trusted contacts → Next'],
-      exits: ['"Submit application" (valid) → Home (application in review) with a toast', 'Back arrow → Two trusted contacts', 'Bank name → Choose your bank sheet'],
+      exits: ['"Submit application" (valid) → the ring and Your application is in → Done → Home (application in review)', 'Back arrow → Two trusted contacts', 'Bank name → Choose your bank sheet'],
       rules: [
         'A valid account is sent at once, with no confirmation (owner, 2026-12-22); only changing the account later asks (borrow-method).',
-        'After I8 succeeds the last ring closes ("All 5 steps done", ₱2,500, about 2.4 s, a tap skips it), then Home in review with the toast (CS.StepReward).',
+        'After I8 succeeds the last ring closes ("All 5 steps done", ₱2,500, about 1.7 s) and turns into a check with "Your application is in" · "We’ll let you know within 2 hours"; it stays until Done (CS.StepReward then; owner, 2026-12-23). A tap before that goes to the check, never past it.',
         'Moved here from borrowing (owner, 2026-12-22). The same form as Withdrawal method: E-wallet | Online bank, see borrow-method.',
         'Nav "Add your account", step bar "Step 5 of 5 · Withdrawal method".',
         'The account is saved for the loan: Borrow shows it under "Send money to" and can still change it.',
-        'After submit: account state becomes in review, the answers are cleared, Home opens with "Your application is in. We’ll let you know within 2 hours."'],
+        'After submit: account state becomes in review, the answers are cleared, and Done shows Home in review.'],
       states: [['Empty', TUNE + 'user=new, ?page=kyc-account'], ['Errors', 'empty the number, or no bank, then Submit application']],
       data: ['F1 channels · F3 POST account, then I8 POST /kyc/application/submit → userState review; then refresh Home (B2).'],
       edge: ['Double tap on Submit: one F3 and one I8 (Idempotency-Key); the button is off while it runs.', 'Network fails: stay, keep the answers, toast with Retry.', 'After submit Back cannot return to the form (the stack is reset to Home).'],
       a11y: ['As Withdrawal method.'],
       boundary: ['Mock: APP.wait(1200) then APP.set({user: "review"}) — replace with F3 and I8.', 'Production-ready: APP.useMethodForm (shared with Withdrawal method), StepBar, BottomBar.'],
-      accept: ['Step bar shows Step 5 of 5.', 'A bad number, no bank, or a short account number shows its error and Submit does not leave.', 'A valid account opens no sheet: Submit lands on Home in review with the toast; a double tap submits once.', 'The same account shows on Borrow later.', 'Light and Dark match.'],
-      questions: ['The toast promises "within 2 hours"; Home in review says "a few minutes". Which?', 'Coins.ph says "Supports loans of ₱50,000 and up", above the ₱40,000 maximum. Hide it?'] },
+      accept: ['Step bar shows Step 5 of 5.', 'A bad number, no bank, or a short account number shows its error and Submit does not leave.', 'A valid account opens no sheet: Submit ends on Your application is in, and Done lands on Home in review; a double tap submits once.', 'The same account shows on Borrow later.', 'Light and Dark match.'],
+      questions: ['The submitted page promises "within 2 hours"; Home in review says "a few minutes". Which?', 'Coins.ph says "Supports loans of ₱50,000 and up", above the ₱40,000 maximum. Hide it?'] },
 
     /* ——— Change phone number ——— */
     'phone-old': {
