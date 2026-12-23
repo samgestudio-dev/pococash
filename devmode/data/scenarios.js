@@ -1103,7 +1103,7 @@ window.DM_SCENARIOS = (function () {
         { id: 'privacy', page: 'legal', state: 'Privacy', from: 'about', cost: { inputs: 0 }, action: tap('Privacy & Data Collection Policy') },
         { id: 'agreement', page: 'legal', state: 'Loan Agreement', from: 'about', cost: { inputs: 0 }, action: tap('Loan Agreement') },
         { id: 'sec', page: 'sec', from: 'about', cost: { inputs: 0 }, action: tap('SEC registration'),
-          notes: [dev('点号码旁的复制提示 "Registration number copied."；"Check on the SEC website" 演示只弹提示。', 'Copying a number says "Registration number copied."; "Check on the SEC website" only shows a toast in the demo.'),
+          notes: [dev('点号码旁的复制提示 "Registration number copied."；"Check on the SEC website" 在新标签页打开 SEC 官网的贷款公司名单。', 'Copying a number says "Registration number copied."; "Check on the SEC website" opens the SEC’s list of lending companies in a new tab.'),
             ask('BIR 页不再显示 TIN（负责人给的 BIR 资料里没有）。上线前请确认是否必须展示 TIN。（公司名、SEC 注册号、证书号、总部地址、RSN 和 BIR 图片都已是真的，负责人 2026-12-23。）',
               'BIR no longer shows a TIN (it isn’t in the BIR details from the owner). Does it have to be shown before launch? (The company name, SEC number, certificate number, head office, RSN and BIR picture are real: owner, 2026-12-23.)')] },
         { id: 'bir', page: 'bir', from: 'about', cost: { inputs: 0 }, action: tap('BIR registration'),

@@ -162,7 +162,7 @@
   };
   APP.screens.sec = function Sec(p) {
     function copied(what) { return function () { APP.toast(what + ' copied.'); }; }
-    return h(CS.Page, { top: h(CS.NavBar, { title: 'SEC registration', onBack: APP.back }), bottom: h(CS.BottomBar, { buttons: [{ label: 'Check on the SEC website', onClick: function () { APP.toast('This opens the SEC website in your browser.'); } }] }) },
+    return h(CS.Page, { top: h(CS.NavBar, { title: 'SEC registration', onBack: APP.back }), bottom: h(CS.BottomBar, { buttons: [{ label: 'Check on the SEC website', onClick: function () { window.open(D.COMPANY.secUrl, '_blank', 'noopener'); } }] }) },
       h(CS.Stack, { gap: 800, style: { padding: 'var(--space-800) 0' } },
         h(CS.PageHead, { size: 'small', subSize: 'small', title: 'Registered lending company', sub: 'PocoCash is run by ' + D.COMPANY.name + ', a lending company registered with the Securities and Exchange Commission under Republic Act No. 9474.' }),
         pad(h(CS.CopyRows, { rows: [{ label: 'SEC Registration No.', value: D.COMPANY.sec, onCopy: copied('Registration number') }, { label: 'Certificate of Authority No.', value: D.COMPANY.ca, onCopy: copied('Certificate number') }] })),

@@ -14,6 +14,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 - The licensed company is real: Copperstone Lending Inc., SEC Registration No. 2021050012959-04, Certificate of Authority No. 3454, in one place (`CSD.COMPANY`) and used by the legal line (`home`, `borrow`), `sec`, `bir`, `about`, Terms of Service. 
 - `bir`: the real BIR registration: "BIR Registered", the picture (`CS.ImageSlot` `src`, new: on white in Light and Dark), "Certificate of Registration · RSN 044RC20250000010797" under it, the company. "Open BIR website" opens the link in the picture's QR code (`CSD.COMPANY.birUrl`). The TIN row is gone.
+- `sec`: "Check on the SEC website" opens the SEC's list of lending companies in a new tab (`CSD.COMPANY.secUrl`).
 - `sec`: the real head office address (`CSD.COMPANY.address`), last in Company details, with its label on top and the address under it (`CS.KV` type `long`, new).
 - `borrow`: the amount slider's lime knob has a white dot in it, 12 in 24 (`CS.HomeOrderHeader` · `CS.AmountSlider` on the brand top; `--cs-knob-dot`). The light slider on `kyc-estimate` is unchanged.
 - Home: the "Questions about …" notice (Chat) is always first in the sheet, above "Your payments" (`home`, frozen; in its loading state too). In review and not approved already were.
