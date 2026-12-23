@@ -184,7 +184,7 @@
      stays put) · bottom (BottomBar / BottomNav, stays put) · gradient (the faint top gradient of tab pages) · scrollRef · still (no pull past the ends: pages with their own gesture —
      Home's sheet, the cameras, the splash; every other page bounces, owner 2026-11-19) · children: the scrolling content */
   CS.Page = function Page(p) {
-    R.useEffect(function () { CS.tintTop(); if (!/fadebg/.test(p.className || '')) return; var t = setTimeout(function () { CS.tintTop(); }, MT.FADE.duration * 1000 + 40); return function () { clearTimeout(t); }; }, [p.bg, p.theme, p.className]);   /* fadebg: the ground is still fading, read it again once it is there */
+    R.useEffect(function () { CS.tintTop(); }, [p.bg, p.theme, p.className]);
     return h('section', { className: CS.cx('cs-page', p.bg && p.bg !== 'primary' && 'cs-page--' + p.bg, p.className), 'data-theme': p.theme },
       p.gradient ? h('div', { className: 'cs-page-gradient' }) : null,
       p.top || null,

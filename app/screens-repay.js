@@ -2,7 +2,7 @@
 /* CashSaya app — the Pay tab and paying (Figma "Payment"): logged out (48:2497) · nothing to pay (48:2591) · loading (99:10805) · the list of
    payments to tick (48:2670 · none selected 81:7234 · due today 81:7340) · payment detail sheet (48:2829) · scam tips sheet, 3 pages (48:2903,
    187:15556, 187:15623) · how to pay sheet (48:2960) · paying by app (48:3202), QR (48:3301), transfer (48:3358), returning a loan (81:7430) ·
-   the result: processing (185:4643) → received (185:4676) or failed (185:4706). Numbers from app/data.js (CSD.loan). */
+   a failed payment (185:4706; processing and received removed by the owner, 2026-12-23). Numbers from app/data.js (CSD.loan). */
 (function () {
   'use strict';
   var R = window.React, CS = window.CS, h = CS.h, T = CS.Text, D = window.CSD, APP = window.APP;
@@ -231,14 +231,17 @@
     var amount = ret ? (D.pending ? D.pending.amount : 10000) : (a.amount || (payments()[0] || {}).amount || 0);
     var head = ret ? h(CS.AmountField, { label: 'Return your loan', amount: P2(amount), range: 'Pay within 24 hours to cancel', edit: false })
       : h(CS.AmountField, { label: 'Total payment', amount: P2(amount), range: 'Due ' + D.date(a.due ? new Date(a.due) : (payments()[0] ? payments()[0].row.date : D.today)) + ' · ' + (a.n || 1) + (a.n > 1 ? ' payments' : ' payment'), edit: false });
-    function done() { APP.reset(ret ? 'loan-cancelled' : 'pay-result', { amount: amount, n: a.n || 1, ret: ret, via: kind === 'app' ? app : method }); }
+    function returned() { APP.reset('loan-cancelled', { amount: amount, n: a.n || 1, ret: ret, via: kind === 'app' ? app : method }); }   /* returning a loan only */
+    /* back from the e-wallet (owner, 2026-12-23): no confirming and no received page, just the Pay list, where a paid payment is gone; only a failed payment has a page */
+    // MOCK(H3, H4): opens H3 app.deepLink; when the person comes back, H1 is read again and H4 says if the payment failed (Tune → Payment result)
+    function openApp() { if (ret) { returned(); return; } if ((window.CS_TUNE || {}).pay === 'fail') { APP.reset('pay-result'); return; } APP.tab('repay'); APP.toast('This opens ' + app + '.'); }
     var body, bottom;
     if (kind === 'qr') {
       body = [h(CS.Section, { key: 's', title: 'Scan to pay', gap: 500 }, h(T, { t: 'paragraph-small', style: { color: 'var(--content-secondary)' } }, 'This code expires in ' + clock + '. Scan it with any bank or e-wallet app.'),
         // MOCK(H3): draw qr.payload and qr.merchant from H3 (the seed draws a fake code)
         h(CS.QRCard, { note: 'Merchant: Payso · PocoCash', seed: Math.round(amount) }))];
-      // MOCK(delay): jumps to the result after 1.2 s; production saves the image and the result page polls H4
-      bottom = [{ label: 'Save to gallery', variant: 'secondary', onClick: function () { APP.toast('QR code saved to your gallery.'); setTimeout(done, 1200); } }];
+      // MOCK(delay): returning a loan moves on after 1.2 s; production waits for H4. A payment stays on this page (owner, 2026-12-23)
+      bottom = [{ label: 'Save to gallery', variant: 'secondary', onClick: function () { APP.toast('QR code saved to your gallery.'); if (ret) setTimeout(returned, 1200); } }];
     } else if (kind === 'transfer' || kind === 'bill') {
       // MOCK(H3): transfer.referenceNo, biller and steps come from H3
       var no = 'PH7253351234567';
@@ -249,15 +252,14 @@
         h(CS.Section, { key: 'h', title: 'How to pay with ' + method, gap: 600 }, h(CS.Steps, { items: kind === 'bill'
           ? ['Open ' + method + ' and go to Pay Bills.', 'Choose Loans, then PocoCash.', 'Enter your payment number and the amount.', 'Confirm. Your payment shows within a few minutes.']
           : ['Log in to ' + method + ' and go to Pay bills.', 'Choose PocoCash as the biller.', 'Enter your payment number and the amount.', 'Confirm. Your payment shows within 1 business day.'] }))];
-      // MOCK(delay): jumps to the result after 1.2 s; production copies the number and the result page polls H4
-      bottom = [{ label: 'Copy payment number', onClick: function () { APP.toast('Payment number copied.'); setTimeout(done, 1200); } }];
+      // MOCK(delay): returning a loan moves on after 1.2 s; production waits for H4. A payment stays on this page (owner, 2026-12-23)
+      bottom = [{ label: 'Copy payment number', onClick: function () { APP.toast('Payment number copied.'); if (ret) setTimeout(returned, 1200); } }];
     } else {
       body = [h(CS.Section, { key: 'w', title: 'Pay with', pad: false, gap: 800 }, h(CS.ListRow, { icon: 'wallet', logo: CS.logoFor(method), title: method, sub: 'Change payment method', onClick: function () { APP.back(); APP.open('pay-methods', a); } }),
           h('div', { className: 'cs-pad' }, h(CS.Notice, { tone: 'warning', icon: 'triangle-alert', text: ret ? 'Pay within ' + clock + ' to cancel your loan. Once we receive ' + P2(amount) + ', there’s no interest or fees.' : 'Complete the payment within ' + clock + ' to keep this amount.' }))),
         h(CS.Band, { key: 'b' }),
         h(CS.Section, { key: 'h', title: 'How to pay with ' + app, gap: 600 }, h(CS.Steps, { items: ['Tap Open ' + app + ' below.', 'Check the amount and the biller: PocoCash.', 'Confirm with your ' + app + ' MPIN.', 'Come back here. Your payment shows within a few minutes.'] }))];
-      // MOCK(H3): opens H3 app.deepLink; the result page polls H4 when the user comes back
-      bottom = [{ label: 'Open ' + app, onClick: done }];
+      bottom = [{ label: 'Open ' + app, onClick: openApp }];
     }
     /* loading (owner 2026-11-21): the amount and its due line as bars; the panel by kind — QR: the card with the code as a block · transfer / bill:
        the labels real, the values and the how-to steps as bars · app: the method row real, the hold-time notice a block; section titles real;
@@ -278,29 +280,9 @@
       h(CS.Stack, { gap: 800, style: { padding: 'var(--space-600) 0 var(--space-800)' } }, h('div', { className: 'cs-pad' }, head), body));
   };
 
-  /* The result: processing (185:4643 — owner 2026-11-20: the same look as Borrow · submit · sending: promo page, the big Submitting art, the
-     card with the amount, the wait, the steps and a note) → received / failed (Tune → Payment) */
-  APP.screens['pay-result'] = function PayResult(p) {
-    // MOCK(tune): H4 status (pending | succeeded | failed) decides the result; Tune → Payment result fakes it
-    var a = p.params, out = (window.CS_TUNE || {}).pay || 'ok', st = R.useState('wait'), s = st[0], f = R.useState(1), filled = f[0];
-    // MOCK(delay): fixed steps and one 2.2 s wait; production polls H4 every 3 s for ~30 s, then stays on "confirming" (steps at 3 of 4)
-    R.useEffect(function () {
-      var t1 = setTimeout(function () { f[1](2); }, 700), t2 = setTimeout(function () { f[1](3); }, 1500),
-        t3 = setTimeout(function () { if (out === 'slow') return; if (out === 'fail') { st[1]('fail'); return; } f[1](4); t4 = setTimeout(function () { st[1]('ok'); }, 400); }, 2200), t4;
-      return function () { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); clearTimeout(t4); }; }, []);
-    var next = payments()[a.n || 1];
-    var R0 = { wait: [null, null, null, 'Back to home'],
-      ok: ['payment-received', 'Payment received', a.ret ? 'You returned ' + P2(a.amount) + '. Your loan is cancelled, with no interest or fees.' : 'Thank you. We’ve updated your payments.', 'Done',
-        a.ret ? null : [['Amount', P2(a.amount)], ['Payments', String(a.n || 1)], ['Paid with', a.via || 'GCash']].concat(next ? [['Next payment', P2(next.amount) + ' · ' + D.short(next.row.date)]] : [])],
-      fail: ['error', 'Your payment didn’t go through', 'No money was taken. Try again, or choose another way to pay.', 'Try again'] }[s];
-    function act() { if (s === 'fail') { APP.back(); APP.tab('repay'); return; } APP.home(); }
-    var wait = s === 'wait';
-    return h(CS.Page, { bg: wait ? 'promo' : undefined, className: 'cs-page--fadebg', top: h(CS.NavBar, { title: 'Payment', onBack: false }), bottom: h(CS.BottomBar, { buttons: [{ label: R0[3], onClick: act }] }) },
-      h(CS.AP, { mode: 'wait', initial: false }, wait
-        ? h(CS.m.div, Object.assign({ key: 'wait', className: 'cs-pinbottom' }, CS.fade()),
-            h(CS.Art, { name: 'submitting', style: { width: '100%', maxWidth: '20rem', margin: '0 auto', aspectRatio: '1' } }),
-            h(CS.SubmittingCard, { title: 'We’re confirming your payment', rows: [['banknote', P2(a.amount) + ' via ' + (a.via || 'GCash')], ['clock', 'Usually takes a few minutes']],
-              filled: filled, note: 'You can leave this page. We’ll text you when it’s done.' }))
-        : h(CS.m.div, Object.assign({ key: s, className: 'cs-center' }, CS.fade()), h(CS.Result, { art: R0[0], title: R0[1], body: R0[2], rows: R0[4] }))));
+  /* A payment that failed: the only result page (owner, 2026-12-23: confirming and received are gone; the Pay list shows what is left) */
+  APP.screens['pay-result'] = function PayResult() {
+    return h(CS.Page, { top: h(CS.NavBar, { title: 'Payment', onBack: false }), bottom: h(CS.BottomBar, { buttons: [{ label: 'Try again', onClick: function () { APP.tab('repay'); } }] }) },
+      h('div', { className: 'cs-center' }, h(CS.Result, { art: 'error', title: 'Your payment didn’t go through', body: 'No money was taken. Try again, or choose another way to pay.' })));
   };
 })();

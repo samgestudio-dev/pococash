@@ -385,7 +385,6 @@ body { isolation: isolate; }
 .cs-amtsum--rise > :nth-child(3) { animation-delay: calc(2 * var(--cs-rise-step)); }                       /* submitting (46:2132): cream in Light … */
 [data-theme="dark"] .cs-page--promo, .cs-page--promo[data-theme="dark"] { background: var(--bg-primary); } /* … the normal page in Dark (209:16552) */
 .cs-page--promo .cs-navbar { background: transparent; }
-.cs-page--fadebg { transition: background-color var(--cs-dur-fade) linear; }   /* the payment result: the cream fades to white with its content (FADE) */
 .cs-scroll { position: relative; flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
 /* every page and every list can be pulled past its ends (the phone's own bounce / stretch), even when its content is short (owner, 2026-11-19:
    "只要是有列表的都可以"): a zero-width float one pixel taller than the scroller makes it scrollable without moving the content (its bottom

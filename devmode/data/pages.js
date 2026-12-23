@@ -121,10 +121,7 @@ window.DM_PAGES = (function () {
         { name: '加载中 · App', en: 'Loading · App', q: O + '&net=hold', params: { kind: 'app', method: 'GCash app', amount: 3726, n: 2 } },
         { name: '加载中 · 二维码', en: 'Loading · QR code', q: O + '&net=hold', params: { kind: 'qr', method: 'QR Ph', amount: 3726, n: 2 } },
         { name: '加载中 · 转账', en: 'Loading · Transfer', q: O + '&net=hold', params: { kind: 'transfer', method: 'BDO Online', amount: 3726, n: 2 } }] },
-      { id: 'pay-result', name: '还款结果', en: 'Payment result', q: A, page: 'pay-result', params: { amount: 1840, n: 1 }, states: [
-        { name: '成功', en: 'Received', q: A + '&pay=ok', params: { amount: 1840, n: 1 } },
-        { name: '确认中', en: 'Confirming', q: A + '&pay=slow', params: { amount: 1840, n: 1 } },
-        { name: '失败', en: 'Failed', q: A + '&pay=fail', params: { amount: 1840, n: 1 } }] }] },
+      { id: 'pay-result', name: '还款失败', en: 'Payment failed', q: A + '&pay=fail', page: 'pay-result' }] },
     { id: 'account', name: '我的', en: 'Account', pages: [
       { id: 'account', name: '我的', en: 'Account', tab: 'account', states: [
         { name: '已登录', en: 'Logged in', q: A },
@@ -334,18 +331,16 @@ window.DM_PAGES = (function () {
         'Bill / transfer: the biller and a payment number (tap to copy), steps for that method, button "Copy payment number".',
         'After the action the app moves to the result page (processing → received / failed).'],
       states: [['App', 'kind=app'], ['QR code', 'kind=qr'], ['Transfer', 'kind=transfer'], ['Return a loan', 'ret=true, ' + TUNE + 'loan=review']],
-      data: ['H3 POST /payments (items or return, methodCode) → paymentId, amount, holdUntil, deep link / QR payload + expiresAt / biller + referenceNo', 'H4 GET /payments/{id} for the result'],
+      data: ['H3 POST /payments (items or return, methodCode) → paymentId, amount, holdUntil, deep link / QR payload + expiresAt / biller + referenceNo', 'H4 GET /payments/{id} when the app comes back: failed → pay-result, else the Pay list'],
       edge: ['The hold runs out (0:00): disable the action and offer "Get a new code" (to design).', 'The e-wallet app isn\'t installed: open its store page.', 'Saving the QR needs photo permission; if refused, show how to allow it.', 'Double tap on the button: one payment only (Idempotency-Key).'],
-      boundary: ['Mock: the countdown, the QR (seeded drawing), the payment number and "done" timing — replace with H3 data.'],
+      boundary: ['Mock: the countdown, the QR (seeded drawing), the payment number — replace with H3 data.'],
       accept: ['Each kind shows its own body and button.', 'Copying shows the toast "Payment number copied."', 'Return mode says it cancels the loan with no interest or fees.'] },
     'pay-result': {
-      purpose: 'Tells the person what happened to their payment.',
-      rules: ['Starts as "We\'re confirming your payment" in the Borrow sending look (owner 2026-11-20): promo page, the Submitting art, a card with "₱amount via method", "Usually takes a few minutes", steps (1 → 3 while checking, 4 on success) and "You can leave this page. We\'ll text you when it\'s done."; after the check it becomes "Payment received" or "Your payment didn\'t go through" on the plain page.',
-        'Received: "Thank you. We’ve updated your payments." and a grey block (owner 2026-12-23): Amount, Payments (how many), Paid with, Next payment (amount · date; left out when nothing is left to pay); button "Done".', 'Failed: "No money was taken"; "Try again" goes back to the Pay tab.',
-        'Still confirming: the person can leave; a text message follows.', 'Confirming: the art at the top, the card 12 above the bottom bar (owner 2026-11-20).', 'No back arrow (the payment is done or in progress).'],
-      states: [['Received', TUNE + 'pay=ok'], ['Confirming', TUNE + 'pay=slow'], ['Failed', TUNE + 'pay=fail']],
-      data: ['H4 GET /payments/{id} — poll every 3 s for about 30 s, then leave it on "confirming"'],
-      accept: ['Each outcome shows its picture, title, text and button as in Dev Mode.', 'The result crossfades (no jump); reduced motion switches at once.'] },
+      purpose: 'Tells the person their payment failed.',
+      rules: ['The only result page (owner 2026-12-23): there is no confirming and no received page. A payment that goes through ends on the Pay list, which no longer shows it.', '"No money was taken"; "Try again" goes back to the Pay tab.', 'No back arrow.'],
+      states: [['Failed', TUNE + 'pay=fail']],
+      data: ['H4 GET /payments/{id}, read once when the app comes back from the e-wallet'],
+      accept: ['It shows only after a failed payment.'] },
 
     /* ——— Applying (KYC) ——— */
     'kyc-estimate': {

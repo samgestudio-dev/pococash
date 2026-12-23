@@ -27,6 +27,17 @@ window.DM_CHANGES = {
     { id: 'global', name: { zh: '全局', en: 'Whole app' } },
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   items: [
+    { id: 31,
+      title: { zh: '还款后不再有确认中和成功两页', en: 'Paying has no confirming and received pages' },
+      type: 'removal', areas: ['pay'],
+      scope: ['API.md', 'CLAUDE.md', 'app/screens-repay.js', 'devmode/data/pages.js', 'devmode/data/scenarios.js', 'devmode/data/scenarios.parts/e-repay.js', 'docs/qa/acceptance.md', 'shared/cs-ui/cs-ui.css', 'shared/cs-ui/layout.js'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-23：选完还款方式后，删掉确认中和成功这两页。去 App 付完回到还款列表；二维码和转账留在原页；只有失败还有一页。', en: 'The owner, 2026-12-23: after choosing how to pay, remove the confirming and the received page. Back from the e-wallet, the person is on the Pay list; QR and transfer stay on their page; only a failed payment still has one.' },
+      verify: [
+        { zh: '还款方式选 GCash app，点 Open GCash：回到还款列表', en: 'Choose GCash app, tap Open GCash: the Pay list' },
+        { zh: '选 QR Ph 或 BDO Online，点 Save to gallery / Copy payment number：只有提示，留在原页', en: 'Choose QR Ph or BDO Online, tap Save to gallery / Copy payment number: a toast only, the page stays' },
+        { zh: 'Tune → Payment result → Fails，点 Open GCash：付款失败页，Try again 回还款列表', en: 'Tune → Payment result → Fails, tap Open GCash: the failed page; Try again goes to the Pay list' }],
+      pages: ['pay', 'pay-result', 'repay'], components: [], scenarios: ['pay-next', 'pay-other-ways', 'pay-off-loan', 'pay-overdue', 'payment-not-through'], api: { zh: 'H4 只在从钱包 App 回来时查一次；去掉轮询', en: 'H4 is read when the app comes back from the e-wallet; no polling' }, related: [] },
     { id: 30,
       title: { zh: '开关打开时能看见圆钮', en: 'A switch that is on shows its knob' },
       type: 'fix', areas: ['global'],

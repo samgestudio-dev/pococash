@@ -99,7 +99,7 @@ Flow: verify sheet → A1 (purpose borrow) → code sheet → E1. The "submittin
 | H1 | `GET /payments/due` | Every payment of every open loan: `[{ loanId, n, of, final, dueDate, amount, principal, interest, serviceFee, lateFee, overdue, daysLate, loanDate }]` + `rule: in_order` | Pay tab, payment-detail sheet, pay (amount / due line) | Open of the Pay tab |
 | H2 | `GET /payment-methods?amount=` | `{ categories: [{ id, label, icon }], groups: [{ title, categoryId, badge: "Recommended", methods: [{ code, name, logoUrl, kind: app\|qr\|bill\|transfer, available, unavailableText }] }] }` | pay-methods sheet (rail + groups, greyed "Not available right now") | Open of the sheet |
 | H3 | `POST /payments` | `{ items: [{ loanId, n }] \| purpose: return + loanId, methodCode }` → `{ paymentId, amount, holdUntil (demo 15:00), kind, app: { deepLink }, qr: { payload, merchant: "Payso · CashSaya", expiresAt }, transfer: { biller, referenceNo, steps: [..] } }` | pay (all three kinds and "Return your loan") | Open of pay (after a method is picked) |
-| H4 | `GET /payments/{id}` | `{ status: pending\|succeeded\|failed, amount, paidCount, nextPayment: { amount, date } \| null, loanCancelled }` | pay-result (confirming → received / failed / still confirming), loan-cancelled | Poll every 3 s for ~30 s, then show "still confirming"; again when the app comes back from GCash. A push message is better for the end state |
+| H4 | `GET /payments/{id}` | `{ status: pending\|succeeded\|failed, amount, paidCount, nextPayment: { amount, date } \| null, loanCancelled }` | pay (back from the e-wallet: failed → pay-result, else the Pay list), loan-cancelled | Once when the app comes back from the e-wallet, with H1. No confirming and no received page (owner, 2026-12-23): a push message tells the end state |
 
 The server should check the "pay in order" rule too (the Pay tab ticks earlier payments first), and recompute the total from `items`.
 
@@ -296,7 +296,7 @@ static, with some server data or one call; "No" = nothing from the server.
 | `scams` Protect yourself from scams (sheet) | No | — | — | 3 static pages |
 | `pay-methods` Choose how to pay (sheet) | Yes | H2 categories, groups, methods, availability, badges | — | Search filter, side rail |
 | `pay` Payment | Yes | H3: amount, hold time, deep link / QR payload and expiry / biller, payment number and steps; for a return: amount and 24 h deadline | H3 on open | Countdown display, copy number, save QR to gallery, open GCash |
-| `pay-result` Payment | Yes | H4 status, amount, number of payments, method and next payment | H4 Poll | Crossfade between states |
+| `pay-result` Payment failed | Yes | H4 status `failed` | — | Static; "Try again" goes to the Pay tab |
 
 ### Loans
 

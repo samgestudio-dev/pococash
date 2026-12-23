@@ -83,7 +83,7 @@ app/app.js              the flow (window.APP): stack of pages over three tabs, s
 app/screens-home.js     Home (the dashboard; Home B was binned 2026-11-18) + the ordering sheets (schedule, verify, code, amount)
 app/screens-auth.js     log in, sending code, code, permissions, contact us
 app/screens-borrow.js   the Borrow page (Home B's order page as its own page) → submitting → submitted; loan details; withdrawal method + bank list
-app/screens-repay.js    the Repay tab: payments to tick, detail, scam tips, how to pay, paying (app / QR / transfer / return), result
+app/screens-repay.js    the Repay tab: payments to tick, detail, scam tips, how to pay, paying (app / QR / transfer / return), a failed payment
 app/screens-account.js  the Account tab (theme switch in the header), log out, inbox, message
 app/screens-more.js     Loans (history, a loan's record, cancel), Help (FAQs, search, topic, article, chat), Settings (about, SEC, BIR, legal,
                         manage account, delete account), System (splash, error, offline, page missing, rating sheets)
@@ -230,8 +230,8 @@ back to an older Figma frame. A Figma comparison or layout review checks this li
 - Pay's sheet rests in the same place in every state with nothing overdue (64: 16 under the logo, as much as above it), empty and logged out too; the empty state sits in the middle of the sheet (owner 2026-12-23).
 - Toasts (owner 2026-12-23): in the app the native side draws them, triggered through the bridge, same place as here (API.md T1, docs/decisions/0016). Pages only ever call `APP.toast`.
 - Feedback (owner 2026-12-23): a status update ends on its own page, never only a toast. Three kinds: a result page (`CS.Result`: account changed, phone number changed, account deleted), a result page with details, plus a question
-  when there is one to ask (`rows`: loan request with "Enjoying PocoCash?", payment received), or the screen already there turning into the done state (applying: the ring → a check). A toast stays for log out, copying, resending a code,
-  opening a link and reminders on a form; none where the page itself shows it (a photo in its tile, the open camera).
+  when there is one to ask (`rows`: loan request with "Enjoying PocoCash?"), or the screen already there turning into the done state (applying: the ring → a check). A toast stays for log out, copying, resending a code,
+  opening a link and reminders on a form; paying is the exception (owner 2026-12-23): no confirming and no received page, back from the e-wallet the person is on the Pay list, only a failed payment has a page; none where the page itself shows it (a photo in its tile, the open camera).
 - Selfie guide (owner 2026-12-23): the ring in the middle of the free room, the tips on the bottom bar; a short screen keeps the plain order and scrolls.
 - "Tell us more" boxes grow with their text from 96 up, 500 characters at most (`CS.TextArea`, owner 2026-12-23).
 - One loan at a time, no temporary credit (owner 2026-12-22, `MAX_LOANS`, `TEMP` in data.js; docs/decisions/0015).

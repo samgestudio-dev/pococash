@@ -50,6 +50,8 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **Removed: Payment result, confirming and received** (owner 2026-12-23, change #31). Open GCash goes back to the Pay list; Save to gallery and Copy payment number stay on their page. Only the failed page stays.
+
 - **Toggle, On** (owner 2026-12-23, change #30): the knob is `backgroundPrimary` in both states (white on Ink in Light, black on Lime in Dark); it was black on Ink in Light.
 
 - **New page: Notifications** (owner 2026-12-23, change #29), from a new row on Account (icon bell, under "Where we send your loan"; value "Off" when the phone blocks notifications). Nav bar, three `List row` with toggle: Payment reminders, Loan updates, Offers and news. Off on the phone: a `Notice` (bell, "Notifications are off on your phone.", "Turn on") above, the rows disabled.

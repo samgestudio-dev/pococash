@@ -44,7 +44,7 @@ Build / commit: `<sha>` · Tester: · Date: · Devices: (rows from devices.md)
 - [ ] Account states: guest, new, in review, approved, declined, expired, hold.
 - [ ] Loan states: none, active, overdue · can borrow, overdue · can't borrow, 2 loans, 2 loans · one overdue, in review, sending again,
       transfer failed.
-- [ ] Outcomes: code ok / wrong / too many tries; ID and selfie pass / fail; payment received / confirming / failed.
+- [ ] Outcomes: code ok / wrong / too many tries; ID and selfie pass / fail; payment goes through (back on the Pay list) / fails.
 - [ ] Loading (skeletons), empty, error with Retry, offline, page missing.
 
 ### Behaviour
