@@ -31,7 +31,7 @@ window.DM_CHANGES = {
       title: { zh: '删掉没用到的紫色色阶', en: 'The unused purple ramp is gone' },
       type: 'removal', areas: ['global'],
       scope: ['tokens/figma-vars.json', 'tokens/tokens.css', 'tokens/tokens.json', 'DESIGN.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-23', commits: ['6b607e1', '730a666'],
       why: { zh: '紫色 11 个 token 没有任何页面、组件或别的 token 用到。', en: 'No page, component or other token used any of the 11 purples.' },
       verify: [
         { zh: 'Dev Mode 的 Token → 色板里不再有 purple 一段', en: 'Dev Mode → Tokens → Palette has no purple section' },
@@ -41,7 +41,7 @@ window.DM_CHANGES = {
       title: { zh: '改动超出范围或不合 PR 规范，不能 merge', en: 'A change outside its scope, or not by the PR rules, can’t be merged' },
       type: 'feature', areas: ['devmode'],
       scope: ['tools/changes.mjs', 'CLAUDE.md', 'README.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-23', commits: ['97f8ba6'],
       why: { zh: 'AI 改一处时容易顺手改别的，规则只写在说明里拦不住。', en: 'An AI asked for one thing tends to change others on the way, and a written rule alone doesn’t stop it.' },
       verify: [
         { zh: '“AI 接入”和“改动”里有一段可以复制给 AI 的规则；“复制给 AI”会自动带上', en: 'AI setup and Changes have rules to copy to an AI; “Copy for AI” adds them by itself' },
@@ -51,7 +51,7 @@ window.DM_CHANGES = {
       title: { zh: 'Token 分成 Primitive 和引用两层，标出没用到的', en: 'Tokens are split into Primitive and Reference, and unused ones are marked' },
       type: 'improvement', areas: ['devmode'],
       scope: ['tools/devmode-index.py'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-23', commits: ['e931fdf'],
       why: { zh: '“其它”一类里塞了 100 多个 token，看不出哪些是基础值、谁引用了谁，也看不出紫色整套没用到。', en: '“Other” held over 100 tokens, with no way to tell the base values, what points to what, or that the whole purple ramp is unused.' },
       verify: [
         { zh: '左边分两组：基础值 Primitive、引用；每组按用途分类，色板再按色阶分段', en: 'Two groups on the left, Primitive and Reference, each by purpose; colours have a section per ramp' },
@@ -62,7 +62,7 @@ window.DM_CHANGES = {
       title: { zh: '场景覆盖所有页面和状态', en: 'Scenarios cover every page and state' },
       type: 'improvement', areas: ['devmode'],
       scope: ['devmode/data/pages.js', 'devmode/data/scenarios.js', 'devmode/data/scenarios.parts/*.js', 'tools/check-scenarios.mjs'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-23', commits: ['0eaaa00'],
       why: { zh: '有 36 个状态和两个页面 App 里有、Dev Mode 里没登记，所以场景也没画到。', en: 'The app had 36 states and two pages that Dev Mode didn’t list, so no scenario showed them.' },
       verify: [
         { zh: '“场景”里能看到新增的 5 条：填写第 4 步、填写第 5 步、借款验证码输错、原来的收款账户不能用了、任何页面断网或读取失败；原有场景的分支上多了错误画面', en: 'Scenarios has the new ones: step 4, step 5, wrong code while borrowing, the saved account no longer works, any page offline, and the error screens on their branches' },
