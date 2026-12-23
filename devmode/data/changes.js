@@ -6,6 +6,8 @@
    · title says what changed. One type label, one or more area labels (where it is in the app).
    · open = done, not pushed yet: more changes to the same thing before the push go into the same entry.
      merged = pushed: never edited again. A later change to the same thing is a NEW entry with `related: [n]`.
+   · A change to Dev Mode itself has the area devmode and no other. It keeps its number and its scope check here, but is no change of the app: Dev Mode → Changes and the MCP leave it
+     out. What is new in Dev Mode is in its own version updates (account menu), written only when the owner says 「版本更新」 (CLAUDE.md).
    · One commit = one change: its message ends with a line "Change: #n". `node tools/changes.mjs merge` (at a push) turns open into merged: date + commits.
    Newest first. Fields: id · title · type · areas · scope · state · merged · commits · why · verify [] · pages [ids of pages.js] · components [names] ·
    scenarios [ids] · figma [node ids] · api (what the backend / native side must do) · related [ids]. Texts are { zh, en }. */
@@ -27,6 +29,16 @@ window.DM_CHANGES = {
     { id: 'global', name: { zh: '全局', en: 'Whole app' } },
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   items: [
+    { id: 40,
+      title: { zh: 'Dev Mode 自己的改动不再混在项目的改动里', en: 'Dev Mode’s own changes no longer mix with the app’s' },
+      type: 'improvement', areas: ['devmode'],
+      scope: ['CLAUDE.md', 'tools/changes.mjs'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-23：Dev Mode 的迭代不要和项目的混在一起，在 Dev Mode 设置里单独放「版本更新」，只有他说「版本更新」时才总结这一版更新了什么。位置是 devmode 的条目只留在记录文件里（编号和范围检查照旧），「改动」页和 MCP 都不再显示。', en: 'The owner, 2026-12-23: Dev Mode’s own iterations must not mix with the project’s; they get a place of their own in Dev Mode’s settings, Version updates, summed up only when he says so. An entry with the area devmode stays in this file only (its number and its scope check as before); Changes and the MCP no longer show it.' },
+      verify: [
+        { zh: 'Dev Mode → 改动：没有 #1 到 #4、#38 到 #40，「位置」里也没有 Dev Mode', en: 'Dev Mode → Changes: no #1 to #4 and no #38 to #40, and no Dev Mode among the areas' },
+        { zh: '给一条改动同时写 devmode 和别的位置，node tools/changes.mjs 会报错', en: 'Give an entry devmode and another area: node tools/changes.mjs reports it' }],
+      pages: [], components: [], scenarios: [], related: [1] },
     { id: 39,
       title: { zh: '场景和文案也发布给 AI 工具（MCP）', en: 'The scenarios and the texts reach the AI tools (MCP) too' },
       type: 'improvement', areas: ['devmode'],

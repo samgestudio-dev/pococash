@@ -32,6 +32,9 @@ Dev Mode → Changes (改动) reads `devmode/data/changes.js` (fields and rules 
   then `node tools/build-scenarios.mjs`), in the same commit. The tool only checks that references exist, so grep the old wording too.
 - **Stay strictly inside the request** (owner, 2026-12-23): change only what was asked. Write the entry first, with its `scope` (the files it may touch), then edit. Anything else you notice (a bug, a
   cleanup, old wording) is reported, not fixed; no refactoring, renaming or reformatting on the way. A scope grows only when the owner asks for more, never to make the check pass.
+- **Dev Mode's own changes stay apart** (owner, 2026-12-23): an entry about Dev Mode itself has the area `devmode` and no other. It keeps its number and scope check in `changes.js`, but Dev Mode →
+  Changes and the MCP don't show it. What is new in Dev Mode is in its account menu → Version updates (版本更新; `versions.js` in the platform repo): **write one only when the owner says
+  「版本更新」**, never on your own, not at a push either. How: the platform's `AGENTS.md` → "Version updates".
 - **Not by the rules = no merge** (owner, 2026-12-23): a commit with no `Change: #n`, with two of them, or with a file outside the scope stops `tools/changes.mjs`, and `merge` with it.
   Never go round it (no hand-written `merged`, no push without `merge`).
 - `node tools/changes.mjs` checks it: run it before every commit. At a push: `node tools/changes.mjs merge` turns every open entry into merged with its

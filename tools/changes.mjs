@@ -50,6 +50,7 @@ function check() {
     if (!C.types.some(t => t.id === it.type)) err.push(`${at}: unknown type "${it.type}"`);
     if (!(it.areas || []).length) err.push(`${at}: needs an area`);
     for (const a of it.areas || []) if (!C.areas.some(x => x.id === a)) err.push(`${at}: unknown area "${a}"`);
+    if ((it.areas || []).includes('devmode') && it.areas.length > 1) err.push(`${at}: a change to Dev Mode itself stands alone: the area devmode with no other`);
     if (!['open', 'merged'].includes(it.state)) err.push(`${at}: state is open or merged`);
     if (it.state === 'merged' && !(it.merged && (it.commits || []).length)) err.push(`${at}: merged needs its date and commits (run: node tools/changes.mjs merge)`);
     for (const p of it.pages || []) if (!pages[p]) miss.push(`${at}: no page "${p}"`);
