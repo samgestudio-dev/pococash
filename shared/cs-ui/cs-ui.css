@@ -349,6 +349,7 @@ body { isolation: isolate; }
 /* text and icons on the Ink brand top are Paper; the raised day, due and overdue days keep their own colours */
 .cs-bhead .cs-mcal__nav, .cs-bhead .cs-mcal__toggle, .cs-bhead .cs-amtsum, .cs-bhead .cs-cday:not(.cs-cday--selected):not(.cs-cday--due):not(.cs-cday--overdue) { color: var(--content-on-brand-surface); }
 .cs-bhead .cs-cday--selected { color: var(--content-primary); }
+.cs-bhead .cs-cday--today { box-shadow: inset 0 0 0 var(--border-width-150) var(--content-on-brand-surface); }   /* today's ring: Paper on the Ink top, both themes */
 .cs-tabviews, .cs-tabview { position: absolute; inset: 0; }
 .cs-tabview { isolation: isolate; }   /* the old view's sheet stays under the new view */
 .cs-pay-sheet { padding-bottom: var(--space-800); flex: 1 0 auto; }   /* the Pay sheet's content (list or the day's payments) */   /* the BrandHeader's content has the side padding already */
