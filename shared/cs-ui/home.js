@@ -168,7 +168,7 @@
     var on = R.useState(false), open = on[0], setOpen = on[1];            /* `open`: the layout (scroll, padding) — switched once the spring settles */
     var openRef = R.useRef(false);                                         /* where the sheet is going: read by the gestures at once */
     var anim = R.useRef(null);
-    var drag = R.useRef(null), dragEnd = R.useRef(0), fitsRef = R.useRef(false), slack = R.useRef(0);
+    var drag = R.useRef(null), dragEnd = R.useRef(0), fitsRef = R.useRef(false), slack = M.useMotionValue(0);
     var winOff = R.useRef(null);   /* takes off the window listeners of a handle / mouse drag in progress (also when the page goes away mid-drag) */
     /* opt-in (owner 2026-11-21, the Pay calendar): onPullDown fires when a pull down on the resting sheet is let go past 72px; springRest makes
        the sheet spring to its new resting place when the top changes height (instead of jumping); onPullUp fires on a drag up from rest (48px
@@ -181,7 +181,7 @@
     /* what is drawn never goes above the risen position: a fast swipe's spring would otherwise overshoot and lift the sheet's bottom
        edge off the screen (a gap flashing under it) */
     var yView = M.useTransform(y, function (v) { return Math.max(v, posRef.current.open); });
-    var footY = M.useTransform(yView, function (v) { return -Math.min(Math.max(v - posRef.current.open, 0), slack.current); });
+    var footY = M.useTransform([yView, slack], function (v) { return -Math.min(Math.max(v[0] - posRef.current.open, 0), v[1]); });   /* slack is a motion value: content that grows later (the offers page) moves the note at once */
     /* the top's Art and Content follow the sheet while a pull that started on the top is out (the App bar never moves) */
     var pulled = R.useRef([]), headPull = R.useRef(false);
     R.useEffect(function () {
@@ -219,7 +219,7 @@
         var natural = (content.current ? content.current.offsetHeight : 0) + (footRef.current ? footRef.current.offsetHeight : 0);
         var fits = natural <= sh - rest - (grab ? grab.offsetHeight : 0) + 1;
         fitsRef.current = fits;
-        slack.current = footRef.current && content.current ? Math.max(0, footRef.current.offsetTop - (content.current.offsetTop + content.current.offsetHeight)) : 0;
+        slack.set(footRef.current && content.current ? Math.max(0, footRef.current.offsetTop - (content.current.offsetTop + content.current.offsetHeight)) : 0);
         st[1](function (o) { if (o.rest === rest && o.open === openTop && o.ready && o.fits === fits) return o; return { rest: rest, open: openTop, ready: true, fits: fits }; });
         posRef.current = { rest: rest, open: openTop, ready: true, fits: fits };
         if (fits && !riseRef.current && openRef.current && !drag.current) { openRef.current = false; setOpen(false); }

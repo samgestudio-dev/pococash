@@ -230,7 +230,9 @@ From CredFlux's embedding note, **V0.1 draft, 2026-12-23**. `CS.WebEmbed` does a
 - Listen first, then set the iframe's `src`. Fold away with height 0, never `display: none` or `loading="lazy"`. No message (offline, page switched off): stay folded, no timeout that opens it.
 - The WebView must allow third-party cookies or the list stays empty: Android `CookieManager.setAcceptThirdPartyCookies(webView, true)`; iOS to be checked on the oldest version we support.
 - Done when: the height is right and nothing is cut; no products, offline or switched off leaves no gap; a tap opens the browser once and the person can come back; an address that isn't allowed can't embed it; checked on real phones, the oldest Android and iOS we support.
-- The demo shows `shared/embed-sample.html`, which speaks the same messages, until our address is allowed (Tune → Offers page).
+- The demo always shows `shared/embed-sample.html`: the real page's layout and the same messages, with sample offers (owner, 2026-12-23).
+- **To raise with CredFlux:** embedded, their page has its own ground (`body`, #F5F5F5) and no name for it in `vars`. In Dark that shows as light gaps between the cards, so it must be see-through.
+- **Also to raise: text size.** Their sizes (name 18, amount 20, labels 14) grow with the frame's width and are too big next to ours; `vars` has none for them. We need 16 / 16 / 12, the button 14, and no growing with the width (owner, 2026-12-23). The sample already shows it.
 
 ---
 
