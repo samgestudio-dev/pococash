@@ -229,6 +229,9 @@ back to an older Figma frame. A Figma comparison or layout review checks this li
 - Amounts go up in steps of ₱100 (owner 2026-12-23, `D.STEP`): slider, Max and typing; ₱12,222 shows an error and Confirm is off.
 - Pay's sheet rests in the same place in every state with nothing overdue (64: 16 under the logo, as much as above it), empty and logged out too; the empty state sits in the middle of the sheet (owner 2026-12-23).
 - Toasts (owner 2026-12-23): in the app the native side draws them, triggered through the bridge, same place as here (API.md T1, docs/decisions/0016). Pages only ever call `APP.toast`.
+- Feedback (owner 2026-12-23): a status update ends on its own page, never only a toast. Three kinds: a result page (`CS.Result`: account changed, phone number changed, account deleted), a result page with details, plus a question
+  when there is one to ask (`rows`: loan request with "Enjoying PocoCash?", payment received), or the screen already there turning into the done state (applying: the ring → a check). A toast stays for log out, copying, resending a code,
+  opening a link and reminders on a form; none where the page itself shows it (a photo in its tile, the open camera).
 - Selfie guide (owner 2026-12-23): the ring in the middle of the free room, the tips on the bottom bar; a short screen keeps the plain order and scrolls.
 - "Tell us more" boxes grow with their text from 96 up, 500 characters at most (`CS.TextArea`, owner 2026-12-23).
 - One loan at a time, no temporary credit (owner 2026-12-22, `MAX_LOANS`, `TEMP` in data.js; docs/decisions/0015).
