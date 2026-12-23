@@ -12,6 +12,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-23 · PocoCash
 
+- Dev Mode: Tokens has two groups, Primitive and Reference, by purpose, with Light / Dark / narrow-phone values and what points to what. `tools/devmode-index.py` counts how often the code names each token (`DM_INDEX.tokenUse`), so unused ones are marked. No token changed.
 - Dev Mode: 36 more page states and two pages (`payout`, `step-reward`) are listed, and five new scenarios. `devmode/data/scenarios.parts/z-answers.js` says where an exception that looks the same everywhere is drawn; `node tools/check-scenarios.mjs --gaps` now lists only what has no design yet. The check also fails on a screen or sheet no page lists.
 - Dev Mode: Changes takes the place of Iterations (`devmode/data/changes.js`). One entry per change, numbered, with a type and an area; Open until it is pushed, then Merged. A page's or component's Changes tab lists the entries that touched it.
 - **Breaking**: messages are off, not built yet (`inbox`, `message`; `APP.hasMessages()`, Tune → Messages). `account`: Contact us is a row in the sheet, logged out too; `CS.AccountHead` lost `shortcuts`.

@@ -25,6 +25,16 @@ window.DM_CHANGES = {
     { id: 'global', name: { zh: '全局', en: 'Whole app' } },
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   items: [
+    { id: 3,
+      title: { zh: 'Token 分成 Primitive 和引用两层，标出没用到的', en: 'Tokens are split into Primitive and Reference, and unused ones are marked' },
+      type: 'improvement', areas: ['devmode'],
+      state: 'open',
+      why: { zh: '“其它”一类里塞了 100 多个 token，看不出哪些是基础值、谁引用了谁，也看不出紫色整套没用到。', en: '“Other” held over 100 tokens, with no way to tell the base values, what points to what, or that the whole purple ramp is unused.' },
+      verify: [
+        { zh: '左边分两组：基础值 Primitive、引用；每组按用途分类，色板再按色阶分段', en: 'Two groups on the left, Primitive and Reference, each by purpose; colours have a section per ramp' },
+        { zh: '每个引用写明浅色、深色各指向哪个基础值，点一下跳过去；基础值列出被谁引用', en: 'A reference names what it points to in Light and Dark, and a tap goes there; a primitive lists what points to it' },
+        { zh: '“只看没用到的”列出 55 个，紫色 11 个全在里面', en: '“Not used only” lists 55, all 11 purples among them' }],
+      pages: [], components: [], scenarios: [], related: [] },
     { id: 2,
       title: { zh: '场景覆盖所有页面和状态', en: 'Scenarios cover every page and state' },
       type: 'improvement', areas: ['devmode'],

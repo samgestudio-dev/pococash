@@ -235,6 +235,31 @@ def pages(comps):
     return out
 
 
+PROPS = {'--space-': 'gap|top', '--radius-': 'r', '--content-': 'noteTone'}   # the props whose value ends a token's name
+
+
+def token_use():
+    """How often the app's code names each token of tokens/tokens.css (Dev Mode → Tokens marks the ones nothing uses). The text classes at the foot
+    of tokens.css count as code. 'var(--space-' + p.gap: a token of such a family counts when its ending is written as a prop (gap: 600, r: 400 …)."""
+    css = re.sub(r'/\*.*?\*/', '', read(os.path.join(ROOT, 'tokens', 'tokens.css')), flags=re.S)
+    names = list(dict.fromkeys(re.findall(r'(--[\w-]+)\s*:', css)))
+    code = [' '.join(re.findall(r'\.cs-t-[^{]*\{[^}]*\}', css))]
+    for top in ('app', 'shared'):
+        for d, _, fs in os.walk(os.path.join(ROOT, top)):
+            code += [read(os.path.join(d, f)) for f in sorted(fs) if f.endswith(('.js', '.css', '.html'))]
+    code = '\n'.join(code)
+    built = set(re.findall(r"var\((--[\w-]+-)'\s*\+", code))
+    use = {}
+    for n in names:
+        k = len(re.findall(re.escape(n) + r'(?![\w-])', code))
+        for b in built:
+            if n.startswith(b):
+                k += len(re.findall(r"\b(?:" + PROPS.get(b, 'gap|top|r|noteTone') + r")\s*:\s*'?" + re.escape(n[len(b):]) + r"\b", code))
+        if k:
+            use[n] = k
+    return use
+
+
 def main():
     comps = components()
     gal = gallery_entries()
@@ -253,7 +278,7 @@ def main():
             if c is not None and not any(f['id'] == fid for f in c['figma']):
                 c['figma'].append({'file': DS_FILE, 'id': fid, 'url': 'https://www.figma.com/design/%s/?node-id=%s' % (DS_FILE, fid.replace(':', '-')), 'name': fname, 'component': True})
     pg = pages(comps)
-    data = {'generated': time.strftime('%Y-%m-%d %H:%M'), 'figmaFiles': {'ds': DS_FILE, 'app': APP_FILE}, 'components': comps, 'pages': pg,
+    data = {'generated': time.strftime('%Y-%m-%d %H:%M'), 'figmaFiles': {'ds': DS_FILE, 'app': APP_FILE}, 'components': comps, 'pages': pg, 'tokenUse': token_use(),
             'gallery': {k: v['entry'] for k, v in gal.items()}}
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     js = OUT.endswith('.js')
