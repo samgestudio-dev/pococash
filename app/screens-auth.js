@@ -1,6 +1,6 @@
 /* @handoff reference (behaviour) · mock (data) — data from API A1, A2, A5, A6, M1, M2 */
-/* CashSaya app — logging in (Figma "Auth": log in, sending, code, too many tries, permissions) and contact. The flow: Log in → sending → code
-   → permissions → home (as a new account). Tune → Verification code picks what the code does. */
+/* CashSaya app — logging in (Figma "Auth": log in, sending, code, too many tries, permissions) and contact. The flow (owner, 2026-12-23): the first opening →
+   permissions → Log in → sending → code → a new user: applying, step 1 · a returning user: Home. Tune → Verification code picks what the code does, Tune → Who logs in, who it is. */
 (function () {
   'use strict';
   var R = window.React, CS = window.CS, h = CS.h, T = CS.Text, D = window.CSD, APP = window.APP;
@@ -15,7 +15,7 @@
       if (!/^0?9\d{9}$/.test(digits)) { e[1](true); return; }
       APP.go('sending', { next: 'otp' });
     }
-    return h(CS.Page, { top: h(CS.NavBar, { title: 'Log in', onBack: APP.back }),
+    return h(CS.Page, { top: h(CS.NavBar, { title: 'Log in', onBack: p.s.first ? false : APP.back }),
       bottom: h(CS.BottomBar, { buttons: [{ label: 'Continue', onClick: go }] },
         h(CS.Consent, { on: agreed, onChange: c[1] }, 'I agree to the ', h('a', { className: 'cs-link', onClick: function (x) { x.stopPropagation(); APP.go('legal', { doc: 'terms' }); } }, 'Terms of Service'), ' and the ',
           h('a', { className: 'cs-link', onClick: function (x) { x.stopPropagation(); APP.go('legal', { doc: 'privacy' }); } }, 'Privacy & Data Collection Policy'), '.')) },
@@ -37,6 +37,15 @@
       h('div', { className: 'cs-center' }, h(CS.Result, { art: 'sending-code', artSize: 160, title: 'Sending your code…', body: 'This may take a few seconds.' })));
   };
   APP.screens.sending.keyboard = true;   /* the keyboard stays up for the code */
+  /* The code is right (owner, 2026-12-23): a new user starts applying at once, with Home behind it; a returning user lands on Home */
+  // MOCK(A2): isNewUser says who it is; here the first opening is a new user, any later log in a returning one (Tune → Who logs in decides it).
+  // Home's state comes from B1; here it is Tune's account state
+  function loggedIn() {
+    var who = onTune('who'), isNew = who === 'new' || (who !== 'returning' && APP.S.first), u = onTune('user');
+    APP.opened('in');
+    APP.set({ first: false, tab: 'home', user: isNew ? 'new' : !u || u === 'guest' || u === 'new' ? 'approved' : u });
+    if (isNew) APP.reset(onTune('estimate') === 'on' ? 'kyc-estimate' : 'kyc-info'); else APP.home();   /* the same first page as Home's "Check your limit" */
+  }
   /* Verification code (43:1275 · error 43:1377 · resent 43:1465 · too many tries 187:1613) */
   APP.screens.otp = function Otp(p) {
     /* the opening state: params.state (Dev Mode: 'error' | 'locked') or the older params.locked */
@@ -49,7 +58,7 @@
       if (x.length < 6) return;
       // MOCK(A2): the server checks the code (WRONG_CODE { triesLeft }, LOCKED { retryIn }); Tune and '000000' fake it here
       if ((onTune('otp') === 'wrong' && tries.current === 0) || x === '000000') { tries.current++; st[1](tries.current >= 5 ? 'locked' : 'error'); return; }
-      APP.reset('permission');
+      loggedIn();
     }
     var ways = ['SMS', 'Call', 'Viber', 'WhatsApp'];
     return h(CS.Page, { top: h(CS.NavBar, { title: 'Verification code', onBack: APP.back }) },
@@ -65,14 +74,15 @@
         h(CS.Stack, { gap: 300 }, h(T, { t: 'label-medium', style: { color: locked ? 'var(--content-state-disabled)' : null } }, 'Get the code another way'),
           h('div', { className: 'cs-chips' }, ways.map(function (w, i) { return h(CS.Chip, { key: w, label: w, on: !locked && i === way, disabled: locked, onClick: function () { ch[1](i); t[1](59); APP.toast('We sent a new code by ' + w + '.'); } }); })))));
   };
-  /* Permissions (43:1567) */
+  /* Permissions (43:1567): the first page of the first opening (owner, 2026-12-23), so no back arrow; then Log in */
   APP.screens.permission = function Permission(p) {
     var c = R.useState(true), on = c[0];
     /* what the app asks for (owner's field list 028, 2026-12-22): location and calendar are needed, the rest can be left off */
     var rows = [['map-pin', 'Location', 'To confirm you’re in the Philippines', 1], ['calendar', 'Calendar', 'To add your payment dates', 1], ['message-circle', 'SMS', 'To check your activity and prevent fraud'],
       ['smartphone', 'App usage', 'To check for fraud risks. You turn this on in Settings'], ['camera', 'Camera', 'To take photos of your ID and a selfie']];
-    function done() { APP.set({ user: 'new' }); APP.home(); }
-    return h(CS.Page, { top: h(CS.NavBar, { title: 'Permissions', onBack: APP.back }),
+    // MOCK(A5, A6): nobody is logged in yet: production keeps the answer on the phone and sends it once A2 has succeeded; "Agree and continue" opens the system's prompts
+    function done() { APP.opened('asked'); APP.set({ first: true }); APP.reset('login'); }
+    return h(CS.Page, { top: h(CS.NavBar, { title: 'Permissions', onBack: false }),
       bottom: h(CS.BottomBar, { buttons: [{ label: 'Agree and continue', disabled: !on, onClick: done }, { label: 'Not now', variant: 'tertiary', onClick: done }] },
         h(CS.Consent, { on: on, onChange: c[1] }, 'I agree to the ', h('a', { className: 'cs-link' }, 'Privacy & Data Collection Policy'), ' and allow PocoCash to use these permissions.')) },
       h(CS.Art, { name: 'hero-permissions', className: 'cs-hero__art' }),

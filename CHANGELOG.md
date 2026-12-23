@@ -12,6 +12,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-23 · PocoCash
 
+- The first opening: splash → permissions → Log in → a new user goes straight into applying, a returning user to Home (#19)
 - ID photos: the "Photo added." and "Camera allowed." toasts are gone; the page itself shows it (#18)
 - Applying, last step: the closed ring turns into a lime check with "Your application is in" and stays until Done, instead of leaving for a toast (#17)
 - Deleting the account ends on a page that says so instead of a toast (#16)

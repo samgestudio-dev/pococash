@@ -25,11 +25,11 @@ Paths and fields are suggestions; the backend team owns the final names. The des
 | Id | Method + path | Accepts → returns (key fields) | Screens | When |
 |---|---|---|---|---|
 | A1 | `POST /auth/otp/send` *public* | `{ phone, channel: sms\|call\|viber\|whatsapp, purpose: login\|borrow\|delete_account\|phone_change }` → `{ otpId, resendIn: 59, expiresIn }`. Errors `SEND_FAILED`, `LOCKED { retryIn }` | login → sending, otp (Resend, "Get the code another way" chips), sheets verify, code (Resend), delete-verify, phone-new | Action |
-| A2 | `POST /auth/otp/verify` *public* | `{ otpId, code }` (purpose login) → `{ accessToken, refreshToken, isNewUser, me }` (B1 shape). Errors `WRONG_CODE { triesLeft }`, `LOCKED { retryIn: 600 }` (demo: 5 tries, "try again in 10:00") | otp | Action (6th digit typed) |
+| A2 | `POST /auth/otp/verify` *public* | `{ otpId, code }` (purpose login) → `{ accessToken, refreshToken, isNewUser, me }` (B1 shape). Errors `WRONG_CODE { triesLeft }`, `LOCKED { retryIn: 600 }` (demo: 5 tries, "try again in 10:00"). `isNewUser` decides what opens next: true → applying, step 1 (`kyc-info`, or `kyc-estimate`), false → Home | otp | Action (6th digit typed) |
 | A3 | `POST /auth/token/refresh` *public* | `{ refreshToken }` → new tokens | all | When a call returns 401 |
 | A4 | `POST /auth/logout` | — → 204 | logout sheet | Action |
-| A5 | `POST /me/consents` | `{ items: [{ doc: terms\|privacy\|permissions, version }] }` | login (consent box), permission ("Agree and continue") | Action |
-| A6 | `POST /me/device` | Device info and which permissions were granted (camera, location, notifications, SMS …) and the push token | permission | Action. **What is collected is an open question (Part 4)** |
+| A5 | `POST /me/consents` | `{ items: [{ doc: terms\|privacy\|permissions, version }] }` | login (consent box), permission ("Agree and continue") | Action. The permissions come before log in (first opening): keep the answer on the phone, send it once A2 has succeeded |
+| A6 | `POST /me/device` | Device info and which permissions were granted (camera, location, notifications, SMS …) and the push token | permission | After A2 succeeds (the page comes before log in). **What is collected is an open question (Part 4)** |
 
 For borrow, account deletion and phone change, the code goes with the action itself (E1, O2, N4), not through A2.
 
@@ -260,9 +260,9 @@ static, with some server data or one call; "No" = nothing from the server.
 | `login` Log in | Yes | Document versions for the consent links (M1) | A1 (purpose login), A5 consent | Number format (10 digits, starts with 9), consent tick, "No longer have access" → contact |
 | `sending` Sending your code | Yes | Result of A1 | (waits for A1) | Animation; show the error if A1 fails |
 | `otp` Verification code | Yes | `resendIn`, tries left, lock time | A2 verify; A1 Resend / other channel | 6 boxes, countdown display |
-| `permission` Permissions | Partly | — | A5 (permissions consent), A6 device snapshot | OS permission prompts, the list of reasons |
+| `permission` Permissions | Partly | — | A5 (permissions consent), A6 device snapshot — both sent after A2 | First opening only, right after the splash, then Log in: remember on the device that it was asked. OS permission prompts, the list of reasons |
 | `contact` Contact us | Partly | Hours, hotline, email, WhatsApp (M2) | — | Call, copy, open WhatsApp |
-| `splash` Splash | Partly | P1 (force update, maintenance) | — | Logo |
+| `splash` Splash | Partly | P1 (force update, maintenance) | — | Logo. Then: permissions never asked → `permission`; no session → `login`; else Home |
 | `system-error` Something went wrong | No | — | "Try again" repeats the call that failed | Static |
 | `system-offline` You're offline | No | — | — | Phone's connection state |
 | `system-missing` Page isn't in the app yet | Partly | P1 `storeUrl` / `minVersion` for "Update CashSaya" | — | Static |

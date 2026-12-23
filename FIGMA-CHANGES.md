@@ -50,6 +50,8 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **First opening** (owner 2026-12-23, change #19): splash → Permissions (no back arrow) → Log in (no back arrow) → code → a new user: applying step 1 · a returning user: Home. Figma still has Permissions after the code.
+
 - **Removed: toasts "Photo added." and "Camera allowed."** (owner 2026-12-23, change #18). Nothing to draw.
 
 - **Application submitted: the last ring's outcome** (owner 2026-12-23, change #17). StepReward, after the ring closes: a lime check (stroke 12, as the ring) in place of the amount, "Your application is in" · "We’ll let you know within 2 hours", button Done (onbrand) at the foot. Ink in Light and Dark.

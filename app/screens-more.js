@@ -251,12 +251,12 @@
     // P1 has loaded (force update / maintenance first) and the logo is in — until then the logo's ring turns now and then (CS.Splash loading)
     R.useEffect(function () { if (hold) return; var t = setTimeout(function () { ld[1](false); }, 1200 * ((window.CS_TUNE || {}).net === 'slow' ? 3 : 1)); return function () { clearTimeout(t); }; }, []);
     var left = R.useRef(false);
-    function leave() { if (p.params.stay || left.current) return; left.current = true; APP.home(); }
+    function leave() { if (p.params.stay || left.current) return; left.current = true; if (APP.S.stack.length > 1) APP.back(); else APP.home(); }   /* the first opening: permissions or Log in wait under it (app.js) */
     /* the app opens here, so it never gets stuck: loaded for 4 s and still here (the browser paused the animation) → Home anyway */
     R.useEffect(function () { if (ld[0]) return; var t = setTimeout(leave, 4000); return function () { clearTimeout(t); }; }, [ld[0]]);
     return h(CS.Page, { bg: 'primary', still: true }, h(CS.Splash, { loading: ld[0], onDone: leave }));
   };
-  APP.screens.splash.fade = true;   // it fades out over Home instead of sliding away like "back" (CS.Pages)
+  APP.screens.splash.fade = true;   // it fades out over the page under it instead of sliding away like "back" (CS.Pages)
   function sysPage(art, title, body, btn, act) {
     // MOCK(delay): "Try again" waits 0.9 s; production repeats the call that failed
     return function (p) { return h(CS.Page, { top: h(CS.NavBar, { title: 'PocoCash', onBack: APP.S.stack.length ? APP.back : false }), bottom: h(CS.BottomBar, { buttons: [{ label: btn, onClick: act || function () { APP.wait(900).then(function () { APP.S.stack.length ? APP.back() : APP.home(); }); } }] }) },

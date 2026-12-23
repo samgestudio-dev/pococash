@@ -170,8 +170,8 @@
         { id: 'login', page: 'login', cost: { inputs: 1 }, action: tap('Log in') },
         { id: 'sending', page: 'sending', cost: { inputs: 0, wait: true }, action: t('输入手机号，点 "Continue"', 'Type the mobile number, tap "Continue"') },
         { id: 'otp', page: 'otp', state: 'Typing', cost: { inputs: 1 }, action: auto('验证码发出后进入输入页', 'once the code is sent, the code page') },
-        { id: 'perm', page: 'permission', cost: { inputs: 0 }, action: t('输入 6 位验证码', 'Type the 6-digit code'),
-          notes: [ask('从还款页去登录的老用户，登录后应回到还款页；演示总是经过权限页再回首页（而且当成新用户）。', 'A returning user who logged in from the Pay tab should land back on it; the demo always goes through Permissions to Home (as a new user).')] }] },
+        { id: 'in', page: 'home', state: 'Paying', cost: { inputs: 0 }, action: t('输入 6 位验证码', 'Type the 6-digit code'),
+          notes: [dev('老用户登录后进首页（负责人 2026-12-23），也包括从还款页去登录的；还款在首页的 “Your payments” 卡片和 Pay 里。', 'A returning user lands on Home (owner, 2026-12-23), also when they logged in from Pay; their payments are in the “Your payments” card and on Pay.')] }] },
 
     { id: 'return-loan', group: 'repay',
       title: t('24 小时内退还借款（从还款明细）', 'Return a loan within 24 hours (from payment detail)'),

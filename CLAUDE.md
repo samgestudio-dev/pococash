@@ -153,7 +153,8 @@ tools/                  build-tokens.py, devmode-index.py, devmode-mcp-data.mjs,
 - **Never the person's name** in the app (owner): the Account header shows the masked number.
 - **Tune** (`shared/cs-ui/tune.js`, settings in `app/index.html`): every state that can't be reached by tapping (account, loan, temporary
   credit, theme, code / ID / selfie outcomes, payment result, inbox, network). Any Tune key also works in the address (`?loan=overdue`).
-- The plain address (`app/`) opens on the splash, then Home (owner, 2026-12-23); a link with `page`, `tab`, `sheet`, `toast` or `fast`, and a Tune change, skip it.
+- The plain address (`app/`) opens on the splash, then Home; the first time on a phone (owner, 2026-12-23): splash → permissions → Log in → a new user straight into applying (Home behind it), a returning user to
+  Home. Neither page has a back arrow then; permissions are asked once (`APP.opened`). See it again: Tune → Opening the app, or `?open=first`; who logs in: Tune → Who logs in. The address's splash: a link with `page`, `tab`, `sheet`, `toast` or `fast`, and a Tune change, skip it.
 - Links: `?page=<screen>&params=<json>` opens a page, `?tab=repay|account`, `?sheet=<sheet>`, `?tune=0` hides the Tune button, `?fast=1`
   skips first-load skeletons.
 - **New screen** → `app/screens-*.js` (register `APP.screens[id]` / `APP.sheets[id]`), add it to `devmode/data/pages.js` (with its states),

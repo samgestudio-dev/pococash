@@ -23,7 +23,7 @@ window.DM_PAGES = (function () {
         { name: '输入中', en: 'Typing', q: 'user=guest' },
         { name: '验证码错误', en: 'Wrong code', q: 'user=guest', params: { state: 'error' } },
         { name: '尝试过多', en: 'Too many tries', q: 'user=guest', params: { state: 'locked' } }] },
-      { id: 'permission', name: '权限说明', en: 'Permissions', q: 'user=new', page: 'permission' },
+      { id: 'permission', name: '权限说明', en: 'Permissions', q: 'user=guest', page: 'permission', note: '第一次打开 App 时，启动页之后就是这页，然后是登录', noteEn: 'The first time the app opens this comes right after the splash, then Log in' },
       { id: 'contact', name: '联系我们', en: 'Contact us', page: 'contact' }] },
     { id: 'home', name: '首页', en: 'Home', pages: [
       { id: 'home', name: '首页', en: 'Home', tab: 'home', states: [

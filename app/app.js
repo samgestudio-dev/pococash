@@ -20,18 +20,31 @@
   APP.themeOf = function (pref) { return pref === 'dark' || (pref === 'system' && sysDark()) ? 'dark' : 'light'; };
   function applyTheme(t) { document.documentElement.setAttribute('data-theme', t); CS.tintTop(); }
 
-  /* opening the app starts on the splash, then Home (owner, 2026-12-23). Not when the address asks for a place (page, tab, sheet, toast) or
+  /* opening the app starts on the splash, then Home (owner, 2026-12-23; the first time: permissions, then Log in, below). Not when the address asks for a place (page, tab, sheet, toast) or
      skips loading (?fast=1: Dev Mode), nor on the reload after a Tune change (tune.js leaves a note), nor on Stuck loading (its skeletons are the point) */
   function fresh() {
     var tuned = false; try { tuned = !!sessionStorage.getItem('cs.tuned'); sessionStorage.removeItem('cs.tuned'); } catch (e) {}
     return !tuned && T.net !== 'hold' && !['page', 'tab', 'sheet', 'toast', 'fast'].some(function (k) { return q.has(k); });
   }
 
+  /* The first opening on this phone (owner, 2026-12-23): splash → permissions → Log in. The permissions are asked once: closed before logging in, the next opening
+     goes from the splash to Log in; once logged in, to Home. Tune → Opening the app (?open=first) shows it again. */
+  // MOCK(sample): kept in localStorage; production keeps "permissions asked" on the device and opens Home when a session (A3) is there
+  var OPENED = 'pococash.app.opened';
+  APP.opened = function (v) { try { localStorage.setItem(OPENED, v); } catch (e) {} };   /* 'asked' (permissions) | 'in' (logged in) */
+  function firstPage() {
+    var v = null; try { v = localStorage.getItem(OPENED); } catch (e) { v = 'in'; }
+    if (T.open === 'first') v = null; if (T.open === 'later') v = 'in';
+    return v === 'in' ? null : v === 'asked' ? 'login' : 'permission';
+  }
+  var opening = !q.get('page') && fresh(), firstOn = opening ? firstPage() : null;
+
   var S0 = {
     // MOCK(tune): the user and loan state come from B1 / B2 after login, the theme from the saved choice; Tune sets them here
-    user: T.user || 'approved', loan: T.loan || 'none',
+    user: firstOn ? 'guest' : T.user || 'approved', loan: T.loan || 'none',
     tab: q.get('tab') || 'home',
-    stack: q.get('page') ? [{ name: q.get('page'), key: key(q.get('page')), params: parse(q.get('params')) }] : fresh() ? [{ name: 'splash', key: key('splash'), params: {} }] : [],
+    stack: q.get('page') ? [{ name: q.get('page'), key: key(q.get('page')), params: parse(q.get('params')) }] : (firstOn ? [firstOn] : []).concat(opening ? ['splash'] : []).map(function (n) { return { name: n, key: key(n), params: {} }; }),
+    first: !!firstOn,   /* still on the first opening, not logged in yet: Log in has nothing to go back to */
     sheet: q.get('sheet') ? { name: q.get('sheet'), params: parse(q.get('sheetParams')) } : null,
     toasts: [], theme: APP.themeOf(T.theme || 'light'),
     order: { amount: window.CSD.defaultAmount, agreed: false, nudge: false }
@@ -87,7 +100,7 @@
   /* the three tabs (CS.TabViews): all three have the brand top and the white sheet, so they change in place, the sheet moving */
   function Tabs(p) {
     var Tab = APP.tabs[p.s.tab] || APP.tabs.home || Missing;
-    /* a tab that changes under a page (permissions → Home, "Try again" → Pay) is simply there when the page slides off: no crossfade beside it */
+    /* a tab that changes under a page (logging in → Home, "Try again" → Pay) is simply there when the page slides off: no crossfade beside it */
     var was = R.useRef(false), covered = was.current; was.current = p.s.stack.length > 0;
     return h(CS.Page, { bottom: h(CS.BottomNav, { on: p.s.tab, onChange: APP.tab }), className: 'cs-tabs-page' },
       h(CS.TabViews, { k: p.s.tab + p.s.user, still: covered }, h(Tab, { s: p.s })));
