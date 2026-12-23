@@ -27,6 +27,17 @@ window.DM_CHANGES = {
     { id: 'global', name: { zh: '全局', en: 'Whole app' } },
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   items: [
+    { id: 28,
+      title: { zh: 'FAQ 相关的改动全部回滚', en: 'The FAQ changes are all taken back' },
+      type: 'removal', areas: ['help', 'borrow', 'pay', 'apply', 'account'],
+      scope: ['API.md', 'CLAUDE.md', 'PRODUCT.md', 'app/data.js', 'app/screens-account.js', 'app/screens-apply.js', 'app/screens-borrow.js', 'app/screens-home.js', 'app/screens-more.js', 'app/screens-repay.js', 'devmode/data/pages.js', 'devmode/data/scenarios.js', 'devmode/data/scenarios.parts/b-applying.js', 'devmode/data/scenarios.parts/c-borrow.js', 'devmode/data/scenarios.parts/e-repay.js', 'devmode/data/scenarios.parts/f-loans.js', 'devmode/data/scenarios.parts/g-account.js', 'docs/decisions/0015-one-loan-at-a-time.md', 'docs/decisions/0017-second-loan-after-a-reassessment.md', 'docs/decisions/README.md', 'shared/cs-ui/apply.js', 'shared/gallery.js'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-23：FAQ 相关内容全部回滚。帮助中心的 FAQ 正文（#21）和按 FAQ 改的 6 条（#22–#27）都恢复到之前的样子。', en: 'The owner, 2026-12-23: take back everything about the FAQs. The FAQ texts in Help (#21) and the six changes made to match them (#22–#27) are back as they were.' },
+      verify: [
+        { zh: 'Help 是原来的文章', en: 'Help has its earlier articles' },
+        { zh: 'Tune → Loan → Transfer failed：首页按钮是 Change account，换完账户后自动重新放款', en: 'Tune → Loan → Transfer failed: Home’s button is Change account, and changing it sends the money again' },
+        { zh: 'Pay 有 5 类还款方式，填资第 4 步是 Trusted contacts', en: 'Pay has five kinds of ways to pay; step 4 of applying says Trusted contacts' }],
+      pages: ['faqs', 'faq', 'home', 'loan', 'method-done', 'pay-methods', 'kyc-contact'], components: [], scenarios: [], related: [21, 22, 23, 24, 25, 26, 27] },
     { id: 27,
       title: { zh: '没还清也可能再借一笔', en: 'A second loan can open before the first is paid off' },
       type: 'feature', areas: ['home', 'borrow'],
@@ -36,7 +47,7 @@ window.DM_CHANGES = {
       verify: [
         { zh: 'Tune → Loan → Paying：顶部写 We’ll check again after your next payment.，Borrow 不能点', en: 'Tune → Loan → Paying: the top says We’ll check again after your next payment. and Borrow is off' },
         { zh: '再选 Tune → Borrow again → Can borrow again：顶部可借 ₱35,000，下面仍是下一期还款；下单后顶部变成审核中，还款卡不变', en: 'Then Tune → Borrow again → Can borrow again: the top offers ₱35,000 with the next payment below; after ordering, the top says in review and the payment card stays' }],
-      pages: ['home', 'borrow', 'repay'], components: ['HomeHeader', 'LoanStatusCard'], scenarios: ['borrow-again', 'cannot-borrow-yet'], api: { zh: 'C1 canBorrow 由服务器在还款入账后重新评估；B2 可以同时返回 openLoan 和 pendingLoan。', en: 'C1 canBorrow is reassessed by the server after a payment is posted; B2 can return openLoan and pendingLoan together.' }, related: [21] },
+      pages: ['home', 'borrow', 'repay'], components: ['HomeHeader', 'LoanStatusCard'], scenarios: ['cannot-borrow-yet'], api: { zh: 'C1 canBorrow 由服务器在还款入账后重新评估；B2 可以同时返回 openLoan 和 pendingLoan。', en: 'C1 canBorrow is reassessed by the server after a payment is posted; B2 can return openLoan and pendingLoan together.' }, related: [21] },
     { id: 26,
       title: { zh: '放款失败：换账户后不再自动重发，按客服指引重试', en: 'A failed transfer isn’t sent again by itself: our team helps to retry' },
       type: 'improvement', areas: ['borrow', 'home', 'account'],

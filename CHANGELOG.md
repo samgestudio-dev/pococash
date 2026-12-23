@@ -12,13 +12,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-23 · PocoCash
 
-- A second loan can open before the first is paid off, once a payment is posted and we reassess, as in the FAQs (#27)
-- A failed transfer isn't sent again by itself: Loan details shows the loan reference, Contact us and Change account, as in the FAQs (#26)
-- Applying, step 4: "Emergency contacts", as in the FAQs (was Trusted contacts) (#25)
-- Late fee: no more "first 3 days free", as in the FAQs (#24)
-- Money arrives about 10 minutes after approval, as in the FAQs; the review still says within 2 hours (#23)
-- Pay: four ways to pay, as in the FAQs: QR code, Bills payment, Bank transfer (with online transfer), Offline payment (#22)
-- Help: the owner's official FAQs, 5 topics and 23 questions, replace the demo's own articles (#21)
+- The FAQ changes (#21–#27) are all taken back; Help, borrowing, paying and applying are as they were (#28)
 - Project rule: a status update gets a feedback page, never only a toast (#20)
 - The first opening: splash → permissions → Log in → a new user goes straight into applying, a returning user to Home (#19)
 - ID photos: the "Photo added." and "Camera allowed." toasts are gone; the page itself shows it (#18)

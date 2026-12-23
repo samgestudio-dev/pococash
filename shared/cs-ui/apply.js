@@ -199,7 +199,7 @@
   };
   CS.phoneKey = function (x) { return CS.phoneDigits(x).slice(-10); };
 
-  /* ContactFields (owner, 2026-12-22: two emergency contacts on one page): one contact as one grey block (option B) — a title with a green check once it is complete, the full name and
+  /* ContactFields (owner, 2026-12-22: two trusted contacts on one page): one contact as one grey block (option B) — a title with a green check once it is complete, the full name and
      the mobile number · title · done · name · phone (digits) · nameError · phoneError · onName(text) · onPhone(digits) ·
      onChoose (shows "From contacts": opens the phone's own contact list). Emojis never get in: CS.contactName cleans a name, CS.contactPhone a number from the phone (+63 917 … → 0917 …). */
   var EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}\u{E0020}-\u{E007F}]/gu;

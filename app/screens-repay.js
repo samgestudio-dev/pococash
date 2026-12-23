@@ -12,7 +12,7 @@
   function payments() {
     // MOCK(H1): payments, late fees and due dates come from H1 (every open loan); nothing is computed here
     var L = D.loan; if (!L) return [];
-    return L.plan.rows.slice(L.paid).map(function (r, i) {
+    return L.plan.rows.map(function (r, i) {
       var late = i === 0 && L.overdue, days = Math.round((r.date - D.today) / 864e5);
       return { id: r.n, row: r, overdue: late, amount: r.amount + (late ? L.lateFee : 0) - (i === 0 ? L.coupon || 0 : 0), coupon: i === 0 ? L.coupon || 0 : 0,
         title: D.short(r.date) + (r.final ? ' · Final payment' : ''),   /* no "Payment x of 4" (owner 2026-11-21) */
@@ -185,13 +185,14 @@
      left, groups on the right; tapping a method goes straight to its pay page. Some methods can be unavailable (449:30705 — Tune → Payment methods):
      greyed, "Not available right now", not tappable; a category with nothing available is greyed in the rail. */
   // MOCK(H2): categories, groups, methods and badges come from H2
-  var RAIL = [{ label: 'QR code', icon: 'qr-code' }, { label: 'Bills payment', icon: 'receipt' },
-    { label: 'Bank transfer', icon: 'landmark' }, { label: 'Offline payment', icon: 'store' }];   /* four kinds, as the FAQs (owner, 2026-12-23) */
+  var RAIL = [{ label: 'QR code', icon: 'qr-code' }, { label: 'Bill payment', icon: 'receipt' }, { label: 'Online transfer', icon: 'smartphone' },
+    { label: 'Bank transfer', icon: 'landmark' }, { label: 'Over the counter', icon: 'store' }];
   /* [group, rail category, badge, [[method, kind]…]] — kind: app | qr | bill | transfer (the pay page it opens) */
   var METHODS = [['Pay in app', 0, 'Recommended', [['GCash app', 'app']]], ['QR code', 0, 'Recommended', [['QR Ph', 'qr']]],
-    ['Bills payment', 1, null, [['GCash', 'bill'], ['Maya', 'bill'], ['ShopeePay', 'bill']]],
-    ['Bank transfer', 2, null, [['BDO Online', 'transfer'], ['UnionBank Online', 'transfer'], ['BPI', 'transfer'], ['Metrobank', 'transfer'], ['Landbank', 'transfer']]],
-    ['Offline payment', 3, null, [['7-Eleven', 'transfer'], ['Cebuana Lhuillier', 'transfer']]]];
+    ['Bill payment', 1, null, [['GCash', 'bill'], ['Maya', 'bill'], ['ShopeePay', 'bill']]],
+    ['Online transfer', 2, null, [['BDO Online', 'transfer'], ['UnionBank Online', 'transfer']]],
+    ['Bank transfer', 3, null, [['BPI', 'transfer'], ['Metrobank', 'transfer'], ['Landbank', 'transfer']]],
+    ['Over the counter', 4, null, [['7-Eleven', 'transfer'], ['Cebuana Lhuillier', 'transfer']]]];
   // MOCK(H2): availability is H2 methods[].available / unavailableText; this set only serves Tune → Payment methods
   var UNAVAILABLE = ['Maya', 'BPI', '7-Eleven', 'Cebuana Lhuillier'];   /* the prototype's "some unavailable" set (Figma 449:30705) */
   APP.sheets['pay-methods'] = APP.sheet(function (p) {
@@ -216,7 +217,7 @@
         h('div', { className: 'cs-sheet__search' }, h(CS.SearchField, { value: q[0], placeholder: 'Search payment method', onChange: q[1] })),
         ready ? h(CS.RailList, { rail: rail, sections: sections,
           empty: h('div', { style: { paddingTop: 'var(--space-1200)' } }, h(CS.EmptyState, { title: 'No matching payment methods', body: 'Check the spelling, or pick a category on the left.' })) })
-          : h(CS.SkMethodList, { rail: RAIL.length, groups: [1, 1, 3] })) };
+          : h(CS.SkMethodList, { rail: RAIL.length, groups: [2, 3] })) };
   });
 
   /* Paying (48:3202 app · 48:3301 QR · 48:3358 transfer · 81:7430 return a loan) */

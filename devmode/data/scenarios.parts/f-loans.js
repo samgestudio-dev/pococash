@@ -19,7 +19,7 @@
         { id: 'acc', page: 'account', state: 'Logged in', cost: { inputs: 0 }, action: tab('Account') },
         { id: 'hist', page: 'history', state: 'With loans', cost: { inputs: 0 }, action: tap('Loan history', '（收款账户下面）', ' (under the payout account)'), notes: [NL.list, NL.ships] },
         { id: 'od', page: 'loan-record', state: 'Overdue', cost: { inputs: 0 }, action: t('点标着 "Overdue" 的那一笔', 'Tap the loan marked "Overdue"'),
-          notes: [dev('金额下写 "Overdue since <日期> · late fee added"；底部 "Pay ₱1,886.00 now" 和 "Pay the full amount now to avoid more charges. Borrowing is paused until this is paid."。', 'Under the amount: "Overdue since <date> · late fee added"; at the foot "Pay ₱1,886.00 now" and "Pay the full amount now to avoid more charges. Borrowing is paused until this is paid."')] },
+          notes: [dev('金额下写 "Overdue since <日期> · late fee added"；底部 "Pay ₱1,886.00 now" 和 "A late fee is added from day 4. Borrowing is paused until this is paid."。', 'Under the amount: "Overdue since <date> · late fee added"; at the foot "Pay ₱1,886.00 now" and "A late fee is added from day 4. Borrowing is paused until this is paid."')] },
         { id: 'pay', page: 'repay', state: 'Overdue', cost: { inputs: 0 }, action: tap('Pay ₱1,886.00 now'),
           notes: [dev('打开还款页列表（逾期的已勾上），不是 Choose how to pay。', 'Opens the Pay tab’s list (overdue ticked), not Choose how to pay.')] },
         { id: 'load', page: 'loan-record', state: 'Loading', from: 'hist', cost: { inputs: 0, wait: true }, exception: 'timeout', action: t('点一笔借款（G2 还没返回）', 'Tap a loan (G2 not back yet)'),

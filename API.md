@@ -12,7 +12,7 @@ Paths and fields are suggestions; the backend team owns the final names. The des
 - `Idempotency-Key` header on every POST that moves money or creates a loan (E1, F4, G3, H3).
 - **The server does the maths.** `data.js` works out plans, fees and late fees on the phone (`D.plan`, `D.planFor`, `lateFee`); in production
   every amount, date and breakdown comes from the API and the app only shows it.
-- Product rules (PRODUCT.md): each loan is applied for on its own; a second loan only when C1 allows it; there is no credit line; copy says
+- Product rules (PRODUCT.md): each loan is applied for on its own; one loan at a time; there is no credit line; copy says
   "pay", never "repay". The code ids `repay` / `screens-repay.js` are only file names.
 - "When" below: **Open** = when the screen opens · **Action** = on a tap · **Poll** = repeated while waiting · **Cache** = at app start, kept.
 
@@ -38,7 +38,7 @@ For borrow, account deletion and phone change, the code goes with the action its
 | Id | Method + path | Accepts → returns (key fields) | Screens | When |
 |---|---|---|---|---|
 | B1 | `GET /me` | `{ phoneMasked: "0917 ••• 6789", userState: new\|review\|approved\|declined\|expired\|hold, application: { step: 3, of: 4, label } (review), declined: { reapplyAt }, expired: { expiredAt }, hold: { unlockBy }, counts: { activeLoans, unreadMessages } }`. Guest = no token. | account, manage, history, delete-account; drives every tab | Open of each tab, after login / borrow / pay |
-| B2 | `GET /home` | One call for Home on slow phones: `{ me (B1), offer (C1, short), nextPayment: { loanId, n, amount, dueDate, overdue, daysLate, lateFee, daysLeft } \| null, openLoan: { id, principal } \| null, pendingLoan (can come with an open loan): { id, state: review\|sending\|failed, amount, toAccountMasked } \| null, banners (P2) }` | home | Open, pull-to-refresh, app back in front |
+| B2 | `GET /home` | One call for Home on slow phones: `{ me (B1), offer (C1, short), nextPayment: { loanId, n, amount, dueDate, overdue, daysLate, lateFee, daysLeft } \| null, openLoan: { id, principal } \| null (one at a time), pendingLoan: { id, state: review\|sending\|failed, amount, toAccountMasked } \| null, banners (P2) }` | home | Open, pull-to-refresh, app back in front |
 
 `nextPayment` follows PRODUCT.md: the payment due soonest across all open loans, or, if any is overdue, the one most days late. The server picks it.
 
@@ -52,8 +52,8 @@ and frozen (30 days) states are kept for now; temporary credit is gone (owner, 2
 | C1 | `GET /offer` | `{ canBorrow, blockReason: loan_open\|frozen\|state \| null, blockedUntil, amount: { min: 50000, max, step: 10000, default: 1000000, chips: [500000, 1000000, 2000000] }, terms: [{ id, label: "3 payments", payments, days }] }` | home (header), borrow, amount sheet | Open (borrow); inside B2 for home |
 | C2 | `GET /offer/estimate` | `{ estimate: 1250000, range: { min, max }, sampleQuote (D1 shape) }` | kyc-estimate (only if P1 `features.loanEstimate` is on) | Open |
 
-`blockReason` covers the Home states "Amount borrowed ₱5,000 · We’ll check again after your next payment." (`loan_open`: in review, being sent or being
-paid, overdue or not) and "Borrowing paused for 30 days" (`frozen`, with `blockedUntil`). The server reassesses after each posted payment; `canBorrow` can turn true with a loan still open, never with one in review or being sent (owner, 2026-12-23, as the FAQs).
+`blockReason` covers the Home states "Amount borrowed ₱5,000 · Pay off this loan to borrow again." (`loan_open`: in review, being sent or being
+paid, overdue or not) and "Borrowing paused for 30 days" (`frozen`, with `blockedUntil`). One loan at a time (owner, 2026-12-22).
 
 ### D · Loan quote and schedule
 
@@ -67,7 +67,7 @@ paid, overdue or not) and "Borrowing paused for 30 days" (`frozen`, with `blocke
 
 | Id | Method + path | Accepts → returns (key fields) | Screens | When |
 |---|---|---|---|---|
-| E1 | `POST /loans` | `{ quoteId, withdrawalAccountId, agreementVersion, disclosureVersion, otpId, code }` → `{ loanId, state: review, eta: "within 2 hours" }` (the review; the transfer takes about 10 minutes after it). Errors `WRONG_CODE`, `QUOTE_EXPIRED`, `CANNOT_BORROW` | code sheet → borrow-submitting → borrow-done | Action (6th digit of the code) |
+| E1 | `POST /loans` | `{ quoteId, withdrawalAccountId, agreementVersion, disclosureVersion, otpId, code }` → `{ loanId, state: review, eta: "within 2 hours" }`. Errors `WRONG_CODE`, `QUOTE_EXPIRED`, `CANNOT_BORROW` | code sheet → borrow-submitting → borrow-done | Action (6th digit of the code) |
 | E2 | `GET /quotes/{quoteId}/documents/{agreement\|disclosure}` | The Loan Agreement / Disclosure Statement filled with this quote's numbers: `{ title, version, updatedAt, sections: [[heading, text]] }` | legal (doc=agreement / disclosure, opened from the Borrow consent box) | Open |
 
 Flow: verify sheet → A1 (purpose borrow) → code sheet → E1. The "submitting" steps should follow the real E1 call, not a timer.
@@ -79,7 +79,7 @@ Flow: verify sheet → A1 (purpose borrow) → code sheet → E1. The "submittin
 | F1 | `GET /withdrawal/channels` *public* | `{ wallets: [{ code, name, logoUrl, note: "Supports loans of ₱50,000 and up", minAmount }], banks: [{ code, name, logoUrl }] }` (demo: 6 wallets, 43 banks) | borrow-method, banks sheet | Cache (with version) |
 | F2 | `GET /withdrawal/accounts` | `[{ id, type: wallet\|bank, channelCode, name, numberMasked: "0917 ••• 4057", isDefault }]` | borrow ("Send money to"), borrow-method (prefill), borrow-submitting, borrow-done | Open |
 | F3 | `POST /withdrawal/accounts` | `{ type, channelCode, number }` → account. Errors per field (mobile 10 digits starting with 9; account 10–16 digits) | kyc-account (Submit application), borrow-method (Save → Confirm → face check passed) | Action |
-| F4 | `POST /loans/{id}/disbursement/retry` | `{ withdrawalAccountId }` → `{ state: sending }` | none: support starts it (owner, 2026-12-23, as the FAQs). The app only shows the state (G2 / B2) | Support, never the app |
+| F4 | `POST /loans/{id}/disbursement/retry` | `{ withdrawalAccountId }` → `{ state: sending }` | borrow-method opened with `fix` (from the failed-transfer card on home and the loan screen) | Action, right after F3 |
 | F5 | `POST /withdrawal/accounts/face` (multipart) | Selfie + liveness → `{ result: pass\|fail, token }`; F3 needs the token when an account is changed (not while applying) | method-selfie (checking → failed / saved) | Action, right before F3 |
 
 ### G · Loans, history and records
@@ -87,7 +87,7 @@ Flow: verify sheet → A1 (purpose borrow) → code sheet → E1. The "submittin
 | Id | Method + path | Accepts → returns (key fields) | Screens | When |
 |---|---|---|---|---|
 | G1 | `GET /loans?cursor=` | `[{ id, amount, state: review\|disbursing\|failed\|active\|overdue\|paid\|cancelled\|declined, appliedAt, closedAt }]`, newest first | history (grouped by month on the phone) | Open, paged |
-| G2 | `GET /loans/{id}` | `{ id, reference (what support asks for), state, amount, total, termDays, loanDate, closedAt, withdrawal: { name, numberMasked }, tracker: { title, sub, tone, steps: [..], done }, payments: [{ n, final, date, amount, paid }], overdue: { dueNow, lateFee, daysLate, since } \| null, cancel: { allowed, until } }` | loan (in review / sending / failed), loan-record (active, overdue, paid, cancelled, declined), message ("View loan") | Open |
+| G2 | `GET /loans/{id}` | `{ id, state, amount, total, termDays, loanDate, closedAt, withdrawal: { name, numberMasked }, tracker: { title, sub, tone, steps: [..], done }, payments: [{ n, final, date, amount, paid }], overdue: { dueNow, lateFee, daysLate, since } \| null, cancel: { allowed, until } }` | loan (in review / sending / failed), loan-record (active, overdue, paid, cancelled, declined), message ("View loan") | Open |
 | G3 | `POST /loans/{id}/cancel` | `{ reasonCode, note (≤500) }` → `{ returnAmount, payBy (24 h after the money arrived) }` then the app opens H3 with `purpose: return` | cancel-loan → pay (return) → loan-cancelled | Action |
 | G4 | `GET /loans/{id}/documents/{agreement\|disclosure}` | The signed documents of this loan (same shape as E2, or a PDF URL) | loan-record → legal | Open |
 
@@ -173,7 +173,7 @@ The unread count is in B1 (the Messages row on Account, when on). The message no
 
 | Id | Method + path | Accepts → returns (key fields) | Screens | When |
 |---|---|---|---|---|
-| P1 | `GET /config` *public* | `{ minVersion, latestVersion, forceUpdate, storeUrl, maintenance: { on, message }, offersUrl (the web page under Home when not approved), features: { loanEstimate, messages }, rating: { askAfterBorrow, storeUrl }, otp: { resendSeconds, channels }, placesVersion, listsVersion, channelsVersion, rules: { maxLoans, cancelHours: 24 } }` | splash (and every app start), system-missing ("Update CashSaya") | Cache, refresh on app start |
+| P1 | `GET /config` *public* | `{ minVersion, latestVersion, forceUpdate, storeUrl, maintenance: { on, message }, offersUrl (the web page under Home when not approved), features: { loanEstimate, messages }, rating: { askAfterBorrow, storeUrl }, otp: { resendSeconds, channels }, placesVersion, listsVersion, channelsVersion, rules: { maxLoans, graceDays: 3, cancelHours: 24 } }` | splash (and every app start), system-missing ("Update CashSaya") | Cache, refresh on app start |
 | P2 | `GET /banners?placement=home\|loan-waiting\|declined` *public* | `[{ id, imageUrl (656×240 @2x), alt, link }]` | home ("For you"), loan ("While you wait") | Open (inside B2 for home) |
 | P3 | `POST /feedback/app-rating` | `{ answer: like\|dislike, source: after_borrow }` | rating, rating-good, rating-bad sheets | Action. Optional |
 | P4 | `GET /partner-offers?placement=home` | Not used now: the partner card on Home is hidden (owner, 2026-12-22) | — | — |
@@ -275,10 +275,10 @@ static, with some server data or one call; "No" = nothing from the server.
 | `borrow-submitting` Submitting | Yes | E1 progress | E1 (if not already sent from the code sheet) | Progress animation, "keep the app open" |
 | `borrow-done` Submitted | Partly | Amount, account, first payment and ETA from the E1 response; P1 `rating.askAfterBorrow` (whether "Enjoying PocoCash?" shows) | P3 (optional) | Done → home |
 | `loan` Loan details (pending) | Yes | G2: state, tracker steps, amount, account, first payment, loan date; P2 banner (placement loan-waiting) | — ("Change withdrawal method" → borrow-method) | — |
-| `borrow-method` Withdrawal method | Yes | F1 wallets (with notes) and banks, F2 current account | F3 save (after a failed transfer too: support starts the retry) | E-wallet / bank switch, number checks (10 digits; 10–16 digits) |
+| `borrow-method` Withdrawal method | Yes | F1 wallets (with notes) and banks, F2 current account | F3 save; F4 retry when opened from a failed transfer | E-wallet / bank switch, number checks (10 digits; 10–16 digits) |
 | `method-selfie-guide` Change account · selfie guide | No | — | — | Static |
-| `method-selfie` Change account · face check | Yes | — | F5 selfie + liveness, then F3 | Camera |
-| `method-done` Your account is changed | Partly | The account F3 returns; after a failed transfer the loan's reference and amount (G2) | — | Static |
+| `method-selfie` Change account · face check | Yes | — | F5 selfie + liveness, then F3 (and F4) | Camera |
+| `method-done` Your account is changed | Partly | The account F3 returns; after a failed transfer the amount and ETA from F4 | — | Static |
 | `schedule` Payment schedule (sheet) | Yes | D1 payments: date, principal, interest, service fee, prices before discount, early-settle note | — (reuses the quote) | — |
 | `amount` Enter amount (sheet) | Partly | C1 min / max / step / chips | — (Borrow then calls D1) | Range and step check, chips, Max |
 | `verify` Verify it's you (sheet) | Yes | Masked phone (B1) | A1 purpose borrow; "SMS failed" state = `SEND_FAILED` | "Use a different number" → phone-old |
@@ -316,7 +316,7 @@ static, with some server data or one call; "No" = nothing from the server.
 | `kyc-details` Check the details | Yes | I5 OCR fields (or empty when manual), I1 gender list | I6 save | ID number format, 18+ (server checks too) |
 | `kyc-selfie-guide` Take a selfie, the guide · step 3 | No | — | — | Static |
 | `kyc-selfie` Selfie camera · step 3 | Yes | — | I7 selfie + liveness | Camera |
-| `kyc-contact` Two emergency contacts · step 4 | No | I2 draft | — (sent with I8) | System contact picker (no permission); 10–12 digits, 11 when it starts with 0, the two numbers differ |
+| `kyc-contact` Two trusted contacts · step 4 | No | I2 draft | — (sent with I8) | System contact picker (no permission); 10–12 digits, 11 when it starts with 0, the two numbers differ |
 | `kyc-account` Your account · step 5 | Yes | F1 channels | F3 account, then I8 submit → user state review | Same form and checks as `borrow-method` |
 | `pick` Option list (sheet) | Partly | I1 options | — | Selection |
 | `pick-date` Select date (sheet) | No | — | — | Calendar; limits (birth 1940 – today) could move to P1 |
@@ -368,16 +368,16 @@ Typed into the demo today, but likely to change without an app release. Suggeste
 | Legal entity: Copperstone Lending Inc., SEC Registration No. 2021050012959-04, Certificate of Authority No. 3454, head office in Taguig, BIR RSN 044RC20250000010797 and its picture (`D.COMPANY`); "© 2026 …" | `D.legal`, sec, bir, about, home "Why CashSaya" | M2 |
 | Support: hotline (02) 8000 0000, help@cashsaya.ph, WhatsApp, hours "8 AM – 8 PM", "Usually replies in a few minutes", agent name in chat | contact, account, faqs, home notices, chat | M2 / L5 |
 | Social links | account | M2 |
-| FAQ topics and articles (the owner's official FAQs; where they differ from the app: PRODUCT.md) | `D.help` | L1 / L2 (a CMS) |
+| FAQ topics and articles (some still speak of a credit limit — see PRODUCT.md "Still to look at") | `D.help` | L1 / L2 (a CMS) |
 | Terms, Privacy, Loan Agreement, Disclosure Statement, "Last updated" | `D.docs` | M1, E2, G4 with versions (consents store the version) |
 | Fees: total = principal × 1.12, final payment 1.6 %, payment split (33 % principal, 3 % interest, rest service fee), "price before discount" +25 %, late fee 2.5 % | `data.js` (`RATE`, `FINAL`, `was`, `lateFee`) | Server only (D1, H1). Never on the phone |
-| Late payment rule: a fee may be charged once a payment isn't paid in full by its due date; no free days (owner, 2026-12-23) | loan-record, payment-detail notices | H1, by the loan offer; copy from the server |
+| Late payment rule: no fee for 3 days, a fee each day from day 4 | FAQ, loan-record, payment-detail notices | P1 `rules.graceDays`, copy from the server |
 | Withdrawal account no longer supported (`payout=unsupported`) | `D.payoutUnsupported`, Borrow notice + `payout` sheet | F2 default account `supported: false` (or C1) |
 | Loan model: 180 days, every 15 days, 3 / 6 / 8 payments + final; term chips "3 / 6 / 8 payments" | `TERM_DAYS`, `EVERY`, `D.TERMS`, submitting / loan / estimate copy | C1 `terms` + D1 (see Part 4) |
-| Amount rules: min ₱500, step ₱100 (₱12,200 yes, ₱12,222 no; owner, 2026-12-23), the server checks it too and rounds max down to a step, default ₱10,000, chips ₱5,000 / ₱10,000 / ₱20,000, a second loan only after a reassessment | `MIN`, `STEP`, `defaultAmount`, amount sheet, `canBorrow` | C1 |
+| Amount rules: min ₱500, step ₱100 (₱12,200 yes, ₱12,222 no; owner, 2026-12-23), the server checks it too and rounds max down to a step, default ₱10,000, chips ₱5,000 / ₱10,000 / ₱20,000, one loan at a time | `MIN`, `STEP`, `defaultAmount`, amount sheet, `MAX_LOANS` | C1 |
 | Temporary credit ₱10,000 until Nov 20; base amount ₱40,000 | `TEMP`, `TEMP_END`, `LIMIT` | C1 `tempCredit` |
 | Dates in state copy: reapply Dec 12, expired Nov 10; frozen for 30 days (`FREEZE_DAYS`) | home header | B1 |
-| Timing promises: review "within 2 hours", money "about 10 minutes" after approval, "8 AM – 8 PM", cancel within 24 hours, 15:00 payment hold, QR expiry, OTP resend 0:59, lock 10:00 after 5 tries | borrow, loan, cancel-loan, pay, otp | Server values (G2, H3, A1, P1) |
+| Timing promises: "within 2 hours", "8 AM – 8 PM", cancel within 24 hours, 15:00 payment hold, QR expiry, OTP resend 0:59, lock 10:00 after 5 tries | borrow, loan, cancel-loan, pay, otp | Server values (G2, H3, A1, P1) |
 | E-wallets (6, Coins.ph note) and banks (43) with logos | `WALLETS`, `BANKS`, `CS.logoFor` + bundled logos | F1 with `logoUrl` (keep bundled logos as a fallback) |
 | Payment methods, categories, "Recommended" badges, which are unavailable, "How to pay" steps, biller, merchant "Payso · CashSaya", payment number | `RAIL`, `METHODS`, `UNAVAILABLE`, pay screen | H2 / H3 |
 | Promo banner (placeholder 656×240 @2x) | home "For you", loan "While you wait" | P2 |

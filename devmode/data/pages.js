@@ -29,8 +29,6 @@ window.DM_PAGES = (function () {
       { id: 'home', name: '首页', en: 'Home', tab: 'home', states: [
         { name: '额度可用 · 未借款', en: 'Credit ready · no loan' },
         { name: '还款中', en: 'Paying', q: A },
-        { name: '还款中 · 可以再借', en: 'Paying · can borrow again', q: 'loan=active&again=yes' },
-        { name: '还款中 · 新借款审核中', en: 'Paying · new loan in review', q: 'loan=active&again=review' },
         { name: '逾期', en: 'Overdue', q: O },
         { name: '借款审核中', en: 'Loan in review', q: 'loan=review' },
         { name: '重新放款中', en: 'Sending again', q: 'loan=sending' },
@@ -86,7 +84,7 @@ window.DM_PAGES = (function () {
         { name: '失败', en: 'Failed', params: { state: 'failed' } }] },
       { id: 'method-done', name: '更改账户 · 已完成', en: 'Change account · done', page: 'method-done', states: [
         { name: '已更改', en: 'Changed', params: { method: { kind: 'wallet', name: 'Maya', no: '9171234567' } } },
-        { name: '放款失败后', en: 'After a failed transfer', q: 'loan=failed', params: { method: { kind: 'wallet', name: 'Maya', no: '9171234567' }, fix: true } }] },
+        { name: '重新放款', en: 'Sending again', q: 'loan=failed', params: { method: { kind: 'wallet', name: 'Maya', no: '9171234567' }, fix: true } }] },
       { id: 'banks', name: '选择银行', en: 'Choose your bank', kind: 'sheet', js: sheet('banks'), states: [
         { name: '全部', en: 'All banks' },
         { name: '搜不到', en: 'No results', js: sheet('banks') + ';' + then(type('.cs-sheet input', 'zzz')) }] }] },
@@ -118,7 +116,7 @@ window.DM_PAGES = (function () {
         { name: 'App', en: 'App', q: O, params: { kind: 'app', method: 'GCash app', amount: 3726, n: 2 } },
         { name: '二维码', en: 'QR code', q: O, params: { kind: 'qr', method: 'QR Ph', amount: 3726, n: 2 } },
         { name: '转账', en: 'Transfer', q: O, params: { kind: 'transfer', method: 'BDO Online', amount: 3726, n: 2 } },
-        { name: '账单缴费', en: 'Bills payment', q: O, params: { kind: 'bill', method: 'Maya', amount: 3726, n: 2 } },
+        { name: '账单缴费', en: 'Bill payment', q: O, params: { kind: 'bill', method: 'Maya', amount: 3726, n: 2 } },
         { name: '退还借款', en: 'Return a loan', q: 'loan=review', params: { ret: true, kind: 'app', method: 'GCash app' } },
         { name: '加载中 · App', en: 'Loading · App', q: O + '&net=hold', params: { kind: 'app', method: 'GCash app', amount: 3726, n: 2 } },
         { name: '加载中 · 二维码', en: 'Loading · QR code', q: O + '&net=hold', params: { kind: 'qr', method: 'QR Ph', amount: 3726, n: 2 } },
@@ -193,7 +191,7 @@ window.DM_PAGES = (function () {
         { name: '确认照片', en: 'Review', q: 'user=new', params: { state: 'review' } },
         { name: '检查中', en: 'Checking', q: 'user=new', params: { state: 'checking' } },
         { name: '失败', en: 'Failed', q: 'user=new', params: { state: 'failed' } }] },
-      { id: 'kyc-contact', name: '两个紧急联系人 · 第 4 步', en: 'Two emergency contacts · step 4', q: 'user=new', page: 'kyc-contact', states: [
+      { id: 'kyc-contact', name: '两个紧急联系人 · 第 4 步', en: 'Two trusted contacts · step 4', q: 'user=new', page: 'kyc-contact', states: [
         { name: '空白', en: 'Empty', q: 'user=new' },
         { name: '有错误', en: 'Errors', q: 'user=new', js: "setTimeout(function(){document.querySelector('.cs-bottombar .cs-btn').click()},300)" },
         { name: '填好了', en: 'Filled', q: 'user=new', js: "APP.set({kyc:{contact1Name:'Maria Santos',contact1No:'09175550123',contact2Name:'Jose Cruz',contact2No:'09185550199'}})" },
@@ -224,7 +222,7 @@ window.DM_PAGES = (function () {
     { id: 'help', name: '帮助', en: 'Help', pages: [
       { id: 'faqs', name: '帮助中心', en: 'Help centre', page: 'faqs', states: [
         { name: '首页', en: 'Topics' },
-        { name: '搜索', en: 'Search', params: { q: 'payout' } },
+        { name: '搜索', en: 'Search', params: { q: 'pay early' } },
         { name: '无结果', en: 'No results', params: { q: 'refund fee' } },
         { name: '加载中', en: 'Loading', q: 'net=hold' }] },
       { id: 'help-topic', name: '主题', en: 'Topic', page: 'help-topic', params: { id: 'repay' }, states: [
@@ -505,7 +503,7 @@ window.DM_PAGES = (function () {
     'kyc-selfie': {
       purpose: 'Step 3 of 5: a selfie with a liveness check.',
       entry: ['Selfie guide → "Open camera"'],
-      exits: ['Check passes → Two emergency contacts, step 4', 'Back arrow → Selfie guide'],
+      exits: ['Check passes → Two trusted contacts, step 4', 'Back arrow → Selfie guide'],
       rules: [
         'When the step is done the full-screen ring shows "+₱500" and the new total (CS.StepReward, about 1.7 s, a tap skips it; once per step), and the next page is there when it leaves (CSD.STEP_ADD, from I2).',
         'Full-screen face camera, dark in both themes: back button and "Confirm your identity" on top, an oval, a hint under it. No step bar.',
@@ -519,15 +517,15 @@ window.DM_PAGES = (function () {
       a11y: ['The hint is a live region (role=status), so each state is read out.', 'Back is labelled "Back", the shutter "Take photo".'],
       motion: ['Only the oval fades in, and pulses (opacity) while checking; no pulse with reduced motion.'],
       boundary: ['Mock: no real camera; the result comes from Tune → Selfie check after 1.5 s (fails only the first check of the visit).', 'Production-ready: CS.CameraView mode face (shared with the phone face check).', 'The liveness SDK is not chosen and may bring its own camera screen.'],
-      accept: ['Take → shutter → Review; Take again → Take; Next → Checking → Two emergency contacts.', 'Checking disables both buttons.', 'Failed shows the red oval and hint; the shutter goes to Review.', 'Each Dev Mode state matches; dark in both themes.'],
+      accept: ['Take → shutter → Review; Take again → Take; Next → Checking → Two trusted contacts.', 'Checking disables both buttons.', 'Failed shows the red oval and hint; the shutter goes to Review.', 'Each Dev Mode state matches; dark in both themes.'],
       questions: ['How many failed tries before the person is stopped or sent to manual review?'] },
     'kyc-contact': {
-      purpose: 'Step 4 of 5: two emergency contacts, both on one page.',
+      purpose: 'Step 4 of 5: two trusted contacts, both on one page.',
       entry: ['The selfie check passes'],
       exits: ['Next (all checks pass) → Your account, step 5', 'Back arrow → Selfie'],
       rules: [
         'When the step is done the full-screen ring shows "+₱500" and the new total (CS.StepReward, about 1.7 s, a tap skips it; once per step), and the next page is there when it leaves (CSD.STEP_ADD, from I2).',
-        'Nav "Add two contacts", step bar "Step 4 of 5 · Emergency contacts"; intro "We’ll only contact them if we can’t reach you."; small print on SEC rules.',
+        'Nav "Add two contacts", step bar "Step 4 of 5 · Trusted contacts"; intro "We’ll only contact them if we can’t reach you."; small print on SEC rules.',
         'Two grey blocks, one per person (owner, 2026-12-22, option B): "First contact" and "Second contact", each with a full name and a mobile number typed right in the block (no sheet, no extra tap). The two fields are lines split by a divider; the line under a field turns black on focus and red on an error. A green check shows by the title once a block is complete.',
         '"From contacts" by each title opens the phone\'s own (system) contact picker, never a list drawn by the app (owner, 2026-12-22); the chosen name and number fill the block, replacing what was there, and can still be changed. Closing it changes nothing.',
         'A chosen number is tidied (+63 917 … → 0917 …) and emojis leave the name. A landline shows "Choose a mobile number, like 0917 123 4567." at once, the other contact\'s number the "different number" error.',
@@ -544,8 +542,8 @@ window.DM_PAGES = (function () {
       questions: ['Is a relationship field needed?'] },
     'kyc-account': {
       purpose: 'Step 5 of 5: the account the loan is sent to, then submit the application.',
-      entry: ['Two emergency contacts → Next'],
-      exits: ['"Submit application" (valid) → the ring and Your application is in → Done → Home (application in review)', 'Back arrow → Two emergency contacts', 'Bank name → Choose your bank sheet'],
+      entry: ['Two trusted contacts → Next'],
+      exits: ['"Submit application" (valid) → the ring and Your application is in → Done → Home (application in review)', 'Back arrow → Two trusted contacts', 'Bank name → Choose your bank sheet'],
       rules: [
         'A valid account is sent at once, with no confirmation (owner, 2026-12-22); only changing the account later asks (borrow-method).',
         'After I8 succeeds the last ring closes ("All 5 steps done", ₱2,500, about 1.7 s) and turns into a check with "Your application is in" · "We’ll let you know within 2 hours"; it stays until Done (CS.StepReward then; owner, 2026-12-23). A tap before that goes to the check, never past it.',
@@ -721,7 +719,7 @@ window.DM_PAGES = (function () {
       purpose: 'Confirms the loan request is in.',
       entry: ['Submitting finishes'],
       exits: ['"Done" → Home with the loan in review', '"Yes" → Rate us on Google Play? sheet · "No" → Sorry to hear that sheet, both over this page'],
-      rules: ['No back arrow. "Your loan request is in" · "We’ll review it first. Once it’s approved, your money usually arrives in about 10 minutes."', 'What was ordered, in a grey block (owner 2026-12-23): Amount, Send to (masked), First payment (amount · date).',
+      rules: ['No back arrow. "Your loan request is in" · "We’ll review it and send your money, usually within 2 hours."', 'What was ordered, in a grey block (owner 2026-12-23): Amount, Send to (masked), First payment (amount · date).',
         '"Enjoying PocoCash?" Yes / No sits on the page (it used to be a sheet over Home): once answered it says "Thanks for your feedback." in the same place and nothing moves.'],
       states: [['Default', '?page=borrow-done, params {amount: 10000}']],
       data: ['Amount, account, first payment and ETA from the E1 response · P1 rating.askAfterBorrow decides whether the question shows.'],
@@ -731,22 +729,22 @@ window.DM_PAGES = (function () {
     loan: {
       purpose: 'Details of a loan that is in review, being sent again, or whose transfer failed.',
       entry: ['Home’s top while a loan is in review or being sent: the line under the amount (with a chevron)', 'Loan history → the pending loan (when on)', 'Inbox → View loan (messages are off for now)'],
-      exits: ['Back arrow', 'Failed: "Contact us" → Contact us · "Change account" → Withdrawal method (fix)', 'An active / overdue loan id opens its Loan record instead'],
+      exits: ['Back arrow', 'Failed: "Change withdrawal method" → Withdrawal method (fix)', 'An active / overdue loan id opens its Loan record instead'],
       rules: [
-        'Status card: badge In review / Sending / Not sent (red), the amount, and "Applied <date>" or "To <account>" (sending again: the account it is sent to).',
-        'Tracker — in review: "Reviewing your application · Usually done within 2 hours", Submitted · Reviewing · Sending · Done. Sending again: "Sending your money again · To <account> · usually about 10 minutes". Failed (red): "We couldn’t send your money · Check your account, then contact us to send it again.".',
-        'Details: Loan reference (support asks for it), First payment, Loan term "180 days · pay every 15 days", Loan date, Send to.',
-        'A "While you wait" banner, except when failed. The two bottom buttons only when failed. A failed transfer isn’t sent again by itself (owner, 2026-12-23, as the FAQs): support starts the retry.'],
+        'Status card: badge In review / Sending / Not sent (red), the amount, and "Applied <date>" or "To <account>" (sending again: the account it is sent to — after a fix, the new one).',
+        'Tracker — in review: "Reviewing your application · Usually done within 2 hours", Submitted · Reviewing · Sending · Done. Sending again: "Sending your money again · To <account> · usually within 2 hours". Failed (red): "We couldn’t send your money · Change your withdrawal method to try again".',
+        'Details: First payment, Loan term "180 days · pay every 15 days", Loan date, Send to.',
+        'A "While you wait" banner, except when failed. The bottom button only when failed.'],
       states: [['In review', TUNE + 'loan=review, ?page=loan'], ['Transfer failed', TUNE + 'loan=failed'], ['Sending again', TUNE + 'loan=sending']],
-      data: ['G2 GET /loans/{id} (reference, state, tracker, amount, account, first payment, loan date) · P2 banner (placement loan-waiting).'],
+      data: ['G2 GET /loans/{id} (state, tracker, amount, account, first payment, loan date) · P2 banner (placement loan-waiting).'],
       edge: ['The state changes while open (sent, declined): refresh on return to the app; a declined loan is not designed here.', 'G2 fails: system error with Retry.'],
       boundary: ['Mock: D.pending (its account after a fix comes from the saved order); the tracker copy is in the screen — use G2.', 'Production-ready: LoanStatusCard, Tracker, KVs, Banner.'],
-      accept: ['Each state shows its badge, tracker and details as in Dev Mode.', 'Only Failed has the bottom buttons: Contact us, and Change account in fix mode.', 'Only Failed hides the banner.', 'Light and Dark match.'],
+      accept: ['Each state shows its badge, tracker and details as in Dev Mode.', 'Only Failed has the bottom button, and it opens Withdrawal method in fix mode.', 'Only Failed hides the banner.', 'Light and Dark match.'],
       questions: ['Loan term reads "180 days" for every term (owner 2026-11-21).'] },
     'borrow-method': {
       purpose: 'Choose where the loan is sent: an e-wallet or a bank account.',
-      entry: ['Borrow → "Send money to" (the account is first added in step 5 of applying: kyc-account)', 'Account → "Where we send your loan" (after a failed transfer: fix)', 'Loan details (failed) → "Change account" (fix)'],
-      exits: ['Save (valid) → "Is this account correct?" sheet → "Confirm" → selfie guide → face check passes → Your account is changed (method-done) → Done → the page it was opened from — fix: nothing is sent again by itself, Home and Loan details still say the transfer failed until support retries (owner, 2026-12-23)', '"Edit", the close button or a drag down → the form, as it was', 'Back arrow without saving', 'Bank name → Choose your bank sheet'],
+      entry: ['Borrow → "Send money to" (the account is first added in step 5 of applying: kyc-account)', 'Account → "Where we send your loan" (after a failed transfer: fix)', 'Loan details (failed) or the Home failed card → "Change withdrawal method" (fix)'],
+      exits: ['Save (valid) → "Is this account correct?" sheet → "Confirm" → selfie guide → face check passes → Your account is changed (method-done) → Done → the page it was opened from — fix: the loan becomes "sending again" to the new account: Home\'s card shows badge "Sending again" and "Method changed · sending to <account>", Loan details the Sending-again tracker (owner 2026-11-20)', '"Edit", the close button or a drag down → the form, as it was', 'Back arrow without saving', 'Bank name → Choose your bank sheet'],
       rules: [
         '"Where should we send your money?" · "Your loan will be sent to this account."; segmented E-wallet | Online bank (switching clears the errors).',
         'E-wallet: Maya, GCash, Coins.ph ("Supports loans of ₱50,000 and up"), GrabPay, ShopeePay, Omnipay with radios; GCash and its number start selected. Field "Account number" (owner, 2026-12-22: the same label as for a bank, no +63), filled in with the person\'s own mobile number; takes 9… (10 digits) or 09… (11 digits); helper "Use the mobile number linked to your <wallet> account."',
@@ -754,11 +752,11 @@ window.DM_PAGES = (function () {
         'A valid account is read back before it is saved (owner, 2026-12-22): a sheet with the logo, the name, E-wallet or Bank account, and the whole number in groups (CS.AccountCheck), never masked. Then a selfie with a liveness check (method-selfie-guide, method-selfie); the account is saved only once it passes. The same after a failed transfer (fix).',
         'Save checks the visible tab only. Errors: "Enter the mobile number of your <wallet> account, like 09171234567." · "Choose your bank." · the account number\'s own error (8–16 digits). They clear on change.'],
       states: [['E-wallet', '?page=borrow-method'], ['Error', 'empty the number, then Save'], ['Online bank', 'tap Online bank'], ['Confirm account', 'a valid account, then Save'], ['Fix (after a failed transfer)', TUNE + 'loan=failed + params {fix: true}']],
-      data: ['F1 channels (cached) · F2 current account (prefill) · F5 face check, then F3 POST account once it passes. The retry (F4) is started by support, never from here.'],
-      edge: ['F3 field errors show on the fields.', 'Double tap on Confirm: one selfie guide opens.', 'Leaving before the check passes: nothing is saved.', 'Long bank names wrap at 360 px.'],
+      data: ['F1 channels (cached) · F2 current account (prefill) · F5 face check, then F3 POST account once it passes · F4 retry the transfer right after F3 when opened in fix mode.'],
+      edge: ['F3 field errors show on the fields.', 'F4 fails: stay, keep the account, toast with Retry.', 'Double tap on Confirm: one selfie guide opens.', 'Leaving before the check passes: nothing is saved.', 'Long bank names wrap at 360 px.'],
       a11y: ['The segmented control is a tab list; wallets are a radio group.'],
       boundary: ['Mock: WALLETS / BANKS lists; Save writes APP.S.order.method (kept in sessionStorage for the demo, MOCK F3); APP._bank global.', 'Production-ready: Segmented (MaskTrack), ListRow, TextField.'],
-      accept: ['Switching tabs clears errors.', 'A bad number, no bank, or a short account number each show their error; Save does not leave.', 'A valid Save opens the sheet with the same name and number; Edit keeps what was typed; Confirm opens the selfie guide; a passed check opens Your account is changed (normal / fix).', 'Fix: the account is saved, and the loan still says the transfer failed.', 'Every state matches Dev Mode; Light and Dark match.'],
+      accept: ['Switching tabs clears errors.', 'A bad number, no bank, or a short account number each show their error; Save does not leave.', 'A valid Save opens the sheet with the same name and number; Edit keeps what was typed; Confirm opens the selfie guide; a passed check opens Your account is changed (normal / fix).', 'Fix: back on Home the failed card is replaced by the sending-again card with the new account.', 'Every state matches Dev Mode; Light and Dark match.'],
       questions: ['One saved account or a list (API.md Q7)? Does Save change the default or only this loan?', 'Coins.ph says "loans of ₱50,000 and up", above the ₱40,000 maximum. Hide it?'] },
     'method-selfie-guide': {
       purpose: 'Changing the withdrawal account: why a selfie is needed, before the camera opens.',
@@ -779,9 +777,9 @@ window.DM_PAGES = (function () {
       entry: ['Changing the account: the face check passes (method-selfie)'],
       exits: ['"Done" → the page Withdrawal method was opened from: Borrow, Account, Home or Loan details'],
       rules: ['Owner, 2026-12-23: a page, not a toast. No back arrow. "Your account is changed", the new account masked (Send to).',
-        'Changed: "We’ll send your next loan here."', 'After a failed transfer (fix): "Contact us to send your money again. Have your loan reference ready." with Loan reference, Amount and Send to; buttons Contact us and Done.'],
-      states: [['Changed', '?page=method-done'], ['After a failed transfer', TUNE + 'loan=failed + params {fix: true}']],
-      data: ['The account F3 returns; after a failed transfer the loan’s reference and amount (G2).'],
+        'Changed: "We’ll send your next loan here."', 'After a failed transfer (fix): "We’re sending your money again, usually within 2 hours." and the Amount.'],
+      states: [['Changed', '?page=method-done'], ['Sending again', TUNE + 'loan=failed + params {fix: true}']],
+      data: ['The account F3 returns; after a failed transfer the amount and ETA F4 returns.'],
       edge: ['A back gesture does what Done does: the form, the guide and the camera are gone.'],
       boundary: ['Production-ready: Result.'],
       accept: ['Shows the account just saved.', 'Done lands where the change was started, which shows the new account.'] },

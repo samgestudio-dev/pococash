@@ -219,7 +219,7 @@
           notes: [ask('结果出来时怎么通知？首页说 “We’ll text you when it’s done”，要不要同时发 App 推送和 Inbox 消息？', 'How is the outcome told? Home says “We’ll text you when it’s done”; should a push and an Inbox message go out too?')] }] },
 
     { id: 'pc-apply-contacts', group: 'applying',
-      title: t('填写第 4 步：两位联系人', 'Fill in step 4: two emergency contacts'),
+      title: t('填写第 4 步：两位联系人', 'Fill in step 4: two trusted contacts'),
       who: t('自拍通过、要留两位联系人的人', 'Someone whose selfie has passed and who now adds two contacts'),
       goal: t('用打字或手机通讯录填好两位联系人', 'Fill in two contacts, typed or from the phone’s contacts'),
       na: [

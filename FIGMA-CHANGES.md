@@ -50,20 +50,6 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
-- **Home, loan being paid** (owner 2026-12-23, change #27): the line under the amount says "We’ll check again after your next payment." (overdue: "Pay what’s overdue first."). Two new states: can borrow again (the offer on top, the next payment in the card) and a new loan in review beside the open one.
-
-- **Transfer failed** (owner 2026-12-23, change #26): Home's button is "See what to do" and opens Loan details, which has a Loan reference row, Contact us and Change account; Your account is changed (after a failed transfer) says to contact us.
-
-- **Applying, step 4** (owner 2026-12-23, change #25): the step bar reads "Emergency contacts" (was Trusted contacts).
-
-- **Copy** (owner 2026-12-23, change #24): no "from day 4" anywhere (Loan Agreement part 3, the overdue loan's foot).
-
-- **Copy** (owner 2026-12-23, change #23): after approval the money arrives in "about 10 minutes" (Loan request submitted, Sending again, the approval message); the review stays "within 2 hours".
-
-- **Choose how to pay** (owner 2026-12-23, change #22): four categories: QR code, Bills payment, Bank transfer (online transfer is inside it), Offline payment (was Over the counter).
-
-- **Help** (owner 2026-12-23, change #21): 5 topics (Eligibility & application, Credit limit, Getting your money, Payments & charges, Account & security) and 23 articles from the owner's document; Figma has 4 topics with the old copy.
-
 - **First opening** (owner 2026-12-23, change #19): splash → Permissions (no back arrow) → Log in (no back arrow) → code → a new user: applying step 1 · a returning user: Home. Figma still has Permissions after the code.
 
 - **Removed: toasts "Photo added." and "Camera allowed."** (owner 2026-12-23, change #18). Nothing to draw.

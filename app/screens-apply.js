@@ -3,7 +3,7 @@
    Applying: your loan estimate (58:3453) → basic info, step 1 (58:3545 · errors 58:3688 · email suggestions 84:8169 · reapply 186:1166) → your ID,
    step 2 (59:4081 · chosen 476:30521 · passport 476:30600 · passport added 476:30668 · added 59:4161) with the ID camera (59:4437 front · back
    461:31242 · passport 476:31306 · camera access 186:1087) → check the details (59:4587 · manual 84:7762 ·
-   errors 84:7891) → selfie, step 3 (the guide with four tips, from 84:8047, then the face camera: 59:4710 · review 463:30975 · uploading 59:4797 · failed 59:4893) → two emergency contacts, step 4 (59:4985 · error 84:7987,
+   errors 84:7891) → selfie, step 3 (the guide with four tips, from 84:8047, then the face camera: 59:4710 · review 463:30975 · uploading 59:4797 · failed 59:4893) → two trusted contacts, step 4 (59:4985 · error 84:7987,
    both drawn with one contact) → the account the loan goes to, step 5 (the Withdrawal method form) → submitted (home, application in review).
    Lists open as sheets (marital status 186:126, gender 186:489, ID type 59:4243), dates in a calendar (58:4173 · 87:9026), places region → province → city (58:4029 · 87:9228 · 87:9407).
    Tune → ID check: passes | ID already in use (59:4482) | fails (59:4542, → enter details myself). Tune → Selfie check: fails the first time.
@@ -81,7 +81,7 @@
   function text(key, label, ph, err, extra) {
     return h(CS.TextField, Object.assign({ key: key, label: label, value: K()[key] || '', placeholder: ph, onChange: function (x) { var o = {}; o[key] = x; put(o); }, error: !!err, helper: err || null }, extra));
   }
-  /* the nav bar + the steps, fixed above the scroll (owner, 2026-11-19: always visible) — five steps (owner, 2026-12-22): about you → ID → selfie → two emergency contacts → the account the loan goes to */
+  /* the nav bar + the steps, fixed above the scroll (owner, 2026-11-19: always visible) — five steps (owner, 2026-12-22): about you → ID → selfie → two trusted contacts → the account the loan goes to */
   var STEPS = 5;
   function stepTop(nav, n, label) { return [R.cloneElement(nav, { key: 'nav' }), h(CS.StepBar, { key: 'steps', filled: n, of: STEPS, label: label })]; }
   /* A finished step adds to the amount (owner, 2026-12-22): once per step in an application (K().earned is the highest step already shown), so going back and
@@ -276,7 +276,7 @@
     return h(FaceCheck, { state: p.params.state, tries: methodTries, onPass: function () { if (p.params.method) APP.keepMethod(p.params.method, p.params.fix); else APP.back(); } });
   };
 
-  /* Step 4 · Two emergency contacts (owner, 2026-12-22), both on one page. A number has 10 to 12 digits (11 when it starts with 0) and the two differ,
+  /* Step 4 · Two trusted contacts (owner, 2026-12-22), both on one page. A number has 10 to 12 digits (11 when it starts with 0) and the two differ,
      however they are written; the person's own number is not checked (field list 028). Next shows every error at once and goes to the first one. */
   function badPhone(d) { return !/^\d{10,12}$/.test(d) || (d[0] === '0' && d.length !== 11); }
   /* The phone's own contact picker, never a list of ours (owner, 2026-12-22): { name, number }, or null when it is closed. It needs no permission and gives
@@ -324,7 +324,7 @@
       return h(CS.ContactFields, { title: title, name: k[nk], phone: k[pk], nameError: E.get(nk), phoneError: i === 2 && !same && !badPhone(no[1]) ? null : E.get(pk), onName: set(nk), onPhone: set(pk), onChoose: function () { choose(i); },
         done: !!(k[nk] || '').trim() && !badPhone(no[i - 1]) && !(i === 2 && same) });
     }
-    return h(CS.Page, { top: stepTop(h(CS.NavBar, { title: 'Add two contacts', onBack: APP.back }), 4, 'Emergency contacts'), bottom: h(CS.BottomBar, { buttons: [{ label: 'Next', onClick: next }] }) },
+    return h(CS.Page, { top: stepTop(h(CS.NavBar, { title: 'Add two contacts', onBack: APP.back }), 4, 'Trusted contacts'), bottom: h(CS.BottomBar, { buttons: [{ label: 'Next', onClick: next }] }) },
       h('div', { ref: body, className: 'cs-pad cs-stack cs-gap-600', style: { paddingTop: 'var(--space-100)', paddingBottom: 'var(--space-800)' } },
         h(T, { t: 'paragraph-medium', style: { color: 'var(--content-secondary)' } }, 'We’ll only contact them if we can’t reach you.'),
         h(CS.Stack, { gap: 500 }, one(1, 'First contact'), one(2, 'Second contact')),

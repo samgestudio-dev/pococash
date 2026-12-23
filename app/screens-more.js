@@ -15,7 +15,7 @@
 
   /* ——— Loans ——— */
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  function openLoan(x) { if (/current|pending/.test(x.id) && /review|disbursing|failed/.test(x.state) && D.pending) APP.go('loan', { id: 'pending' }); else APP.go('loan-record', { id: x.id }); }
+  function openLoan(x) { if (x.id === 'current' && /review|disbursing|failed/.test(x.state) && D.pending) APP.go('loan', { id: 'pending' }); else APP.go('loan-record', { id: x.id }); }
   APP.screens.history = function History(p) {
     // MOCK(delay): the months and loans are a skeleton until G1 returns
     var ready = APP.useLoad('history');
@@ -46,7 +46,7 @@
     var docs = h(CS.Section, { title: 'Documents', pad: false, gap: 300 }, h(CS.ListRow, { icon: 'file-text', title: 'Loan agreement', onClick: function () { APP.go('legal', { doc: 'agreement' }); } }),
       h(CS.ListRow, { icon: 'file-text', title: 'Loan disclosure statement', onClick: function () { APP.go('legal', { doc: 'disclosure' }); } }));
     var foot = null;
-    if (st === 'overdue' && L) foot = [h(CS.Button, { key: 'b', label: 'Pay ' + P2(L.dueNow) + ' now', onClick: function () { APP.tab('repay'); } }), h(T, { key: 'n', t: 'paragraph-xsmall', style: { color: 'var(--content-secondary)', textAlign: 'center' } }, 'Pay the full amount now to avoid more charges.' + (D.canBorrow ? '' : ' Borrowing is paused until this is paid.'))];
+    if (st === 'overdue' && L) foot = [h(CS.Button, { key: 'b', label: 'Pay ' + P2(L.dueNow) + ' now', onClick: function () { APP.tab('repay'); } }), h(T, { key: 'n', t: 'paragraph-xsmall', style: { color: 'var(--content-secondary)', textAlign: 'center' } }, 'A late fee is added from day 4.' + (D.canBorrow ? '' : ' Borrowing is paused until this is paid.'))];
     else if (st === 'disbursing' || (st === 'active' && (!L || L.canCancel))) foot =   /* cancel only within 24 hours of the order (owner 2026-11-21) */ [h(CS.Button, { key: 'b', label: 'Cancel my loan', variant: 'secondary', onClick: function () { APP.go('cancel-loan', { id: x.id }); } }), h(T, { key: 'n', t: 'paragraph-xsmall', style: { color: 'var(--content-secondary)', textAlign: 'center' } }, 'You can cancel within 24 hours of getting the money.')];
     /* loading (owner 2026-11-21): the amount and its status line as bars; Details and Payment plan titles real, the detail labels real and their
        values bars, the plan rows (date + amount) bars; Documents real; the cancel / pay footer waits for the loan's state */
@@ -62,7 +62,7 @@
         pad(h(CS.AmountField, { label: st === 'declined' ? 'Requested amount' : 'Loan amount', amount: P(x.amount), range: line, edit: false })),
         h(CS.Band), h(CS.Section, { title: 'Details', gap: 500 }, h(CS.KVs, null, details)),
         /cancelled|declined/.test(st) ? null : [h(CS.Band, { key: 'b' }), h(CS.Section, { key: 's', title: 'Payment plan', gap: 500 }, h(CS.KVs, null, pl.rows.map(function (r) {
-          return h(CS.KV, { key: r.n, k: D.date(r.date) + (r.final ? ' · final' : ''), v: P2(r.amount) + (paid || (L && r.n <= L.paid) ? ' · Paid' : '') }); })))],
+          return h(CS.KV, { key: r.n, k: D.date(r.date) + (r.final ? ' · final' : ''), v: P2(r.amount) + (paid ? ' · Paid' : '') }); })))],
         st === 'declined' ? null : [h(CS.Band, { key: 'b2' }), h(R.Fragment, { key: 'd' }, docs)],
         foot ? [h(CS.Band, { key: 'b3' }), h(CS.Stack, { key: 'f', pad: true, gap: 300 }, foot)] : null));
   };
@@ -105,15 +105,15 @@
             : h('div', { style: { paddingTop: 'calc(var(--space-2400) - var(--space-100))' } }, h(CS.EmptyState, { art: 'no-articles', title: 'No matching articles', body: 'Try different words, or contact us and we’ll help.', action: 'Contact us', onAction: function () { APP.go('contact'); } })))
           /* loading (owner 2026-11-21): the title, search and "Explore all topics" real; topic rows (icon circle, title, "N articles") as bars */
           : [h(CS.Section, { key: 't', title: 'Explore all topics', pad: false, gap: 600 }, ready ? D.help.map(function (t) { return h(CS.ListRow, { key: t.id, icon: t.icon, title: t.title, sub: t.articles.length + ' articles', onClick: function () { APP.go('help-topic', { id: t.id }); } }); })
-              : h(CS.Placeholders, { className: 'cs-stack cs-gap-600' }, [0, 1, 2, 3, 4].map(function (i) { return h(CS.SkListRow, { key: i, icon: true, sub: true, i: i, subW: '28%' }); }))),
+              : h(CS.Placeholders, { className: 'cs-stack cs-gap-600' }, [0, 1, 2, 3].map(function (i) { return h(CS.SkListRow, { key: i, icon: true, sub: true, i: i, subW: '28%' }); }))),
             pad(h(CS.Notice, { text: 'Still need help? Our team is here 8 AM – 8 PM.', action: 'Contact us', onAction: function () { APP.go('contact'); } }), { key: 'n' })]));
   };
   APP.screens['help-topic'] = function HelpTopic(p) {
     // MOCK(delay): the article titles are a skeleton until L1 returns
     var ready = APP.useLoad('help-topic');
-    var t = D.help.filter(function (x) { return x.id === p.params.id; })[0] || D.help[3];
+    var t = D.help.filter(function (x) { return x.id === p.params.id; })[0] || D.help[2];
     return h(CS.Page, { top: h(CS.NavBar, { title: t.title, onBack: APP.back }) },
-      !ready ? h(CS.Placeholders, { style: { padding: 'var(--space-300) 0 var(--space-800)' } }, [0, 1, 2, 3, 4].map(function (i) { return h(CS.SkListRow, { key: i, i: i, divider: i < 4 }); }))
+      !ready ? h(CS.Placeholders, { style: { padding: 'var(--space-300) 0 var(--space-800)' } }, [0, 1, 2].map(function (i) { return h(CS.SkListRow, { key: i, i: i, divider: i < 2 }); }))
         : h('div', { style: { padding: 'var(--space-300) 0 var(--space-800)' } }, t.articles.map(function (x, i) { return h(CS.ListRow, { key: x.id, title: x.title, divider: i < t.articles.length - 1, onClick: function () { APP.go('faq', { id: x.id }); } }); })));
   };
   APP.screens.faq = function Faq(p) {
@@ -123,7 +123,7 @@
     var related = x.topic.articles.filter(function (y) { return y.id !== x.id; }).slice(0, 2);
     /* loading (owner 2026-11-21): topic line, the title as 2 bars, paragraphs; "Was this article helpful?" and the related articles wait for it */
     if (!ready) return h(CS.Page, { top: h(CS.NavBar, { title: 'Help', onBack: APP.back }) },
-      h(CS.SkArticle, { titleSize: 'large', top: 300, paragraphs: [4, 4] }));
+      h(CS.SkArticle, { titleSize: 'large', top: 300, paragraphs: [3], sections: 1 }));
     return h(CS.Page, { top: h(CS.NavBar, { title: 'Help', onBack: APP.back }) },
       h(CS.Article, { meta: x.topic.title, title: x.title, titleSize: 'large', top: 300, paragraphs: x.body, sections: x.more }),
       // Figma Body (61:5993): Article · Helpful · band · Related header · rows, 24 between each (the Article's own 24 bottom padding is the first)
