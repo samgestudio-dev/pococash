@@ -14,7 +14,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 - **Breaking** Pay: no confirming and no received page; `pay-result` is only a failed payment (`pay`, `pay-result`) (#31)
 - Toggle: the knob shows when the switch is on in Light (`CS.Toggle`) (#30)
-- Account: notification settings, a new page with three switches (`account`, `notifications`) (#29)
+- Account: a Permissions page for notifications and location, locked when on (`account`, `app-permissions` · `CS.Toggle`, `CS.ListRow` `locked`) (#29)
 - The FAQ changes (#21–#27) are all taken back; Help, borrowing, paying and applying are as they were (#28)
 - Project rule: a status update gets a feedback page, never only a toast (#20)
 - The first opening: splash → permissions → Log in → a new user goes straight into applying, a returning user to Home (#19)

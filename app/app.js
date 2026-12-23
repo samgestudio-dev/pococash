@@ -47,8 +47,8 @@
     first: !!firstOn,   /* still on the first opening, not logged in yet: Log in has nothing to go back to */
     sheet: q.get('sheet') ? { name: q.get('sheet'), params: parse(q.get('sheetParams')) } : null,
     toasts: [], theme: APP.themeOf(T.theme || 'light'),
-    // MOCK(B1, T3): the three switches come from B1, whether the phone lets the app notify (push) from the bridge
-    notify: { payments: true, loans: true, offers: false }, push: T.push !== 'off',
+    // MOCK(T3): whether the phone lets the app notify and read the location comes from the bridge
+    allowed: { push: T.push !== 'off', locate: T.locate !== 'off' },
     order: { amount: window.CSD.defaultAmount, agreed: false, nudge: false }
   };
   var setRef = null;

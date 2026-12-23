@@ -130,7 +130,7 @@ window.DM_PAGES = (function () {
         { name: '借款审核中', en: 'Loan in review', q: 'loan=review' },
         { name: '放款失败', en: 'Transfer failed', q: 'user=approved&loan=failed' },
         { name: '收款账户停用', en: 'Account not supported', q: 'payout=unsupported' },
-        { name: '系统通知已关', en: 'Notifications off', q: A + '&push=off' },
+        { name: '有权限没开', en: 'Permission off', q: A + '&push=off' },
         { name: '深色', en: 'Dark', q: A + '&theme=dark' },
         { name: '加载中', en: 'Loading', q: A + '&net=hold' }] },
       { id: 'logout', name: '退出登录', en: 'Log out', kind: 'sheet', tab: 'account', js: sheet('logout') },
@@ -238,8 +238,8 @@ window.DM_PAGES = (function () {
         { name: '服务条款', en: 'Terms', params: { doc: 'terms' } }, { name: '隐私政策', en: 'Privacy', params: { doc: 'privacy' } },
         { name: '借款协议', en: 'Loan Agreement', params: { doc: 'agreement' } }, { name: '借款披露', en: 'Disclosure', params: { doc: 'disclosure' } },
         { name: '加载中', en: 'Loading', q: 'net=hold', params: { doc: 'terms' } }] },
-      { id: 'notifications', name: '通知设置', en: 'Notifications', page: 'notifications', states: [
-        { name: '默认', en: 'Default' }, { name: '系统通知已关', en: 'Off on the phone', q: 'push=off' }] },
+      { id: 'app-permissions', name: '权限设置', en: 'Permissions (settings)', page: 'app-permissions', states: [
+        { name: '都已打开', en: 'Both on' }, { name: '通知已关', en: 'Notifications off', q: 'push=off' }, { name: '定位已关', en: 'Location off', q: 'locate=off' }] },
       { id: 'manage', name: '账户管理', en: 'Manage account', page: 'manage', states: [
         { name: '默认', en: 'Default' }, { name: '加载中', en: 'Loading', q: 'net=hold' }] },
       { id: 'delete-account', name: '注销账户', en: 'Delete account', page: 'delete-account', states: [

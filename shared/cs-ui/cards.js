@@ -9,7 +9,7 @@
   function tag(p) { return p.onClick ? CS.m.button : 'div'; }
 
   /* ListRow (26:94): + valueTone (negative: a status in red, loan history) ·: title · sub · icon · logo (a bank / e-wallet logo, CS.Logo — wins over icon) · logoSize (24: a brand logo in an icon's place) · trailing: chevron | value | toggle | radio | pill | none · value · on (toggle / radio) · pill (label)
-     · onPill · divider · plain (no icon: the divider starts at the page margin) · onClick · disabled (State=Disabled: greyed, logo / toggle / radio at 40 %, not tappable) */
+     · onPill · locked (the toggle can't be changed, the row stays readable) · divider · plain (no icon: the divider starts at the page margin) · onClick · disabled (State=Disabled: greyed, logo / toggle / radio at 40 %, not tappable) */
   CS.ListRow = function ListRow(p) {
     var tr = p.trailing || 'chevron', off = !!p.disabled, q = off ? {} : p;
     return h(tag(q), Object.assign({ className: CS.cx('cs-row', !p.icon && !p.logo && 'cs-row--plain', off && 'is-disabled', p.className), 'aria-disabled': off ? 'true' : undefined }, press(q)),
@@ -17,7 +17,7 @@
         h('span', { className: 'cs-row__text' }, h(T, { t: 'label-medium', className: 'cs-row__title' }, p.title), p.sub ? h(T, { t: 'paragraph-small', className: 'cs-row__sub' }, p.sub) : null)),
       tr === 'none' ? null : h('span', { className: 'cs-row__trail' },
         tr === 'value' || p.value ? h(T, { t: 'paragraph-medium', className: CS.cx('cs-row__value', p.valueTone && 'cs-row__value--' + p.valueTone) }, p.value) : null,
-        tr === 'toggle' ? h(CS.Toggle, { on: p.on, onChange: p.onToggle, label: p.title }) : tr === 'radio' ? h(CS.Radio, { on: p.on }) : tr === 'pill' ? h(CS.PillButton, { label: p.pill, onClick: p.onPill, disabled: off })
+        tr === 'toggle' ? h(CS.Toggle, { on: p.on, onChange: p.onToggle, label: p.title, locked: p.locked }) : tr === 'radio' ? h(CS.Radio, { on: p.on }) : tr === 'pill' ? h(CS.PillButton, { label: p.pill, onClick: p.onPill, disabled: off })
           : h(CS.Icon, { name: 'chevron-right', size: 16 })),
       p.divider ? h('span', { className: 'cs-row__divider' }) : null);
   };

@@ -345,9 +345,9 @@
       'aria-pressed': !!p.on, onClick: p.disabled ? undefined : p.onClick }, p.disabled ? {} : CS.press()),
       p.icon ? h(CS.Icon, { name: p.icon, size: 16 }) : null, p.label, p.caret ? h(CS.Icon, { name: 'chevron-down', size: 16 }) : null);
   };
-  /* Toggle (18:131): on · onChange(next) · label (screen readers) */
+  /* Toggle (18:131): on · onChange(next) · label (screen readers) · locked (shown as it is, can't be changed: a permission the app needs) */
   CS.Toggle = function Toggle(p) {
-    return h('button', { type: 'button', role: 'switch', 'aria-checked': !!p.on, 'aria-label': p.label, className: CS.cx('cs-toggle', p.on && 'is-on', p.className),
+    return h('button', { type: 'button', role: 'switch', 'aria-checked': !!p.on, 'aria-label': p.label, disabled: !!p.locked, className: CS.cx('cs-toggle', p.on && 'is-on', p.className),
       onClick: function (e) { e.stopPropagation(); p.onChange && p.onChange(!p.on); } },
       h(CS.m.span, { className: 'cs-toggle__thumb', animate: { x: p.on ? CS.rem(20) : 0 }, transition: MT.LAYOUT, initial: false }));
   };
