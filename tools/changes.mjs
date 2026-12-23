@@ -58,6 +58,7 @@ function check() {
     for (const s of it.scenarios || []) if (!scs.has(s)) miss.push(`${at}: no scenario "${s}"`);
     for (const r of it.related || []) if (!ids.includes(r) || r >= it.id) err.push(`${at}: related #${r} is not an earlier entry`);
   });
+  for (const [by, gone] of Object.entries(C.undone || {})) for (const n of [+by, ...gone]) if (!ids.includes(n) || n > +by) err.push(`undone ${by}: #${n} is not ${n === +by ? 'an entry' : 'an earlier entry'}`);
   const was = git('show', 'origin/main:devmode/data/changes.js');
   if (was) for (const old of run(was).DM_CHANGES.items) if (old.state === 'merged') {
     const now = C.items.find(i => i.id === old.id);

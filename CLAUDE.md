@@ -27,6 +27,7 @@ Dev Mode → Changes (改动) reads `devmode/data/changes.js` (fields and rules 
   can't be dragged") = several entries. Never group by push or by day. One type (feature, improvement, fix, removal, docs), one or more areas.
 - **Open** = done and committed, not pushed. The owner asks for more on the same thing before the push → same entry, updated. **Merged** = pushed: never
   edited again; a later change to it is a new entry with `related: [n]`.
+- **A change taken back** (its entry says so in its title): also write it into `undone` in `changes.js`, `{ its id: [the ids it took back] }`. Those stay merged; Dev Mode and the MCP then mark them, so nobody builds them.
 - Add or update the entry in the same commit as the change: why, how to check, pages, components (and scenarios, figma, api when they apply). The commit
   message ends with a line `Change: #n`, above Co-Authored-By. One commit = one change; two purposes = two commits.
 - **Scenarios change with the app** (owner, 2026-12-23): a change to a flow, a page or its copy also updates every scenario step and note that mentions it (`devmode/data/scenarios.parts/`,

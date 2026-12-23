@@ -8,6 +8,7 @@
      merged = pushed: never edited again. A later change to the same thing is a NEW entry with `related: [n]`.
    · A change to Dev Mode itself has the area devmode and no other. It keeps its number and its scope check here, but is no change of the app: Dev Mode → Changes and the MCP leave it
      out. What is new in Dev Mode is in its own version updates (account menu), written only when the owner says 「版本更新」 (CLAUDE.md).
+   · A change that takes earlier ones back: write it into `undone` below, { its id: [the ids it took back] }. They stay as merged and are never edited; Dev Mode and the MCP mark them, so nobody builds them.
    · One commit = one change: its message ends with a line "Change: #n". `node tools/changes.mjs merge` (at a push) turns open into merged: date + commits.
    Newest first. Fields: id · title · type · areas · scope · state · merged · commits · why · verify [] · pages [ids of pages.js] · components [names] ·
    scenarios [ids] · figma [node ids] · api (what the backend / native side must do) · related [ids]. Texts are { zh, en }. */
@@ -28,7 +29,18 @@ window.DM_CHANGES = {
     { id: 'help', name: { zh: '帮助', en: 'Help' } },
     { id: 'global', name: { zh: '全局', en: 'Whole app' } },
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
+  undone: { 28: [21, 22, 23, 24, 25, 26, 27] },
   items: [
+    { id: 43,
+      title: { zh: '改动记录：标出后来又收回的改动', en: 'Change record: mark the changes that were taken back again' },
+      type: 'improvement', areas: ['devmode'],
+      scope: ['tools/changes.mjs', 'CLAUDE.md'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-24：请 3 个 agent 以使用者角度审查 Dev Mode，改进易用性。开发角色发现：#28 把 FAQ 相关的 #21 到 #27 全部收回了，但它们看起来和其他已推送的改动一样，开发或 AI 会照着做出 App 里没有的东西。', en: 'The owner, 2026-12-24: three agents try Dev Mode as its users and it is improved with what they find. The developer found that #28 took back the FAQ changes #21 to #27, yet they looked like any other pushed change, so a developer or an AI would build what the app doesn’t have.' },
+      verify: [
+        { zh: 'Dev Mode → 改动：#21 到 #27 写着「已被 #28 收回」；打开其中一条，顶部有说明和去 #28 的链接', en: 'Dev Mode → Changes: #21 to #27 say “Taken back by #28”; opening one shows a note on top with a link to #28' },
+        { zh: '在 undone 里写一个不存在的编号，node tools/changes.mjs 会报错', en: 'Write a number that doesn’t exist into undone: node tools/changes.mjs reports it' }],
+      pages: [], components: [], scenarios: [], related: [] },
     { id: 42,
       title: { zh: 'Dev Mode 的代码索引：页面源码完整，组件和样式条件不再漏掉', en: 'Dev Mode’s code index: whole page sources, no missing components or style conditions' },
       type: 'fix', areas: ['devmode'],
