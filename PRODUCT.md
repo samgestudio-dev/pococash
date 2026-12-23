@@ -56,7 +56,6 @@ The owner's FAQs (Help) are shown word for word. These lines say something else 
 |---|---|---|
 | Can I apply for another loan before my current loan is fully repaid? | Yes, once a payment is posted and we reassess | One loan at a time: "Pay off this loan to borrow again." |
 | What amount must I pay on each due date? | The small last amount is only an illustration, never billed; the last payable installment is due on day 180 | A small final payment on day 180 is owed (3 × ₱3,680 + ₱160); payments every 15 days |
-| How long does it take to receive the funds after approval? | About 10 minutes after approval | "Usually within 2 hours" (review and transfer together) |
 | What happens if I pay after the due date? | A penalty may be charged | No late fee for the first 3 days, from day 4 one each day |
 | What should I do if I entered the wrong payout details? · What happens if my disbursement fails? | Changing the saved account doesn't move a payout; follow support's retry instructions | After a failed transfer, "Change account" sends the money again by itself |
 | What are the requirements to use PocoCash? | A steady source of income | Applying no longer asks about work or income |

@@ -110,7 +110,7 @@
     // MOCK(tune): saves the loan state into Tune and reloads; production refreshes B2 and asks the question only if P1 rating.askAfterBorrow
     function done() { APP.set({ loan: 'review' }); try { sessionStorage.setItem(KEEP, JSON.stringify({ amount: amt, term: term, method: APP.S.order.method || null })); } catch (e) {} try { var t = JSON.parse(localStorage.getItem('pococash.app.tune') || '{}'); t.loan = 'review'; localStorage.setItem('pococash.app.tune', JSON.stringify(t)); } catch (e) {} var q = new URLSearchParams(location.search); q.delete('page'); q.delete('params'); q.set('tab', 'home'); q.set('loan', 'review'); location.replace(location.pathname + '?' + q.toString()); }
     return h(CS.Page, { top: h(CS.NavBar, { title: 'Borrow', onBack: false }), bottom: h(CS.BottomBar, { buttons: [{ label: 'Done', onClick: done }] }) },
-      h('div', { className: 'cs-center' }, h(CS.Result, { art: 'request-sent', title: 'Your loan request is in', body: 'We’ll review it and send your money, usually within 2 hours.',
+      h('div', { className: 'cs-center' }, h(CS.Result, { art: 'request-sent', title: 'Your loan request is in', body: 'We’ll review it first. Once it’s approved, your money usually arrives in about 10\u00a0minutes.',
           rows: [['Amount', P2(amt)], ['Send to', to.short], ['First payment', P2(first.amount) + ' · ' + D.short(first.date)]] },
         h(CS.Feedback, { question: 'Enjoying PocoCash?', answered: fb[0], onAnswer: function (a) { fb[1](a); APP.open(a === 'yes' ? 'rating-good' : 'rating-bad'); } }))));
   };
@@ -140,7 +140,7 @@
       h(CS.Stack, { gap: 800, style: { padding: 'var(--space-600) 0 var(--space-800)' } },
         h('div', { className: 'cs-pad' }, h(CS.LoanStatusCard, { state: 'review', badge: failed ? ['Not sent', 'negative'] : sending ? ['Sending', 'accent'] : ['In review', 'accent'], amount: P2(pend.amount), meta: sending ? 'To ' + pend.method : 'Applied ' + D.date(D.today) })),
         h('div', { className: 'cs-pad' }, h(CS.Tracker, failed ? { title: 'We couldn’t send your money', sub: 'Change your withdrawal method to try again', tone: 'negative', filled: 3, steps: 'Submitted · Reviewed · Sending failed' }
-          : sending ? { title: 'Sending your money again', sub: 'To ' + pend.method + ' · usually within 2 hours', filled: 2, of: 3, steps: 'Submitted · Reviewed · Sending again' }
+          : sending ? { title: 'Sending your money again', sub: 'To ' + pend.method + ' · usually about 10 minutes', filled: 2, of: 3, steps: 'Submitted · Reviewed · Sending again' }
           : { title: 'Reviewing your application', sub: 'Usually done within 2 hours', filled: 2, steps: 'Submitted · Reviewing · Sending · Done' })),
         h(CS.Section, { title: 'Details' }, h(CS.KVs, null,
           h(CS.KV, { k: 'First payment', v: D.date(tt.plan.first) }), h(CS.KV, { k: 'Loan term', v: tt.n + ' days · ' + tt.label }), h(CS.KV, { k: 'Loan date', v: D.date(D.today) }), h(CS.KV, { k: 'Send to', v: sending ? pend.method : to.short }))),
@@ -196,7 +196,7 @@
     var fix = p.params.fix, to = ['Send to', payTo(p.params.method || APP.S.order.method).short];
     return h(CS.Page, { top: h(CS.NavBar, { title: 'Where we send your loan', onBack: false }), bottom: h(CS.BottomBar, { buttons: [{ label: 'Done', onClick: APP.back }] }) },
       h('div', { className: 'cs-center' }, h(CS.Result, { art: 'caught-up', title: 'Your account is changed',
-        body: fix ? 'We’re sending your money again, usually within 2\u00a0hours.' : 'We’ll send your next loan here.', rows: fix && D.pending ? [['Amount', P2(D.pending.amount)], to] : [to] })));
+        body: fix ? 'We’re sending your money again, usually in about 10\u00a0minutes.' : 'We’ll send your next loan here.', rows: fix && D.pending ? [['Amount', P2(D.pending.amount)], to] : [to] })));
   };
   APP.screens['borrow-method'] = function Method(p) {
     /* opens on the account saved so far (APP.S.order.method, or the loan's after a failed transfer) */

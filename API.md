@@ -67,7 +67,7 @@ paid, overdue or not) and "Borrowing paused for 30 days" (`frozen`, with `blocke
 
 | Id | Method + path | Accepts → returns (key fields) | Screens | When |
 |---|---|---|---|---|
-| E1 | `POST /loans` | `{ quoteId, withdrawalAccountId, agreementVersion, disclosureVersion, otpId, code }` → `{ loanId, state: review, eta: "within 2 hours" }`. Errors `WRONG_CODE`, `QUOTE_EXPIRED`, `CANNOT_BORROW` | code sheet → borrow-submitting → borrow-done | Action (6th digit of the code) |
+| E1 | `POST /loans` | `{ quoteId, withdrawalAccountId, agreementVersion, disclosureVersion, otpId, code }` → `{ loanId, state: review, eta: "within 2 hours" }` (the review; the transfer takes about 10 minutes after it). Errors `WRONG_CODE`, `QUOTE_EXPIRED`, `CANNOT_BORROW` | code sheet → borrow-submitting → borrow-done | Action (6th digit of the code) |
 | E2 | `GET /quotes/{quoteId}/documents/{agreement\|disclosure}` | The Loan Agreement / Disclosure Statement filled with this quote's numbers: `{ title, version, updatedAt, sections: [[heading, text]] }` | legal (doc=agreement / disclosure, opened from the Borrow consent box) | Open |
 
 Flow: verify sheet → A1 (purpose borrow) → code sheet → E1. The "submitting" steps should follow the real E1 call, not a timer.
@@ -377,7 +377,7 @@ Typed into the demo today, but likely to change without an app release. Suggeste
 | Amount rules: min ₱500, step ₱100 (₱12,200 yes, ₱12,222 no; owner, 2026-12-23), the server checks it too and rounds max down to a step, default ₱10,000, chips ₱5,000 / ₱10,000 / ₱20,000, one loan at a time | `MIN`, `STEP`, `defaultAmount`, amount sheet, `MAX_LOANS` | C1 |
 | Temporary credit ₱10,000 until Nov 20; base amount ₱40,000 | `TEMP`, `TEMP_END`, `LIMIT` | C1 `tempCredit` |
 | Dates in state copy: reapply Dec 12, expired Nov 10; frozen for 30 days (`FREEZE_DAYS`) | home header | B1 |
-| Timing promises: "within 2 hours", "8 AM – 8 PM", cancel within 24 hours, 15:00 payment hold, QR expiry, OTP resend 0:59, lock 10:00 after 5 tries | borrow, loan, cancel-loan, pay, otp | Server values (G2, H3, A1, P1) |
+| Timing promises: review "within 2 hours", money "about 10 minutes" after approval, "8 AM – 8 PM", cancel within 24 hours, 15:00 payment hold, QR expiry, OTP resend 0:59, lock 10:00 after 5 tries | borrow, loan, cancel-loan, pay, otp | Server values (G2, H3, A1, P1) |
 | E-wallets (6, Coins.ph note) and banks (43) with logos | `WALLETS`, `BANKS`, `CS.logoFor` + bundled logos | F1 with `logoUrl` (keep bundled logos as a fallback) |
 | Payment methods, categories, "Recommended" badges, which are unavailable, "How to pay" steps, biller, merchant "Payso · CashSaya", payment number | `RAIL`, `METHODS`, `UNAVAILABLE`, pay screen | H2 / H3 |
 | Promo banner (placeholder 656×240 @2x) | home "For you", loan "While you wait" | P2 |

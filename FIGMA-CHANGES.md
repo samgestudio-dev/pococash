@@ -50,6 +50,8 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **Copy** (owner 2026-12-23, change #23): after approval the money arrives in "about 10 minutes" (Loan request submitted, Sending again, the approval message); the review stays "within 2 hours".
+
 - **Choose how to pay** (owner 2026-12-23, change #22): four categories: QR code, Bills payment, Bank transfer (online transfer is inside it), Offline payment (was Over the counter).
 
 - **Help** (owner 2026-12-23, change #21): 5 topics (Eligibility & application, Credit limit, Getting your money, Payments & charges, Account & security) and 23 articles from the owner's document; Figma has 4 topics with the old copy.

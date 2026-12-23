@@ -27,6 +27,16 @@ window.DM_CHANGES = {
     { id: 'global', name: { zh: '全局', en: 'Whole app' } },
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   items: [
+    { id: 23,
+      title: { zh: '审批通过后约 10 分钟到账（原来写 2 小时内）', en: 'Money arrives about 10 minutes after approval (it said within 2 hours)' },
+      type: 'improvement', areas: ['borrow', 'account'],
+      scope: ['app/screens-borrow.js', 'app/screens-account.js', 'shared/gallery.js', 'devmode/data/pages.js', 'devmode/data/scenarios.js', 'devmode/data/scenarios.parts/c-borrow.js', 'API.md', 'PRODUCT.md'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-23：FAQ 和 App 不一致的地方，以 FAQ 为准。FAQ 说审批通过后约 10 分钟到账。审核本身仍写 2 小时内，FAQ 没有给审核时间。', en: 'The owner, 2026-12-23: where the FAQs and the app differ, the FAQs win. They say the money arrives about 10 minutes after approval. The review itself still says within 2 hours: the FAQs give no time for it.' },
+      verify: [
+        { zh: '借款提交成功页：先审核，通过后约 10 分钟到账', en: 'Loan request submitted: we review it first, then the money arrives in about 10 minutes' },
+        { zh: 'Tune → Loan → Sending again，点金额下面那行：Loan details 写 usually about 10 minutes', en: 'Tune → Loan → Sending again, tap the line under the amount: Loan details says usually about 10 minutes' }],
+      pages: ['borrow-done', 'loan', 'message'], components: [], scenarios: [], api: { zh: 'E1 的 eta 只指审核；放款时间按 10 分钟左右说。', en: 'E1’s eta is the review only; the transfer is said as about 10 minutes.' }, related: [21] },
     { id: 22,
       title: { zh: '还款方式改成 4 类：QR code、Bills payment、Bank transfer、Offline payment', en: 'Ways to pay are four: QR code, Bills payment, Bank transfer, Offline payment' },
       type: 'improvement', areas: ['pay'],

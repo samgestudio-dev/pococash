@@ -16,7 +16,7 @@
     var list = [
       /* the message is about the loan, not a limit (owner, 2026-11-18) — its numbers come from the loan Home shows */
       { id: 'approved', kind: 'System', date: new Date(2026, 10, 6), title: 'Your loan is approved', body: 'We approved your ' + P(amt) + ' loan. It’s on its way to ' + wallet + '.',
-        text: ['Good news! We approved your ' + P2(amt) + ' loan.', 'We’re sending it to ' + wallet + '. It usually arrives within 2 hours. Your first payment is ' + P2(first.amount) + ' on ' + D.date(first.date) + '.'], action: 'View loan' },
+        text: ['Good news! We approved your ' + P2(amt) + ' loan.', 'We’re sending it to ' + wallet + '. It usually arrives in about 10 minutes. Your first payment is ' + P2(first.amount) + ' on ' + D.date(first.date) + '.'], action: 'View loan' },
       { id: 'due', kind: 'Reminder', date: D.add(nx ? nx.date : D.add(D.today, 12), -3), title: 'Payment due in 3 days',
         body: 'Your ' + P2(nx ? nx.amount : 1840) + ' payment is due on ' + D.short(nx ? nx.date : D.add(D.today, 12)) + '. Pay early to save on interest.',
         text: ['Your ' + P2(nx ? nx.amount : 1840) + ' payment is due on ' + D.date(nx ? nx.date : D.add(D.today, 12)) + '.', 'Pay on time to avoid late fees. You can pay from the Pay tab.'] }];

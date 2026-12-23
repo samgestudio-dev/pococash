@@ -12,6 +12,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-23 · PocoCash
 
+- Money arrives about 10 minutes after approval, as in the FAQs; the review still says within 2 hours (#23)
 - Pay: four ways to pay, as in the FAQs: QR code, Bills payment, Bank transfer (with online transfer), Offline payment (#22)
 - Help: the owner's official FAQs, 5 topics and 23 questions, replace the demo's own articles (#21)
 - Project rule: a status update gets a feedback page, never only a toast (#20)
