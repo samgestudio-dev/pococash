@@ -4,7 +4,8 @@
 
 A phone-first React demo of the CashSaya app (Philippine lending), built from the Figma file **CashSaya Core**
 (`24j0AprGCJZunZCCnZtRfD`: components, tokens, and the screens on page "Screens · Core", Light and Dark sections). The repo is private:
-the Cloudflare Worker in `samgestudio-dev/devmode-platform` (`worker/`) serves `main` at samge.studio behind the same password as PeraSure.
+the Cloudflare Worker in `samgestudio-dev/devmode-platform` (`worker/`) serves `main` at samge.studio to people signed in with their own account
+(owner, 2026-12-23: a role, and the projects ticked for it, on https://samge.studio/admin/).
 
 - The app: https://samge.studio/cashsaya/app/ (https://samge.studio/cashsaya/ goes there too) · Dev Mode: https://samge.studio/devmode/?app=cashsaya
 - Opened and tested on real phones (iOS Safari, Android Chrome). No playground / picker page (owner).

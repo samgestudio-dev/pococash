@@ -29,6 +29,15 @@ window.DM_CHANGES = {
     { id: 'global', name: { zh: '全局', en: 'Whole app' } },
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   items: [
+    { id: 41,
+      title: { zh: 'AI 工作说明：网站改成每人用自己的账号登录', en: 'Agent guide: everybody signs in to the site with their own account' },
+      type: 'docs', areas: ['devmode'],
+      scope: ['CLAUDE.md'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-23：samge.studio 不再共用一个密码，每人有自己的账号、角色和能打开的项目。说明里还写着「和 PeraSure 同一个密码」，改成现在的规则。', en: 'The owner, 2026-12-23: samge.studio no longer has one shared password; everybody has an account of their own, with a role and the projects it opens. The guide still said "the same password as PeraSure"; it now says how it is.' },
+      verify: [
+        { zh: 'CLAUDE.md 开头写的是「每人用自己的账号登录」，不再提共用密码', en: 'The top of CLAUDE.md says everybody signs in with their own account; no shared password any more' }],
+      pages: [], components: [], scenarios: [], related: [40] },
     { id: 40,
       title: { zh: 'Dev Mode 自己的改动不再混在项目的改动里', en: 'Dev Mode’s own changes no longer mix with the app’s' },
       type: 'improvement', areas: ['devmode'],
