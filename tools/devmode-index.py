@@ -5,7 +5,7 @@
     python3 tools/devmode-index.py <root> <out.js>  # a snapshot (tools/devmode-snapshot.py calls this)
 
 For each component: file, first / last line, the props comment above it, the cs-* classes it renders, the CSS rules of those
-classes (cs-ui.css, with line numbers), the tokens they use, the motion values (PS.MT.*), icons and pictures, Figma nodes named in
+classes (cs-ui.css, with line numbers, and the @media condition of one inside it), the pieces of its file it uses, the tokens they use, the motion values (PS.MT.*), icons and pictures, Figma nodes named in
 its comment, the gallery entry that shows its states, and the app pages that use it. For each page: file, lines, comment, Figma
 nodes and the components it uses. Nothing here is edited by hand: run it again after a change (stamp.py does).
 """
@@ -16,7 +16,7 @@ OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, 'devmode', 'data'
 UI = os.path.join(ROOT, 'shared', 'cs-ui')
 APPDIR = os.path.join(ROOT, 'app')
 DS_FILE, APP_FILE = '24j0AprGCJZunZCCnZtRfD', '24j0AprGCJZunZCCnZtRfD'   # Figma: CashSaya Core (components and screens)
-FILES = ['core.js', 'layout.js', 'form.js', 'keyboard.js', 'cards.js', 'skeleton.js', 'home.js', 'loan.js', 'apply.js']
+FILES = ['core.js', 'layout.js', 'form.js', 'keyboard.js', 'cards.js', 'skeleton.js', 'home.js', 'loan.js', 'apply.js', 'reward.js']
 
 
 def read(p):
@@ -157,6 +157,35 @@ def css_rules(path):
     return rules
 
 
+FN = r'(?:APP\.)?[A-Za-z_$][\w$]*'   # a function of the app's own: HomeA, APP.useLoan
+
+
+def pieces(src, path):
+    """what stands at the top of a file beside its components or pages, and is used by them: functions (HomeA, SheetPanel) and tables (LS: a badge for each state; var X = {…}, or filled by
+    tx.each) → name: {name, file, line, end, body, table}"""
+    got = {}
+    def add(name, a, e, table=False): got[name] = {'name': name, 'file': path, 'line': line_of(src, a), 'end': line_of(src, e - 1), 'body': src[a:e], 'table': table}
+    for m in re.finditer(r'^ {0,2}(?:function\s+([A-Za-z_$][\w$]*)|(?:var\s+)?(' + FN + r')\s*=\s*function)\b[^{]*', src, re.M):
+        a = m.start() + len(m.group(0)) - len(m.group(0).lstrip()); add(m.group(1) or m.group(2), a, block_end(src, src.find('{', m.end() - 1)))
+    for m in re.finditer(r'^ {0,2}(?:var\s+([A-Za-z_$][\w$]*)\s*=\s*[\[{]|tx\.each\(function \(\) \{\s*([A-Za-z_$][\w$]*)\s*=\s*[\[{])', src, re.M):
+        a = m.start() + len(m.group(0)) - len(m.group(0).lstrip()); add(m.group(1) or m.group(2), a, statement_end(src, a), True)
+    return got
+
+
+def reach(body, beside):
+    """the pieces a component or page uses, and what those use in turn, in the order they stand in"""
+    got, todo = {}, [body]
+    while todo:
+        b = todo.pop()
+        calls = set(re.findall(r'(?<![\w$.])(' + FN + r')\s*\(', b)) | set(re.findall(r'\bh\(\s*(' + FN + r')\s*[,)]', b))
+        for n, x in beside.items():
+            if n not in got and (re.search(r'(?<![\w$.\'"])' + re.escape(n) + r'\b(?!\s*:)', b) if x['table'] else n in calls): got[n] = x; todo.append(x['body'])
+    return sorted(got.values(), key=lambda x: (x['file'], x['line']))
+
+
+def where(l): return [{k: x[k] for k in ('name', 'file', 'line', 'end')} for x in l]
+
+
 GENERIC = re.compile(r'^cs-(t|c)-')   # typography / colour utilities belong to the tokens, not to one component
 
 
@@ -167,11 +196,12 @@ def components():
     for fn in FILES:
         p = os.path.join(UI, fn)
         if not os.path.exists(p): continue
-        src = read(p)
+        src = read(p); beside = pieces(src, 'shared/cs-ui/' + fn)
         for m in re.finditer(r'^\s*CS\.([A-Z][A-Za-z0-9]*)\s*=\s*function\b[^{]*', src, re.M):
             name, b = m.group(1), src.find('{', m.end() - 1)
             e = block_end(src, b)
             body = src[m.start():e]
+            parts = reach(body, beside); body = '\n'.join([body] + [x['body'] for x in parts])
             doc = comment_above(src, m.start())
             if not re.search(r'(^|[^A-Za-z])' + name + r'([^A-Za-z]|$)', doc or ''):
                 doc = comment_mentioning(src, m.start(), name) or doc
@@ -189,6 +219,7 @@ def components():
                 'anims': sorted(set(re.findall(r"CS\.Anim,\s*\{\s*name:\s*'([^']+)'", body))),
                 'uses': sorted(set(x for x in re.findall(r'\bCS\.([A-Z][A-Za-z0-9]*)\b', body) if x != name)),
                 'figma': figma_nodes(doc),
+                'parts': where(parts),
             }
     # CSS: a rule belongs to a component when its selector names one of the component's own classes (the class's block: cs-row → cs-row__*)
     owner = {}
@@ -231,45 +262,25 @@ def gallery_entries():
     return out
 
 
-FN = r'(?:APP\.)?[A-Za-z_$][\w$]*'   # a function of the app's own: HomeA, APP.useLoan
-
-
-def named(body):
-    """what a piece of code shows and uses: the shared components, and the app's own functions it calls or draws (h(HomeA, p))"""
-    return (set(re.findall(r'\bCS\.([A-Z][A-Za-z0-9]*)\b', body)), set(re.findall(r'(?<![\w$.])(' + FN + r')\s*\(', body)) | set(re.findall(r'\bh\(\s*(' + FN + r')\s*[,)]', body)))
-
-
 def pages(comps):
     """parts: the page's own pieces that stand outside it in the source (Home is one line that draws HomeA), each with its lines"""
     out, others, files, shared = {}, {}, [], {}
     for fn in sorted(os.listdir(APPDIR)):
         if (fn.startswith('screens-') or fn == 'app.js') and fn.endswith('.js'): files.append((fn, read(os.path.join(APPDIR, fn))))
-    def functions(fn, src):   # the ones at the top of the file: name -> what it shows, what it calls, where it is
-        got = {}
-        for m in re.finditer(r'^ {0,2}(?:function\s+([A-Za-z_$][\w$]*)|(?:var\s+)?(' + FN + r')\s*=\s*function)\b[^{]*', src, re.M):
-            he = block_end(src, src.find('{', m.end() - 1)); body = src[m.start():he]
-            got[m.group(1) or m.group(2)] = named(body) + ({'name': m.group(1) or m.group(2), 'file': 'app/' + fn, 'line': line_of(src, m.start()), 'end': line_of(src, he)}, bool(re.search(r'\bh\(', body)))
-        return got
-    for fn, src in files: shared.update((n, f) for n, f in functions(fn, src).items() if n.startswith('APP.'))
+    for fn, src in files: shared.update((n, x) for n, x in pieces(src, 'app/' + fn).items() if n.startswith('APP.'))
     for fn, src in files:
         marks = [(m.start(), 'screen' if m.group(1) == 'screens' else 'sheet', m.group(2) or m.group(3)) for m in re.finditer(r"APP\.(screens|sheets)(?:\.([\w]+)|\['([^']+)'\])\s*=", src)]
         marks += [(m.start(), 'tab', m.group(1)) for m in re.finditer(r"APP\.tabs\.([a-z]+)\s*=\s*function", src)]   # the three tab pages (Home / Payment / Account)
         marks.sort()
-        helpers = dict(shared, **functions(fn, src))   # a screen also uses what the helpers it calls render
-        def reach(calls, seen):
-            got = set()
-            for c in calls:
-                if c in helpers and c not in seen:
-                    seen.add(c); got |= helpers[c][0] | reach(helpers[c][1], seen)
-            return got
+        beside = dict(shared, **pieces(src, 'app/' + fn))   # a page also shows what the functions it calls show
         for k, (pos, kind, name) in enumerate(marks):
             e = statement_end(src, pos); body = src[pos:e]
             if body.count('{') != body.count('}') and not re.search(r'[\'"/`][^\'"/`\n]*[{}]', body): print('devmode index: %s (%s:%d) ends too early' % (name, fn, line_of(src, pos)))
-            doc, (shows, calls), seen = comment_above(src, pos), named(body), set()
-            shows |= reach(calls, seen)
+            doc, parts = comment_above(src, pos), reach(body, beside)
+            shows = set(re.findall(r'\bCS\.([A-Z][A-Za-z0-9]*)\b', '\n'.join([body] + [x['body'] for x in parts])))
             out[name] = {'id': name, 'kind': kind, 'file': 'app/' + fn, 'line': line_of(src, pos), 'end': line_of(src, e - 1), 'doc': doc,
                          'figma': figma_nodes(doc), 'components': sorted(x for x in shows if x in comps),
-                         'parts': sorted((helpers[c][2] for c in seen if helpers[c][3]), key=lambda x: (x['file'] != 'app/' + fn, x['file'], x['line']))}
+                         'parts': where(x for x in parts if x['table'] or re.search(r'\bh\(', x['body']))}   # not the ones that only count or format
             others[name] = set(a or b for a, b in re.findall(r"\bh\(\s*APP\.(?:screens|sheets)(?:\.(\w+)|\['([^']+)'\])", body))
     # a page that draws another one shows what that one shows
     def both(n, seen):
