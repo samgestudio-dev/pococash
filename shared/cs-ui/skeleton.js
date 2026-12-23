@@ -115,7 +115,7 @@
       })));
   };
   /* SkLoanCard (like LoanStatusCard 34:263): state due (the Home card of a loan being paid: label + badge pill, amount, divider, due label and
-     date, the 48 pill) | review (Loan details: title real, badge pill, chevron, amount, the meta line) · title (review: the fixed word) */
+     date, the 36 pill) | review (Loan details: title real, badge pill, chevron, amount, the meta line) · title (review: the fixed word) */
   CS.SkLoanCard = function SkLoanCard(p) {
     var pill = h(CS.Sk, { w: S(1600), h: S(700), r: 'full' });
     if (p.state === 'review') return h('div', { className: 'cs-card' },
@@ -128,7 +128,7 @@
       h(CS.Divider),
       h('div', { className: 'cs-card__due' },
         h('div', { className: 'cs-card__duetext', style: { flex: '1 1 auto' } }, h(CS.SkText, { t: 'paragraph-xsmall', w: '30%' }), h(CS.SkText, { t: 'label-medium', w: '50%' })),
-        h(CS.Sk, { w: S(2400), h: S(1200), r: 'full' })));   /* the Pay now pill: 48 high, about its width */
+        h(CS.Sk, { w: 'calc(' + S(1600) + ' + ' + S(500) + ')', h: S(950), r: 'full' })));   /* the Pay now pill: 36 high, about its width */
   };
   /* SkTracker (like Tracker): title, sub, the steps bar as a block, the step words */
   CS.SkTracker = function SkTracker() {

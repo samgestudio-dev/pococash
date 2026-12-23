@@ -15,7 +15,7 @@
   --cs-sysbars: calc(var(--cs-status) + var(--space-800));   /* status bar 32 + gesture bar 24: drawn in Figma's 800 frame, not on the demo's screen (.cs-center) */
   --cs-bottombar-h: calc(var(--space-1400) + 2 * var(--space-600));   /* Bottom bar with one button, 88 (30:250) */
   --cs-pay-row: 4.5rem;                         /* Payment row, a fixed 72 (39:332): no scale token */
-  --cs-duecard-h: calc(8.6875rem + var(--type-display-medium-line-height));   /* Loan status card with a payment, 183 (34:263), 179 on small phones (its amount is smaller): the empty card is as tall */
+  --cs-duecard-h: calc(8.4375rem + var(--type-display-medium-line-height));   /* Loan status card with a payment, 179 (34:263), 175 on small phones (its amount is smaller): the empty card is as tall */
   --cs-selfie-h: 18.75rem;                      /* Selfie viewfinder, a fixed 300 (57:374): no scale token */
 }
 
@@ -469,6 +469,7 @@ body { isolation: isolate; }
 .cs-card__amount { display: flex; align-items: baseline; gap: var(--space-300); flex-wrap: wrap; }
 .cs-card__old { color: var(--content-tertiary); }
 .cs-card__due { display: flex; align-items: center; justify-content: space-between; gap: var(--space-300); }
+.cs-card__due .cs-pill::before { content: ''; position: absolute; inset: calc((var(--space-950) - var(--space-1200)) / 2) 0; }   /* a 48 tap area round the 36 pill: a near miss would open the Pay tab */
 .cs-card__duetext { display: flex; flex-direction: column; gap: var(--space-100); min-width: 0; }
 .cs-card__duelabel { color: var(--content-tertiary); }
 .cs-card__duedate { display: flex; align-items: center; gap: var(--space-300); color: var(--content-primary); }

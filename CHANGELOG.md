@@ -12,6 +12,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-23 · PocoCash
 
+- Home payment card: a lower Pay now button (`home` · `CS.LoanStatusCard`, `CS.SkLoanCard`) (#34)
 - Basic information: no "Contact" title (`kyc-info`, `kyc-reapply`) (#33)
 - No credit limit wording in the app (`home`, `faqs`, `cancel-loan`, `delete-account`, `account-deleted` · `CS.HomeHeader`, `CS.LoanStatusCard`) (#32)
 - **Breaking** Pay: no confirming and no received page; `pay-result` is only a failed payment (`pay`, `pay-result`) (#31)

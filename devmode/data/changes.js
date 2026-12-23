@@ -27,6 +27,16 @@ window.DM_CHANGES = {
     { id: 'global', name: { zh: '全局', en: 'Whole app' } },
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   items: [
+    { id: 34,
+      title: { zh: '首页还款卡：Pay now 按钮改矮', en: 'Home payment card: a lower Pay now button' },
+      type: 'improvement', areas: ['home'],
+      scope: ['shared/cs-ui/cards.js', 'shared/cs-ui/cs-ui.css', 'shared/cs-ui/skeleton.js'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-23：主页还款卡片的 Pay now 高度太大。改用小号按钮（48 → 36），可点范围仍是 48 高。', en: 'The owner, 2026-12-23: the Pay now button on Home’s payment card is too tall. It is the small pill now (48 → 36); the tap area stays 48 high.' },
+      verify: [
+        { zh: '首页（还款中、逾期）：Pay now 高 36，点它打开 Choose how to pay，点卡片其他地方打开 Pay', en: 'Home (paying, overdue): Pay now is 36 high and opens Choose how to pay; the rest of the card opens Pay' },
+        { zh: '没有要还的、加载中：卡片高度和有还款时一样', en: 'No payments due, loading: the card is as tall as with a payment' }],
+      pages: ['home'], components: ['LoanStatusCard', 'SkLoanCard'], scenarios: ['pay-next', 'pay-overdue'], related: [] },
     { id: 33,
       title: { zh: '填资第一步删掉 Contact 小标题', en: 'Basic information: no "Contact" title' },
       type: 'removal', areas: ['apply'],

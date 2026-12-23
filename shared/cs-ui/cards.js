@@ -91,7 +91,7 @@
      offer / review / paid: · meta · metaIcon (the line under the amount) — a chevron shows the card opens.
      active (34:190) / overdue (34:207), owner 2026-11-18: label + status badge ("Due in 12 days" / "Overdue 3 days"), the amount (· old: a
      struck-through earlier amount), a divider, then the due date (· dueLabel · dueDate; calendar / triangle-alert) on the left and the
-     large primary pill "Pay now" on the right (space between). The defaults are Figma's sample words; pages pass their own. */
+     small primary pill "Pay now" on the right (owner, 2026-12-23: 48 was too tall) (space between). The defaults are Figma's sample words; pages pass their own. */
   var LS = { offer: { title: 'You can borrow up to', pill: ['Borrow', 'brand'] },
     active: { title: 'Next payment', badge: ['Due in 12 days', 'neutral'], pill: ['Pay now', 'primary'], dueLabel: 'Due date', dueIcon: 'calendar' },
     overdue: { title: 'Overdue amount', badge: ['Overdue 3 days', 'negative'], pill: ['Pay now', 'primary'], dueLabel: 'Was due', dueIcon: 'triangle-alert' },
@@ -112,7 +112,7 @@
         h('div', { className: 'cs-card__due' },
           h('div', { className: 'cs-card__duetext' }, h(T, { t: 'paragraph-xsmall', className: 'cs-card__duelabel' }, p.dueLabel || d.dueLabel),
             h('div', { className: CS.cx('cs-card__duedate', state === 'overdue' && 'is-overdue') }, h(CS.Icon, { name: p.dueIcon || d.dueIcon, size: 16 }), h(T, { t: 'label-medium' }, p.dueDate))),
-          pill ? h(CS.PillButton, { label: pill[0], variant: pill[1], size: 'large', onClick: act }) : null));
+          pill ? h(CS.PillButton, { label: pill[0], variant: pill[1], onClick: act }) : null));
     }
     return h(tag(p), Object.assign({ className: CS.cx('cs-card', p.className) }, press(p)),
       h('div', { className: 'cs-card__top' }, h(T, { t: 'label-medium' }, p.title || d.title), badge ? h(CS.Badge, { label: badge[0] || badge, tone: badge[1] || 'neutral' }) : null, h(CS.Icon, { name: 'chevron-right', size: 16 })),

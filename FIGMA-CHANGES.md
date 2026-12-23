@@ -50,6 +50,8 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **Loan status card** (34:263, owner 2026-12-23, change #34): "Pay now" is the small Pill button (36), not the large one (48); the card is 4 lower (179), the empty card too.
+
 - **Basic information** (owner 2026-12-23, change #33): the "Contact" title above Email is gone (Reapply too).
 
 - **No credit limit wording** (owner 2026-12-23, change #32). Home header: label "You can borrow up to", meta "Any amount from ₱500"; logged out "Apply in about 5 minutes. …"; new user "See how much you can borrow" · "Get started"; expired: "Approval expired" · "Reapply to keep borrowing". Help topic "Borrowing". Cancel my loan, Delete account and Account deleted: see PRODUCT.md. `HomeOrderHeader` loses its temporary credit state.
