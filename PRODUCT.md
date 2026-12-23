@@ -38,6 +38,12 @@ screen is wrong. Owner: Sam.
 - Never show the person's name; the account shows the masked number (0917 ••• 6789).
 - Plain, short, friendly English for the Philippines; amounts as ₱1,234.00.
 
+## Languages (owner, 2026-12-23)
+
+English and Taglish (Tagalog with the English words people use for money: loan, payment, due date, fee). Chosen on the first opening, changed any time in Account → Language.
+A text with no translation shows in English, never blank. The legal documents stay in English until Legal gives a translation. Never build a sentence from pieces: one string with
+{variables}. Amounts, dates and the names of banks, e-wallets and IDs are the same in both. The Taglish must be checked by a person in the Philippines before it ships.
+
 ## Kept for now (owner, 2026-11-18)
 
 - The expired home state stays for now, as "Approval expired" (owner, 2026-12-23). (Temporary credit is gone and limit paused became frozen: owner, 2026-12-22.)

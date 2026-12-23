@@ -3,6 +3,7 @@
    SelfieViewfinder, ProgressSteps. Depends on core.js. Every state is a prop, so a page (or Tune) can show any of them. */
 (function () {
   'use strict';
+  var tx = window.CS_I18N.tx;   /* every text a person reads is a string: shared/strings/en.js, tl.js */
   var CS = window.CS, R = window.React, h = CS.h, T = CS.Text, MT = CS.MT;
 
   /* autoFocus: the cursor goes in as the piece appears, without the browser's own scroll (React's autoFocus scrolls: in a sheet still sliding in it moved the whole app) */
@@ -26,7 +27,7 @@
         p.prefix ? h(T, { t: 'paragraph-medium', className: 'cs-field__prefix' }, p.prefix) : null,
         input,
         p.trailing || (p.clear !== false && p.value && (st === 'filled' || st === 'focused') && !p.readOnly && !p.onClick
-          ? h('button', { type: 'button', className: 'cs-field__clear', 'aria-label': 'Clear', onMouseDown: function (e) { e.preventDefault(); }, onClick: function () { p.onChange && p.onChange(''); } }, h(CS.Icon, { name: 'circle-x' })) : null)),
+          ? h('button', { type: 'button', className: 'cs-field__clear', 'aria-label': tx('ui.clear'), onMouseDown: function (e) { e.preventDefault(); }, onClick: function () { p.onChange && p.onChange(''); } }, h(CS.Icon, { name: 'circle-x' })) : null)),
       p.helper ? h(T, { t: 'paragraph-xsmall', className: 'cs-field__help' }, p.helper) : null);
   };
   /* after a failed check: the first field with an error comes into view, ready to type · root = the form's element (owner, 2026-12-22) · still: only shown, no cursor in it (no keyboard) */
@@ -40,7 +41,7 @@
     return h('div', { className: CS.cx('cs-field cs-field--select', 'is-' + st, p.className) },
       p.label ? h(T, { t: 'label-medium', className: 'cs-field__label' }, p.label) : null,
       h(CS.m.button, Object.assign({ type: 'button', className: 'cs-field__box', onClick: p.onClick }, CS.press()),
-        h(T, { t: 'paragraph-medium', className: CS.cx('cs-field__input', !p.value && 'is-placeholder'), style: { lineHeight: 'var(--space-1200)' } }, p.value || p.placeholder || 'Select'),
+        h(T, { t: 'paragraph-medium', className: CS.cx('cs-field__input', !p.value && 'is-placeholder'), style: { lineHeight: 'var(--space-1200)' } }, p.value || p.placeholder || tx('common.select')),
         h(CS.Icon, { name: p.icon || 'chevron-down' })),
       p.helper ? h(T, { t: 'paragraph-xsmall', className: 'cs-field__help' }, p.helper) : null);
   };
@@ -50,7 +51,7 @@
     return h('label', { className: CS.cx('cs-field', p.className) },
       p.label ? h(T, { t: 'label-medium', className: 'cs-field__label' }, p.label) : null,
       /* grows with its text (owner 2026-12-23): the text is laid out once more in the same cell (::after), which sets the height; no measuring */
-      h('span', { className: 'cs-field__grow cs-t-paragraph-medium', 'data-text': v }, h('textarea', { className: 'cs-field__area cs-t-paragraph-medium', value: v, placeholder: p.placeholder || 'Type your reason', maxLength: max, rows: 1, onChange: function (e) { p.onChange && p.onChange(e.target.value); } })),
+      h('span', { className: 'cs-field__grow cs-t-paragraph-medium', 'data-text': v }, h('textarea', { className: 'cs-field__area cs-t-paragraph-medium', value: v, placeholder: p.placeholder || tx('common.typeYourReason'), maxLength: max, rows: 1, onChange: function (e) { p.onChange && p.onChange(e.target.value); } })),
       h(T, { t: 'paragraph-xsmall', className: 'cs-field__count' }, v.length + '/' + max));
   };
   /* SearchField (18:96): value · placeholder · onChange(value) · autoFocus · action ({ icon, label, onClick, busy } — Figma "Show action": a 20 icon
@@ -59,7 +60,7 @@
     var ref = useFocus(p.autoFocus);
     return h('label', { className: CS.cx('cs-search', p.className) }, h(CS.Icon, { name: 'search' }),
       h('input', { ref: ref, className: 'cs-t-paragraph-medium', value: p.value || '', placeholder: p.placeholder, onChange: function (e) { p.onChange && p.onChange(e.target.value); } }),
-      p.value ? h('button', { type: 'button', className: 'cs-field__clear', 'aria-label': 'Clear', onClick: function () { p.onChange && p.onChange(''); } }, h(CS.Icon, { name: 'circle-x' })) : null,
+      p.value ? h('button', { type: 'button', className: 'cs-field__clear', 'aria-label': tx('ui.clear'), onClick: function () { p.onChange && p.onChange(''); } }, h(CS.Icon, { name: 'circle-x' })) : null,
       p.action ? h(CS.m.button, Object.assign({ type: 'button', className: CS.cx('cs-search__action', p.action.busy && 'is-busy'), 'aria-label': p.action.label, 'aria-busy': p.action.busy ? 'true' : undefined,
         disabled: !!p.action.busy, onClick: function (e) { e.preventDefault(); p.action.onClick && p.action.onClick(); } }, p.action.busy ? {} : CS.press(true)), h(CS.Icon, { name: p.action.icon })) : null);
   };
@@ -74,7 +75,7 @@
         st === 'disabled' ? null : v[i] || (active ? h('i', { className: 'cs-otp__caret' }) : null)));
     }
     return h('div', { className: CS.cx('cs-otp', p.className), onClick: function () { ref.current && ref.current.focus(); }, style: { position: 'relative' } }, cells,
-      h('input', { ref: ref, value: v, inputMode: 'numeric', autoComplete: 'one-time-code', maxLength: n, disabled: st === 'disabled', 'aria-label': 'Verification code',
+      h('input', { ref: ref, value: v, inputMode: 'numeric', autoComplete: 'one-time-code', maxLength: n, disabled: st === 'disabled', 'aria-label': tx('common.verificationCode'),
         style: { position: 'absolute', inset: 0, opacity: 0, width: '100%' }, onChange: function (e) { p.onChange && p.onChange(e.target.value.replace(/\D/g, '').slice(0, n)); } }));
   };
   /* AmountField (34:329): label · amount (number) · range (text under it) · edit (show the pencil) · onEdit
@@ -88,7 +89,7 @@
         ? h('input', { ref: ref, className: 'cs-amount__value cs-amount__input cs-num cs-t-mono-display-medium', value: p.value == null ? '' : p.value, placeholder: p.placeholder, inputMode: 'numeric', autoComplete: 'off',
             'aria-label': p.label, 'aria-invalid': p.error || undefined, onChange: function (e) { p.onChange(e.target.value); } })
         : h(T, { t: 'mono-display-medium', num: true, className: 'cs-amount__value' }, typeof p.amount === 'number' ? CS.peso(p.amount) : p.amount),
-        typed || p.edit === false ? null : h(CS.CircleButton, { icon: 'pencil', label: 'Change amount', onClick: p.onEdit })),
+        typed || p.edit === false ? null : h(CS.CircleButton, { icon: 'pencil', label: tx('ui.changeAmount'), onClick: p.onEdit })),
       p.range ? h(T, { t: 'paragraph-xsmall', className: 'cs-amount__range' }, p.range) : null);
   };
   /* Consent (34:328): on · onChange(next) · children (the sentence, links included) */
@@ -114,7 +115,7 @@
     return h('div', { className: CS.cx('cs-file', 'is-' + st, p.className) },
       h('span', { className: 'cs-file__thumb' }, h(CS.Icon, { name: 'file-text' })),
       h('div', { className: 'cs-file__text' }, h(T, { t: 'label-small' }, p.name),
-        h(T, { t: 'paragraph-xsmall', as: 'small' }, st === 'uploading' ? 'Uploading… ' + Math.round((p.progress || 0) * 100) + '%' : st === 'failed' ? 'Upload failed. Tap to retry.' : p.size),
+        h(T, { t: 'paragraph-xsmall', as: 'small' }, st === 'uploading' ? tx('ui.uploading', { n: Math.round((p.progress || 0) * 100) }) : st === 'failed' ? tx('ui.uploadFailedTapRetry') : p.size),
         st === 'uploading' ? h('div', { className: 'cs-file__bar' }, h(CS.m.i, { animate: { width: Math.round((p.progress || 0) * 100) + '%' } })) : null),
       h(CS.m.button, Object.assign({ type: 'button', 'aria-label': st, onClick: p.onAction }, CS.press(true)), h(CS.Icon, { name: st === 'uploading' ? 'x' : st === 'failed' ? 'refresh-cw' : 'trash-2' })));
   };
@@ -123,7 +124,7 @@
     var st = p.state || 'live';
     return h('div', { className: CS.cx('cs-selfie', 'is-' + st, p.size === 'small' && 'cs-selfie--small', p.fill && 'cs-selfie--fill', p.className) },
       h(CS.m.div, { className: 'cs-selfie__ring', animate: st === 'uploading' && !CS.reduce ? { opacity: [1, 0.6, 1] } : { opacity: 1 }, transition: st === 'uploading' ? Object.assign({ repeat: Infinity }, CS.MT.PULSE) : MT.FADE }, h(CS.Icon, { name: 'scan-face' })),
-      p.size === 'small' ? null : h(T, { t: 'label-small', as: 'small' }, p.note || (st === 'uploading' ? 'Uploading…' : st === 'failed' ? 'Failed. Try again in good light.' : 'Fit your face in the circle')));
+      p.size === 'small' ? null : h(T, { t: 'label-small', as: 'small' }, p.note || (st === 'uploading' ? tx('ui.uploading2') : st === 'failed' ? tx('ui.failedTryAgainGoodLight') : tx('ui.fitYourFaceCircle'))));
   };
   /* ProgressSteps (34:372): of (steps, 4) · filled (how many are done) */
   CS.ProgressSteps = function ProgressSteps(p) {
@@ -136,7 +137,7 @@
   CS.StepBar = function StepBar(p) {
     var n = p.of || 4;
     return h('div', { className: CS.cx('cs-stepbar', p.className) }, h(CS.ProgressSteps, { filled: p.filled, of: n }),
-      h(T, { t: 'paragraph-xsmall', className: 'cs-stepbar__label' }, 'Step ' + p.filled + ' of ' + n + (p.label ? ' · ' + p.label : '')));
+      h(T, { t: 'paragraph-xsmall', className: 'cs-stepbar__label' }, p.label ? tx('ui.stepOf', { n: p.filled, of: n, name: p.label }) : tx('ui.stepOf2', { n: p.filled, of: n })));
   };
 
   /* ChatComposer (187:15104): type a message and send · value · placeholder · onChange · onSend · disabled (while the thread loads: nothing can be
@@ -144,7 +145,7 @@
   CS.ChatComposer = function ChatComposer(p) {
     var off = !!p.disabled, empty = off || !String(p.value || '').trim();
     return h('form', { className: CS.cx('cs-composer', p.className), onSubmit: function (e) { e.preventDefault(); if (!empty && p.onSend) p.onSend(p.value); } },
-      h('input', { className: 'cs-composer__input cs-t-paragraph-medium', value: p.value || '', placeholder: p.placeholder || 'Type a message', disabled: off, onChange: function (e) { p.onChange && p.onChange(e.target.value); }, enterKeyHint: 'send' }),
-      h(CS.CircleButton, { icon: 'send', size: 48, label: 'Send', disabled: empty, type: 'submit' }));
+      h('input', { className: 'cs-composer__input cs-t-paragraph-medium', value: p.value || '', placeholder: p.placeholder || tx('ui.typeMessage'), disabled: off, onChange: function (e) { p.onChange && p.onChange(e.target.value); }, enterKeyHint: 'send' }),
+      h(CS.CircleButton, { icon: 'send', size: 48, label: tx('ui.send'), disabled: empty, type: 'submit' }));
   };
 })();

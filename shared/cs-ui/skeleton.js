@@ -9,6 +9,7 @@
    the reduced-motion breathing) is .cs-sk in cs-ui.css. Figma draws the resting state (no sweep). Depends on core.js. */
 (function () {
   'use strict';
+  var tx = window.CS_I18N.tx;   /* every text a person reads is a string: shared/strings/en.js, tl.js */
   var CS = window.CS, h = CS.h, T = CS.Text;
   function S(t) { return 'var(--space-' + t + ')'; }
   function len(v) { return v == null ? undefined : typeof v === 'number' ? CS.rem(v) : v; }
@@ -43,7 +44,7 @@
   /* Placeholders: the loading region — one per region, role="status" "Loading"; what is inside is hidden from screen readers · as · className
      (the real layout class of the region, e.g. 'cs-stack cs-gap-600') · style · label */
   CS.Placeholders = function Placeholders(p) {
-    return h(p.as || 'div', { role: 'status', 'aria-label': p.label || 'Loading', 'aria-busy': 'true', className: CS.cx('cs-skregion', p.className), style: p.style },
+    return h(p.as || 'div', { role: 'status', 'aria-label': p.label || tx('ui.loading'), 'aria-busy': 'true', className: CS.cx('cs-skregion', p.className), style: p.style },
       h('div', { 'aria-hidden': true, style: { display: 'contents' } }, p.children));
   };
 
@@ -119,7 +120,7 @@
   CS.SkLoanCard = function SkLoanCard(p) {
     var pill = h(CS.Sk, { w: S(1600), h: S(700), r: 'full' });
     if (p.state === 'review') return h('div', { className: 'cs-card' },
-      h('div', { className: 'cs-card__top' }, h(T, { t: 'label-medium' }, p.title || 'Application'), pill, h(CS.Icon, { name: 'chevron-right', size: 16 })),
+      h('div', { className: 'cs-card__top' }, h(T, { t: 'label-medium' }, p.title || tx('ui.application')), pill, h(CS.Icon, { name: 'chevron-right', size: 16 })),
       h(CS.SkText, { t: 'mono-display-medium', w: '55%' }),
       h('div', { className: 'cs-card__meta' }, h(CS.SkCircle, { size: S(600) }), h(CS.SkText, { t: 'paragraph-small', w: '50%', style: { flex: '1 1 auto' } })));
     return h('div', { className: 'cs-card cs-card--due' },

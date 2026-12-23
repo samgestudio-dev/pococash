@@ -4,6 +4,7 @@
    Toasts, Tooltip, FloatingPill, PageGradient, TuneButton. Depends on core.js. The app's flow (which page, which sheet) lives in app/app.js. */
 (function () {
   'use strict';
+  var tx = window.CS_I18N.tx;   /* every text a person reads is a string: shared/strings/en.js, tl.js */
   var CS = window.CS, R = window.React, M = window.Motion, h = CS.h, T = CS.Text, MT = CS.MT;
 
   /* Shell: Motion (LazyMotion, strict) + the app frame (the phone's whole screen; the layout fills any width, no zoom — owner).
@@ -195,7 +196,7 @@
   /* NavBar (26:121): the native, non-editable bar of every secondary page (owner) · title · onBack · action (text) · actionIcon · onAction */
   CS.NavBar = function NavBar(p) {
     return h('header', { className: CS.cx('cs-navbar', p.className) },
-      h('div', { className: 'cs-navbar__side' }, p.onBack === false ? null : h(CS.m.button, Object.assign({ type: 'button', className: 'cs-navbar__btn', 'aria-label': 'Back', onClick: p.onBack }, CS.press(true)), h(CS.Icon, { name: p.backIcon || 'arrow-left' }))),
+      h('div', { className: 'cs-navbar__side' }, p.onBack === false ? null : h(CS.m.button, Object.assign({ type: 'button', className: 'cs-navbar__btn', 'aria-label': tx('ui.back'), onClick: p.onBack }, CS.press(true)), h(CS.Icon, { name: p.backIcon || 'arrow-left' }))),
       h(T, { t: 'label-large', className: 'cs-navbar__title' }, p.title),
       h('div', { className: 'cs-navbar__side cs-navbar__side--end' },
         p.action ? h('button', { type: 'button', className: 'cs-navbar__btn cs-t-label-medium', onClick: p.onAction }, p.action)
@@ -204,7 +205,7 @@
   /* SheetHeader (30:231): title · type: centered | close · onClose. Title Label/Large at bold weight (owner 2026-12-21) */
   CS.SheetHeader = function SheetHeader(p) {
     return h('header', { className: CS.cx('cs-sheethead', p.className) },
-      h('div', { className: 'cs-sheethead__side' }, p.type === 'close' ? h(CS.m.button, Object.assign({ type: 'button', 'aria-label': 'Close', onClick: p.onClose }, CS.press(true)), h(CS.Icon, { name: 'x' })) : null),
+      h('div', { className: 'cs-sheethead__side' }, p.type === 'close' ? h(CS.m.button, Object.assign({ type: 'button', 'aria-label': tx('common.close'), onClick: p.onClose }, CS.press(true)), h(CS.Icon, { name: 'x' })) : null),
       h(T, { t: 'label-large', className: 'cs-sheethead__title' }, p.title),
       h('div', { className: 'cs-sheethead__side' }));
   };
@@ -233,7 +234,8 @@
       p.note ? h(T, { t: 'paragraph-xsmall', className: 'cs-bottombar__note' }, p.note) : null);
   };
   /* BottomNav (30:213): the three tabs (owner: Home, Pay, Account; Android style) · on: home | repay | account · onChange(tab) · dot: { repay: true } */
-  var TABS = [['home', 'Home', 'house'], ['repay', 'Pay', 'wallet'], ['account', 'Account', 'user']];
+  var TABS;
+  tx.each(function () { TABS = [['home', tx('ui.home'), 'house'], ['repay', tx('common.pay'), 'wallet'], ['account', tx('common.account'), 'user']]; });
   CS.BottomNav = function BottomNav(p) {   /* the yellow pill slides behind the icons as a MaskTrack: an icon is black only inside it (Dark: never black on dark) */
     var on = -1; TABS.forEach(function (t, i) { if (t[0] === p.on) on = i; });
     return h('nav', { className: CS.cx('cs-bnav', p.className) }, h(CS.MaskTrack, { className: 'cs-bnav__mt', trackClass: 'cs-bnav__track', layerClass: 'cs-bnav__layer', axis: 'x',

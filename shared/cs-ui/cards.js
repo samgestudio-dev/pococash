@@ -4,6 +4,7 @@
    ReviewPost, RatingSummary, QuickActionCard, WelcomeHero. Depends on core.js (and form.js for Toggle / Radio in rows). */
 (function () {
   'use strict';
+  var tx = window.CS_I18N.tx;   /* every text a person reads is a string: shared/strings/en.js, tl.js */
   var CS = window.CS, R = window.React, h = CS.h, T = CS.Text, MT = CS.MT;
   function press(p) { return p.onClick ? Object.assign({ type: 'button', onClick: p.onClick }, CS.press()) : {}; }
   function tag(p) { return p.onClick ? CS.m.button : 'div'; }
@@ -53,7 +54,7 @@
   CS.AccountFoot = function AccountFoot(p) {
     return h('footer', { className: CS.cx('cs-acctfoot', p.className) },
       h('div', { className: 'cs-acctfoot__social' }, CS.SOCIAL.map(function (x) {
-        return h(CS.m.button, Object.assign({ key: x.logo, type: 'button', className: 'cs-acctfoot__link', 'aria-label': 'PocoCash on ' + x.label, onClick: function () { p.onSocial && p.onSocial(x); } }, CS.press(true)),
+        return h(CS.m.button, Object.assign({ key: x.logo, type: 'button', className: 'cs-acctfoot__link', 'aria-label': tx('ui.pococashOn', { app: x.label }), onClick: function () { p.onSocial && p.onSocial(x); } }, CS.press(true)),
           h(CS.Logo, { name: x.logo, className: 'cs-logo--24' }));
       })),
       p.text ? h(T, { t: 'paragraph-xsmall', className: 'cs-acctfoot__text' }, p.text) : null);
@@ -82,27 +83,28 @@
           h('img', { className: 'cs-partner__img', src: src(p.logo), alt: p.name || '', decoding: 'async', draggable: false }),
           p.logoDark ? h('img', { className: 'cs-partner__img cs-partner__img--dark', src: src(p.logoDark), alt: '', 'aria-hidden': true, decoding: 'async', draggable: false }) : null),
         p.tag ? h(CS.Badge, { label: p.tag, tone: 'accent' }) : null),
-      h('div', { className: 'cs-stack cs-gap-100' }, h(T, { t: 'label-medium' }, p.amountLabel || 'Borrow up to'), h(T, { t: 'mono-display-medium', num: true }, p.amount)),
+      h('div', { className: 'cs-stack cs-gap-100' }, h(T, { t: 'label-medium' }, p.amountLabel || tx('ui.borrowUp')), h(T, { t: 'mono-display-medium', num: true }, p.amount)),
       h(CS.Divider),
-      h(CS.KV, { k: p.termLabel || 'Term up to', v: p.term }),
-      h(CS.Button, { label: p.cta || 'Apply now', onClick: p.onApply }));
+      h(CS.KV, { k: p.termLabel || tx('ui.termUp'), v: p.term }),
+      h(CS.Button, { label: p.cta || tx('ui.applyNow'), onClick: p.onApply }));
   };
   /* LoanStatusCard (34:263): state: offer | active | overdue | review | paid · title · amount · badge · action (pill label) · onAction · onClick
      offer / review / paid: · meta · metaIcon (the line under the amount) — a chevron shows the card opens.
      active (34:190) / overdue (34:207), owner 2026-11-18: label + status badge ("Due in 12 days" / "Overdue 3 days"), the amount (· old: a
      struck-through earlier amount), a divider, then the due date (· dueLabel · dueDate; calendar / triangle-alert) on the left and the
      small primary pill "Pay now" on the right (owner, 2026-12-23: 48 was too tall) (space between). The defaults are Figma's sample words; pages pass their own. */
-  var LS = { offer: { title: 'You can borrow up to', pill: ['Borrow', 'brand'] },
-    active: { title: 'Next payment', badge: ['Due in 12 days', 'neutral'], pill: ['Pay now', 'primary'], dueLabel: 'Due date', dueIcon: 'calendar' },
-    overdue: { title: 'Overdue amount', badge: ['Overdue 3 days', 'negative'], pill: ['Pay now', 'primary'], dueLabel: 'Was due', dueIcon: 'triangle-alert' },
-    review: { title: 'Application', badge: ['In review', 'accent'] }, paid: { title: 'All paid', badge: ['Paid off', 'positive'] } };
+  var LS;
+  tx.each(function () { LS = { offer: { title: tx('common.youCanBorrowUp'), pill: [tx('common.borrow'), 'brand'] },
+    active: { title: tx('common.nextPayment'), badge: ['Due in 12 days', 'neutral'], pill: [tx('common.payNow'), 'primary'], dueLabel: tx('common.dueDate'), dueIcon: 'calendar' },
+    overdue: { title: tx('common.overdueAmount'), badge: ['Overdue 3 days', 'negative'], pill: [tx('common.payNow'), 'primary'], dueLabel: tx('ui.wasDue'), dueIcon: 'triangle-alert' },
+    review: { title: tx('ui.application'), badge: [tx('common.inReview'), 'accent'] }, paid: { title: tx('ui.allPaid'), badge: [tx('common.paidOff'), 'positive'] } }; });
   CS.LoanStatusCard = function LoanStatusCard(p) {
     var state = p.state || 'offer', d = LS[state] || LS.offer, badge = p.badge !== undefined ? p.badge : d.badge,
       pill = p.action !== undefined ? (p.action ? [p.action, p.actionVariant || (d.pill || [])[1] || 'primary'] : null) : d.pill;
     var act = function (e) { e.stopPropagation(); p.onAction && p.onAction(); };
     /* none (owner, 2026-12-22): no payment to make — the same place and height as a payment, so Home never jumps */
     if (state === 'none') return h('div', { className: CS.cx('cs-card', 'cs-card--none', p.className) },
-      h('div', { className: 'cs-card__nonetext' }, h(T, { t: 'heading-xsmall' }, p.title || 'No payments due'), h(T, { t: 'paragraph-small', className: 'cs-card__body' }, p.body || 'Your next payment will show here.')),
+      h('div', { className: 'cs-card__nonetext' }, h(T, { t: 'heading-xsmall' }, p.title || tx('ui.noPaymentsDue')), h(T, { t: 'paragraph-small', className: 'cs-card__body' }, p.body || tx('ui.yourNextPaymentWillShow'))),
       h(CS.Art, { name: 'nothing-to-repay', className: 'cs-card__noneart' }));   /* the same scene as the empty Pay tab (owner, 2026-12-23: the plain icon card was too bare) */
     if (state === 'active' || state === 'overdue') {
       return h(tag(p), Object.assign({ className: CS.cx('cs-card', 'cs-card--due', p.className) }, press(p)),
@@ -223,7 +225,7 @@
   /* PaymentRow (39:332, 72 high; 88 when the sub wraps): title · sub · amount · overdue · on (selected) · onClick (tick) · onDetail (the amount
      and a small chevron — owner 2026-11-21 — open the payment's detail; the rest of the row ticks it). The Pay list and the Pay calendar use it. */
   CS.PaymentRow = function PaymentRow(p) {
-    var amt = p.onDetail ? h(CS.m.span, Object.assign({ role: 'button', tabIndex: 0, className: 'cs-pay__amt cs-pay__amt--btn', 'aria-label': 'Payment detail: ' + p.amount,
+    var amt = p.onDetail ? h(CS.m.span, Object.assign({ role: 'button', tabIndex: 0, className: 'cs-pay__amt cs-pay__amt--btn', 'aria-label': tx('ui.paymentDetail', { amount: p.amount }),
         onClick: function (e) { e.stopPropagation(); p.onDetail(); } }, CS.press()), h(T, { t: 'label-medium' }, p.amount), h(CS.Icon, { name: 'chevron-right', size: 16, className: 'cs-pay__chev' }))
       : h(T, { t: 'label-medium' }, p.amount);
     return h(tag(p), Object.assign({ className: CS.cx('cs-pay', p.overdue && 'cs-pay--overdue', p.className) }, press(p)),
@@ -233,7 +235,7 @@
   CS.ExpandableCard = function ExpandableCard(p) {
     return h('div', { className: CS.cx('cs-expand', p.className) },
       h('div', { className: 'cs-expand__head' }, h('span', { className: 'cs-expand__text' }, h(T, { t: 'label-medium' }, p.title), p.sub ? h(T, { t: 'paragraph-xsmall', as: 'small' }, p.sub) : null),
-        h(CS.CircleButton, { icon: p.open ? 'minus' : 'plus', label: p.open ? 'Close' : 'Open', onClick: p.onToggle })),
+        h(CS.CircleButton, { icon: p.open ? 'minus' : 'plus', label: p.open ? tx('common.close') : tx('ui.open'), onClick: p.onToggle })),
       h(CS.AP, { initial: false }, p.open ? h(CS.m.div, { key: 'b', className: 'cs-expand__body', initial: { height: 0, opacity: 0 }, animate: { height: 'auto', opacity: 1, transition: MT.PAGE }, exit: { height: 0, opacity: 0, transition: MT.FADE } }, p.children) : null));
   };
   /* EmptyState (34:340): art (Art name) · title · body · action (pill label) · onAction · artSize (96 | 120 | 160 | 200; default 200 since the character scenes, owner 2026-12-21 —
@@ -336,7 +338,7 @@
     }, [snap]);
     var list = n > 1 ? items.concat([items[0]]) : items;
     return h('div', { className: CS.cx('cs-pad', p.className) },
-      h('div', { className: 'cs-ticker', role: 'group', 'aria-label': p.label || 'Offers' },
+      h('div', { className: 'cs-ticker', role: 'group', 'aria-label': p.label || tx('ui.offers') },
         h('div', { className: CS.cx('cs-ticker__track', snap && 'is-snap'), style: { transform: 'translateY(calc(' + (-i) + ' * var(--cs-ticker-h)))' } },
           list.map(function (x, k) { return h('div', { key: k, className: 'cs-ticker__item', 'aria-hidden': k >= n ? true : undefined }, h(CS.PromoTag, { text: x.text, icon: x.icon })); }))));
   };
@@ -362,7 +364,7 @@
   CS.ReviewPost = function ReviewPost(p) {
     var vs = R.useState(p.vote || null), vote = vs[0];
     var btn = function (k) {
-      return h(CS.m.button, Object.assign({ type: 'button', className: CS.cx('cs-post__vote', vote === k && 'is-on'), 'aria-pressed': vote === k, 'aria-label': k === 'up' ? 'Helpful' : 'Not helpful',
+      return h(CS.m.button, Object.assign({ type: 'button', className: CS.cx('cs-post__vote', vote === k && 'is-on'), 'aria-pressed': vote === k, 'aria-label': k === 'up' ? tx('ui.helpful') : tx('ui.notHelpful'),
         onClick: function () { vs[1](vote === k ? null : k); p.onVote && p.onVote(vote === k ? null : k); } }, CS.press(true)), h(CS.Icon, { name: k === 'up' ? 'thumbs-up' : 'thumbs-down', size: 20 }));
     };
     return h('div', { className: CS.cx('cs-post', p.className) },
@@ -438,7 +440,7 @@
      slides (MT.LAYOUT) and can be held and dragged; inside it the icon and label are white, outside grey. A disabled one (nothing in it can be
      used) is greyed and can't be tapped or landed on. */
   CS.SideRail = function SideRail(p) {
-    return h(CS.MaskTrack, { className: CS.cx('cs-rail', p.className), trackClass: 'cs-rail__track', layerClass: 'cs-rail__layer', axis: 'y', drag: true, label: p.label || 'Categories',
+    return h(CS.MaskTrack, { className: CS.cx('cs-rail', p.className), trackClass: 'cs-rail__track', layerClass: 'cs-rail__layer', axis: 'y', drag: true, label: p.label || tx('ui.categories'),
       items: p.items || [], on: p.on, onChange: p.onChange, disabled: function (it) { return !!it.disabled; }, itemClass: function () { return 'cs-rail__item'; },
       render: function (it) { return [h(CS.Icon, { key: 'i', name: it.icon }), h(T, { key: 't', t: 'label-xsmall', className: 'cs-rail__label' }, it.label)]; } });
   };
@@ -508,7 +510,7 @@
       if (fx < 0 || fy < 0 || (x >= n - 7 && y >= n - 7)) return null; return fx === 0 || fx === 6 || fy === 0 || fy === 6 || (fx >= 2 && fx <= 4 && fy >= 2 && fy <= 4); }
     for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) { var f = finder(x, y), on = f === null ? rnd() : f; if (on) cells.push(h('rect', { key: x + '-' + y, x: x, y: y, width: 1.02, height: 1.02 })); }
     return h('div', { className: CS.cx('cs-qr', p.className) },
-      h('svg', { className: 'cs-qr__code', viewBox: '-2 -2 ' + (n + 4) + ' ' + (n + 4), role: 'img', 'aria-label': 'QR code' }, h('rect', { x: -2, y: -2, width: n + 4, height: n + 4, className: 'cs-qr__bg' }), cells),
+      h('svg', { className: 'cs-qr__code', viewBox: '-2 -2 ' + (n + 4) + ' ' + (n + 4), role: 'img', 'aria-label': tx('common.qrCode') }, h('rect', { x: -2, y: -2, width: n + 4, height: n + 4, className: 'cs-qr__bg' }), cells),
       p.note ? h(T, { t: 'paragraph-small', className: 'cs-qr__note' }, p.note) : null);
   };
   /* Article (49:3722 message · 61:5993 help article): meta · title · paragraphs [text…] · note (a coloured line: a plain Paragraph/Medium line in
@@ -534,7 +536,7 @@
   CS.CopyRow = function CopyRow(p) {
     return h('div', { className: CS.cx('cs-copyrow', p.className) },
       h('span', { className: 'cs-copyrow__text' }, h(T, { t: 'label-xsmall', className: 'cs-copyrow__label' }, p.label), h(T, { t: p.onCopy ? 'mono-label-medium' : 'paragraph-medium' }, p.value)),
-      p.onCopy ? h(CS.CircleButton, { icon: 'copy', label: 'Copy ' + p.label, onClick: p.onCopy }) : null);
+      p.onCopy ? h(CS.CircleButton, { icon: 'copy', label: tx('ui.copy', { what: p.label }), onClick: p.onCopy }) : null);
   };
   /* CopyRows (63:5753 · Registration numbers): CopyRows in one outlined box, a line between · rows [{ label, value, onCopy }] · plain (no box: the rows on the page, SEC registration) */
   CS.CopyRows = function CopyRows(p) {
@@ -554,7 +556,7 @@
   };
   /* Feedback (61:5993): "Was this article helpful?" Yes / No · question · answered (yes | no) · onAnswer(yes|no) */
   CS.Feedback = function Feedback(p) {
-    return h('div', { className: CS.cx('cs-feedback', p.className) }, h(T, { t: 'label-medium' }, p.answered ? 'Thanks for your feedback.' : (p.question || 'Was this article helpful?')),
-      p.answered ? null : h('div', { className: 'cs-feedback__btns' }, h(CS.PillButton, { label: 'Yes', onClick: function () { p.onAnswer && p.onAnswer('yes'); } }), h(CS.PillButton, { label: 'No', onClick: function () { p.onAnswer && p.onAnswer('no'); } })));
+    return h('div', { className: CS.cx('cs-feedback', p.className) }, h(T, { t: 'label-medium' }, p.answered ? tx('ui.thanksYourFeedback') : (p.question || tx('ui.wasThisArticleHelpful'))),
+      p.answered ? null : h('div', { className: 'cs-feedback__btns' }, h(CS.PillButton, { label: tx('ui.yes'), onClick: function () { p.onAnswer && p.onAnswer('yes'); } }), h(CS.PillButton, { label: tx('ui.no'), onClick: function () { p.onAnswer && p.onAnswer('no'); } })));
   };
 })();

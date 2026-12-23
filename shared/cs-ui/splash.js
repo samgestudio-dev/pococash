@@ -94,7 +94,7 @@
 
     var ring = ready ? TURNING : RING, sym = { viewBox: '0 0 ' + SW + ' ' + LH, 'aria-hidden': 'true' };
     return h('div', { ref: box, className: CS.cx('cs-splash', p.className), 'data-theme': 'light' },
-      h('div', { className: 'cs-splash__status', role: 'status' }, ready && p.loading ? 'Loading' : ''),
+      h('div', { className: 'cs-splash__status', role: 'status' }, ready && p.loading ? tx('ui.loading') : ''),
       h('div', { className: 'cs-splash__logo', role: 'img', 'aria-label': 'PocoCash' },
         h('svg', { className: 'cs-splash__name', viewBox: '0 0 ' + LW + ' ' + LH, 'aria-hidden': 'true' }, NAME.map(function (d, i) { return h('path', { key: i, d: d }); })),
         // laid out at its big size and scaled down, so it stays sharp when it is large

@@ -8,6 +8,7 @@
    System: splash (63:6274) · error (63:6330) · page missing (84:9017) · offline (84:9054) · rating sheets (good 63:6460 · bad 63:6518) */
 (function () {
   'use strict';
+  var tx = window.CS_I18N.tx;   /* every text a person reads is a string: shared/strings/en.js, tl.js */
   var R = window.React, CS = window.CS, h = CS.h, T = CS.Text, D = window.CSD, APP = window.APP;
   var P = D.peso, P2 = D.peso2;
   function pad(kids, style) { return h('div', { className: 'cs-pad', style: style }, kids); }
@@ -21,9 +22,9 @@
     var ready = APP.useLoad('history');
     var list = APP.S.user === 'approved' ? D.history : [], groups = [], by = {};
     list.forEach(function (x) { var k = MONTHS[x.date.getMonth()] + ' ' + x.date.getFullYear(); if (!by[k]) { by[k] = []; groups.push(k); } by[k].push(x); });
-    return h(CS.Page, { top: h(CS.NavBar, { title: 'Loan history', onBack: APP.back }) },
+    return h(CS.Page, { top: h(CS.NavBar, { title: tx('common.loanHistory'), onBack: APP.back }) },
       !ready ? h(CS.Placeholders, null, h('div', { style: { padding: 'var(--space-600) var(--cs-page-x) var(--space-100)' } }, h(CS.SkText, { t: 'label-xsmall', w: '35%' })), [0, 1, 2, 3].map(function (i) { return h(CS.SkListRow, { key: i, i: i, icon: 'receipt', titleW: '45%', sub: true, subW: '25%', trailing: 'value', divider: true }); }))
-      : !list.length ? h('div', { className: 'cs-center' }, h(CS.EmptyState, { art: 'no-loans', title: 'No loans yet', body: 'After you borrow, each loan and its status will show here.' }))
+      : !list.length ? h('div', { className: 'cs-center' }, h(CS.EmptyState, { art: 'no-loans', title: tx('more.noLoansYet'), body: tx('more.afterYouBorrowEachLoan') }))
         /* Figma 61:5035: each month label 16 above its text, 4 under it (ListLabel space 'group', 36 high) */
         : h(CS.Stack, { gap: 0, style: { paddingBottom: 'var(--space-800)' } }, groups.map(function (g) {
           return h('div', { key: g }, h(CS.ListLabel, { text: g, space: 'group' }), by[g].map(function (x) {
@@ -37,53 +38,54 @@
     var x = D.history.filter(function (y) { return y.id === (p.params.id || 'current'); })[0] || D.history[0];
     if (!x) return h(APP.screens['system-missing'], p);
     var st = x.state, pl = x.plan, paid = st === 'paid', L = D.loanById(x.id);
-    var line = { active: 'Active · sent to ' + x.method.replace('GCash · 0917 ', 'GCash '), overdue: 'Overdue since ' + (L ? D.short(L.next.date) : '') + ' · late fee added', disbursing: 'Sending to ' + x.method,
-      paid: 'Paid off · ' + D.date(x.closed || x.date), cancelled: 'Cancelled · returned ' + D.date(x.closed || x.date), declined: 'Not approved · ' + D.date(x.date) }[st] || D.STATUS[st];
+    var line = { active: tx('more.activeSent', { account: x.method.replace('GCash · 0917 ', 'GCash ') }), overdue: tx('more.overdueSinceLateFeeAdded', { date: L ? D.short(L.next.date) : '' }), disbursing: tx('common.sendingTo', { account: x.method }),
+      paid: tx('more.paidOff', { date: D.date(x.closed || x.date) }), cancelled: tx('more.cancelledReturned', { date: D.date(x.closed || x.date) }), declined: tx('more.notApproved', { date: D.date(x.date) }) }[st] || D.STATUS[st];
     var details = [];
-    if (!/cancelled|declined/.test(st)) details.push(h(CS.KV, { key: 'r', k: 'Total payment', v: P2(pl.total) }));
-    details.push(h(CS.KV, { key: 't', k: 'Loan term', v: D.TERM_DAYS + ' days · pay every 15 days' }), h(CS.KV, { key: 'd', k: st === 'declined' ? 'Applied on' : 'Loan date', v: D.date(x.date) }));
-    if (st !== 'declined') details.push(h(CS.KV, { key: 'm', k: 'Withdrawal method', v: x.method.replace('GCash · 0917 ', 'GCash ') }));
-    var docs = h(CS.Section, { title: 'Documents', pad: false, gap: 300 }, h(CS.ListRow, { icon: 'file-text', title: 'Loan agreement', onClick: function () { APP.go('legal', { doc: 'agreement' }); } }),
-      h(CS.ListRow, { icon: 'file-text', title: 'Loan disclosure statement', onClick: function () { APP.go('legal', { doc: 'disclosure' }); } }));
+    if (!/cancelled|declined/.test(st)) details.push(h(CS.KV, { key: 'r', k: tx('common.totalPayment'), v: P2(pl.total) }));
+    details.push(h(CS.KV, { key: 't', k: tx('common.loanTerm'), v: tx('more.daysPayEvery15Days', { n: D.TERM_DAYS }) }), h(CS.KV, { key: 'd', k: st === 'declined' ? tx('more.appliedOn') : tx('common.loanDate'), v: D.date(x.date) }));
+    if (st !== 'declined') details.push(h(CS.KV, { key: 'm', k: tx('common.withdrawalMethod'), v: x.method.replace('GCash · 0917 ', 'GCash ') }));
+    var docs = h(CS.Section, { title: tx('more.documents'), pad: false, gap: 300 }, h(CS.ListRow, { icon: 'file-text', title: tx('more.loanAgreement'), onClick: function () { APP.go('legal', { doc: 'agreement' }); } }),
+      h(CS.ListRow, { icon: 'file-text', title: tx('more.loanDisclosureStatement'), onClick: function () { APP.go('legal', { doc: 'disclosure' }); } }));
     var foot = null;
-    if (st === 'overdue' && L) foot = [h(CS.Button, { key: 'b', label: 'Pay ' + P2(L.dueNow) + ' now', onClick: function () { APP.tab('repay'); } }), h(T, { key: 'n', t: 'paragraph-xsmall', style: { color: 'var(--content-secondary)', textAlign: 'center' } }, 'A late fee is added from day 4.' + (D.canBorrow ? '' : ' Borrowing is paused until this is paid.'))];
-    else if (st === 'disbursing' || (st === 'active' && (!L || L.canCancel))) foot =   /* cancel only within 24 hours of the order (owner 2026-11-21) */ [h(CS.Button, { key: 'b', label: 'Cancel my loan', variant: 'secondary', onClick: function () { APP.go('cancel-loan', { id: x.id }); } }), h(T, { key: 'n', t: 'paragraph-xsmall', style: { color: 'var(--content-secondary)', textAlign: 'center' } }, 'You can cancel within 24 hours of getting the money.')];
+    if (st === 'overdue' && L) foot = [h(CS.Button, { key: 'b', label: tx('more.payNow', { amount: P2(L.dueNow) }), onClick: function () { APP.tab('repay'); } }), h(T, { key: 'n', t: 'paragraph-xsmall', style: { color: 'var(--content-secondary)', textAlign: 'center' } }, D.canBorrow ? tx('more.lateFeeAddedFromDay') : tx('more.lateFeeAddedFromDay2'))];
+    else if (st === 'disbursing' || (st === 'active' && (!L || L.canCancel))) foot =   /* cancel only within 24 hours of the order (owner 2026-11-21) */ [h(CS.Button, { key: 'b', label: tx('more.cancelMyLoan'), variant: 'secondary', onClick: function () { APP.go('cancel-loan', { id: x.id }); } }), h(T, { key: 'n', t: 'paragraph-xsmall', style: { color: 'var(--content-secondary)', textAlign: 'center' } }, tx('more.youCanCancelWithin24'))];
     /* loading (owner 2026-11-21): the amount and its status line as bars; Details and Payment plan titles real, the detail labels real and their
        values bars, the plan rows (date + amount) bars; Documents real; the cancel / pay footer waits for the loan's state */
     if (!ready) return h(CS.Page, { top: h(CS.NavBar, { title: D.date(x.date), onBack: APP.back }) },
       h(CS.Stack, { gap: 800, style: { padding: 'var(--space-600) 0 var(--space-800)' } },
-        h(CS.Placeholders, { className: 'cs-pad' }, h(CS.SkAmountField, { label: st === 'declined' ? 'Requested amount' : 'Loan amount' })),
-        h(CS.Band), h(CS.Section, { title: 'Details', gap: 500 }, h(CS.KVs, null, h(CS.SkKV, { k: 'Total payment', w: 'var(--space-2400)' }), h(CS.SkKV, { k: 'Loan term', w: 'var(--space-3200)' }),
-          h(CS.SkKV, { k: 'Loan date', w: 'var(--space-2400)' }), h(CS.SkKV, { k: 'Withdrawal method', w: 'var(--space-2800)' }))),
-        h(CS.Band), h(CS.Section, { title: 'Payment plan', gap: 500 }, h(CS.KVs, null, [0, 1, 2, 3].map(function (i) { return h(CS.SkKV, { key: i, kw: ['42%', '38%', '45%', '50%'][i], w: i < 3 ? 'var(--space-2400)' : 'var(--space-1600)' }); }))),
+        h(CS.Placeholders, { className: 'cs-pad' }, h(CS.SkAmountField, { label: st === 'declined' ? tx('more.requestedAmount') : tx('more.loanAmount') })),
+        h(CS.Band), h(CS.Section, { title: tx('common.details'), gap: 500 }, h(CS.KVs, null, h(CS.SkKV, { k: tx('common.totalPayment'), w: 'var(--space-2400)' }), h(CS.SkKV, { k: tx('common.loanTerm'), w: 'var(--space-3200)' }),
+          h(CS.SkKV, { k: tx('common.loanDate'), w: 'var(--space-2400)' }), h(CS.SkKV, { k: tx('common.withdrawalMethod'), w: 'var(--space-2800)' }))),
+        h(CS.Band), h(CS.Section, { title: tx('more.paymentPlan'), gap: 500 }, h(CS.KVs, null, [0, 1, 2, 3].map(function (i) { return h(CS.SkKV, { key: i, kw: ['42%', '38%', '45%', '50%'][i], w: i < 3 ? 'var(--space-2400)' : 'var(--space-1600)' }); }))),
         h(CS.Band), docs));
     return h(CS.Page, { top: h(CS.NavBar, { title: D.date(x.date), onBack: APP.back }) },
       h(CS.Stack, { gap: 800, style: { padding: 'var(--space-600) 0 var(--space-800)' } },
-        pad(h(CS.AmountField, { label: st === 'declined' ? 'Requested amount' : 'Loan amount', amount: P(x.amount), range: line, edit: false })),
-        h(CS.Band), h(CS.Section, { title: 'Details', gap: 500 }, h(CS.KVs, null, details)),
-        /cancelled|declined/.test(st) ? null : [h(CS.Band, { key: 'b' }), h(CS.Section, { key: 's', title: 'Payment plan', gap: 500 }, h(CS.KVs, null, pl.rows.map(function (r) {
-          return h(CS.KV, { key: r.n, k: D.date(r.date) + (r.final ? ' · final' : ''), v: P2(r.amount) + (paid ? ' · Paid' : '') }); })))],
+        pad(h(CS.AmountField, { label: st === 'declined' ? tx('more.requestedAmount') : tx('more.loanAmount'), amount: P(x.amount), range: line, edit: false })),
+        h(CS.Band), h(CS.Section, { title: tx('common.details'), gap: 500 }, h(CS.KVs, null, details)),
+        /cancelled|declined/.test(st) ? null : [h(CS.Band, { key: 'b' }), h(CS.Section, { key: 's', title: tx('more.paymentPlan'), gap: 500 }, h(CS.KVs, null, pl.rows.map(function (r) {
+          return h(CS.KV, { key: r.n, k: r.final ? tx('more.final', { date: D.date(r.date) }) : D.date(r.date), v: paid ? tx('more.paid', { amount: P2(r.amount) }) : P2(r.amount) }); })))],
         st === 'declined' ? null : [h(CS.Band, { key: 'b2' }), h(R.Fragment, { key: 'd' }, docs)],
         foot ? [h(CS.Band, { key: 'b3' }), h(CS.Stack, { key: 'f', pad: true, gap: 300 }, foot)] : null));
   };
   // MOCK(I1): cancel reasons come from I1 cancelReasons (codes stored, labels shown)
-  var CANCEL = ['I don’t need the money anymore', 'I borrowed more than I need', 'I found a better offer', 'The payments are too high', 'I applied by mistake', 'Other reason'];
+  var CANCEL;
+  tx.each(function () { CANCEL = [tx('more.iDontNeedMoneyAnymore'), tx('more.iBorrowedMoreThanI'), tx('more.iFoundBetterOffer'), tx('more.paymentsAreTooHigh'), tx('more.iAppliedMistake'), tx('more.otherReason')]; });
   APP.screens['cancel-loan'] = function CancelLoan(p) {
     var r = R.useState(-1), t = R.useState(''), x = D.history.filter(function (y) { return y.id === (p.params.id || 'current'); })[0] || D.history[0] || { amount: 5000 };
-    function go() { if (r[0] < 0) { APP.toast('Pick a reason to continue.'); return; } APP.go('pay', { ret: true, kind: 'app', method: 'GCash app', amount: x.amount }); }
-    return h(CS.Page, { top: h(CS.NavBar, { title: 'Cancel my loan', onBack: APP.back }),
-      bottom: h(CS.BottomBar, { buttons: [{ label: 'Confirm cancellation', onClick: go }, { label: 'I changed my mind', variant: 'tertiary', onClick: APP.back }] }) },
+    function go() { if (r[0] < 0) { APP.toast(tx('more.pickReasonContinue')); return; } APP.go('pay', { ret: true, kind: 'app', method: 'GCash app', amount: x.amount }); }
+    return h(CS.Page, { top: h(CS.NavBar, { title: tx('more.cancelMyLoan'), onBack: APP.back }),
+      bottom: h(CS.BottomBar, { buttons: [{ label: tx('more.confirmCancellation'), onClick: go }, { label: tx('more.iChangedMyMind'), variant: 'tertiary', onClick: APP.back }] }) },
       /* Figma 61:5384: Body gap 20; title → first section 16; each section header → its content 16 / 20 */
       h(CS.Stack, { gap: 700, style: { padding: 'var(--space-600) 0 var(--space-800)' } },
         h(CS.Stack, { gap: 600 },
-          h(CS.PageHead, { title: 'Want to cancel this loan?' }),
-          h(CS.Section, { title: 'What you need to know', gap: 600 }, h(CS.Steps, { marker: 'bullet', items: ['You’ll pay back the ' + P2(x.amount) + ' you received. No interest or fees.', 'Pay it back within 24 hours of getting the money.', 'You can borrow again once we receive your payment.'] }))),
-        h(CS.Section, { title: 'Why are you cancelling?', pad: false, gap: 700 }, radioList(CANCEL, r[0], r[1])),
-        pad(h(CS.TextArea, { label: 'Tell us more (optional)', value: t[0], placeholder: 'Type your reason', max: 500, onChange: t[1] }))));
+          h(CS.PageHead, { title: tx('more.wantCancelThisLoan') }),
+          h(CS.Section, { title: tx('more.whatYouNeedKnow'), gap: 600 }, h(CS.Steps, { marker: 'bullet', items: [tx('more.youllPayBackYouReceived', { amount: P2(x.amount) }), tx('more.payBackWithin24Hours'), tx('more.youCanBorrowAgainOnce')] }))),
+        h(CS.Section, { title: tx('more.whyAreYouCancelling'), pad: false, gap: 700 }, radioList(CANCEL, r[0], r[1])),
+        pad(h(CS.TextArea, { label: tx('more.tellUsMoreOptional'), value: t[0], placeholder: tx('common.typeYourReason'), max: 500, onChange: t[1] }))));
   };
   APP.screens['loan-cancelled'] = function LoanCancelled(p) {
-    return h(CS.Page, { top: h(CS.NavBar, { title: 'Cancel my loan', onBack: false }), bottom: h(CS.BottomBar, { buttons: [{ label: 'Done', onClick: function () { APP.home(); } }] }) },
-      h('div', { className: 'cs-center' }, h(CS.Result, { art: 'loan-cancelled', title: 'Your loan is cancelled', body: 'We received ' + P2(p.params.amount || 10000) + '. No interest or fees were charged.' })));
+    return h(CS.Page, { top: h(CS.NavBar, { title: tx('more.cancelMyLoan'), onBack: false }), bottom: h(CS.BottomBar, { buttons: [{ label: tx('common.done'), onClick: function () { APP.home(); } }] }) },
+      h('div', { className: 'cs-center' }, h(CS.Result, { art: 'loan-cancelled', title: tx('more.yourLoanCancelled'), body: tx('more.weReceivedNoInterestFees', { amount: P2(p.params.amount || 10000) }) })));
   };
 
   /* ——— Help ——— */
@@ -95,18 +97,18 @@
     var q = R.useState(p.params.q || ''), s = q[0].trim().toLowerCase();
     // MOCK(L3): search runs on the server (L3, debounced)
     var hits = s ? allArticles().filter(function (x) { return (x.title + ' ' + x.body.join(' ') + ' ' + x.topic.title).toLowerCase().indexOf(s) >= 0; }) : null;
-    return h(CS.Page, { top: h(CS.NavBar, { title: 'Help', onBack: APP.back }) },
+    return h(CS.Page, { top: h(CS.NavBar, { title: tx('common.help'), onBack: APP.back }) },
       // Figma Body (61:5769 · 61:5877 · 84:8908): 16 top / 24 bottom; 16 between blocks, 8 while searching (field → results / empty offset)
       h(CS.Stack, { gap: hits ? 300 : 600, style: { padding: 'var(--space-600) 0 var(--space-800)' } },
-        hits ? null : h(CS.PageHead, { title: 'Hi, how can we help?' }),
-        pad(h(CS.SearchField, { value: q[0], placeholder: 'Search help articles', onChange: q[1] })),
+        hits ? null : h(CS.PageHead, { title: tx('more.hiHowCanWeHelp') }),
+        pad(h(CS.SearchField, { value: q[0], placeholder: tx('more.searchHelpArticles'), onChange: q[1] })),
         hits ? (hits.length ? h('div', null, hits.map(function (x, i) { return h(CS.ListRow, { key: x.id, title: x.title, sub: x.topic.title, divider: i < hits.length - 1, onClick: function () { APP.go('faq', { id: x.id }); } }); }))
             // Figma "Spacer · empty offset" (116:10708): 84 + the two 8 gaps = 100 from the field to the empty state (92 here + the 8 stack gap)
-            : h('div', { style: { paddingTop: 'calc(var(--space-2400) - var(--space-100))' } }, h(CS.EmptyState, { art: 'no-articles', title: 'No matching articles', body: 'Try different words, or contact us and we’ll help.', action: 'Contact us', onAction: function () { APP.go('contact'); } })))
+            : h('div', { style: { paddingTop: 'calc(var(--space-2400) - var(--space-100))' } }, h(CS.EmptyState, { art: 'no-articles', title: tx('more.noMatchingArticles'), body: tx('more.tryDifferentWordsContactUs'), action: tx('common.contactUs'), onAction: function () { APP.go('contact'); } })))
           /* loading (owner 2026-11-21): the title, search and "Explore all topics" real; topic rows (icon circle, title, "N articles") as bars */
-          : [h(CS.Section, { key: 't', title: 'Explore all topics', pad: false, gap: 600 }, ready ? D.help.map(function (t) { return h(CS.ListRow, { key: t.id, icon: t.icon, title: t.title, sub: t.articles.length + ' articles', onClick: function () { APP.go('help-topic', { id: t.id }); } }); })
+          : [h(CS.Section, { key: 't', title: tx('more.exploreAllTopics'), pad: false, gap: 600 }, ready ? D.help.map(function (t) { return h(CS.ListRow, { key: t.id, icon: t.icon, title: t.title, sub: tx.n('more.articles', t.articles.length), onClick: function () { APP.go('help-topic', { id: t.id }); } }); })
               : h(CS.Placeholders, { className: 'cs-stack cs-gap-600' }, [0, 1, 2, 3].map(function (i) { return h(CS.SkListRow, { key: i, icon: true, sub: true, i: i, subW: '28%' }); }))),
-            pad(h(CS.Notice, { text: 'Still need help? Our team is here 8 AM – 8 PM.', action: 'Contact us', onAction: function () { APP.go('contact'); } }), { key: 'n' })]));
+            pad(h(CS.Notice, { text: tx('more.stillNeedHelpOurTeam'), action: tx('common.contactUs'), onAction: function () { APP.go('contact'); } }), { key: 'n' })]));
   };
   APP.screens['help-topic'] = function HelpTopic(p) {
     // MOCK(delay): the article titles are a skeleton until L1 returns
@@ -122,19 +124,20 @@
     var x = article(p.params.id || 'early'), fb = R.useState(null);
     var related = x.topic.articles.filter(function (y) { return y.id !== x.id; }).slice(0, 2);
     /* loading (owner 2026-11-21): topic line, the title as 2 bars, paragraphs; "Was this article helpful?" and the related articles wait for it */
-    if (!ready) return h(CS.Page, { top: h(CS.NavBar, { title: 'Help', onBack: APP.back }) },
+    if (!ready) return h(CS.Page, { top: h(CS.NavBar, { title: tx('common.help'), onBack: APP.back }) },
       h(CS.SkArticle, { titleSize: 'large', top: 300, paragraphs: [3], sections: 1 }));
-    return h(CS.Page, { top: h(CS.NavBar, { title: 'Help', onBack: APP.back }) },
+    return h(CS.Page, { top: h(CS.NavBar, { title: tx('common.help'), onBack: APP.back }) },
       h(CS.Article, { meta: x.topic.title, title: x.title, titleSize: 'large', top: 300, paragraphs: x.body, sections: x.more }),
       // Figma Body (61:5993): Article · Helpful · band · Related header · rows, 24 between each (the Article's own 24 bottom padding is the first)
       h(CS.Stack, { gap: 800, style: { paddingBottom: 'var(--space-800)' } },
-        pad(h(CS.Feedback, { answered: fb[0], onAnswer: function (a) { fb[1](a); if (a === 'no') APP.toast('Sorry about that. Contact us and we’ll help.', { action: 'Contact us', onAction: function () { APP.go('contact'); } }); } })),
+        pad(h(CS.Feedback, { answered: fb[0], onAnswer: function (a) { fb[1](a); if (a === 'no') APP.toast(tx('more.sorryAboutThatContactUs'), { action: tx('common.contactUs'), onAction: function () { APP.go('contact'); } }); } })),
         related.length ? h(CS.Band) : null,
-        related.length ? h(CS.Section, { title: 'Related articles', pad: false, gap: 300 }, h('div', null, related.map(function (y, i) { return h(CS.ListRow, { key: y.id, title: y.title, divider: i < related.length - 1, onClick: function () { APP.go('faq', { id: y.id }); } }); }))) : null));
+        related.length ? h(CS.Section, { title: tx('more.relatedArticles'), pad: false, gap: 300 }, h('div', null, related.map(function (y, i) { return h(CS.ListRow, { key: y.id, title: y.title, divider: i < related.length - 1, onClick: function () { APP.go('faq', { id: y.id }); } }); }))) : null));
   };
   // MOCK(L5): sample thread; L5 returns the messages (poll every 3–5 s, or a socket)
-  var CHAT0 = [['in', 'Hi! I’m Ana from the PocoCash team. How can I help you today?'], ['out', 'If I pay my loan early, do the fees go down?'],
-    ['in', 'Yes. Settle early and we waive the final payment’s interest and fees. You can pay early from the Pay tab.'], ['out', 'Great, thanks!']];
+  var CHAT0;
+  tx.each(function () { CHAT0 = [['in', tx('more.hiImAnaFromPococash')], ['out', tx('more.ifIPayMyLoan')],
+    ['in', tx('more.yesSettleEarlyWeWaive')], ['out', tx('more.greatThanks')]]; });
   APP.screens.chat = function Chat(p) {
     // MOCK(delay): the thread is a skeleton until L5 first returns
     var ready = APP.useLoad('chat');
@@ -142,15 +145,15 @@
     R.useEffect(function () { if (end.current) end.current.scrollIntoView({ block: 'end', behavior: CS.reduce ? 'auto' : 'smooth' }); }, [m[0].length]);
     function send(text) { v[1](''); m[1](function (l) { return l.concat([['out', text]]); });
       // MOCK(L6): the text goes out with L6; replies arrive through L5, not a timer
-      setTimeout(function () { m[1](function (l) { return l.concat([['in', 'Thanks for your message. Someone from our team will reply here in a few minutes.']]); }); }, 1200); }
+      setTimeout(function () { m[1](function (l) { return l.concat([['in', tx('more.thanksYourMessageSomeoneFrom')]]); }); }, 1200); }
     /* loading (owner 2026-11-21): the "Today" line real, 5 bubbles as rounded blocks alternating in / out, the composer real but disabled */
-    if (!ready) return h(CS.Page, { top: h(CS.NavBar, { title: 'Chat with us', onBack: APP.back }), bottom: h(CS.ChatComposer, { disabled: true }) },
+    if (!ready) return h(CS.Page, { top: h(CS.NavBar, { title: tx('common.chatUs'), onBack: APP.back }), bottom: h(CS.ChatComposer, { disabled: true }) },
       h(CS.Stack, { pad: true, gap: 500, style: { padding: 'var(--space-600) var(--cs-page-x)' } },
-        h(T, { t: 'label-xsmall', style: { color: 'var(--content-tertiary)', textAlign: 'center' } }, 'Today · Usually replies in a few minutes'), h(CS.SkChat)));
-    return h(CS.Page, { top: h(CS.NavBar, { title: 'Chat with us', onBack: APP.back }), bottom: h(CS.ChatComposer, { value: v[0], onChange: v[1], onSend: send }) },
+        h(T, { t: 'label-xsmall', style: { color: 'var(--content-tertiary)', textAlign: 'center' } }, tx('more.todayUsuallyRepliesFewMinutes')), h(CS.SkChat)));
+    return h(CS.Page, { top: h(CS.NavBar, { title: tx('common.chatUs'), onBack: APP.back }), bottom: h(CS.ChatComposer, { value: v[0], onChange: v[1], onSend: send }) },
       // Figma Body (187:15104): 16 top, 12 between every item
       h(CS.Stack, { pad: true, gap: 500, style: { padding: 'var(--space-600) var(--cs-page-x)' } },
-        h(T, { t: 'label-xsmall', style: { color: 'var(--content-tertiary)', textAlign: 'center' } }, 'Today · Usually replies in a few minutes'),
+        h(T, { t: 'label-xsmall', style: { color: 'var(--content-tertiary)', textAlign: 'center' } }, tx('more.todayUsuallyRepliesFewMinutes')),
         m[0].map(function (x, i) { return h(CS.Rise, { key: i, i: i < CHAT0.length ? i : 0, style: { display: 'flex', flexDirection: 'column' } }, h(CS.ChatBubble, { side: x[0] }, x[1])); }), h('div', { ref: end })));
   };
 
@@ -159,33 +162,33 @@
      The social accounts are at Account's foot */
   APP.screens.about = function About(p) {
     function doc(title, id) { return { icon: 'file-text', title: title, onClick: function () { APP.go('legal', { doc: id }); } }; }
-    return h(CS.Page, { top: h(CS.NavBar, { title: 'About PocoCash', onBack: APP.back }) },
-      h('div', { style: { padding: 'var(--space-600) 0' } }, h(CS.BrandHead, { name: 'PocoCash', sub: 'Version 1.0.0 (100)' })),
-      h(CS.Band), h(CS.LinkSection, { title: 'Legal', rows: [doc('Terms of Service', 'terms'), doc('Privacy & Data Collection Policy', 'privacy'), doc('Loan Agreement', 'agreement')] }),
-      h(CS.Band), h(CS.LinkSection, { title: 'Registration', rows: [{ icon: 'shield-check', title: 'SEC registration', onClick: function () { APP.go('sec'); } },
-        { icon: 'receipt', title: 'BIR registration', onClick: function () { APP.go('bir'); } }] }),
+    return h(CS.Page, { top: h(CS.NavBar, { title: tx('common.aboutPococash'), onBack: APP.back }) },
+      h('div', { style: { padding: 'var(--space-600) 0' } }, h(CS.BrandHead, { name: 'PocoCash', sub: tx('more.version', { version: '1.0.0 (100)' }) })),
+      h(CS.Band), h(CS.LinkSection, { title: tx('more.legal'), rows: [doc(tx('common.termsService'), 'terms'), doc(tx('common.privacyDataCollectionPolicy'), 'privacy'), doc(tx('common.loanAgreement'), 'agreement')] }),
+      h(CS.Band), h(CS.LinkSection, { title: tx('more.registration'), rows: [{ icon: 'shield-check', title: tx('more.secRegistration'), onClick: function () { APP.go('sec'); } },
+        { icon: 'receipt', title: tx('more.birRegistration'), onClick: function () { APP.go('bir'); } }] }),
       h(CS.Band), h('div', { style: { padding: 'var(--space-600) 0 var(--space-800)' } }, pad(h(T, { t: 'paragraph-xsmall', style: { display: 'block', color: 'var(--content-tertiary)' } }, '© 2026 ' + D.COMPANY.name))));
   };
   APP.screens.sec = function Sec(p) {
-    function copied(what) { return function () { APP.toast(what + ' copied.'); }; }
-    return h(CS.Page, { top: h(CS.NavBar, { title: 'SEC registration', onBack: APP.back }), bottom: h(CS.BottomBar, { buttons: [{ label: 'Check on the SEC website', onClick: function () { window.open(D.COMPANY.secUrl, '_blank', 'noopener'); } }] }) },
+    function copied(what) { return function () { APP.toast(tx('more.copied', { what: what })); }; }
+    return h(CS.Page, { top: h(CS.NavBar, { title: tx('more.secRegistration'), onBack: APP.back }), bottom: h(CS.BottomBar, { buttons: [{ label: tx('more.checkSecWebsite'), onClick: function () { window.open(D.COMPANY.secUrl, '_blank', 'noopener'); } }] }) },
       /* owner 2026-12-23 ("页面太乱"): one list, every fact the same way (its label over it, a line between), the two numbers first */
       h(CS.Stack, { gap: 800, style: { padding: 'var(--space-600) 0 var(--space-800)' } },
-        h(CS.PageHead, { size: 'small', subSize: 'small', title: 'Registered lending company', sub: 'PocoCash is run by ' + D.COMPANY.name + ', registered with the Securities and Exchange Commission (SEC).' }),
+        h(CS.PageHead, { size: 'small', subSize: 'small', title: tx('more.registeredLendingCompany'), sub: tx('more.pococashRunRegisteredSecuritiesExchange', { company: D.COMPANY.name }) }),
         h(CS.Band),
-        pad(h(CS.CopyRows, { plain: true, rows: [{ label: 'SEC Registration No.', value: D.COMPANY.sec, onCopy: copied('Registration number') }, { label: 'Certificate of Authority No.', value: D.COMPANY.ca, onCopy: copied('Certificate number') },
-          { label: 'Company', value: D.COMPANY.name }, { label: 'Licensed under', value: 'Republic Act No. 9474' }, { label: 'Head office', value: D.COMPANY.address }] }))));
+        pad(h(CS.CopyRows, { plain: true, rows: [{ label: tx('more.secRegistrationNo'), value: D.COMPANY.sec, onCopy: copied(tx('more.registrationNumber')) }, { label: tx('more.certificateAuthorityNo'), value: D.COMPANY.ca, onCopy: copied(tx('more.certificateNumber')) },
+          { label: tx('more.company'), value: D.COMPANY.name }, { label: tx('more.licensedUnder'), value: 'Republic Act No. 9474' }, { label: tx('more.headOffice'), value: D.COMPANY.address }] }))));
   };
   APP.screens.bir = function Bir(p) {
     // MOCK(delay): the picture is a skeleton block until M2 returns and it has loaded
     var ready = APP.useLoad('bir');
-    return h(CS.Page, { top: h(CS.NavBar, { title: 'BIR registration', onBack: APP.back }), bottom: h(CS.BottomBar, { buttons: [{ label: 'Open BIR website', onClick: function () { window.open(D.COMPANY.birUrl, '_blank', 'noopener'); } }] }) },
+    return h(CS.Page, { top: h(CS.NavBar, { title: tx('more.birRegistration'), onBack: APP.back }), bottom: h(CS.BottomBar, { buttons: [{ label: tx('more.openBirWebsite'), onClick: function () { window.open(D.COMPANY.birUrl, '_blank', 'noopener'); } }] }) },
       /* owner 2026-12-23: the head, the picture, its number under it, the company; no TIN. The button opens the link in the picture's QR code */
       h(CS.Stack, { gap: 800, style: { padding: 'var(--space-800) 0' } },
-        h(CS.PageHead, { size: 'small', subSize: 'small', title: 'BIR Registered' }),
-        pad(h(CS.Stack, { gap: 500 }, h(CS.ImageSlot, { src: CS.asset(D.COMPANY.birImage), ratio: 1184 / 365, loading: !ready, label: 'BIR registration of ' + D.COMPANY.name + ', RSN ' + D.COMPANY.rsn }),
-          h(T, { t: 'paragraph-xsmall', style: { display: 'block', color: 'var(--content-secondary)', textAlign: 'center' } }, 'Certificate of Registration · RSN\u00a0' + D.COMPANY.rsn))),
-        pad(h(CS.KVs, null, h(CS.KV, { k: 'Company', v: D.COMPANY.name })))));
+        h(CS.PageHead, { size: 'small', subSize: 'small', title: tx('more.birRegistered') }),
+        pad(h(CS.Stack, { gap: 500 }, h(CS.ImageSlot, { src: CS.asset(D.COMPANY.birImage), ratio: 1184 / 365, loading: !ready, label: tx('more.birRegistrationRsn', { company: D.COMPANY.name, number: D.COMPANY.rsn }) }),
+          h(T, { t: 'paragraph-xsmall', style: { display: 'block', color: 'var(--content-secondary)', textAlign: 'center' } }, tx('more.certificateRegistrationRsn', { number: D.COMPANY.rsn })))),
+        pad(h(CS.KVs, null, h(CS.KV, { k: tx('more.company'), v: D.COMPANY.name })))));
   };
   APP.screens.legal = function Legal(p) {
     // MOCK(delay): the document is a skeleton until M1 / E2 / G4 returns
@@ -193,55 +196,61 @@
     var d = D.docs[p.params.doc] || D.docs.terms;
     /* loading (owner 2026-11-21): the "Last updated" line, then 3 sections of a heading bar and 3 lines (the document's title is the nav bar's) */
     if (!ready) return h(CS.Page, { top: h(CS.NavBar, { title: d.title, onBack: APP.back }) }, h(CS.SkArticle, { titleLines: 0, sections: 3, gap: 600 }));
-    return h(CS.Page, { top: h(CS.NavBar, { title: d.title, onBack: APP.back }) }, h(CS.Article, { meta: 'Last updated ' + d.updated, sections: d.sections, gap: 600, quiet: true }));
+    return h(CS.Page, { top: h(CS.NavBar, { title: d.title, onBack: APP.back }) }, h(CS.Article, { meta: tx('more.lastUpdated', { date: d.updated }), sections: d.sections, gap: 600, quiet: true }));
   };
   /* Permissions (owner, 2026-12-23), from Account: notifications (one switch for all of them) and location. They only show what the phone allows:
      on can't be turned off here, off opens the phone's settings. (The first opening's list is APP.screens.permission.) */
-  var ALLOW = [['push', 'bell', 'Notifications', 'For your payments and loan updates'], ['locate', 'map-pin', 'Location', 'To confirm you’re in the Philippines']];
+  var ALLOW;
+  tx.each(function () { ALLOW = [['push', 'bell', tx('more.notifications'), tx('more.yourPaymentsLoanUpdates')], ['locate', 'map-pin', tx('common.location'), tx('common.confirmYourePhilippines')]]; });
   APP.screens['app-permissions'] = function AppPermissions(p) {
     var ok = p.s.allowed;
     // MOCK(T4): the bridge opens the phone's settings and the page reads T3 again when the person is back; the demo takes it as turned on there
-    function open(k) { return function () { APP.toast('This opens your phone’s settings.'); APP.set(function (s) { var n = Object.assign({}, s.allowed); n[k] = true; return { allowed: n }; }); }; }
-    return h(CS.Page, { top: h(CS.NavBar, { title: 'Permissions', onBack: APP.back }) },
+    function open(k) { return function () { APP.toast(tx('more.thisOpensYourPhonesSettings')); APP.set(function (s) { var n = Object.assign({}, s.allowed); n[k] = true; return { allowed: n }; }); }; }
+    return h(CS.Page, { top: h(CS.NavBar, { title: tx('common.permissions'), onBack: APP.back }) },
       h('div', { style: { paddingTop: 'var(--space-300)' } }, ALLOW.map(function (x, i) {
-        return h(CS.ListRow, { key: x[0], icon: x[1], title: x[2], sub: ok[x[0]] ? x[3] : 'Turn on in your phone’s settings', trailing: 'toggle', on: ok[x[0]], locked: ok[x[0]], onToggle: open(x[0]), divider: i < ALLOW.length - 1 }); })));
+        return h(CS.ListRow, { key: x[0], icon: x[1], title: x[2], sub: ok[x[0]] ? x[3] : tx('more.turnYourPhonesSettings'), trailing: 'toggle', on: ok[x[0]], locked: ok[x[0]], onToggle: open(x[0]), divider: i < ALLOW.length - 1 }); })));
+  };
+  /* Language (owner, 2026-12-23), from Account: a tap changes the whole app at once, so nothing to save */
+  APP.screens['app-language'] = function AppLanguage() {
+    return h(CS.Page, { top: h(CS.NavBar, { title: tx('common.language'), onBack: APP.back }) }, h('div', { style: { paddingTop: 'var(--space-300)' } }, APP.languageRows(APP.setLang)));
   };
   APP.screens.manage = function Manage(p) {
     // MOCK(delay): the masked number is a skeleton until B1 returns
     var ready = APP.useLoad('manage');
     /* loading (owner 2026-11-21): the row icons and labels real, the masked number a bar */
-    return h(CS.Page, { top: h(CS.NavBar, { title: 'Manage account', onBack: APP.back }) },
+    return h(CS.Page, { top: h(CS.NavBar, { title: tx('common.manageAccount'), onBack: APP.back }) },
       h('div', { style: { paddingTop: 'var(--space-300)' } },
-        ready ? h(CS.ListRow, { icon: 'phone', title: 'Change phone number', sub: APP.S.phoneMasked || D.phoneMasked, divider: true, onClick: function () { APP.go('phone-old'); } })
-          : h(CS.Placeholders, null, h(CS.SkListRow, { icon: 'phone', title: 'Change phone number', sub: true, subW: '32%', divider: true })),
-        h(CS.ListRow, { icon: 'trash-2', title: 'Delete my account', sub: 'Permanently remove your account and data', onClick: function () { APP.go('delete-account'); } })));
+        ready ? h(CS.ListRow, { icon: 'phone', title: tx('common.changePhoneNumber'), sub: APP.S.phoneMasked || D.phoneMasked, divider: true, onClick: function () { APP.go('phone-old'); } })
+          : h(CS.Placeholders, null, h(CS.SkListRow, { icon: 'phone', title: tx('common.changePhoneNumber'), sub: true, subW: '32%', divider: true })),
+        h(CS.ListRow, { icon: 'trash-2', title: tx('more.deleteMyAccount'), sub: tx('more.permanentlyRemoveYourAccountData'), onClick: function () { APP.go('delete-account'); } })));
   };
   // MOCK(I1): delete reasons come from I1 deleteReasons
-  var DELETE = ['I don’t need a loan anymore', 'I use another loan app', 'The fees are too high', 'I had a problem with the app', 'I’m worried about my data', 'Other reason'];
+  var DELETE;
+  tx.each(function () { DELETE = [tx('more.iDontNeedLoanAnymore'), tx('more.iUseAnotherLoanApp'), tx('more.feesAreTooHigh'), tx('more.iHadProblemApp'), tx('more.imWorriedAboutMyData'), tx('more.otherReason')]; });
   APP.screens['delete-account'] = function DeleteAccount(p) {
     var r = R.useState(-1), t = R.useState('');
     // MOCK(O1): the server decides (O1 allowed / reason)
     function go() { var busy = D.loan || D.pending || APP.S.user === 'review'; APP.open(busy ? 'cant-delete' : 'delete-confirm'); }
-    return h(CS.Page, { top: h(CS.NavBar, { title: 'Delete my account', onBack: APP.back }),
-      bottom: h(CS.BottomBar, { buttons: [{ label: 'Continue', onClick: go }, { label: 'I changed my mind', variant: 'tertiary', onClick: APP.back }] }) },
+    return h(CS.Page, { top: h(CS.NavBar, { title: tx('more.deleteMyAccount'), onBack: APP.back }),
+      bottom: h(CS.BottomBar, { buttons: [{ label: tx('common.continue'), onClick: go }, { label: tx('more.iChangedMyMind'), variant: 'tertiary', onClick: APP.back }] }) },
       h(CS.Stack, { gap: 600, style: { padding: 'var(--space-600) 0 var(--space-800)' } },
-        h(CS.PageHead, { title: 'Why are you deleting your account?', sub: 'Your answer helps us improve.' }),
+        h(CS.PageHead, { title: tx('more.whyAreYouDeletingYour'), sub: tx('more.yourAnswerHelpsUsImprove') }),
         // Figma (63:5971): a divider under every reason, the last one too
-        h('div', null, DELETE.map(function (x, i) { return h(CS.ListRow, { key: x, title: x, trailing: 'radio', on: r[0] === i, divider: true, onClick: function () { r[1](i); } }); })), pad(h(CS.TextArea, { label: 'Tell us more (optional)', value: t[0], placeholder: 'Type your reason', max: 500, onChange: t[1] }))));
+        h('div', null, DELETE.map(function (x, i) { return h(CS.ListRow, { key: x, title: x, trailing: 'radio', on: r[0] === i, divider: true, onClick: function () { r[1](i); } }); })), pad(h(CS.TextArea, { label: tx('more.tellUsMoreOptional'), value: t[0], placeholder: tx('common.typeYourReason'), max: 500, onChange: t[1] }))));
   };
   APP.sheets['cant-delete'] = APP.sheet(function () {
-    return { header: { title: 'Unable to delete account' }, footer: { buttons: [{ label: 'I understand', onClick: APP.close }] },
-      body: pad(h(T, { t: 'paragraph-medium', style: { color: 'var(--content-secondary)' } }, 'You still have an application in progress or a loan to pay off. Finish these first, then try again.'), { padding: 'var(--space-300) var(--cs-page-x) var(--space-600)' }) };
+    return { header: { title: tx('more.unableDeleteAccount') }, footer: { buttons: [{ label: tx('more.iUnderstand'), onClick: APP.close }] },
+      body: pad(h(T, { t: 'paragraph-medium', style: { color: 'var(--content-secondary)' } }, tx('more.youStillHaveApplicationProgress')), { padding: 'var(--space-300) var(--cs-page-x) var(--space-600)' }) };
   });
   APP.sheets['delete-confirm'] = APP.sheet(function () {
-    return { header: { title: 'Delete your account?' },
-      footer: { buttons: [{ label: 'Delete account', onClick: function () { APP.close(); setTimeout(function () { APP.open('delete-verify'); }, 260); } }, { label: 'Cancel', variant: 'secondary', onClick: APP.close }] },
-      body: pad(h(T, { t: 'paragraph-medium', style: { color: 'var(--content-secondary)' } }, 'Your loan history and data are removed. This can’t be undone.'), { padding: 'var(--space-300) var(--cs-page-x) var(--space-600)' }) };
+    return { header: { title: tx('more.deleteYourAccount') },
+      footer: { buttons: [{ label: tx('more.deleteAccount'), onClick: function () { APP.close(); setTimeout(function () { APP.open('delete-verify'); }, 260); } }, { label: tx('common.cancel'), variant: 'secondary', onClick: APP.close }] },
+      body: pad(h(T, { t: 'paragraph-medium', style: { color: 'var(--content-secondary)' } }, tx('more.yourLoanHistoryDataAre')), { padding: 'var(--space-300) var(--cs-page-x) var(--space-600)' }) };
   });
   /* the account is gone (owner, 2026-12-23): its feedback page, over Home logged out */
   APP.screens['account-deleted'] = function AccountDeleted() {
-    return h(CS.Page, { top: h(CS.NavBar, { title: 'Delete my account', onBack: false }), bottom: h(CS.BottomBar, { buttons: [{ label: 'Close', onClick: APP.back }] }) },
-      h('div', { className: 'cs-center' }, h(CS.Result, { art: 'loan-cancelled', title: 'Your account is deleted', body: 'Your loan history and data are removed.' })));
+    return h(CS.Page, { top: h(CS.NavBar, { title: tx('more.deleteMyAccount'), onBack: false }), bottom: h(CS.BottomBar, { buttons: [{ label: tx('common.close'), onClick: APP.back }] }) },
+      h('div', { className: 'cs-center' }, h(CS.Result, { art: 'loan-cancelled', title: tx('more.yourAccountDeleted'), body: tx('more.yourLoanHistoryDataAre2') })));
   };
   APP.sheets['delete-verify'] = APP.sheet(function () {
     var c = R.useState(''), auto = !/[?&]auto=0/.test(location.search);
@@ -249,10 +258,10 @@
     R.useEffect(function () { if (!auto) return; var i = 0, s = '814270', id = setInterval(function () { i++; c[1](s.slice(0, i)); if (i >= 6) clearInterval(id); }, 280); return function () { clearInterval(id); }; }, []);
     // MOCK(delay): production sends O2 with the code and ends the session on 204
     R.useEffect(function () { if (c[0].length === 6) { var t = setTimeout(function () { APP.close(); APP.set({ user: 'guest', loan: 'none' }); APP.home(); APP.go('account-deleted'); }, 500); return function () { clearTimeout(t); }; } }, [c[0]]);
-    return { header: { title: 'Verify it’s you' },
+    return { header: { title: tx('common.verifyItsYou') },
       body: h(CS.Stack, { pad: true, gap: 600, style: { padding: 'var(--space-300) var(--cs-page-x) var(--space-800)' } },
-        h(T, { t: 'paragraph-medium', style: { color: 'var(--content-secondary)' } }, 'We sent a 6-digit code to ' + D.phoneMasked + '.'),
-        h(CS.OTP, { value: c[0], onChange: c[1], autoFocus: !auto }), h(T, { t: 'paragraph-xsmall', style: { color: 'var(--content-tertiary)' } }, 'Resend code in 0:59')) };
+        h(T, { t: 'paragraph-medium', style: { color: 'var(--content-secondary)' } }, tx('more.weSent6DigitCode', { phone: D.phoneMasked })),
+        h(CS.OTP, { value: c[0], onChange: c[1], autoFocus: !auto }), h(T, { t: 'paragraph-xsmall', style: { color: 'var(--content-tertiary)' } }, tx('common.resendCode', { time: '0:59' }))) };
   });
 
   /* ——— System ——— */
@@ -273,17 +282,17 @@
     return function (p) { return h(CS.Page, { top: h(CS.NavBar, { title: 'PocoCash', onBack: APP.S.stack.length ? APP.back : false }), bottom: h(CS.BottomBar, { buttons: [{ label: btn, onClick: act || function () { APP.wait(900).then(function () { APP.S.stack.length ? APP.back() : APP.home(); }); } }] }) },
       h('div', { className: 'cs-center' }, h(CS.EmptyState, { art: art, title: title, body: body }))); };   /* art 120 (Art/Error, Offline, Page missing) */
   }
-  APP.screens['system-error'] = sysPage('error', 'Something went wrong', 'Check your connection and try again. If it keeps happening, contact us.', 'Try again');
-  APP.screens['system-offline'] = sysPage('offline', 'You’re offline', 'Check your mobile data or Wi-Fi, then try again.', 'Try again');
-  APP.screens['system-missing'] = sysPage('page-missing', 'This page isn’t in the app yet', 'Update PocoCash to the latest version, or go back.', 'Go back', function () { APP.S.stack.length ? APP.back() : APP.home(); });
+  tx.each(function () { APP.screens['system-error'] = sysPage('error', tx('more.somethingWentWrong'), tx('more.checkYourConnectionTryAgain'), tx('common.tryAgain')); });
+  tx.each(function () { APP.screens['system-offline'] = sysPage('offline', tx('more.youreOffline'), tx('more.checkYourMobileDataWi'), tx('common.tryAgain')); });
+  tx.each(function () { APP.screens['system-missing'] = sysPage('page-missing', tx('more.thisPageIsntAppYet'), tx('more.updatePococashLatestVersionGo'), tx('more.goBack'), function () { APP.S.stack.length ? APP.back() : APP.home(); }); });
 
   /* Rating (good 63:6460 · bad 63:6518): the question itself is on the loan request's feedback page (borrow-done, owner 2026-12-23) */
   function ratingSheet(title, text, yes, no) {
     return APP.sheet(function () { return { header: { title: title }, footer: { buttons: [yes, Object.assign({ variant: 'secondary' }, no)] },   /* Bottom bar Buttons=Two: Primary + Secondary */
       body: pad(h(T, { t: 'paragraph-medium', style: { color: 'var(--content-secondary)' } }, text), { padding: 'var(--space-300) var(--cs-page-x) var(--space-600)' }) }; });   /* Body pad 8 16 16 16 */
   }
-  APP.sheets['rating-good'] = ratingSheet('Rate us on Google Play?', 'It takes a few seconds and helps other borrowers find us.',
-    { label: 'Rate on Google Play', onClick: function () { APP.close(); APP.toast('This opens Google Play.'); } }, { label: 'Not now', onClick: APP.close });
-  APP.sheets['rating-bad'] = ratingSheet('Sorry to hear that', 'Tell us what went wrong and we’ll fix it.',
-    { label: 'Contact us', onClick: function () { APP.close(); APP.go('contact'); } }, { label: 'Not now', onClick: APP.close });
+  tx.each(function () { APP.sheets['rating-good'] = ratingSheet(tx('more.rateUsGooglePlay'), tx('more.takesFewSecondsHelpsOther'),
+    { label: tx('more.rateGooglePlay'), onClick: function () { APP.close(); APP.toast(tx('more.thisOpensGooglePlay')); } }, { label: tx('common.notNow'), onClick: APP.close }); });
+  tx.each(function () { APP.sheets['rating-bad'] = ratingSheet(tx('more.sorryHearThat'), tx('more.tellUsWhatWentWrong'),
+    { label: tx('common.contactUs'), onClick: function () { APP.close(); APP.go('contact'); } }, { label: tx('common.notNow'), onClick: APP.close }); });
 })();

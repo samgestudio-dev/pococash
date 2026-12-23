@@ -7,6 +7,7 @@
    The design is not final: keep every look in a token or a prop so a Figma change is a one-place change (CLAUDE.md). */
 (function () {
   'use strict';
+  var tx = window.CS_I18N.tx;   /* every text a person reads is a string: shared/strings/en.js, tl.js */
   var R = window.React, M = window.Motion, h = R.createElement;
   var CS = window.CS = window.CS || {};
   /* Dev Mode can slow a page it is comparing (slow motion): it sets its clock here, before anything moves */
@@ -382,7 +383,7 @@
   CS.Spinner = function Spinner(p) {
     var sz = CS.rem(p.size || 40);
     /* turns with a CSS animation (.cs-spinner in cs-ui.css: one turn per 0.9 s, linear) — the compositor runs it, not JavaScript (2026-11-19) */
-    return h('span', { className: 'cs-spinner', style: { width: sz, height: sz }, role: 'progressbar', 'aria-label': 'Loading' });
+    return h('span', { className: 'cs-spinner', style: { width: sz, height: sz }, role: 'progressbar', 'aria-label': tx('ui.loading') });
   };
   /* Rise: children rise in one after another when it appears · i (where this block is in the page's order) */
   /* CrossFade (owner 2026-11-21, the Pay calendar switch): swaps its content when k changes — the old content (kept for a moment, laid over,

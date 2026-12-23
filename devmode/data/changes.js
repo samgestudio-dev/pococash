@@ -27,6 +27,17 @@ window.DM_CHANGES = {
     { id: 'global', name: { zh: '全局', en: 'Whole app' } },
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   items: [
+    { id: 37,
+      title: { zh: 'App 支持 Taglish，第一次打开先选语言', en: 'The app in Taglish, with a language choice on the first opening' },
+      type: 'feature', areas: ['global', 'login', 'account'],
+      scope: ['API.md', 'CLAUDE.md', 'PRODUCT.md', 'README.md', 'app/app.js', 'app/data.js', 'app/screens-*.js', 'devmode/data/pages.js', 'devmode/data/scenarios.js', 'devmode/data/scenarios.parts/a-new.js', 'devmode/data/scenarios.parts/g-account.js', 'docs/decisions/0017-languages.md', 'docs/decisions/README.md', 'shared/strings/', 'shared/cs-ui/apply.js', 'shared/cs-ui/cards.js', 'shared/cs-ui/core.js', 'shared/cs-ui/form.js', 'shared/cs-ui/home.js', 'shared/cs-ui/layout.js', 'shared/cs-ui/loan.js', 'shared/cs-ui/reward.js', 'shared/cs-ui/skeleton.js', 'shared/cs-ui/splash.js'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-23：增加 Taglish 语言切换，放在设置里，第一次打开 App 时让用户选；所有文本做成 string。文案现在都在 shared/strings，一条一个编号；Taglish 是 Claude 写的初稿，上线前要由菲律宾同事审过，协议类文件等法务给译文，先显示英文。', en: 'The owner, 2026-12-23: add Taglish, switched in the settings and chosen when the app first opens, with every text made a string. The texts are in shared/strings now, one id each. The Taglish is Claude’s first draft: a colleague in the Philippines has to check it before launch, and the legal documents stay English until Legal gives their translation.' },
+      verify: [
+        { zh: 'Tune → Opening the app → Always the first time，再打开 App：启动页 → 选语言 → 权限 → 登录；点 Taglish，页面马上变', en: 'Tune → Opening the app → Always the first time, then open the app: splash → language → Permissions → Log in; tapping Taglish changes the page at once' },
+        { zh: 'Account → Language：显示当前语言，选另一个，整个 App 马上变；关掉再打开还是它', en: 'Account → Language shows the language; picking the other changes the whole app at once and it stays after reopening' },
+        { zh: '英文下所有页面和以前一样，只有 Account 多了 Language 这一行', en: 'In English every page is as before; only Account has the new Language row' }],
+      pages: ['language', 'permission', 'login', 'account', 'app-language', 'legal'], components: ['ListRow'], scenarios: ['pc-first-open-log-in', 'change-language'], api: { zh: '每个请求带 Accept-Language（en 或 fil-PH），服务器返回的文案、短信和推送用同一种语言；原生端提供 T5（手机的首选语言）。', en: 'Every call carries Accept-Language (en or fil-PH); the server’s own texts, SMS and push use the same language. The native side gives T5 (the languages the phone prefers).' }, related: [26, 27] },
     { id: 36,
       title: { zh: '下单页删掉 First payment amount', en: 'Borrow: no "First payment amount"' },
       type: 'removal', areas: ['borrow'],

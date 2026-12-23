@@ -4,16 +4,17 @@
    Home's and Pay's tops are brand tops (bgBrandSurface: yellow in Light, black in Dark — owner 2026-11-21) and follow the theme. */
 (function () {
   'use strict';
+  var tx = window.CS_I18N.tx;   /* every text a person reads is a string: shared/strings/en.js, tl.js */
   var CS = window.CS, R = window.React, M = window.Motion, h = CS.h, T = CS.Text, MT = CS.MT;
 
   /* the App bar (Figma "Home header · dark" Bar=Home | Bar=Back, 317:674): the logo + Contact us (owner 2026-12-23: the headset, a plain white icon, always;
      Messages is on Account), or (bar: 'back') a back button in a circle, the title centred (Label/Large) and an empty slot of the same size on the right */
   function Bar(p) {
     if (p.bar === 'back') return h('div', { className: 'cs-hhead__bar cs-hhead__bar--back' },
-      h(CS.m.button, Object.assign({ type: 'button', className: 'cs-hhead__icon', 'aria-label': 'Back', onClick: p.onBack }, CS.press(true)), h(CS.Icon, { name: 'arrow-left' })),
+      h(CS.m.button, Object.assign({ type: 'button', className: 'cs-hhead__icon', 'aria-label': tx('ui.back'), onClick: p.onBack }, CS.press(true)), h(CS.Icon, { name: 'arrow-left' })),
       h(T, { t: 'label-large', as: 'b' }, p.title || ''), h('i', { className: 'cs-hhead__slot' }));
     return h('div', { className: 'cs-hhead__bar' }, h(CS.AppName, { name: p.appName }),
-      p.right || h(CS.CircleButton, { icon: 'headset', look: 'onbrand', label: 'Contact us', onClick: p.onContact }));
+      p.right || h(CS.CircleButton, { icon: 'headset', look: 'onbrand', label: tx('common.contactUs'), onClick: p.onContact }));
   }
   /* HomeHeader (Home A, Figma Home header · dashboard 161:618): type: offer | status | welcome · label · amount · meta · metaIcon · title · body · cta (button label; primary) · onCta · onMeta (the meta line opens something: a chevron after it) · onContact
      · steps ({ filled, of, note }: a steps bar with its line under the body — the application being checked; owner 2026-12-22) · appName · art (welcome: the hero picture) · loading (owner 2026-11-21: until B2 returns — the App bar real; the label, the amount, the line
@@ -48,7 +49,7 @@
       type === 'welcome' ? h(CS.Art, { name: p.art || 'hero-borrow', className: 'cs-hhead__art' }) : null,
       h('div', { className: 'cs-hhead__content', style: type === 'offer' ? null : { gap: 'var(--space-300)' } },
         type === 'offer' ? h('div', { className: 'cs-hhead__amount' },
-          h(T, { t: 'label-xsmall', className: 'cs-hhead__label' }, p.label || 'You can borrow up to'),
+          h(T, { t: 'label-xsmall', className: 'cs-hhead__label' }, p.label || tx('common.youCanBorrowUp')),
           h('div', { className: 'cs-hhead__row' }, h(T, { t: 'mono-display-large', num: true }, p.amount)),
           p.meta ? h(p.onMeta ? 'button' : 'div', { type: p.onMeta ? 'button' : undefined, className: 'cs-hhead__meta', onClick: p.onMeta }, p.metaIcon !== false ? h(CS.Icon, { name: p.metaIcon || 'info' }) : null, h(T, { t: 'paragraph-small' }, p.meta), p.onMeta ? h(CS.Icon, { name: 'chevron-right' }) : null) : null)
           : h(R.Fragment, null,
@@ -116,21 +117,21 @@
     /* the brand top too (owner 2026-11-21, Figma Home header · dark 317:674 now on bgBrandSurface): ink slider and term chips */
     return h('header', { className: CS.cx('cs-hhead', 'cs-hhead--brand', p.className) }, h(Bar, p),
       h('div', { className: 'cs-hhead__content' },
-        h('div', { className: 'cs-hhead__amount' }, h(T, { t: 'label-xsmall', className: 'cs-hhead__label' }, p.label || 'Disbursement amount'),
+        h('div', { className: 'cs-hhead__amount' }, h(T, { t: 'label-xsmall', className: 'cs-hhead__label' }, p.label || tx('common.disbursementAmount')),
           h('div', { className: 'cs-hhead__row' }, h(T, { t: 'mono-display-large', num: true }, CS.peso(p.amount)),
-            p.onEdit ? h(CS.m.button, Object.assign({ type: 'button', className: 'cs-hhead__icon cs-hhead__icon--plain', 'aria-label': 'Change amount', onClick: p.onEdit }, CS.press(true)), h(CS.Icon, { name: 'pencil' })) : null)),
+            p.onEdit ? h(CS.m.button, Object.assign({ type: 'button', className: 'cs-hhead__icon cs-hhead__icon--plain', 'aria-label': tx('ui.changeAmount'), onClick: p.onEdit }, CS.press(true)), h(CS.Icon, { name: 'pencil' })) : null)),
         p.locked ? null : h(CS.AmountSlider, { value: p.amount, min: p.min, max: p.max, step: p.step, onChange: p.onAmount, onEnd: p.onAmountEnd, maxLabel: p.maxLabel }),
         p.terms ? h(CS.TermChips, { items: p.terms, on: p.term, onChange: p.onTerm }) : null, p.children));
   };
   /* BorrowHeroCard (128:561): amount · limit (text) · chips [labels] · chip (index) · onChip · onEdit · perPayment · note */
   CS.BorrowHeroCard = function BorrowHeroCard(p) {
     return h('div', { className: CS.cx('cs-bhero', p.className), 'data-theme': 'light' },
-      h('div', { className: 'cs-bhero__top' }, h(T, { t: 'label-medium' }, p.label || 'You’ll receive'), h(T, { t: 'paragraph-small' }, p.limit)),
+      h('div', { className: 'cs-bhero__top' }, h(T, { t: 'label-medium' }, p.label || tx('ui.youllReceive')), h(T, { t: 'paragraph-small' }, p.limit)),
       h('div', { className: 'cs-hhead__row' }, h(T, { t: 'mono-display-large', num: true }, CS.peso(p.amount)),
-        h(CS.m.button, Object.assign({ type: 'button', className: 'cs-hhead__icon', style: { background: 'var(--bg-inverse-secondary)' }, 'aria-label': 'Change amount', onClick: p.onEdit }, CS.press(true)), h(CS.Icon, { name: 'pencil' }))),
+        h(CS.m.button, Object.assign({ type: 'button', className: 'cs-hhead__icon', style: { background: 'var(--bg-inverse-secondary)' }, 'aria-label': tx('ui.changeAmount'), onClick: p.onEdit }, CS.press(true)), h(CS.Icon, { name: 'pencil' }))),
       p.chips ? h(CS.TermChips, { items: p.chips, on: p.chip, onChange: p.onChip }) : null,
       h('i', { className: 'cs-bhero__rule' }),
-      h('div', { className: 'cs-bhero__sum' }, h('div', { className: 'cs-bhero__sum-row' }, h(T, { t: 'paragraph-medium' }, p.perLabel || 'You pay every 15 days'), h(T, { t: 'label-large', as: 'b' }, p.perPayment)),
+      h('div', { className: 'cs-bhero__sum' }, h('div', { className: 'cs-bhero__sum-row' }, h(T, { t: 'paragraph-medium' }, p.perLabel || tx('ui.youPayEvery15Days')), h(T, { t: 'label-large', as: 'b' }, p.perPayment)),
         p.note ? h(T, { t: 'paragraph-small' }, p.note) : null));
   };
   /* HomeSheet: the white sheet that slides over a dark home top (grab handle, rounded top) · children */
@@ -390,7 +391,7 @@
     return h('div', { className: CS.cx('cs-hstage', p.className), ref: stage },
       h('div', { className: 'cs-hstage__head', ref: head }, p.header),
       h(CS.m.div, { className: 'cs-hstage__sheet', style: { y: yView, height: 'calc(100% - ' + pos.open + 'px)', visibility: pos.ready ? 'inherit' : 'hidden' } },
-        h('div', { className: 'cs-hstage__grab', onPointerDown: handleDown, role: 'button', 'aria-label': open ? 'Show the top' : 'Expand' }, h('i')),
+        h('div', { className: 'cs-hstage__grab', onPointerDown: handleDown, role: 'button', 'aria-label': open ? tx('ui.showTop') : tx('ui.expand') }, h('i')),
         h('div', { className: CS.cx('cs-hstage__scroll', !open && !flat && 'is-rest'), ref: scroller },
           h('div', { className: 'cs-hstage__body' },
             h('div', { ref: content }, p.children), p.foot ? h(CS.m.div, { className: 'cs-hstage__foot', ref: footRef, style: { y: footY } }, p.foot) : null))));
@@ -443,7 +444,7 @@
       if (CS.reduce) t.progress(1); else t.timeScale(1 / MT.SLOW);   /* reduced motion: the end at once · ?slow=10 for checking */
     }, [dark]);
     R.useEffect(function () { return function () { if (tl.current) tl.current.kill(); }; }, []);
-    return h(CS.m.button, Object.assign({ type: 'button', className: 'cs-circle cs-circle--onbrand', 'aria-label': dark ? 'Switch to light mode' : 'Switch to dark mode', onClick: function () { p.onChange && p.onChange(!dark); } }, CS.press(true)),
+    return h(CS.m.button, Object.assign({ type: 'button', className: 'cs-circle cs-circle--onbrand', 'aria-label': dark ? tx('ui.switchLightMode') : tx('ui.switchDarkMode'), onClick: function () { p.onChange && p.onChange(!dark); } }, CS.press(true)),
       h('svg', { ref: svg, className: 'cs-sunmoon', viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
         h('g', null, h('path', null), st.current.rays.map(function (r, i) { return h('line', { key: i, x1: 12, x2: 12, transform: 'rotate(' + i * 45 + ' 12 12)' }); }))));
   };

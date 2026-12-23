@@ -50,6 +50,8 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **Choose a language** (owner 2026-12-23, change #37): new first page after the splash (`language`: Page head, two radio List rows, Continue), `app-language` from Account → Language; Account has a new row Language with the current one as its value. Every text also exists in Taglish.
+
 - **Borrow order details** (owner 2026-12-23, change #36): the total line ("First payment amount") is gone; Loan term, First payment, then the "View payment schedule" link. Pushed 2026-12-23 in 3551738.
 
 - **Loan status card** (34:263, owner 2026-12-23, change #34): "Pay now" is the small Pill button (36), not the large one (48); the card is 4 lower (179), the empty card too. Pushed 2026-12-23 in 89d843a.

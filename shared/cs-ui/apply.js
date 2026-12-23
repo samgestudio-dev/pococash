@@ -4,6 +4,7 @@
    87:9228 · 87:9407: region → province → city, with search). Tokens only (cs-ui.css), every state a prop; gallery: shared/gallery.js. */
 (function () {
   'use strict';
+  var tx = window.CS_I18N.tx;   /* every text a person reads is a string: shared/strings/en.js, tl.js */
   var R = window.React, CS = window.CS, h = CS.h, T = CS.Text, MT = CS.MT;
 
   /* CameraView (owner, 2026-11-19): the full camera screen, fixed dark in both themes (data-theme="dark" on its root — Figma pins it to the Dark
@@ -17,16 +18,18 @@
        and hint, Shutter) · title · hint (override the state's copy) · onShoot · onBack · onRetake · onNext · retakeLabel · nextLabel
      Old props still work: shape oval = mode face; state live = take, preview = review; onUse = onNext; useLabel = nextLabel.
      Motion: the frame fades in (opacity, CSS) and the checking oval pulses (opacity) — nothing else moves. */
-  var CAM_ID = {
-    front: ['Front side of your ID', 'Make sure all the details are clear and the whole ID fits in the box.'],
-    back: ['Back side of your ID', 'Make sure all the details are clear and the whole ID fits in the box.'],
-    passport: ['Photo page of your passport', 'Open your passport to the photo page and fit the whole page in the box.']
-  };
-  var CAM_FACE = { take: 'Keep your face inside the oval', review: 'Make sure your face and eyes are uncovered', checking: 'Checking your photo…',
-    failed: 'We couldn’t confirm it’s you. Try again in good light, without glasses or a mask.' };
+  var CAM_ID;
+  tx.each(function () { CAM_ID = {
+    front: [tx('ui.frontSideYourId'), tx('ui.makeSureAllDetailsAre')],
+    back: [tx('ui.backSideYourId'), tx('ui.makeSureAllDetailsAre')],
+    passport: [tx('ui.photoPageYourPassport'), tx('ui.openYourPassportPhotoPage')]
+  }; });
+  var CAM_FACE;
+  tx.each(function () { CAM_FACE = { take: tx('ui.keepYourFaceInsideOval'), review: tx('ui.makeSureYourFaceEyes'), checking: tx('ui.checkingYourPhoto'),
+    failed: tx('ui.weCouldntConfirmItsYou') }; });
   function Shutter(p) {   /* Shutter (461:30366): a 56 white button in a 3 px ring */
     return h('div', { className: 'cs-camera__shootrow' },
-      h(CS.m.button, Object.assign({ type: 'button', className: 'cs-camera__shutter', 'aria-label': p.label || 'Take photo', onClick: p.onClick }, CS.press()), h('span', null)));
+      h(CS.m.button, Object.assign({ type: 'button', className: 'cs-camera__shutter', 'aria-label': p.label || tx('ui.takePhoto'), onClick: p.onClick }, CS.press()), h('span', null)));
   }
   CS.CameraView = function CameraView(p) {
     // MOCK(sample): no live feed — the view is empty; production shows the device camera preview behind the frame / oval
@@ -34,7 +37,7 @@
     if (!face) {
       var side = CAM_ID[p.side] ? p.side : 'front', copy = CAM_ID[side];
       return h('div', { className: CS.cx('cs-camera cs-camera--id', p.className), 'data-theme': 'dark' },
-        h('div', { className: 'cs-camera__top cs-camera__top--end' }, h(CS.CircleButton, { icon: 'x', size: 48, label: 'Close camera', onClick: p.onClose })),
+        h('div', { className: 'cs-camera__top cs-camera__top--end' }, h(CS.CircleButton, { icon: 'x', size: 48, label: tx('ui.closeCamera'), onClick: p.onClose })),
         h('div', { className: 'cs-camera__view cs-camera__view--id' },
           h('div', { key: side, className: 'cs-camera__land cs-camera__in' },
             h('div', { className: 'cs-camera__title' }, h(CS.Icon, { name: 'id-card', size: 20 }), h(T, { t: 'label-medium', as: 'h1' }, p.title || copy[0])),
@@ -46,14 +49,14 @@
     if (!CAM_FACE[st]) st = 'take';
     var taken = st === 'review' || st === 'checking', onNext = p.onNext || p.onUse;
     return h('div', { className: CS.cx('cs-camera cs-camera--face', 'is-' + st, p.className), 'data-theme': 'dark' },
-      h('div', { className: 'cs-camera__top' }, h(CS.CircleButton, { icon: 'arrow-left', size: 48, label: 'Back', onClick: p.onBack }),
-        h(T, { t: 'label-large', as: 'h1', className: 'cs-camera__head' }, p.title || 'Confirm your identity'), h('span', { className: 'cs-camera__spacer' })),
+      h('div', { className: 'cs-camera__top' }, h(CS.CircleButton, { icon: 'arrow-left', size: 48, label: tx('ui.back'), onClick: p.onBack }),
+        h(T, { t: 'label-large', as: 'h1', className: 'cs-camera__head' }, p.title || tx('ui.confirmYourIdentity')), h('span', { className: 'cs-camera__spacer' })),
       h('div', { className: 'cs-camera__view cs-camera__view--face' },
         h('div', { className: 'cs-camera__oval cs-camera__in' }, taken ? h(CS.Icon, { name: 'user' }) : null),
         h(T, { t: 'label-medium', as: 'p', className: 'cs-camera__hint', role: 'status' }, p.hint || CAM_FACE[st])),
       taken ? h('div', { className: 'cs-camera__btns' },
-          h(CS.PillButton, { label: p.retakeLabel || 'Take again', size: 'large', disabled: st === 'checking', onClick: p.onRetake }),
-          h(CS.PillButton, { label: p.nextLabel || p.useLabel || 'Next', variant: 'primary', size: 'large', disabled: st === 'checking', onClick: onNext }))
+          h(CS.PillButton, { label: p.retakeLabel || tx('ui.takeAgain'), size: 'large', disabled: st === 'checking', onClick: p.onRetake }),
+          h(CS.PillButton, { label: p.nextLabel || p.useLabel || tx('common.next'), variant: 'primary', size: 'large', disabled: st === 'checking', onClick: onNext }))
         : h(Shutter, { label: p.shootLabel, onClick: p.onShoot }));
   };
 
@@ -151,9 +154,9 @@
     function half(kind, text, prevOk, nextOk, step) {
       var y = kind === 'year';
       return h('div', { className: 'cs-cal__half' },
-        h('button', Object.assign({ type: 'button', className: 'cs-cal__arrow', disabled: !prevOk, 'aria-label': y ? 'Previous year' : 'Previous month', onClick: function () { step(-1); } }, CS.press('icon')), h(CS.Icon, { name: 'chevron-left' })),
-        h('button', Object.assign({ type: 'button', className: 'cs-cal__value', 'aria-expanded': mode === kind, 'aria-label': (y ? 'Choose the year, ' : 'Choose the month, ') + text, onClick: function () { open(kind); } }, CS.press()), h(T, { t: 'label-large' }, text)),
-        h('button', Object.assign({ type: 'button', className: 'cs-cal__arrow', disabled: !nextOk, 'aria-label': y ? 'Next year' : 'Next month', onClick: function () { step(1); } }, CS.press('icon')), h(CS.Icon, { name: 'chevron-right' })));
+        h('button', Object.assign({ type: 'button', className: 'cs-cal__arrow', disabled: !prevOk, 'aria-label': y ? tx('ui.previousYear') : tx('ui.previousMonth'), onClick: function () { step(-1); } }, CS.press('icon')), h(CS.Icon, { name: 'chevron-left' })),
+        h('button', Object.assign({ type: 'button', className: 'cs-cal__value', 'aria-expanded': mode === kind, 'aria-label': y ? tx('ui.chooseYear', { value: text }) : tx('ui.chooseMonth', { value: text }), onClick: function () { open(kind); } }, CS.press()), h(T, { t: 'label-large' }, text)),
+        h('button', Object.assign({ type: 'button', className: 'cs-cal__arrow', disabled: !nextOk, 'aria-label': y ? tx('ui.nextYear') : tx('ui.nextMonth'), onClick: function () { step(1); } }, CS.press('icon')), h(CS.Icon, { name: 'chevron-right' })));
     }
     var stepper = h('div', { className: 'cs-cal__step' },
       half('month', MON[view.m], k > minM, k < maxM, function (n) { show(clamp(view.y, (mode === 'month' ? wheel : view.m) + n)); }),   /* from the wheel's row when it is open */
@@ -161,10 +164,10 @@
     var body;
     if (mode === 'month') {
       var ms = []; for (var m = 0; m < 12; m++) { var mk = view.y * 12 + m; if (mk >= minM && mk <= maxM) ms.push({ v: m, label: MON[m] }); }
-      body = h(CalWheel, { key: 'month', items: ms, value: wheel, loop: ms.length === 12, onChange: wh[1], label: 'Month' });
+      body = h(CalWheel, { key: 'month', items: ms, value: wheel, loop: ms.length === 12, onChange: wh[1], label: tx('ui.month') });
     } else if (mode === 'year') {
       var ys = []; for (var yy = minY; yy <= maxY; yy++) ys.push({ v: yy, label: String(yy) });
-      body = h(CalWheel, { key: 'year', items: ys, value: wheel, onChange: wh[1], label: 'Year' });
+      body = h(CalWheel, { key: 'year', items: ys, value: wheel, onChange: wh[1], label: tx('ui.year') });
     } else {
       var first = new Date(view.y, view.m, 1).getDay(), days = new Date(view.y, view.m + 1, 0).getDate(), cells = [];
       var lo = p.min ? dayNo(p.min) : 0, hi = p.max ? dayNo(p.max) : Infinity;
@@ -208,11 +211,11 @@
   CS.ContactFields = function ContactFields(p) {
     return h('section', { className: CS.cx('cs-contact', p.className) },
       h('div', { className: 'cs-contact__head' }, h('div', { className: 'cs-contact__title' }, h(T, { t: 'label-large', as: 'h2' }, p.title),
-        h('span', { className: CS.cx('cs-contact__check', p.done && 'is-on'), role: 'img', 'aria-label': 'Complete', 'aria-hidden': !p.done }, h(CS.Icon, { name: 'circle-check', size: 20 }))),
-        p.onChoose ? h(CS.PillButton, { variant: 'tertiary', icon: 'users', label: 'From contacts', onClick: p.onChoose }) : null),
-      h(CS.TextField, { row: true, label: 'Full name', placeholder: 'e.g. Ana Reyes', value: p.name || '', error: !!p.nameError, helper: p.nameError || null,
+        h('span', { className: CS.cx('cs-contact__check', p.done && 'is-on'), role: 'img', 'aria-label': tx('ui.complete'), 'aria-hidden': !p.done }, h(CS.Icon, { name: 'circle-check', size: 20 }))),
+        p.onChoose ? h(CS.PillButton, { variant: 'tertiary', icon: 'users', label: tx('ui.fromContacts'), onClick: p.onChoose }) : null),
+      h(CS.TextField, { row: true, label: tx('ui.fullName'), placeholder: tx('ui.eGAnaReyes'), value: p.name || '', error: !!p.nameError, helper: p.nameError || null,
         onChange: function (x) { p.onName && p.onName(x.replace(EMOJI, '')); } }),
-      h(CS.TextField, { row: true, label: 'Mobile number', placeholder: '0917 123 4567', inputMode: 'numeric', value: CS.phoneShow(p.phone), error: !!p.phoneError, helper: p.phoneError || null,
+      h(CS.TextField, { row: true, label: tx('common.mobileNumber'), placeholder: '0917 123 4567', inputMode: 'numeric', value: CS.phoneShow(p.phone), error: !!p.phoneError, helper: p.phoneError || null,
         onChange: function (x) { p.onPhone && p.onPhone(CS.phoneDigits(x)); } }));
   };
 
@@ -222,8 +225,8 @@
     var d = String(p.number || '').replace(/\D/g, ''), logo = CS.logoFor(p.name), bank = p.kind === 'bank';
     return h('div', { className: CS.cx('cs-acheck', p.className) },
       h('div', { className: 'cs-acheck__head' }, logo ? h(CS.Logo, { name: logo }) : h(CS.Icon, { name: bank ? 'landmark' : 'wallet' }),
-        h('div', { className: 'cs-acheck__who' }, h(T, { t: 'label-medium' }, p.name), h(T, { t: 'paragraph-small', className: 'cs-acheck__sub' }, bank ? 'Bank account' : 'E-wallet'))),
-      h('div', { className: 'cs-acheck__no' }, h(T, { t: 'paragraph-small', className: 'cs-acheck__sub' }, 'Account number'),
+        h('div', { className: 'cs-acheck__who' }, h(T, { t: 'label-medium' }, p.name), h(T, { t: 'paragraph-small', className: 'cs-acheck__sub' }, bank ? tx('ui.bankAccount') : tx('common.eWallet')))),
+      h('div', { className: 'cs-acheck__no' }, h(T, { t: 'paragraph-small', className: 'cs-acheck__sub' }, tx('common.accountNumber')),
         h(T, { t: 'heading-small', num: true }, bank ? d.replace(/(\d{4})(?=\d)/g, '$1 ') : CS.phoneShow(d))));
   };
 
@@ -242,15 +245,15 @@
     if (s.length >= 2) {
       var hits = [];
       P.forEach(function (r) { r[1].forEach(function (x) { x[1].forEach(function (c) { if (c.toLowerCase().indexOf(s) >= 0 && hits.length < 40) hits.push([c, x[0], r[0]]); }); }); });
-      body = hits.length ? [h(CS.ListLabel, { key: 'l', text: 'Cities & municipalities' })].concat(hits.map(function (x) { return h(CS.ListRow, { key: x.join(), title: x[0], sub: x[1] + ', ' + x[2], trailing: 'none', onClick: function () { pick(x[0], x[1], x[2]); } }); }))
-        : h('div', { style: { paddingTop: 'var(--space-1200)' } }, h(CS.EmptyState, { title: 'No matching places', body: 'Check the spelling, or pick your region below.' }));
+      body = hits.length ? [h(CS.ListLabel, { key: 'l', text: tx('ui.citiesMunicipalities') })].concat(hits.map(function (x) { return h(CS.ListRow, { key: x.join(), title: x[0], sub: x[1] + ', ' + x[2], trailing: 'none', onClick: function () { pick(x[0], x[1], x[2]); } }); }))
+        : h('div', { style: { paddingTop: 'var(--space-1200)' } }, h(CS.EmptyState, { title: tx('ui.noMatchingPlaces'), body: tx('ui.checkSpellingPickYourRegion') }));
     } else if (tab === 0) body = P.map(function (r) { return h(CS.ListRow, { key: r[0], title: r[0], onClick: function () { rg[1](r[0]); } }); });
     else if (tab === 1) body = region[1].map(function (x) { return h(CS.ListRow, { key: x[0], title: x[0], onClick: function () { pv[1](x[0]); } }); });
     else body = prov[1].map(function (c) { return h(CS.ListRow, { key: c, title: c, trailing: 'radio', on: p.value === c, onClick: function () { pick(c, prov[0], region[0]); } }); });
     return h('div', { className: CS.cx('cs-places', p.className) },
-      h('div', { className: 'cs-places__top' }, h('div', { className: 'cs-sheet__search' }, h(CS.SearchField, { value: q[0], placeholder: 'Search city or province', onChange: q[1],
-          action: p.onLocate ? { icon: 'locate-fixed', label: busy[0] ? 'Finding your location' : 'Use my current location', busy: busy[0], onClick: locate } : null })),
-        s.length >= 2 ? null : h(CS.Tabs, { items: [rg[0] || 'Region', pv[0] || 'Province', 'City'], on: tab, onChange: function (i) { if (i === 0) { rg[1](null); pv[1](null); } else if (i === 1 && rg[0]) pv[1](null); } })),
+      h('div', { className: 'cs-places__top' }, h('div', { className: 'cs-sheet__search' }, h(CS.SearchField, { value: q[0], placeholder: tx('ui.searchCityProvince'), onChange: q[1],
+          action: p.onLocate ? { icon: 'locate-fixed', label: busy[0] ? tx('ui.findingYourLocation') : tx('ui.useMyCurrentLocation'), busy: busy[0], onClick: locate } : null })),
+        s.length >= 2 ? null : h(CS.Tabs, { items: [rg[0] || tx('ui.region'), pv[0] || tx('ui.province'), tx('ui.city')], on: tab, onChange: function (i) { if (i === 0) { rg[1](null); pv[1](null); } else if (i === 1 && rg[0]) pv[1](null); } })),
       h('div', { className: CS.cx('cs-places__list', s.length < 2 && 'cs-places__list--tabs') }, body));
   };
 })();

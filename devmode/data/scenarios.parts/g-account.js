@@ -77,7 +77,7 @@
       steps: [
         { id: 'acc', page: 'account', state: 'Logged in', cost: { inputs: 0 } },
         { id: 'sheet', page: 'logout', cost: { inputs: 0 }, action: tap('Log out', '（页面最下面单独一段的那一行）', ' (the lone row at the end of the page)'),
-          notes: [dev('我的页只放常用功能，看一次就够的信息页不单独占一行（负责人 2026-12-23）：Where we send your loan、Permissions、Contact us、Help、About PocoCash，隔一条 band 是 Log out（没有箭头），再隔一条 band 是一排社媒标志、公司名和版本号。', 'Account holds only the functions people come back for; a page read once gets no row (owner, 2026-12-23): Where we send your loan, Permissions, Contact us, Help, About PocoCash, a band, Log out (no chevron), a band, then one row of social logos with the company and version.')] },
+          notes: [dev('我的页只放常用功能，看一次就够的信息页不单独占一行（负责人 2026-12-23）：Where we send your loan、Permissions、Language、Contact us、Help、About PocoCash，隔一条 band 是 Log out（没有箭头），再隔一条 band 是一排社媒标志、公司名和版本号。', 'Account holds only the functions people come back for; a page read once gets no row (owner, 2026-12-23): Where we send your loan, Permissions, Language, Contact us, Help, About PocoCash, a band, Log out (no chevron), a band, then one row of social logos with the company and version.')] },
         { id: 'out', page: 'account', state: 'Logged out', cost: { inputs: 0 },
           action: tap('Log out', '（留在我的页，提示 “You’re logged out.”）', ' (stays on Account, with “You’re logged out.”)'),
           notes: [dev('正式 App 调 A4 结束会话；演示只把用户换成未登录（Tune 里的借款状态不变）。', 'The real app sends A4 and ends the session; the demo only switches the user to logged out (the loan state in Tune stays).')] },
@@ -264,6 +264,19 @@
           notes: [dev('点关着的开关用 T4 打开系统设置（从没问过就先弹系统授权）；回到 App 再读一次 T3。', 'Tapping a switch that is off opens the phone’s settings with T4 (never asked before: the system prompt first); back in the app, read T3 again.'),
             ask('用户在系统里关掉通知后，逾期这类重要消息还发短信吗？', 'When the person blocks notifications on the phone, do must-reach messages such as an overdue payment still go out by SMS?')] },
         { id: 'loc-off', page: 'app-permissions', state: 'Location off', from: 'acc-off', cost: { inputs: 0 }, action: tap('Permissions') }] },
+
+    { id: 'change-language', group: 'account',
+      title: t('切换语言', 'Change the language'),
+      who: t('想用 Taglish 或换回英文的人，没登录也可以', 'Someone who wants Taglish, or English again; also when logged out'),
+      goal: t('整个 App 马上换成另一种语言', 'The whole app in the other language, at once'),
+      na: [{ exception: 'empty', why: t('语言固定两种，没有可能为空的列表。', 'There are always two languages; no list could be empty.') },
+        { exception: 'declined', why: t('换语言不需要任何批准，不会被拒。', 'Changing the language needs no approval, so nothing can be declined.') }],
+      steps: [
+        { id: 'acc', page: 'account', state: 'Logged in', cost: { inputs: 0 } },
+        { id: 'en', page: 'app-language', state: 'English', cost: { inputs: 0 }, action: tap('Language') },
+        { id: 'tl', page: 'app-language', state: 'Taglish', cost: { inputs: 1 }, action: tap('Taglish'),
+          notes: [dev('点了马上生效，不用保存，存在手机里，并随 A6 告诉服务器。没有译文的文案显示英文；协议类文件等法务给译文（负责人 2026-12-23）。日期、金额、银行和钱包名两种语言一样。',
+            'It applies at once with nothing to save, is kept on the phone and goes to the server with A6. A text with no translation shows in English; the legal documents wait for Legal (owner, 2026-12-23). Dates, amounts and the names of banks and e-wallets are the same in both.')] }] },
 
     { id: 'change-phone', group: 'account',
       title: t('更换手机号（人脸核验通过 / 失败）', 'Change the phone number (face check passes or fails)'),

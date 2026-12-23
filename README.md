@@ -35,6 +35,11 @@ python3 tools/dev-server.py           # serves the repo at http://<this computer
   `?fast=1` skips first-load skeletons.
 - **Components alone:** `shared/stage.html?entry=<gallery entry>&state=<index>&theme=dark`.
 
+## Texts and languages
+
+Every text is a string with an id: `shared/strings/en.js` (English, the source) and `tl.js` (Taglish), read by `shared/strings/i18n.js` (`tx('pay.total')`, `tx.n('common.days', n)`).
+Port the two tables as string resources; `_one` / `_other` are plural forms, `{name}` a variable. The kinds and notes for translators are in `devmode/data/strings.meta.json`.
+
 ## Read in this order
 
 1. **README.md** (this file): what is here, what is real and what is mock.

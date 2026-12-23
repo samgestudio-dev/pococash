@@ -5,6 +5,7 @@
    a stroke being drawn), every time is MT.REWARD, and with reduced motion it only fades. Colours from the tokens, always the Ink brand top. */
 (function () {
   'use strict';
+  var tx = window.CS_I18N.tx;   /* every text a person reads is a string: shared/strings/en.js, tl.js */
   var R = window.React, CS = window.CS, h = CS.h, T = CS.Text, MT = CS.MT;
   var SIZE = 176, C = SIZE / 2, RAD = 80, W = 12;   // the ring's artwork (viewBox units = design px)
   function at(deg, r) { var a = (deg - 90) * Math.PI / 180; return [C + r * Math.cos(a), C + r * Math.sin(a)]; }
@@ -97,7 +98,7 @@
       all.push(piece); if (i < p.step - 1) on.push(piece);
     }
     return h('div', { ref: box, className: CS.cx('cs-reward', then && 'is-then', p.className), 'data-theme': 'light', tabIndex: -1, onClick: then ? undefined : next, onKeyDown: key },
-      h('div', { className: 'cs-reward__say', role: 'status' }, then ? p.then.title + '. ' + p.then.note + '.' : p.title + '. ' + p.add + ', ' + p.to + ' so far. ' + p.note + '.'),
+      h('div', { className: 'cs-reward__say', role: 'status' }, then ? p.then.title + '. ' + p.then.note + '.' : tx('ui.soFar', { title: p.title, add: p.add, total: p.to, note: p.note })),
       h('div', { className: 'cs-reward__ring', 'aria-hidden': true },
         svg({ className: 'cs-reward__track' }, all), svg({ className: 'is-lime' }, on),
         h('div', { className: 'cs-reward__piece', style: { transform: 'rotate(' + (p.step - 1) * s + 'deg)' } },

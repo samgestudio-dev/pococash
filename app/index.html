@@ -12,8 +12,8 @@
 <!-- PocoCash app demo (started as a copy of CashSaya theme/orange) — the whole app as a test environment, built from the Figma file "CashSaya Core" (24j0AprGCJZunZCCnZtRfD,
      Screens · Core) with the shared components (shared/cs-ui). It fills the phone's width at 1:1 (no zoom — owner). States you can't reach
      by tapping are switched in Tune. This folder holds only the flow (app.js, screens-*.js) and the sample numbers (data.js). Guide: CLAUDE.md -->
-<script src="../shared/cs-ui/tune.js?v=20261225f"></script>
-<link rel="stylesheet" href="../shared/cs-ui/tune.css?v=20261225f">
+<script src="../shared/cs-ui/tune.js?v=20261225g"></script>
+<link rel="stylesheet" href="../shared/cs-ui/tune.css?v=20261225g">
 <script>
 CSTune.setup({ key: 'pococash.app.tune',
   note: 'A test environment: pick the account and loan state, then use the app as usual.',
@@ -22,6 +22,7 @@ CSTune.setup({ key: 'pococash.app.tune',
         ['declined', 'Not approved'], ['expired', 'Approval expired'], ['hold', 'Frozen for 30 days']], def: 'approved' },
     { key: 'loan', label: 'Loan (with Account → Can borrow)', options: [['none', 'No loan'], ['review', 'In review'], ['sending', 'Sending again'], ['failed', 'Transfer failed'], ['active', 'Paying'], ['today', 'Paying · got it today (can cancel)'], ['overdue', 'Overdue']], def: 'none' },
     { key: 'theme', label: 'Theme (the Account page has the switch too)', options: [['light', 'Light'], ['dark', 'Dark'], ['system', 'Phone setting']], def: 'light' },
+    { key: 'lang', label: 'Language (the Account page has it too)', options: [['auto', 'As chosen in the app'], ['en', 'English'], ['tl', 'Taglish'], ['pseudo', 'Test language (accents, 40% longer)']], def: 'auto' },
     { key: 'open', label: 'Opening the app (then open its address again)', options: [['auto', 'First time once'], ['first', 'Always the first time'], ['later', 'Never the first time']], def: 'auto' },
     { key: 'who', label: 'Who logs in', options: [['auto', 'New on the first opening, then returning'], ['new', 'New user'], ['returning', 'Returning user']], def: 'auto' },
     { key: 'otp', label: 'Verification code', options: [['ok', 'Correct'], ['wrong', 'Wrong first'], ['fail', 'SMS fails first']], def: 'ok' },
@@ -45,8 +46,8 @@ CSTune.setup({ key: 'pococash.app.tune',
 </script>
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
 <link rel="preload" href="../assets/fonts/nunito-sans-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../tokens/tokens.css?v=20261225f">
-<link rel="stylesheet" href="../shared/cs-ui/cs-ui.css?v=20261225f">
+<link rel="stylesheet" href="../tokens/tokens.css?v=20261225g">
+<link rel="stylesheet" href="../shared/cs-ui/cs-ui.css?v=20261225g">
 </head>
 <body>
 <div id="root"></div>
@@ -54,27 +55,30 @@ CSTune.setup({ key: 'pococash.app.tune',
 <script src="../vendor/react-dom@18.3.1/react-dom.production.min.js"></script>
 <script src="../vendor/motion@14.4.0/motion-react.js"></script>
 <script src="../vendor/gsap@3.15.0/gsap.min.js"></script>
-<script src="../shared/cs-ui/core.js?v=20261225f"></script>
-<script src="../shared/cs-ui/layout.js?v=20261225f"></script>
-<script src="../shared/cs-ui/form.js?v=20261225f"></script>
-<script src="../shared/cs-ui/keyboard.js?v=20261225f"></script>
-<script src="../shared/cs-ui/cards.js?v=20261225f"></script>
-<script src="../shared/cs-ui/splash.js?v=20261225f"></script>
-<script src="../shared/cs-ui/reward.js?v=20261225f"></script>
-<script src="../shared/cs-ui/skeleton.js?v=20261225f"></script>
-<script src="../shared/cs-ui/home.js?v=20261225f"></script>
-<script src="../shared/cs-ui/loan.js?v=20261225f"></script>
-<script src="../shared/cs-ui/apply.js?v=20261225f"></script>
-<script src="ph-places.js?v=20261225f"></script>
-<script src="data.js?v=20261225f"></script>
-<script src="app.js?v=20261225f"></script>
-<script src="screens-home.js?v=20261225f"></script>
-<script src="screens-auth.js?v=20261225f"></script>
-<script src="screens-borrow.js?v=20261225f"></script>
-<script src="screens-repay.js?v=20261225f"></script>
-<script src="screens-account.js?v=20261225f"></script>
-<script src="screens-more.js?v=20261225f"></script>
-<script src="screens-apply.js?v=20261225f"></script>
+<script src="../shared/strings/i18n.js?v=20261225g"></script>
+<script src="../shared/strings/en.js?v=20261225g"></script>
+<script src="../shared/strings/tl.js?v=20261225g"></script>
+<script src="../shared/cs-ui/core.js?v=20261225g"></script>
+<script src="../shared/cs-ui/layout.js?v=20261225g"></script>
+<script src="../shared/cs-ui/form.js?v=20261225g"></script>
+<script src="../shared/cs-ui/keyboard.js?v=20261225g"></script>
+<script src="../shared/cs-ui/cards.js?v=20261225g"></script>
+<script src="../shared/cs-ui/splash.js?v=20261225g"></script>
+<script src="../shared/cs-ui/reward.js?v=20261225g"></script>
+<script src="../shared/cs-ui/skeleton.js?v=20261225g"></script>
+<script src="../shared/cs-ui/home.js?v=20261225g"></script>
+<script src="../shared/cs-ui/loan.js?v=20261225g"></script>
+<script src="../shared/cs-ui/apply.js?v=20261225g"></script>
+<script src="ph-places.js?v=20261225g"></script>
+<script src="data.js?v=20261225g"></script>
+<script src="app.js?v=20261225g"></script>
+<script src="screens-home.js?v=20261225g"></script>
+<script src="screens-auth.js?v=20261225g"></script>
+<script src="screens-borrow.js?v=20261225g"></script>
+<script src="screens-repay.js?v=20261225g"></script>
+<script src="screens-account.js?v=20261225g"></script>
+<script src="screens-more.js?v=20261225g"></script>
+<script src="screens-apply.js?v=20261225g"></script>
 <script>APP.start();</script>
 </body>
 </html>

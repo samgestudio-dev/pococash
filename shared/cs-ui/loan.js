@@ -4,6 +4,7 @@
    (a titled block with the page margin). Numbers come in as props (app/data.js makes them); nothing here computes money. */
 (function () {
   'use strict';
+  var tx = window.CS_I18N.tx;   /* every text a person reads is a string: shared/strings/en.js, tl.js */
   var CS = window.CS, R = window.React, h = CS.h, T = CS.Text;
 
   /* Section: title (SectionHeader; null / false / '' = none) · action · onAction · gap (token: 0 | 300 | 500 …; default 300 — 0 really is 0)
@@ -24,11 +25,11 @@
   CS.OrderDetails = function OrderDetails(p) {
     var plain = !!p.plain;
     return h('div', { className: CS.cx('cs-stack', plain ? 'cs-gap-800' : 'cs-gap-600') },
-      h(CS.Section, { title: p.title === undefined ? 'Order details' : p.title, gap: 500 },
+      h(CS.Section, { title: p.title === undefined ? tx('ui.orderDetails') : p.title, gap: 500 },
         h(CS.KVs, null, (p.rows || []).map(function (r, i) { return r[1] == null ? h(CS.SkKV, { key: i, k: r[0], type: r[2] }) : h(CS.KV, { key: i, k: r[0], v: r[1], type: r[2] }); })),
         h('div', { className: CS.cx('cs-stack', plain ? 'cs-gap-800' : 'cs-gap-500'), style: plain ? null : { paddingTop: 'var(--space-300)' } },
-          p.total === false ? null : p.total == null ? h(CS.SkKV, { k: p.totalLabel || 'Total payment', type: 'total', w: 'var(--space-2400)' }) : h(CS.KV, { k: p.totalLabel || 'Total payment', v: p.total, type: 'total' }),
-          p.onSchedule ? h('button', { type: 'button', className: 'cs-t-label-small', style: { alignSelf: 'flex-start', textDecoration: 'underline', textUnderlineOffset: '3px' }, onClick: p.onSchedule }, p.scheduleLabel || 'View payment schedule') : null)),
+          p.total === false ? null : p.total == null ? h(CS.SkKV, { k: p.totalLabel || tx('common.totalPayment'), type: 'total', w: 'var(--space-2400)' }) : h(CS.KV, { k: p.totalLabel || tx('common.totalPayment'), v: p.total, type: 'total' }),
+          p.onSchedule ? h('button', { type: 'button', className: 'cs-t-label-small', style: { alignSelf: 'flex-start', textDecoration: 'underline', textUnderlineOffset: '3px' }, onClick: p.onSchedule }, p.scheduleLabel || tx('ui.viewPaymentSchedule')) : null)),
       p.note ? h('div', { className: 'cs-pad' }, plain ? h(T, { t: 'paragraph-xsmall', style: { display: 'block', color: 'var(--content-tertiary)' } }, p.note) : h(CS.FooterStrip, { text: p.note })) : null);
   };
   /* CalendarDay (Figma Calendar day 615:33624, owner 2026-11-21): a 40 circle with the day's number · day · state: default | today (ring) |
@@ -50,9 +51,9 @@
      arrow is disabled) */
   CS.DayHeader = function DayHeader(p) {
     return h('div', { className: CS.cx('cs-dayhead', p.className) },
-      h(CS.CircleButton, { icon: 'chevron-left', label: p.prevLabel || 'Previous', disabled: !p.onPrev, onClick: p.onPrev }),
+      h(CS.CircleButton, { icon: 'chevron-left', label: p.prevLabel || tx('ui.previous'), disabled: !p.onPrev, onClick: p.onPrev }),
       h(T, { t: 'label-large', className: 'cs-dayhead__title', as: 'h2' }, p.title),
-      h(CS.CircleButton, { icon: 'chevron-right', label: p.nextLabel || 'Next', disabled: !p.onNext, onClick: p.onNext }));
+      h(CS.CircleButton, { icon: 'chevron-right', label: p.nextLabel || tx('common.next'), disabled: !p.onNext, onClick: p.onNext }));
   };
   CS.MonthCalendar = function MonthCalendar(p) {
     /* motion (owner 2026-11-21): on first show the weeks come in row by row, marked days with their row (intro, then off so a month change
@@ -111,20 +112,20 @@
     return h('div', { className: CS.cx('cs-mcal', it[0] && 'cs-mcal--intro', view !== 'month' && 'cs-mcal--' + view, p.className) },
       h('div', { className: 'cs-mcal__head' }, p.onToggle
           /* the title opens the whole month / folds back to the week (small screens) */
-          ? h('button', { type: 'button', className: 'cs-mcal__toggle', 'aria-expanded': !wk, 'aria-label': (wk ? 'Show the whole month, ' : 'Show one week, ') + title, onClick: p.onToggle },
+          ? h('button', { type: 'button', className: 'cs-mcal__toggle', 'aria-expanded': !wk, 'aria-label': wk ? tx('ui.showWholeMonth', { month: title }) : tx('ui.showOneWeek', { month: title }), onClick: p.onToggle },
               head, h(CS.Icon, { name: wk ? 'chevron-down' : 'chevron-up', size: 16 }))
           : head,
         /* ‹ › are plain icons, no circle (owner 2026-11-21: smaller), 12 apart; Today a white pill */
-        h('button', { type: 'button', className: 'cs-mcal__nav', 'aria-label': wk ? 'Previous week' : 'Previous month', onClick: function () { step(-1); } }, h(CS.Icon, { name: 'chevron-left' })),
-        h('button', { type: 'button', className: 'cs-mcal__nav', 'aria-label': wk ? 'Next week' : 'Next month', onClick: function () { step(1); } }, h(CS.Icon, { name: 'chevron-right' })),
-        h(CS.PillButton, { label: 'Today', variant: 'white', onClick: p.onToday })),
+        h('button', { type: 'button', className: 'cs-mcal__nav', 'aria-label': wk ? tx('ui.previousWeek') : tx('ui.previousMonth'), onClick: function () { step(-1); } }, h(CS.Icon, { name: 'chevron-left' })),
+        h('button', { type: 'button', className: 'cs-mcal__nav', 'aria-label': wk ? tx('ui.nextWeek') : tx('ui.nextMonth'), onClick: function () { step(1); } }, h(CS.Icon, { name: 'chevron-right' })),
+        h(CS.PillButton, { label: tx('ui.today'), variant: 'white', onClick: p.onToday })),
       h('div', { className: 'cs-mcal__wd', 'aria-hidden': true }, ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(function (x) { return h(T, { key: x, t: 'label-xsmall' }, x); })),
       h('div', { ref: sw, className: 'cs-mcal__swipe' }, h(CS.CrossFade, { k: ck, dir: dir }, h('div', { className: 'cs-mcal__grid', role: 'grid', 'aria-label': title }, weeks.map(function (row, wi) {
         return h('div', { key: wi, className: 'cs-mcal__week', role: 'row', style: { '--cs-wk': wi } }, row.map(function (dt, di) {
           if (!dt) return h('span', { key: di, role: 'gridcell' });
           var key = ymd(dt), m = marks[key], sel = key === p.selected;
           var state = sel ? 'selected' : m ? m : key === tk ? 'today' : 'default';
-          var lab = dt.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) + (m === 'overdue' ? ', payment overdue' : m ? ', payment due' : '');
+          var lab = dt.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }); lab = m === 'overdue' ? tx('ui.paymentOverdue', { date: lab }) : m ? tx('ui.paymentDue', { date: lab }) : lab;
           return h('span', { key: di, role: 'gridcell' }, h(CS.CalendarDay, { picked: key === picked, day: dt.getDate(), state: state, dot: sel && m ? (m === 'overdue' ? 'overdue' : true) : false, label: lab, onClick: function () { p.onSelect && p.onSelect(key); } }));
         }));
       })))));

@@ -7,6 +7,7 @@
    Links: ?page=<screen> opens a page over the tabs, ?tab=repay|account, ?sheet=<sheet>, ?tune=0 hides the Tune button. */
 (function () {
   'use strict';
+  var I18N = window.CS_I18N, tx = I18N.tx;   /* every text a person reads is a string: shared/strings/en.js, tl.js */
   var R = window.React, CS = window.CS, h = CS.h;
   var APP = window.APP = window.APP || {};
   APP.screens = APP.screens || {}; APP.tabs = APP.tabs || {}; APP.sheets = APP.sheets || {};
@@ -27,15 +28,15 @@
     return !tuned && T.net !== 'hold' && !['page', 'tab', 'sheet', 'toast', 'fast'].some(function (k) { return q.has(k); });
   }
 
-  /* The first opening on this phone (owner, 2026-12-23): splash → permissions → Log in. The permissions are asked once: closed before logging in, the next opening
-     goes from the splash to Log in; once logged in, to Home. Tune → Opening the app (?open=first) shows it again. */
+  /* The first opening on this phone (owner, 2026-12-23): splash → choose a language → permissions → Log in. Each is asked once: closed half way, the next opening
+     goes on where it stopped; once logged in, to Home. Tune → Opening the app (?open=first) shows it again. */
   // MOCK(sample): kept in localStorage; production keeps "permissions asked" on the device and opens Home when a session (A3) is there
   var OPENED = 'pococash.app.opened';
-  APP.opened = function (v) { try { localStorage.setItem(OPENED, v); } catch (e) {} };   /* 'asked' (permissions) | 'in' (logged in) */
+  APP.opened = function (v) { try { localStorage.setItem(OPENED, v); } catch (e) {} };   /* 'lang' (language chosen) | 'asked' (permissions) | 'in' (logged in) */
   function firstPage() {
     var v = null; try { v = localStorage.getItem(OPENED); } catch (e) { v = 'in'; }
     if (T.open === 'first') v = null; if (T.open === 'later') v = 'in';
-    return v === 'in' ? null : v === 'asked' ? 'login' : 'permission';
+    return v === 'in' ? null : v === 'asked' ? 'login' : v === 'lang' ? 'permission' : 'language';
   }
   var opening = !q.get('page') && fresh(), firstOn = opening ? firstPage() : null;
 
@@ -46,7 +47,7 @@
     stack: q.get('page') ? [{ name: q.get('page'), key: key(q.get('page')), params: parse(q.get('params')) }] : (firstOn ? [firstOn] : []).concat(opening ? ['splash'] : []).map(function (n) { return { name: n, key: key(n), params: {} }; }),
     first: !!firstOn,   /* still on the first opening, not logged in yet: Log in has nothing to go back to */
     sheet: q.get('sheet') ? { name: q.get('sheet'), params: parse(q.get('sheetParams')) } : null,
-    toasts: [], theme: APP.themeOf(T.theme || 'light'),
+    toasts: [], theme: APP.themeOf(T.theme || 'light'), lang: I18N.lang,
     // MOCK(T3): whether the phone lets the app notify and read the location comes from the bridge
     allowed: { push: T.push !== 'off', locate: T.locate !== 'off' },
     order: { amount: window.CSD.defaultAmount, agreed: false, nudge: false }
@@ -72,6 +73,10 @@
   /* an applying step is done: the amount grows on a full screen (CS.StepReward), the page changes underneath once it is covered (cover), done runs after */
   APP.reward = function (o) { CS.hideKeyboard(); APP.set(function (s) { return s.reward ? {} : { reward: Object.assign({ key: key('reward') }, o) }; }); };
   APP.setTheme = function (t) { try { localStorage.setItem('pococash.theme', t); } catch (e) {} CS.themeFade(function () { APP.set({ theme: t }); applyTheme(t); }); };   /* the page fades over (owner 2026-12-23) */
+  /* the language (shared/strings/i18n.js), kept on this phone. Every page is built again in it (key: s.lang), so nothing keeps an old text */
+  // MOCK(A6): the server gets the choice too (and Accept-Language on every call), for its own texts, SMS and push
+  APP.setLang = function (l) { I18N.set(l, true); };
+  I18N.onChange = function (l) { APP.set({ lang: l, textRev: ++uid }); };
   /* something that takes a moment (a network call): Tune → Network slows it */
   // MOCK(delay): a fixed wait standing in for a network call; production awaits the real request (Tune → Network: slow triples it)
   /* Loan history (history, a loan's record, cancel my loan → return it → cancelled) may not ship (owner, 2026-11-20): kept, but off unless
@@ -105,7 +110,7 @@
     /* a tab that changes under a page (logging in → Home, "Try again" → Pay) is simply there when the page slides off: no crossfade beside it */
     var was = R.useRef(false), covered = was.current; was.current = p.s.stack.length > 0;
     return h(CS.Page, { bottom: h(CS.BottomNav, { on: p.s.tab, onChange: APP.tab }), className: 'cs-tabs-page' },
-      h(CS.TabViews, { k: p.s.tab + p.s.user, still: covered }, h(Tab, { s: p.s })));
+      h(CS.TabViews, { k: p.s.tab + p.s.user, still: covered }, h(Tab, { key: p.s.lang + p.s.textRev, s: p.s })));
   }
 
   function App() {
@@ -117,7 +122,7 @@
     R.useEffect(function () { var f = function (e) { if (e.key === 'Escape' && !APP.S.reward) APP.back(); }; window.addEventListener('keydown', f); return function () { window.removeEventListener('keydown', f); }; }, []);
     var entries = [{ key: 'tabs', el: h(Tabs, { s: s }) }].concat(s.stack.map(function (e) {
       var Sc = APP.screens[e.name] || function () { return h(Missing, { name: e.name }); };
-      return { key: e.key, fade: Sc.fade, morph: Sc.morph, el: h(Sc, { s: s, params: e.params }) };
+      return { key: e.key, fade: Sc.fade, morph: Sc.morph, el: h(Sc, { key: s.lang + s.textRev, s: s, params: e.params }) };
     }));
     /* the sheet: the one that is closing stays mounted (open: false) until its close animation has played, then it goes — closing a
        sheet always animates (owner, 2026-11-18; it used to vanish at once because it was unmounted with the state) */
@@ -146,7 +151,7 @@
   APP.start = function () {
     try { var saved = localStorage.getItem('pococash.theme'); if (saved && !q.has('theme')) S0.theme = saved; } catch (e) {}
     applyTheme(S0.theme);
-    if (q.get('toast') === 'sent') setTimeout(function () { APP.toast('Loan request sent. We’ll update you within 2 hours.'); history.replaceState(null, '', location.pathname); }, 400);
+    if (q.get('toast') === 'sent') setTimeout(function () { APP.toast(tx('app.loanRequestSentWellUpdate')); history.replaceState(null, '', location.pathname); }, 400);
     var root = document.getElementById('root');
     window.ReactDOM.createRoot(root).render(h(App));
   };

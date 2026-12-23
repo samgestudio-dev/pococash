@@ -95,6 +95,7 @@ shared/cs-ui/           components: core.js (atoms, motion tokens CS.MT), layout
                         home.js, loan.js, apply.js (camera, calendar, suggestions, place picker), tune.js/.css (the Tune panel), cs-ui.css (tokens only), assets/icons (SVG, currentColor), assets/art (webp)
 shared/cs-ui/reward.js  CS.StepReward (the ring between applying steps)
 shared/gallery.js       every component's states · shared/stage.html draws one (Dev Mode's canvas)
+shared/strings/         every text by id: en.js (the source), tl.js (Taglish), i18n.js (`tx`, the language, ?lang=, ?strings=1)
 tokens/                 tokens.css / tokens.json from Figma variables (tools/build-tokens.py); Light + Dark ([data-theme])
 assets/fonts/           Nunito Sans for text and numbers (owner 2026-11-21) — variable, ₱ and ñ included, OFL
 vendor/                 react@18.3.1, react-dom@18.3.1, motion@14.4.0, gsap@3.15.0 (only the theme switch's sun ↔ moon) — no CDN, no build step
@@ -155,13 +156,16 @@ tools/                  build-tokens.py, devmode-index.py, devmode-mcp-data.mjs,
 - **Never the person's name** in the app (owner): the Account header shows the masked number.
 - **Tune** (`shared/cs-ui/tune.js`, settings in `app/index.html`): every state that can't be reached by tapping (account, loan, temporary
   credit, theme, code / ID / selfie outcomes, payment result, inbox, network). Any Tune key also works in the address (`?loan=overdue`).
-- The plain address (`app/`) opens on the splash, then Home; the first time on a phone (owner, 2026-12-23): splash → permissions → Log in → a new user straight into applying (Home behind it), a returning user to
-  Home. Neither page has a back arrow then; permissions are asked once (`APP.opened`). See it again: Tune → Opening the app, or `?open=first`; who logs in: Tune → Who logs in. The address's splash: a link with `page`, `tab`, `sheet`, `toast` or `fast`, and a Tune change, skip it.
+- The plain address (`app/`) opens on the splash, then Home; the first time on a phone (owner, 2026-12-23): splash → choose a language → permissions → Log in → a new user straight into applying (Home behind it), a returning user to
+  Home. None of these pages has a back arrow then; each is asked once (`APP.opened`). See it again: Tune → Opening the app, or `?open=first`; who logs in: Tune → Who logs in. The address's splash: a link with `page`, `tab`, `sheet`, `toast` or `fast`, and a Tune change, skip it.
 - Links: `?page=<screen>&params=<json>` opens a page, `?tab=repay|account`, `?sheet=<sheet>`, `?tune=0` hides the Tune button, `?fast=1`
   skips first-load skeletons.
 - **New screen** → `app/screens-*.js` (register `APP.screens[id]` / `APP.sheets[id]`), add it to `devmode/data/pages.js` (with its states),
   then run `python3 tools/devmode-index.py`. Figma node ids in comments (`(48:2670)`) become Dev Mode's Figma links.
 - **Copy**: plain, short, friendly English for the Philippines; amounts as ₱1,234.00.
+- **Every text is a string** (owner, 2026-12-23): never type a text a person reads into a page or component. Add it to `shared/strings/en.js` **and** `tl.js` (Taglish: Tagalog with the
+  English words people use for money), then `tx('area.id')`; a whole sentence with {variables}, never joined pieces; a number with `tx.n` (`_one` / `_other`); tables built once go in `tx.each`.
+  Changing an English text = check its Taglish in the same commit. Legal documents stay English until Legal translates them. Not strings: dates, amounts, names of banks, e-wallets, IDs.
 - **@handoff / MOCK markers** (for the developers who port the app): every JS / CSS file in `app/` and `shared/` starts with one header
   line, right before its first comment — `/* @handoff reference — … */`, `/* @handoff reference (behaviour) · mock (data) — data from API <ids> */`
   (screen files), `/* @handoff mock — replaced by API <ids> */` or `/* @handoff demo-only — do not ship */`. A new file gets one. A new mock
@@ -209,7 +213,7 @@ back to an older Figma frame. A Figma comparison or layout review checks this li
 - Account (owner 2026-12-23, replaces the 2026-12-21 profile card): a tab, so no back button. The same black top and white sheet as Home and Pay
   (`CS.BrandHeader` + `CS.HomeStage`). **Only the functions people come back for**; a page read once never gets a row here (owner). Top
   (`CS.AccountHead`): logo, theme switch; the masked number → Manage account, nothing else. Sheet: plain icon rows
-  (`CS.LinkSection`), no cards, no titles: Where we send your loan (hidden until they have applied), Permissions (owner 2026-12-23: notifications, one switch for all, and location; they only show what the phone allows: on is locked, off opens the phone's settings), Contact us, Help, About PocoCash · Log out alone, no chevron · a band ·
+  (`CS.LinkSection`), no cards, no titles: Where we send your loan (hidden until they have applied), Permissions (owner 2026-12-23: notifications, one switch for all, and location; they only show what the phone allows: on is locked, off opens the phone's settings), Language (owner 2026-12-23: the row shows the one on; English or Taglish, changes at once), Contact us, Help, About PocoCash · Log out alone, no chevron · a band ·
   `CS.AccountFoot` (three social logos in one row, then the company and version). FAQs and "How to borrow more" are inside Help, scam tips
   on Pay; the documents, SEC and BIR only on the About page. After a failed transfer the payout row says "Transfer failed. Change account" and opens
   with `fix`, so the loan is sent again.

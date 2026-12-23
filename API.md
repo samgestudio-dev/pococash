@@ -197,6 +197,9 @@ The pages are web pages inside the native app. What is below is drawn or done by
 | T2 | `browser.open` | `{ url }` → nothing; opens the phone's own browser, once, with the url unchanged (no preloading: opening it is what counts as the click) | home, not approved (a tap on an offer) | Action |
 | T3 | `permissions.status` | — → `{ notifications: { allowed, asked }, location: { allowed, asked } }`, the phone's own permissions | account (the row says which is off), app-permissions | Open, app back in front |
 | T4 | `permissions.open` | `{ permission: notifications\|location }` → nothing; never asked: the system prompt; else the app's page in the phone's settings | app-permissions (a switch that is off) | Action, then T3 again |
+| T5 | `device.languages` | — → `["fil-PH", "en-PH"]`, the phone's preferred languages in order | language (Tagalog or Filipino first: Taglish is ticked) | First opening |
+
+**Languages** (owner, 2026-12-23; [decision 0017](docs/decisions/0017-languages.md)). The app's texts are string resources (`shared/strings`). Every call carries `Accept-Language: en` or `fil-PH`; what the server writes itself (help articles, legal documents, cancel and delete reasons, notices, errors, SMS, push) comes back in it, in English when there is no translation. iOS and Android can also set the language per app in the phone's settings: declare both languages and follow a change made there.
 
 **Toasts are native** (owner, 2026-12-23; [decision 0016](docs/decisions/0016-toasts-are-native.md)). The demo draws them in the page only because it has no app around it.
 
@@ -262,9 +265,10 @@ static, with some server data or one call; "No" = nothing from the server.
 | `login` Log in | Yes | Document versions for the consent links (M1) | A1 (purpose login), A5 consent | Number format (10 digits, starts with 9), consent tick, "No longer have access" → contact |
 | `sending` Sending your code | Yes | Result of A1 | (waits for A1) | Animation; show the error if A1 fails |
 | `otp` Verification code | Yes | `resendIn`, tries left, lock time | A2 verify; A1 Resend / other channel | 6 boxes, countdown display |
-| `permission` Permissions | Partly | — | A5 (permissions consent), A6 device snapshot — both sent after A2 | First opening only, right after the splash, then Log in: remember on the device that it was asked. OS permission prompts, the list of reasons |
+| `language` Choose a language | No | — | The choice goes with A6 after A2, and in `Accept-Language` from the first call | First opening only, right after the splash, then Permissions: remember it on the device. The phone's own language (T5) is ticked to begin with |
+| `permission` Permissions | Partly | — | A5 (permissions consent), A6 device snapshot — both sent after A2 | First opening only, right after the language, then Log in: remember on the device that it was asked. OS permission prompts, the list of reasons |
 | `contact` Contact us | Partly | Hours, hotline, email, WhatsApp (M2) | — | Call, copy, open WhatsApp |
-| `splash` Splash | Partly | P1 (force update, maintenance) | — | Logo. Then: permissions never asked → `permission`; no session → `login`; else Home |
+| `splash` Splash | Partly | P1 (force update, maintenance) | — | Logo. Then: no language chosen → `language`; permissions never asked → `permission`; no session → `login`; else Home |
 | `system-error` Something went wrong | No | — | "Try again" repeats the call that failed | Static |
 | `system-offline` You're offline | No | — | — | Phone's connection state |
 | `system-missing` Page isn't in the app yet | Partly | P1 `storeUrl` / `minVersion` for "Update CashSaya" | — | Static |
@@ -343,6 +347,7 @@ static, with some server data or one call; "No" = nothing from the server.
 | `bir` BIR registration | Yes | M2: company name, RSN (`birSealNo`), its picture (`birSealImageUrl`), BIR URL (the link in the picture's QR code); the TIN isn't shown | — | Open browser |
 | `legal` (title = document) | Yes | M1, or E2 / G4 for a loan's own documents | — | — |
 | `app-permissions` Permissions | No | — | — | The phone's permissions (T3): on is locked, off opens the phone's settings (T4) |
+| `app-language` Language | No | — | A6 with the new language | Changes the app at once, kept on the device |
 | `manage` Manage account | Partly | Masked phone (B1) | — | Links |
 | `delete-account` Delete my account | Partly | Reasons (I1) | O1 check (Continue) | Reason pick, note ≤500 |
 | `cant-delete` Unable to delete account (sheet) | Yes | O1 reason | — | — |

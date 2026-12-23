@@ -4,14 +4,17 @@
    The component list, file, lines and Figma nodes of each page come from devmode/data/index.js (tools/devmode-index.py).
    Figma is not final (owner): add a page here when it is built, but no iteration is recorded for changes yet. */
 window.DM_PAGES = (function () {
-  var BASE = 'tune=0&fast=1&user=approved&loan=none&theme=light&otp=ok&kyc=pass&selfie=pass&inbox=unread&net=normal&pay=ok&history=off&messages=off';
+  var BASE = 'tune=0&fast=1&user=approved&loan=none&theme=light&otp=ok&kyc=pass&selfie=pass&inbox=unread&net=normal&pay=ok&history=off&messages=off&lang=en';
   var A = 'user=approved&loan=active', O = 'user=approved&loan=overdue';
   function sheet(name, params) { return "APP.open('" + name + "'" + (params ? ', ' + JSON.stringify(params) : '') + ')'; }
   /* what a person types or taps to reach a state: run in the app, each part once the one before has been drawn */
   function type(sel, text, n) { return "var e=document.querySelectorAll('" + sel + "')[" + (n || 0) + "];Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,'" + text + "');e.dispatchEvent(new Event('input',{bubbles:true}));"; }
-  function click(sel, text) { return "[].filter.call(document.querySelectorAll('" + sel + "'),function(e){return !e.disabled" + (text ? "&&e.textContent.trim()==='" + text + "'" : '') + "})[0].click();"; }
+  /* text: the button's English words, in any language on screen */
+  function click(sel, text) { return "[].filter.call(document.querySelectorAll('" + sel + "'),function(e){return !e.disabled" + (text ? "&&CS_I18N.source(e.textContent)==='" + text + "'" : '') + "})[0].click();"; }
+  /* an icon button by the start of its English label */
+  function tap(label) { return "[].filter.call(document.querySelectorAll('[aria-label]'),function(e){return CS_I18N.source(e.getAttribute('aria-label')).indexOf('" + label + "')===0})[0].click();"; }
   function then() { return [].map.call(arguments, function (js, i) { return 'setTimeout(function(){' + js + '},' + (400 + i * 250) + ')'; }).join(';'); }
-  function reward(n, title, then) { return "APP.reward({show:{step:" + n + ",of:5,from:'₱" + ((n - 1) * 500).toLocaleString('en-US') + "',to:'₱" + (n * 500).toLocaleString('en-US') + "',add:'+₱500',title:'" + title + "',note:'Final amount after review',still:true" + (then ? ",then:{title:'Your application is in',note:'We’ll let you know within 2 hours',button:'Done'}" : '') + "}})"; }
+  function reward(n, title, then) { return "APP.reward({show:{step:" + n + ",of:5,from:'₱" + ((n - 1) * 500).toLocaleString('en-US') + "',to:'₱" + (n * 500).toLocaleString('en-US') + "',add:'+₱500',title:CS_I18N.tx('apply." + title + "'),note:CS_I18N.tx('apply.finalAmountAfterReview'),still:true" + (then ? ",then:{title:CS_I18N.tx('apply.yourApplication'),note:CS_I18N.tx('apply.wellLetYouKnowWithin'),button:CS_I18N.tx('common.done')}" : '') + "}})"; }
   var NEXT = click('.cs-page .cs-bottombar .cs-btn');
   var SECTIONS = [
     { id: 'start', name: '启动与登录', en: 'Start & log in', pages: [
@@ -23,7 +26,9 @@ window.DM_PAGES = (function () {
         { name: '输入中', en: 'Typing', q: 'user=guest' },
         { name: '验证码错误', en: 'Wrong code', q: 'user=guest', params: { state: 'error' } },
         { name: '尝试过多', en: 'Too many tries', q: 'user=guest', params: { state: 'locked' } }] },
-      { id: 'permission', name: '权限说明', en: 'Permissions', q: 'user=guest', page: 'permission', note: '第一次打开 App 时，启动页之后就是这页，然后是登录', noteEn: 'The first time the app opens this comes right after the splash, then Log in' },
+      { id: 'language', name: '选择语言', en: 'Choose a language', q: 'user=guest', page: 'language', note: '第一次打开 App 时，启动页之后就是这页，然后是权限说明', noteEn: 'The first time the app opens this comes right after the splash, then Permissions', states: [
+        { name: 'English', en: 'English', q: 'user=guest' }, { name: 'Taglish', en: 'Taglish', q: 'user=guest&lang=tl' }] },
+      { id: 'permission', name: '权限说明', en: 'Permissions', q: 'user=guest', page: 'permission', note: '第一次打开 App 时，选完语言就是这页，然后是登录', noteEn: 'The first time the app opens this comes right after choosing a language, then Log in' },
       { id: 'contact', name: '联系我们', en: 'Contact us', page: 'contact' }] },
     { id: 'home', name: '首页', en: 'Home', pages: [
       { id: 'home', name: '首页', en: 'Home', tab: 'home', states: [
@@ -92,8 +97,8 @@ window.DM_PAGES = (function () {
       { id: 'repay', name: '还款', en: 'Pay', q: O, tab: 'repay', states: [
         { name: '逾期', en: 'Overdue', q: O },
         { name: '还款中', en: 'Paying', q: A },
-        { name: '日历', en: 'Calendar', q: O, js: then(click('[aria-label="Show the calendar"]')), note: '点耳机左边的日历图标，或把停住的白卡往下拉', noteEn: 'Tap the calendar icon (left of the headset), or pull the resting sheet down' },
-        { name: '日历 · 当天无还款', en: 'Calendar · no payment', q: O, js: then(click('[aria-label="Show the calendar"]'), click('.cs-page button', 'Today')) },
+        { name: '日历', en: 'Calendar', q: O, js: then(tap('Show the calendar')), note: '点耳机左边的日历图标，或把停住的白卡往下拉', noteEn: 'Tap the calendar icon (left of the headset), or pull the resting sheet down' },
+        { name: '日历 · 当天无还款', en: 'Calendar · no payment', q: O, js: then(tap('Show the calendar'), click('.cs-page button', 'Today')) },
         { name: '一期都没选', en: 'Nothing selected', q: A, js: then(click('.cs-pay-sheet .cs-pay')) },
         { name: '无待还', en: 'Nothing to pay', q: 'loan=none' },
         { name: '未登录', en: 'Logged out', q: 'user=guest' },
@@ -158,13 +163,13 @@ window.DM_PAGES = (function () {
         { name: '性别', en: 'Gender', q: 'user=new', js: sheet('pick', { key: 'gender' }) }] },
       { id: 'pick-date', name: '选择日期', en: 'Select date', kind: 'sheet', q: 'user=new', page: 'kyc-details', js: sheet('pick-date', { key: 'dob' }), states: [
         { name: '日期', en: 'Days' },
-        { name: '选月份', en: 'Month', js: sheet('pick-date', { key: 'dob' }) + ';' + then(click('[aria-label^="Choose the month"]')) },
-        { name: '选年份', en: 'Year', js: sheet('pick-date', { key: 'dob' }) + ';' + then(click('[aria-label^="Choose the year"]')) }] },
+        { name: '选月份', en: 'Month', js: sheet('pick-date', { key: 'dob' }) + ';' + then(tap('Choose the month')) },
+        { name: '选年份', en: 'Year', js: sheet('pick-date', { key: 'dob' }) + ';' + then(tap('Choose the year')) }] },
       { id: 'pick-city', name: '选择城市', en: 'Select city', kind: 'sheet', q: 'user=new', page: 'kyc-details', js: sheet('pick-city', { key: 'city' }), states: [
         { name: '大区', en: 'Regions', q: 'user=new', js: sheet('pick-city', { key: 'city' }) },
         { name: '城市', en: 'Cities', q: 'user=new', js: sheet('pick-city', { key: 'city', start: { region: 'Central Luzon', province: 'Pampanga' } }) },
         { name: '搜不到', en: 'No results', q: 'user=new', js: sheet('pick-city', { key: 'city' }) + ';' + then(type('.cs-sheet input', 'zzz')) },
-        { name: '定位没开', en: 'Location off', q: 'user=new&location=denied', js: sheet('pick-city', { key: 'city' }) + ';' + then(click('[aria-label="Use my current location"]')) }] },
+        { name: '定位没开', en: 'Location off', q: 'user=new&location=denied', js: sheet('pick-city', { key: 'city' }) + ';' + then(tap('Use my current location')) }] },
       { id: 'kyc-id', name: '上传证件 · 第 2 步', en: 'Your ID · step 2', q: 'user=new', page: 'kyc-id', states: [
         { name: '空白', en: 'Empty', q: 'user=new' },
         { name: '已选证件', en: 'Chosen', q: 'user=new', js: "APP.set({kyc:{idType:'PhilSys National ID'}})" },
@@ -199,10 +204,10 @@ window.DM_PAGES = (function () {
         { name: '填写', en: 'Empty', q: 'user=new' },
         { name: '银行', en: 'Bank', q: 'user=new', js: then(click('.cs-page button', 'Online bank')) },
         { name: '有错误', en: 'Errors', q: 'user=new', js: then(click('.cs-page button', 'Online bank'), NEXT) }] },
-      { id: 'step-reward', name: '每步完成 · 金额增加', en: 'Step done · amount grows', code: 'kyc-info', q: 'user=new', page: 'kyc-info', note: '真实 App 里约 2 秒后自己进入下一步，点一下跳过；这里停住给人看', noteEn: 'In the app it goes on by itself after about 2 seconds, a tap skips it; held still here', js: reward(1, 'Details added'), states: [
-        { name: '第 1 步', en: 'Step 1', js: reward(1, 'Details added') },
-        { name: '第 5 步 · 圆环合拢', en: 'Step 5', js: reward(5, 'All 5 steps done') },
-        { name: '已提交', en: 'Submitted', js: reward(5, 'All 5 steps done', true) }] }] },
+      { id: 'step-reward', name: '每步完成 · 金额增加', en: 'Step done · amount grows', code: 'kyc-info', q: 'user=new', page: 'kyc-info', note: '真实 App 里约 2 秒后自己进入下一步，点一下跳过；这里停住给人看', noteEn: 'In the app it goes on by itself after about 2 seconds, a tap skips it; held still here', js: reward(1, 'detailsAdded'), states: [
+        { name: '第 1 步', en: 'Step 1', js: reward(1, 'detailsAdded') },
+        { name: '第 5 步 · 圆环合拢', en: 'Step 5', js: reward(5, 'all5StepsDone') },
+        { name: '已提交', en: 'Submitted', js: reward(5, 'all5StepsDone', true) }] }] },
     { id: 'loans', name: '借款记录（搁置 · 可能不上，Tune 默认关）', en: 'Loans (parked · may not ship; off in Tune by default)', pages: [
       { id: 'history', name: '借款记录', en: 'Loan history', q: 'history=on', page: 'history', states: [
         { name: '有记录', en: 'With loans', q: A + '&history=on' },
@@ -240,6 +245,8 @@ window.DM_PAGES = (function () {
         { name: '加载中', en: 'Loading', q: 'net=hold', params: { doc: 'terms' } }] },
       { id: 'app-permissions', name: '权限设置', en: 'Permissions (settings)', page: 'app-permissions', states: [
         { name: '都已打开', en: 'Both on' }, { name: '通知已关', en: 'Notifications off', q: 'push=off' }, { name: '定位已关', en: 'Location off', q: 'locate=off' }] },
+      { id: 'app-language', name: '语言', en: 'Language', page: 'app-language', states: [
+        { name: 'English', en: 'English' }, { name: 'Taglish', en: 'Taglish', q: 'lang=tl' }] },
       { id: 'manage', name: '账户管理', en: 'Manage account', page: 'manage', states: [
         { name: '默认', en: 'Default' }, { name: '加载中', en: 'Loading', q: 'net=hold' }] },
       { id: 'delete-account', name: '注销账户', en: 'Delete account', page: 'delete-account', states: [

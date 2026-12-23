@@ -5,6 +5,7 @@
    The account and loan states come from Tune (app/index.html); this file turns them into numbers and words. */
 (function () {
   'use strict';
+  var tx = window.CS_I18N.tx;   /* every text a person reads is a string: shared/strings/en.js, tl.js */
   var D = window.CSD = {};
   var T = window.CS_TUNE || {};
   /* today in the demo, and the calendar helpers */
@@ -41,7 +42,7 @@
 
   /* the Borrow page's term chips (Figma 318:28025 / 318:28190, were Home B's — the design is still open on terms): 3 payments + final (the model above), 6 payments
      + final (total × 1.12), 8 payments + final (total × 1.16); every term is 180 days */
-  D.TERMS = ['3 payments', '6 payments', '8 payments'];
+  tx.each(function () { D.TERMS = [3, 6, 8].map(function (n) { return tx.n('common.payments', n); }); });
   // MOCK(D1): per-term quote = D1 with termId (terms still open: API.md Part 4)
   D.planFor = function (principal, term) {
     if (!term) return D.plan(principal);
@@ -117,29 +118,29 @@
     past('sep14', 'cancelled', 2000, '2026-09-14T00:00:00', { closed: new Date(2026, 8, 15) });
     return list;
   })();
-  D.STATUS = { active: 'Active', overdue: 'Overdue', review: 'Under review', disbursing: 'Sending', failed: 'Action needed', paid: 'Paid off', cancelled: 'Cancelled', declined: 'Not approved' };
+  tx.each(function () { D.STATUS = { active: tx('common.active'), overdue: tx('common.overdue'), review: tx('common.underReview'), disbursing: tx('common.sending'), failed: tx('common.actionNeeded'), paid: tx('common.paidOff'), cancelled: tx('common.cancelled'), declined: tx('common.notApproved') }; });
 
   /* help centre (Figma 61:5769): topics → articles. Copy is the demo's own until the real articles exist. */
   // MOCK(L1): help topics and articles come from L1 / L2 (a CMS)
-  D.help = [
-    { id: 'borrow', title: 'Borrowing', icon: 'hand-coins', articles: [
-      { id: 'limit', title: 'How to borrow more', body: ['We look at your application and how you pay. Paying on time is the best way to borrow a bigger amount next time.'], more: [['What to do', 'Pay every payment on or before its due date. We’ll tell you in the app when you can borrow more.']] },
-      { id: 'cost', title: 'How much does a loan cost?', body: ['Every loan is 180 days. You pay every 15 days, then a small final payment on day 180. You see every payment before you confirm.'] },
-      { id: 'again', title: 'Can I borrow again before my loan is paid off?', body: ['Not yet. You can have one loan at a time. Once it’s paid in full, you can borrow again.'] }] },
-    { id: 'money', title: 'Getting your money', icon: 'wallet', articles: [
-      { id: 'when', title: 'When will I get my money?', body: ['Most loans are reviewed and sent within 2 hours, 8 AM – 8 PM. We text you when it’s on the way.'] },
-      { id: 'method', title: 'Which e-wallets and banks can I use?', body: ['GCash, Maya, Coins.ph, GrabPay, ShopeePay and most Philippine banks. Choose one when you borrow, or change it in Account → Where we send your loan.'] },
-      { id: 'failed', title: 'What if the transfer fails?', body: ['No money is lost. Check your account details, change your withdrawal method, and we’ll send it again.'] }] },
-    { id: 'repay', title: 'Payments', icon: 'receipt', articles: [
-      { id: 'how', title: 'How do I pay my loan?', body: ['Go to the Pay tab, tick the payments you want to make, then tap Pay. You can pay by e-wallet, QR, bill payment, bank transfer or over the counter.'] },
-      { id: 'miss', title: 'What happens if I miss a payment?', body: ['There’s no late fee for the first 3 days. From day 4 a late fee is added each day, and borrowing may be paused until you pay.'] },
-      { id: 'early', title: 'Can I pay early?', body: ['Yes. You can make your next payment early, or pay off the whole loan at any time. You only pay interest for the days you actually borrowed.'],
-        more: [['How to pay early', 'Go to the Pay tab, tick the payments you want to make, then tap Pay. Upcoming payments can only be ticked in order.']] }] },
-    { id: 'account', title: 'Your account', icon: 'user', articles: [
-      { id: 'phone', title: 'How do I change my phone number?', body: ['Go to Account → Manage account → Change phone number. You’ll confirm with your old number, or with a selfie if you no longer have it.'] },
-      { id: 'data', title: 'How is my data protected?', body: ['Your data is encrypted and only used to run your account. We never sell it.'] },
-      { id: 'delete', title: 'How do I delete my account?', body: ['Go to Account → Manage account → Delete my account. You can delete it once you have no loan to pay off and no application in progress.'] }] }
-  ];
+  tx.each(function () { D.help = [
+    { id: 'borrow', title: tx('help.borrowing'), icon: 'hand-coins', articles: [
+      { id: 'limit', title: tx('help.howBorrowMore'), body: [tx('help.weLookAtYourApplication')], more: [[tx('help.whatDo'), tx('help.payEveryPaymentBeforeIts')]] },
+      { id: 'cost', title: tx('help.howMuchDoesLoanCost'), body: [tx('help.everyLoan180DaysYou')] },
+      { id: 'again', title: tx('help.canIBorrowAgainBefore'), body: [tx('help.notYetYouCanHave')] }] },
+    { id: 'money', title: tx('help.gettingYourMoney'), icon: 'wallet', articles: [
+      { id: 'when', title: tx('help.whenWillIGetMy'), body: [tx('help.mostLoansAreReviewedSent')] },
+      { id: 'method', title: tx('help.whichEWalletsBanksCan'), body: [tx('help.gcashMayaCoinsPhGrabpay')] },
+      { id: 'failed', title: tx('help.whatIfTransferFails'), body: [tx('help.noMoneyLostCheckYour')] }] },
+    { id: 'repay', title: tx('help.payments'), icon: 'receipt', articles: [
+      { id: 'how', title: tx('help.howDoIPayMy'), body: [tx('help.goPayTabTickPayments')] },
+      { id: 'miss', title: tx('help.whatHappensIfIMiss'), body: [tx('help.theresNoLateFeeFirst')] },
+      { id: 'early', title: tx('help.canIPayEarly'), body: [tx('help.yesYouCanMakeYour')],
+        more: [[tx('help.howPayEarly'), tx('help.goPayTabTickPayments2')]] }] },
+    { id: 'account', title: tx('help.yourAccount'), icon: 'user', articles: [
+      { id: 'phone', title: tx('help.howDoIChangeMy'), body: [tx('help.goAccountManageAccountChange')] },
+      { id: 'data', title: tx('help.howMyDataProtected'), body: [tx('help.yourDataEncryptedOnlyUsed')] },
+      { id: 'delete', title: tx('help.howDoIDeleteMy'), body: [tx('help.goAccountManageAccountDelete')] }] }
+  ]; });
 
   /* what the phone's contact picker gives back, for the first and the second trusted contact */
   // MOCK(sample): only where the browser has no contact picker (APP.pickContact)
@@ -155,19 +156,19 @@
 
   /* legal documents (Figma 63:5850): the page title follows the document */
   // MOCK(M1): legal texts and versions come from M1 (E2 / G4 for a loan's own documents)
-  D.docs = {
-    terms: { title: 'Terms of Service', updated: 'Nov 1, 2026', sections: [['1. About these terms', 'These terms explain how you can use PocoCash, a lending service of ' + D.COMPANY.name + ' By creating an account you agree to them.'],
-      ['2. Your account', 'Keep your phone and security codes private. You are responsible for activity on your account.'], ['3. Loans', 'Each loan has its own agreement and disclosure statement. You see the full cost before you confirm.'],
-      ['4. Contact', 'Questions? Reach us through Contact us in the app.']] },
-    privacy: { title: 'Privacy & Data Collection Policy', updated: 'Nov 1, 2026', sections: [['1. What we collect', 'Your mobile number, the details in your application, your ID and selfie, and how you use the app.'],
-      ['2. Why', 'To check who you are, decide on your loans, send your money and remind you of payments.'], ['3. Your choices', 'You can ask for a copy of your data or delete your account at any time.']] },
-    agreement: { title: 'Loan Agreement', updated: 'Nov 1, 2026', sections: [['1. The loan', 'The amount, fees, payment dates and total are shown on the order page and in your loan’s details.'],
-      ['2. Paying', 'You agree to pay each payment on its due date. Paying early is always allowed.'], ['3. Late payment', 'A late fee is added from day 4 after a missed due date.']] },
-    disclosure: { title: 'Loan Disclosure Statement', updated: 'Nov 1, 2026', sections: [['Cost of the loan', 'Daily fee, total interest and fees, and the total you pay back are listed for every loan before you confirm.'],
-      ['Under the Truth in Lending Act', 'This statement is provided under Republic Act No. 3765.']] }
-  };
+  tx.each(function () { D.docs = {
+    terms: { title: tx('common.termsService'), updated: 'Nov 1, 2026', sections: [[tx('legal.1AboutTheseTerms'), tx('legal.theseTermsExplainHowYou', { company: D.COMPANY.name })],
+      [tx('legal.2YourAccount'), tx('legal.keepYourPhoneSecurityCodes')], [tx('legal.3Loans'), tx('legal.eachLoanHasItsOwn')],
+      [tx('legal.4Contact'), tx('legal.questionsReachUsThroughContact')]] },
+    privacy: { title: tx('common.privacyDataCollectionPolicy'), updated: 'Nov 1, 2026', sections: [[tx('legal.1WhatWeCollect'), tx('legal.yourMobileNumberDetailsYour')],
+      [tx('legal.2Why'), tx('legal.checkWhoYouAreDecide')], [tx('legal.3YourChoices'), tx('legal.youCanAskCopyYour')]] },
+    agreement: { title: tx('common.loanAgreement'), updated: 'Nov 1, 2026', sections: [[tx('legal.1Loan'), tx('legal.amountFeesPaymentDatesTotal')],
+      [tx('legal.2Paying'), tx('legal.youAgreePayEachPayment')], [tx('legal.3LatePayment'), tx('legal.lateFeeAddedFromDay')]] },
+    disclosure: { title: tx('common.loanDisclosureStatement'), updated: 'Nov 1, 2026', sections: [[tx('legal.costLoan'), tx('legal.dailyFeeTotalInterestFees')],
+      [tx('legal.underTruthLendingAct'), tx('legal.thisStatementProvidedUnderRepublic')]] }
+  }; });
 
   /* sample content (not the user's: the app never shows or asks the person's name — owner) */
   // MOCK(Q1): sample reviews; Q1 returns the real posts
-  D.legal = 'PocoCash is operated by ' + D.COMPANY.name + ' SEC Registration No. ' + D.COMPANY.sec + ' · Certificate of Authority No. ' + D.COMPANY.ca + '. All interest and fees are shown before you confirm a loan.';
+  tx.each(function () { D.legal = tx('legal.pococashOperatedSecRegistrationNo', { company: D.COMPANY.name, sec: D.COMPANY.sec, ca: D.COMPANY.ca }); });
 })();
