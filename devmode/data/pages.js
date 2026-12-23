@@ -116,7 +116,7 @@ window.DM_PAGES = (function () {
         { name: 'App', en: 'App', q: O, params: { kind: 'app', method: 'GCash app', amount: 3726, n: 2 } },
         { name: '二维码', en: 'QR code', q: O, params: { kind: 'qr', method: 'QR Ph', amount: 3726, n: 2 } },
         { name: '转账', en: 'Transfer', q: O, params: { kind: 'transfer', method: 'BDO Online', amount: 3726, n: 2 } },
-        { name: '账单缴费', en: 'Bill payment', q: O, params: { kind: 'bill', method: 'Maya', amount: 3726, n: 2 } },
+        { name: '账单缴费', en: 'Bills payment', q: O, params: { kind: 'bill', method: 'Maya', amount: 3726, n: 2 } },
         { name: '退还借款', en: 'Return a loan', q: 'loan=review', params: { ret: true, kind: 'app', method: 'GCash app' } },
         { name: '加载中 · App', en: 'Loading · App', q: O + '&net=hold', params: { kind: 'app', method: 'GCash app', amount: 3726, n: 2 } },
         { name: '加载中 · 二维码', en: 'Loading · QR code', q: O + '&net=hold', params: { kind: 'qr', method: 'QR Ph', amount: 3726, n: 2 } },

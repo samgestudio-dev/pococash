@@ -12,6 +12,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-23 · PocoCash
 
+- Pay: four ways to pay, as in the FAQs: QR code, Bills payment, Bank transfer (with online transfer), Offline payment (#22)
 - Help: the owner's official FAQs, 5 topics and 23 questions, replace the demo's own articles (#21)
 - Project rule: a status update gets a feedback page, never only a toast (#20)
 - The first opening: splash → permissions → Log in → a new user goes straight into applying, a returning user to Home (#19)

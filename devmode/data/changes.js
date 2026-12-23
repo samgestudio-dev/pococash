@@ -27,6 +27,16 @@ window.DM_CHANGES = {
     { id: 'global', name: { zh: '全局', en: 'Whole app' } },
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   items: [
+    { id: 22,
+      title: { zh: '还款方式改成 4 类：QR code、Bills payment、Bank transfer、Offline payment', en: 'Ways to pay are four: QR code, Bills payment, Bank transfer, Offline payment' },
+      type: 'improvement', areas: ['pay'],
+      scope: ['app/screens-repay.js', 'shared/gallery.js', 'devmode/data/pages.js', 'devmode/data/scenarios.js', 'devmode/data/scenarios.parts/e-repay.js', 'PRODUCT.md'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-23：FAQ 和 App 不一致的地方，以 FAQ 为准。FAQ 把还款方式分成 4 类，App 有 5 类。Online transfer 并进 Bank transfer，每个渠道都还在。', en: 'The owner, 2026-12-23: where the FAQs and the app differ, the FAQs win. The FAQs name four kinds, the app had five. Online transfer is now part of Bank transfer; every channel is still there.' },
+      verify: [
+        { zh: 'Pay → Pay：左栏是 QR code、Bills payment、Bank transfer、Offline payment', en: 'Pay → Pay: the rail reads QR code, Bills payment, Bank transfer, Offline payment' },
+        { zh: 'Bank transfer 里有 BDO Online、UnionBank Online、BPI、Metrobank、Landbank', en: 'Bank transfer holds BDO Online, UnionBank Online, BPI, Metrobank and Landbank' }],
+      pages: ['pay-methods', 'pay'], components: ['SideRail', 'RailList'], scenarios: [], related: [21] },
     { id: 21,
       title: { zh: '帮助中心换成正式 FAQ：5 个主题、23 个问题', en: 'Help: the official FAQs, 5 topics and 23 questions' },
       type: 'improvement', areas: ['help'],

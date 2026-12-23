@@ -59,7 +59,6 @@ The owner's FAQs (Help) are shown word for word. These lines say something else 
 | How long does it take to receive the funds after approval? | About 10 minutes after approval | "Usually within 2 hours" (review and transfer together) |
 | What happens if I pay after the due date? | A penalty may be charged | No late fee for the first 3 days, from day 4 one each day |
 | What should I do if I entered the wrong payout details? · What happens if my disbursement fails? | Changing the saved account doesn't move a payout; follow support's retry instructions | After a failed transfer, "Change account" sends the money again by itself |
-| How do I make a repayment? | Four kinds: QR code, Bills Payment, Bank transfer, Offline Payment; "Open Payments" | Choose how to pay has five: QR code, Bill payment, Online transfer, Bank transfer, Over the counter; the tab is "Pay" |
 | What are the requirements to use PocoCash? | A steady source of income | Applying no longer asks about work or income |
 | How do I complete my application? | Emergency contacts | "Trusted contacts" |
 | Can I change my registered mobile number … | Account recovery; ID replacement | Neither exists in the app |

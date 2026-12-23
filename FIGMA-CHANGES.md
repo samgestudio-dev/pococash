@@ -50,6 +50,8 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **Choose how to pay** (owner 2026-12-23, change #22): four categories: QR code, Bills payment, Bank transfer (online transfer is inside it), Offline payment (was Over the counter).
+
 - **Help** (owner 2026-12-23, change #21): 5 topics (Eligibility & application, Credit limit, Getting your money, Payments & charges, Account & security) and 23 articles from the owner's document; Figma has 4 topics with the old copy.
 
 - **First opening** (owner 2026-12-23, change #19): splash → Permissions (no back arrow) → Log in (no back arrow) → code → a new user: applying step 1 · a returning user: Home. Figma still has Permissions after the code.
