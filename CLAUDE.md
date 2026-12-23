@@ -169,7 +169,7 @@ back to an older Figma frame. A Figma comparison or layout review checks this li
   the rest fades out and in fast with no empty frame, and the sheet moves to its place in the page's own time; back is the same
   (`APP.screens.borrow.morph`, `CS.Pages`, `CS.MT.SWAP`).
 - Home ↔ Pay (owner 2026-12-22): the same — the brand top, the logo and the white sheet stay, the sheet moves to its place, the rest fades
-  (`CS.TabViews`, `MT.SWAP`). To and from Account: the plain crossfade. Pay's skeleton keeps the overdue summary's place, so the sheet moves once. A picked
+  (`CS.TabViews`, `MT.SWAP`). Account changes the same way since it has the same top (2026-12-23). Pay's skeleton keeps the overdue summary's place, so the sheet moves once. A picked
   calendar day doesn't bounce.
 - Paged content (CS.Pager, scam tips): the pages slide under the finger and snap, no crossfade (2026-11-20).
 - Loading (owner 2026-11-21): a page or sheet that waits for its first read shows a **content-shaped skeleton** (`shared/cs-ui/skeleton.js`):
@@ -177,11 +177,13 @@ back to an older Figma frame. A Figma comparison or layout review checks this li
   height so nothing jumps), static words, cards, tabs and the bottom bar stay real (button disabled); a soft band sweeps over each
   block (1.4 s, transform only), breathing under reduced motion. A spinner is for waiting on an action's result, not on content. Cached
   reads (banks, cities, dropdown lists, company) get none. Tune → Network → Stuck loading (`net=hold`) to look at them.
-- Account (owner 2026-12-21, after Grab's Account page): a tab, so no back button. A soft tint (`bgPromo`) with the actions (Contact us,
-  theme switch) over a floating `CS.ProfileCard` (masked number, Profile → Manage account, chips Active loans / Messages) — the only card.
-  Under it only plain-row `CS.LinkSection`s split by grey bands (`CS.Band`), no cards: Account (Grow your limit, Change phone number,
-  Manage account), Help and support, Follow us (Instagram, Facebook, YouTube rows with logos; Follow us left About 2026-11-20), then Log out
-  as a lone row with no chevron.
+- Account (owner 2026-12-23, replaces the 2026-12-21 profile card): a tab, so no back button. The same black top and white sheet as Home and Pay
+  (`CS.BrandHeader` + `CS.HomeStage`). **Only the functions people come back for**; a page read once never gets a row here (owner). Top
+  (`CS.AccountHead`): logo, theme switch; the masked number → Manage account; Messages and Contact us tiles. Sheet: plain icon rows
+  (`CS.LinkSection`), no cards, no titles: Where we send your loan (hidden until they have applied), Help · Log out alone, no chevron · a band ·
+  `CS.AccountFoot` (three social logos in one row, then the quiet line "About PocoCash · v1.0.0"). FAQs and "How to borrow more" are inside Help, scam tips
+  on Pay; the documents, SEC and BIR only on the About page. After a failed transfer the payout row says "Transfer failed. Change account" and opens
+  with `fix`, so the loan is sent again.
 - Home's loan card and the "Your loan" arrow open the Pay tab's list; "Pay now" opens Choose how to pay, then the method's pay page (2026-11-20).
 - Loan history (history, a loan's record, cancel → return → cancelled) may not ship: kept, parked on its own Figma page, off in the demo
   unless Tune → Loan history is on (`APP.hasHistory()`); with it off nothing links to it (2026-11-20).

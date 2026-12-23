@@ -149,16 +149,16 @@
   };
 
   /* ——— Settings ——— */
+  /* About PocoCash (63:5588): the only way to the documents and the SEC / BIR registrations (owner 2026-12-23: not on Account itself).
+     The social accounts are at Account's foot */
   APP.screens.about = function About(p) {
-    function row(title, doc, go) { return h(CS.ListRow, { key: title, title: title, onClick: function () { go ? APP.go(go) : APP.go('legal', { doc: doc }); } }); }
-    // Figma Body: 16 top / 24 bottom, 16 between every block (bands, section heads, rows)
+    function doc(title, id) { return { icon: 'file-text', title: title, onClick: function () { APP.go('legal', { doc: id }); } }; }
     return h(CS.Page, { top: h(CS.NavBar, { title: 'About PocoCash', onBack: APP.back }) },
-      h(CS.Stack, { gap: 600, style: { padding: 'var(--space-600) 0 var(--space-800)' } },
-        h(CS.BrandHead, { name: 'PocoCash', sub: 'Version 1.0.0 (100)' }),
-        h(CS.Band), h(CS.Section, { title: 'Legal', pad: false, gap: 600 }, row('Terms of Service', 'terms'), row('Privacy & Data Collection Policy', 'privacy'), row('Loan Agreement', 'agreement')),
-        h(CS.Band), h(CS.Section, { title: 'Registration', pad: false, gap: 600 }, row('SEC registration', null, 'sec'), row('BIR registration', null, 'bir')),
-        /* Follow us moved to the Account page (owner, 2026-11-20) */
-        h(CS.Band), pad(h(T, { t: 'paragraph-xsmall', style: { color: 'var(--content-tertiary)' } }, '© 2026 ' + D.COMPANY.name))));
+      h('div', { style: { padding: 'var(--space-600) 0' } }, h(CS.BrandHead, { name: 'PocoCash', sub: 'Version 1.0.0 (100)' })),
+      h(CS.Band), h(CS.LinkSection, { title: 'Legal', rows: [doc('Terms of Service', 'terms'), doc('Privacy & Data Collection Policy', 'privacy'), doc('Loan Agreement', 'agreement')] }),
+      h(CS.Band), h(CS.LinkSection, { title: 'Registration', rows: [{ icon: 'shield-check', title: 'SEC registration', onClick: function () { APP.go('sec'); } },
+        { icon: 'receipt', title: 'BIR registration', onClick: function () { APP.go('bir'); } }] }),
+      h(CS.Band), h('div', { style: { padding: 'var(--space-600) 0 var(--space-800)' } }, pad(h(T, { t: 'paragraph-xsmall', style: { display: 'block', color: 'var(--content-tertiary)' } }, '© 2026 ' + D.COMPANY.name))));
   };
   APP.screens.sec = function Sec(p) {
     function copied(what) { return function () { APP.toast(what + ' copied.'); }; }

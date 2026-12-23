@@ -97,6 +97,7 @@ window.DM_PAGES = (function () {
       { id: 'account', name: '我的', en: 'Account', tab: 'account', states: [
         { name: '已登录', en: 'Logged in', q: A },
         { name: '未登录', en: 'Logged out', q: 'user=guest' },
+        { name: '放款失败', en: 'Transfer failed', q: 'user=approved&loan=failed' },
         { name: '深色', en: 'Dark', q: A + '&theme=dark' },
         { name: '加载中', en: 'Loading', q: A + '&net=hold' }] },
       { id: 'logout', name: '退出登录', en: 'Log out', kind: 'sheet', tab: 'account', js: sheet('logout') },
@@ -218,7 +219,7 @@ window.DM_PAGES = (function () {
   var HANDOFF = {
     repay: {
       purpose: 'Shows every payment still due on the open loan(s) and lets the person pay one or more, oldest first.',
-      entry: ['Bottom nav → Pay', 'Home loan card (tap the card) or the "Your loan" arrow (owner 2026-11-20)', 'Account → Active loan / inbox → View loan, while loan history is off', 'Notifications / inbox links (later)'],
+      entry: ['Bottom nav → Pay', 'Home loan card (tap the card) or the "Your loan" arrow (owner 2026-11-20)', 'Inbox → View loan, while loan history is off', 'Notifications / inbox links (later)'],
       rules: [
         'On open: a skeleton until the list loads (scam notice and "Upcoming" real, 4 payment rows shaped like PaymentRow, "Pay" disabled, the total a bar; Tune → Network → Stuck loading keeps it); then overdue payments first (red label + red info card), then upcoming.',
         'Calendar (owner 2026-11-21, Figma Payment · calendar 616:33332 / 616:33679): the calendar button (top right), or a pull down past 72px on the resting sheet, swaps the top for the month calendar (‹ › months, Today; due days black, overdue red, today a ring, the chosen day white with a dot) and the sheet springs down under it with that day\'s payments (‹ › to the previous / next payment day; a row opens the payment detail). Back to the list: the button (now black) or a drag up on the sheet. The new content rises in while the sheet springs (no hard cut).',
@@ -507,7 +508,7 @@ window.DM_PAGES = (function () {
     /* ——— Change phone number ——— */
     'phone-old': {
       purpose: 'Phone change, step 1: the number the account used.',
-      entry: ['Account → Change phone number', 'Manage account → Change phone number', 'Borrow · Verify sheet → "Use a different number"', 'Log in → "No longer have access to your number?" (underlined; params.from = "login", carried through the flow — owner 2026-11-20)'],
+      entry: ['Account → the masked number (Manage account) → Change phone number', 'Borrow · Verify sheet → "Use a different number"', 'Log in → "No longer have access to your number?" (underlined; params.from = "login", carried through the flow — owner 2026-11-20)'],
       exits: ['Next (valid) → selfie intro', 'Back arrow'],
       rules: ['"Your previous phone number" · "Enter the number you used for your PocoCash account."', '+63 field, 10 digits starting with 9, shown "917 123 6789".', 'Next checks the format: "Enter your 10-digit mobile number, starting with 9."; the error clears on change.'],
       states: [['Default', '?page=phone-old'], ['Format error', 'delete a digit, then Next']],
@@ -667,7 +668,7 @@ window.DM_PAGES = (function () {
       questions: ['Loan term reads "180 days" for every term (owner 2026-11-21).'] },
     'borrow-method': {
       purpose: 'Choose where the loan is sent: an e-wallet or a bank account.',
-      entry: ['Borrow → "Send money to" (the account is first added in step 5 of applying: kyc-account)', 'Loan details (failed) or the Home failed card → "Change withdrawal method" (fix)'],
+      entry: ['Borrow → "Send money to" (the account is first added in step 5 of applying: kyc-account)', 'Account → "Where we send your loan" (after a failed transfer: fix)', 'Loan details (failed) or the Home failed card → "Change withdrawal method" (fix)'],
       exits: ['Save (valid) → "Is this account correct?" sheet → "Confirm" → selfie guide → face check passes → the page it was opened from, toast "Withdrawal method saved." — fix: "Withdrawal method updated. We’re sending your money again." and the loan becomes "sending again" to the new account: Home\'s card shows badge "Sending again" and "Method changed · sending to <account>", Loan details the Sending-again tracker (owner 2026-11-20)', '"Edit", the close button or a drag down → the form, as it was', 'Back arrow without saving', 'Bank name → Choose your bank sheet'],
       rules: [
         '"Where should we send your money?" · "Your loan will be sent to this account."; segmented E-wallet | Online bank (switching clears the errors).',

@@ -1,6 +1,5 @@
 /* @handoff reference (behaviour) · mock (data) — data from API A4, B1, K1, K2, K3, K4, M2 */
-/* CashSaya app — the Account tab (Figma "Account"; rebuilt after Grab's Account page, owner 2026-12-21): logged out · logged in (the theme
-   switch in the top's actions — owner; Follow us above Log out, owner 2026-11-20) · log out
+/* CashSaya app — the Account tab (Figma "Account"; rebuilt on the brand top and the white sheet, owner 2026-12-23): logged out · logged in · log out
    sheet (95:9814) · inbox: unread (49:3616), read (81:7529), all caught up (81:7582), no messages (81:7637) · a message (49:3722 · no action
    81:7747 · overdue, borrowing paused 186:5). Tune → Inbox sets the messages. */
 (function () {
@@ -26,41 +25,38 @@
   APP._read = {};
   APP.unread = function () { return messages().filter(function (m) { return m.unread; }).length; };
 
-  /* Account (owner 2026-12-21, after Grab's Account page — a tab, so no back button): a soft tint with the actions (Contact us, the theme
-     switch) over the profile card (the masked number, Profile → Manage account, two chips: active loans and messages) — the only card; under
-     it plain-row sections split by grey bands (owner: lists and bands, no cards): Account, Help and support, Follow us, Log out.
-     Logged out: the card welcomes and holds Log in; Help and support and Follow us follow. */
+  /* the account loans are sent to. The transfer failed: the change also sends the loan again (fix), like Home's card.
+     No longer supported: choose a new one. A loan already in review or on its way keeps its own account, so a change is for the next one. */
+  function payout() {
+    var pend = D.pending && D.pending.state, own = APP.S.order.method;
+    var row = function (x) { return Object.assign({ icon: own && own.kind === 'bank' ? 'landmark' : 'wallet', title: 'Where we send your loan', onClick: function () { APP.go('borrow-method', pend === 'failed' ? { fix: true } : {}); } }, x); };
+    if (pend === 'failed') return row({ sub: 'Transfer failed. Change account', tone: 'negative' });
+    if (D.payoutUnsupported && !own) return row({ sub: 'Choose a new account', tone: 'negative' });
+    return row({ sub: (pend ? 'Next loan: ' : '') + APP.payTo(own).short });
+  }
+  /* Account (owner 2026-12-23, "A": the same black top and white sheet as Home and Pay — a tab, so no back button). Top: the logo and the theme
+     switch, the masked number (→ Manage account), Messages and Contact us. Sheet: a few plain rows, no titles — where the loan is sent (only
+     once they have applied), Help · Log out · the social accounts and About, split by grey bands (one above and one under Log out — owner).
+     Logged out: a welcome with Log in; no Messages, payout account or Log out. */
   APP.tabs.account = function Account(p) {
-    // MOCK(delay): the masked number and the chip values are a skeleton until B1 returns
-    var s = p.s, dark = s.theme === 'dark', ready = APP.useLoad('account'), guest = s.user === 'guest';
-    var actions = [h(CS.CircleButton, { key: 'c', icon: 'headset', look: 'floating', label: 'Contact us', onClick: function () { APP.go('contact'); } }),
-      h(CS.ThemeToggle, { key: 't', dark: dark, onChange: function (d) { APP.setTheme(d ? 'dark' : 'light'); } })];
-    var help = h(CS.LinkSection, { key: 'help', title: 'Help and support', rows: [
-      { title: 'FAQs', onClick: function () { APP.go('faqs'); } },
-      { title: 'Contact us', value: '8 AM – 8 PM', onClick: function () { APP.go('contact'); } },
-      { title: 'About PocoCash', value: 'v1.0.0', onClick: function () { APP.go('about'); } }] });
-    /* Follow us (owner 2026-11-20: Instagram, Facebook, YouTube) above Log out */
-    var follow = h(CS.LinkSection, { key: 'follow', title: 'Follow us', rows: CS.SOCIAL.map(function (x) {
-      return { title: x.label, logo: x.logo, onClick: function () { APP.toast('This opens ' + x.label + '.'); } }; }) });
-    function list(kids) { var out = []; kids.forEach(function (k, i) { if (i) out.push(h(CS.Band, { key: 'b' + i })); out.push(k); }); return h('div', { className: 'cs-acctlist' }, out); }
-    if (guest) return h(CS.Page, { bg: 'account' },
-      h(CS.AccountTop, { actions: actions }, h(CS.ProfileCard, { title: 'Welcome to PocoCash', sub: 'Log in to see your limit and loans.' },
-        h(CS.PillButton, { label: 'Log in', variant: 'primary', size: 'large', onClick: function () { APP.go('login'); } }))),
-      list([help, follow]));
-    var unread = APP.unread(), loans = D.loan || D.pending ? 1 : 0;
-    function openLoans() { if (APP.hasHistory()) APP.go('history'); else if (D.loan) APP.tab('repay'); else if (D.pending) APP.go('loan', { id: 'pending' }); }
-    /* loading (owner 2026-11-21): the masked number and the chip values are bars; the actions, labels and every row stay real */
-    return h(CS.Page, { bg: 'account' },
-      h(CS.AccountTop, { actions: actions }, h(CS.ProfileCard, { loading: !ready, title: D.phoneMasked,
-        action: { label: 'Profile', onClick: function () { APP.go('manage'); } },
-        chips: [{ icon: 'banknote', value: String(loans), label: loans === 1 ? 'Active loan' : 'Active loans', onClick: openLoans },
-          { icon: 'mail', value: String(unread), label: unread === 1 ? 'Message' : 'Messages', onClick: function () { APP.go('inbox'); } }] })),
-      list([
-        h(CS.LinkSection, { key: 'acct', title: 'Account', rows: [{ title: 'Grow your limit', onClick: function () { APP.go('faq', { id: 'limit' }); } },
-          { title: 'Change phone number', onClick: function () { APP.go('phone-old'); } },
-          { title: 'Manage account', onClick: function () { APP.go('manage'); } }] }),
-        help, follow,
-        h(CS.LinkSection, { key: 'out', rows: [{ title: 'Log out', trailing: 'none', onClick: function () { APP.open('logout'); } }] })]));
+    // MOCK(delay): the masked number, the unread count and the payout account are a skeleton until B1 returns
+    var s = p.s, dark = s.theme === 'dark', ready = APP.useLoad('account'), guest = s.user === 'guest', unread = guest ? 0 : APP.unread();
+    var go = function (id, params) { return function () { APP.go(id, params); }; };
+    var contact = { icon: 'headset', label: 'Contact us', value: '8 AM – 8 PM', onClick: go('contact') };
+    var head = guest ? h(CS.AccountHead, { title: 'Welcome to PocoCash', shortcuts: [contact] }, h(CS.Button, { variant: 'onbrand', label: 'Log in', onClick: go('login') }))
+      : h(CS.AccountHead, { loading: !ready, title: s.phoneMasked || D.phoneMasked, sub: 'Manage account', onClick: go('manage'),
+        shortcuts: [{ icon: 'mail', label: 'Messages', value: unread ? unread + ' new' : 'All caught up', wait: true, onClick: go('inbox') }, contact] });
+    /* only what people come back to do (owner 2026-12-23): anything read once — FAQs, scam tips, how to borrow more — is inside Help, and the
+       company, the documents, SEC and BIR are on About, the quiet line at the foot */
+    var rows = [!guest && s.user !== 'new' ? (ready ? payout() : { icon: 'wallet', title: 'Where we send your loan', loading: true }) : null,
+      !guest && s.user !== 'new' && APP.hasHistory() ? { icon: 'history', title: 'Loan history', onClick: go('history') } : null,
+      { icon: 'circle-help', title: 'Help', onClick: go('faqs') }].filter(Boolean);
+    var list = [h(CS.LinkSection, { key: 'do', rows: rows }),
+      guest ? null : h(CS.LinkSection, { key: 'out', rows: [{ icon: 'log-out', title: 'Log out', trailing: 'none', onClick: function () { APP.open('logout'); } }] }),
+      h(CS.AccountFoot, { key: 'foot', text: 'About PocoCash · v1.0.0', onText: go('about'), onSocial: function (x) { APP.toast('This opens ' + x.label + '.'); } })].filter(Boolean);
+    return h(CS.Page, { bg: 'brand', className: 'cs-home', still: true, scrollStyle: { overflow: 'hidden' } },
+      h(CS.HomeStage, { header: h(CS.BrandHeader, { appName: 'PocoCash', title: 'Account', action: h(CS.ThemeToggle, { dark: dark, onChange: function (d) { APP.setTheme(d ? 'dark' : 'light'); } }) }, head) },
+        h('div', { className: 'cs-acctlist' }, list.reduce(function (out, k, i) { return out.concat(i ? [h(CS.Band, { key: 'b' + i }), k] : [k]); }, []))));
   };
 
   APP.sheets.logout = APP.sheet(function () {

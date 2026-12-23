@@ -1,5 +1,5 @@
 /* @handoff reference — rows, cards and their states (QRCard draws a fake code: see MOCK) */
-/* CashSaya UI — rows and cards: ListRow, AccountTop, ProfileCard, LinkSection, LoanStatusCard, InfoCard, Notice, MessageCard, PaymentRow,
+/* CashSaya UI — rows and cards: ListRow, AccountHead, LinkSection, AccountFoot, LoanStatusCard, InfoCard, Notice, MessageCard, PaymentRow,
    ExpandableCard, EmptyState, Illustration, Banner, PromoTag, FooterStrip, SavingsStrip, Tile, ChatBubble, ReviewCard,
    ReviewPost, RatingSummary, QuickActionCard, WelcomeHero. Depends on core.js (and form.js for Toggle / Radio in rows). */
 (function () {
@@ -21,43 +21,51 @@
           : h(CS.Icon, { name: 'chevron-right', size: 16 })),
       p.divider ? h('span', { className: 'cs-row__divider' }) : null);
   };
-  /* Account (owner 2026-12-21, after Grab's Account page): AccountTop · ProfileCard · LinkSection — the profile top is the only card;
-     everything under it is plain rows split by grey bands.
-     AccountTop: the tab's top — a soft tint (bgPromo) behind the actions row (right; no back button: Account is a tab) and the profile card,
-     which hangs half over what follows · actions (nodes) · children (the ProfileCard) */
-  CS.AccountTop = function AccountTop(p) {
-    return h('div', { className: CS.cx('cs-accttop', p.className) }, p.actions ? h('div', { className: 'cs-accttop__bar' }, p.actions) : null, p.children);
-  };
-  /* ProfileCard: a white floating card (Elevation/floating) · title (the masked number — never the person's name, owner) · sub · action
-     ({ label, onClick }: a small secondary pill on the right) · chips [{ icon, value, label, onClick }] (outlined pills sharing the width:
-     value in Label/Small bold, then the label) · loading (the title and the chip values as bars, the rest real) · children (under the head:
-     the guest's Log in button) */
-  CS.ProfileCard = function ProfileCard(p) {
+  /* Account (owner 2026-12-23): AccountHead in the brand top (CS.BrandHeader), then LinkSections split by grey bands (CS.Band) and
+     AccountFoot in the white sheet (CS.HomeStage) — the same black top and sheet as Home and Pay; no cards in the sheet.
+     AccountHead: who is logged in and the two shortcuts, on the brand top · title (the masked number — never the person's name, owner; or
+     the logged-out welcome) · sub ("Manage account") · onClick (the whole row, with a chevron; none: plain text) · children (under the row:
+     the logged-out Log in button) · shortcuts [{ icon, label, value, onClick }] (faint white tiles sharing the width) · loading (the title
+     and each shortcut with wait: true show a bar; the rest is real) */
+  CS.AccountHead = function AccountHead(p) {
     var ld = !!p.loading;
-    return h(ld ? CS.Placeholders : 'div', { className: CS.cx('cs-profile', p.className) },
-      h('div', { className: 'cs-profile__head' }, h(CS.Avatar, { size: 48 }),
-        h('div', { className: 'cs-profile__text' }, ld ? h(CS.SkText, { t: 'heading-xsmall', w: '70%' }) : h(T, { t: 'heading-xsmall' }, p.title),
-          p.sub ? h(T, { t: 'paragraph-small', className: 'cs-profile__sub' }, p.sub) : null),
-        p.action ? h(CS.PillButton, { label: p.action.label, onClick: p.action.onClick }) : null),
-      p.chips && p.chips.length ? h('div', { className: 'cs-profile__chips' }, p.chips.map(function (c, i) {
-        return h(CS.m.button, Object.assign({ key: i, type: 'button', className: 'cs-profile__chip', onClick: c.onClick }, CS.press()),
-          c.icon ? h(CS.Icon, { name: c.icon, size: 16 }) : null,
-          ld ? h(CS.Sk, { w: 'var(--space-500)', h: CS.skBar('label-small') }) : h(T, { t: 'label-small', className: 'cs-profile__val' }, c.value),
-          h(T, { t: 'label-small', className: 'cs-profile__lbl' }, c.label));
-      })) : null, p.children);
+    var text = h('span', { className: 'cs-accthead__text' }, ld ? h(CS.SkText, { t: 'heading-medium', w: '70%', dark: true }) : h(T, { t: 'heading-medium', num: true }, p.title),
+      p.sub ? h(T, { t: 'paragraph-small', className: 'cs-accthead__sub' }, p.sub) : null);
+    return h(ld ? CS.Placeholders : 'div', { className: CS.cx('cs-accthead', p.className) },
+      p.onClick ? h(CS.m.button, Object.assign({ type: 'button', className: 'cs-accthead__row', onClick: p.onClick }, CS.press()), text, h(CS.Icon, { name: 'chevron-right', size: 16 }))
+        : h('div', { className: 'cs-accthead__row' }, text),
+      p.children,
+      p.shortcuts && p.shortcuts.length ? h('div', { className: 'cs-accthead__cuts' }, p.shortcuts.map(function (c, i) {
+        return h(CS.m.button, Object.assign({ key: i, type: 'button', className: 'cs-accthead__cut', onClick: c.onClick }, CS.press()),
+          h(CS.Icon, { name: c.icon, size: 20 }),
+          h('span', { className: 'cs-accthead__text' }, h(T, { t: 'label-small' }, c.label),
+            ld && c.wait ? h(CS.SkText, { t: 'paragraph-xsmall', w: '55%', dark: true }) : h(T, { t: 'paragraph-xsmall', className: 'cs-accthead__sub' }, c.value)));
+      })) : null);
   };
-  /* LinkSection: a list of plain rows on the white page — no dividers (Grab's "General"); sections are split by grey bands (CS.Band), never
-     cards (owner 2026-12-21) · title (Heading/XSmall; none for a lone row like Log out) · rows [{ title, value, logo (a brand logo, 24 —
-     Follow us), trailing ('none': no chevron), tone ('negative'), onClick }] */
+  /* LinkSection: a list of plain rows on the white sheet — no dividers; sections are split by grey bands (CS.Band), never cards (owner
+     2026-12-21) · title (Heading/XSmall; none for a lone row like Log out) · rows [{ title, icon, sub, tone ('negative': the sub in the
+     negative colour), value, trailing ('none': no chevron), loading (the sub as a bar), onClick }] */
   CS.LinkSection = function LinkSection(p) {
     return h('section', { className: CS.cx('cs-links', !p.title && 'cs-links--bare', p.className) }, p.title ? h(T, { t: 'heading-xsmall', as: 'h2', className: 'cs-links__title' }, p.title) : null,
       (p.rows || []).map(function (r, i) {
-        return h(CS.ListRow, { key: r.key || i, title: r.title, value: r.value, logo: r.logo, logoSize: r.logo ? 24 : undefined, trailing: r.trailing || (r.value ? 'value' : 'chevron'),
+        if (r.loading) return h(CS.Placeholders, { key: r.key || i }, h(CS.SkListRow, { icon: r.icon, title: r.title, sub: true, i: i }));
+        return h(CS.ListRow, { key: r.key || i, icon: r.icon, title: r.title, sub: r.sub, value: r.value, trailing: r.trailing || (r.value ? 'value' : 'chevron'),
           onClick: r.onClick, className: CS.cx('cs-links__row', r.tone && 'cs-links__row--' + r.tone) });
       }));
   };
-  /* The social accounts (owner 2026-11-20: Instagram, Facebook, YouTube), as Account's Follow us rows */
+  /* The social accounts (owner 2026-11-20: Instagram, Facebook, YouTube) */
   CS.SOCIAL = [{ logo: 'instagram', label: 'Instagram' }, { logo: 'facebook', label: 'Facebook' }, { logo: 'youtube', label: 'YouTube' }];
+  /* AccountFoot: the end of Account (owner 2026-12-23) — the social accounts as one row of logos (24 in a 48 tap area), then one quiet
+     line that opens About (it is read once, so it isn't a row) · onSocial(item) · text · onText */
+  CS.AccountFoot = function AccountFoot(p) {
+    return h('footer', { className: CS.cx('cs-acctfoot', p.className) },
+      h('div', { className: 'cs-acctfoot__social' }, CS.SOCIAL.map(function (x) {
+        return h(CS.m.button, Object.assign({ key: x.logo, type: 'button', className: 'cs-acctfoot__link', 'aria-label': 'PocoCash on ' + x.label, onClick: function () { p.onSocial && p.onSocial(x); } }, CS.press(true)),
+          h(CS.Logo, { name: x.logo, className: 'cs-logo--24' }));
+      })),
+      p.text ? h(p.onText ? CS.m.button : 'div', Object.assign({ className: 'cs-acctfoot__text' }, p.onText ? Object.assign({ type: 'button', onClick: p.onText }, CS.press()) : {}),
+        h(T, { t: 'paragraph-xsmall' }, p.text), p.onText ? h(CS.Icon, { name: 'chevron-right', size: 16 }) : null) : null);
+  };
 
   /* loading: three bars in the same places, for the Ink top (Pay while its payments load) */
   /* AmountSummary (Figma Pay · Overdue summary, owner 2026-11-21): a page-top summary without a card — a label row (icon · label, Label/XSmall

@@ -14,6 +14,7 @@
     var last = m.no.slice(-4);
     return { name: m.name, long: m.name + ' · ' + (m.kind === 'bank' ? '' : '0' + m.no.slice(0, 3) + ' ') + '••• ' + last, short: m.name + ' ••• ' + last, last: last };
   }
+  APP.payTo = payTo;   /* Account's "Where we send your loan" */
   function termText(amount, term) {   /* the chosen term chip (D.TERMS: "3 payments" …), its length in days and its plan */
     var pl = D.planFor(amount, term || 0);
     return { label: D.TERMS[term || 0], n: D.TERM_DAYS, plan: pl };
@@ -193,7 +194,7 @@
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur();   /* the keyboard goes before the sheet comes */
       APP.open('account-check', { method: m, onConfirm: function () { if (done) return; done = true; APP.go('method-selfie-guide', { method: m, fix: p.params.fix }); } });   /* once: a double tap must not open two pages */
     }
-    return h(CS.Page, { top: h(CS.NavBar, { title: 'Withdrawal method', onBack: APP.back }), bottom: h(CS.BottomBar, { buttons: [{ label: 'Save', onClick: save }] }) }, f.body);
+    return h(CS.Page, { top: h(CS.NavBar, { title: 'Where we send your loan', onBack: APP.back }), bottom: h(CS.BottomBar, { buttons: [{ label: 'Save', onClick: save }] }) }, f.body);
   };
   APP.sheets['account-check'] = APP.sheet(function (p) {
     var m = p.params.method || {};

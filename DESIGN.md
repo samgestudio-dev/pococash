@@ -316,7 +316,7 @@ caret) are named in cs-ui.css; the splash keeps its own set at the top of splash
 | `SCRIM_IN` / `SCRIM_OUT` | opacity 0 → 100 % in 0.3 s, back in 0.2 s, linear | The scrim fades with its sheet, and while the sheet is dragged |
 | `SHEET` (spring) | noWobble · stiffness 170 · damping 26 | The Home / Borrow sheet rising over the dark top |
 | `LAYOUT` (spring) | noWobble | Indicators sliding between options (tab bar, segments) |
-| `FADE` | 0.16 s linear | To and from the Account tab, and swapped content — old fades out, new fades in (Home ↔ Pay is `SWAP`). A tab that changes under a page doesn't fade: it is there when the page slides off |
+| `FADE` | 0.16 s linear | Swapped content — old fades out, new fades in (the three tabs change with `SWAP`). A tab that changes under a page doesn't fade: it is there when the page slides off |
 | `CROSS` | old out 0.2 s · new in at 0.04 s over 0.28 s, EASE | Content that changes in place with a direction: the calendar's month and day |
 | `MORPH` (spring) | stiffness 240 · damping 30 | The Pay list ↔ calendar switch |
 | `MORPH_COLOR` / `MORPH_ROWS` | 0.29 s / 0.34 s after 0.055 s, 0.032 s a row · `EASE_SOFT` (0.22, 0.61, 0.36, 1) | Beside that spring: the calendar button's colour, the weeks coming in |

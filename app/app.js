@@ -56,7 +56,7 @@
   /* something that takes a moment (a network call): Tune → Network slows it */
   // MOCK(delay): a fixed wait standing in for a network call; production awaits the real request (Tune → Network: slow triples it)
   /* Loan history (history, a loan's record, cancel my loan → return it → cancelled) may not ship (owner, 2026-11-20): kept, but off unless
-     Tune → Loan history is on. Off, nothing opens it: Home's loan card and "Your loan" go to the Pay tab, Account's "Active loan" too. */
+     Tune → Loan history is on. Off, nothing opens it: Home's loan card and "Your loan" go to the Pay tab, and Account has no "Loan history" row. */
   // MOCK(tune): whether loan history ships is a product decision (or P1 features.loanHistory), not a Tune switch
   APP.hasHistory = function () { return T.history === 'on'; };
   APP.wait = function (ms) { return new Promise(function (r) { setTimeout(r, (ms || 900) * (T.net === 'slow' ? 3 : 1)); }); };
@@ -77,7 +77,7 @@
     return h(CS.Page, { top: h(CS.NavBar, { title: p.name, onBack: APP.back }) },
       h('div', { style: { padding: '4rem 1rem' } }, h(CS.EmptyState, { art: 'page-missing', title: 'Not in the demo yet', body: 'This page (' + p.name + ') is still being built from Figma.' })));
   }
-  /* the three tabs (CS.TabViews): Home ↔ Pay change in place, their white sheet moving; to and from Account they crossfade */
+  /* the three tabs (CS.TabViews): all three have the brand top and the white sheet, so they change in place, the sheet moving */
   function Tabs(p) {
     var Tab = APP.tabs[p.s.tab] || APP.tabs.home || Missing;
     /* a tab that changes under a page (permissions → Home, "Try again" → Pay) is simply there when the page slides off: no crossfade beside it */

@@ -53,7 +53,7 @@ These screens still speak of a credit line; not decided yet.
 |---|---|
 | Home header (no loan) | "AVAILABLE TO BORROW ₱40,000" · "₱40,000 limit" |
 | Home A / B, new user | "See your limit in 5 minutes" · "Check your limit" · "Checking won’t affect your credit." · "Get your limit in about 5 minutes" |
-| Account | "Log in to see your limit and loans." · stat card footer "Pay on time to grow your limit" |
+| Account | (gone 2026-12-23: the logged-out line and "Grow your limit"; the article is "How to borrow more", inside Help) |
 | Loans · cancel | "Your credit limit returns once we receive your payment." |
 | Help · FAQs | topic "Credit limit & borrowing" |
 | ~~Help · FAQ "Can I borrow again before my loan is paid off?"~~ | solved: `app/data.js` says one loan at a time |

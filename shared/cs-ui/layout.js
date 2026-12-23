@@ -78,7 +78,7 @@
         else play(x.el, [{ opacity: x.o }, { opacity: 0, offset: SW.OUT / D }, { opacity: 0 }], { duration: D, fill: back ? 'forwards' : 'none' });   /* out, and out until the move is over */
       });
     }
-    if (tab && !move) play(under, [{ opacity: seen }, { opacity: 0 }], { duration: MT.FADE.duration * 1000, fill: 'forwards' });   /* Account: nothing to carry over, the plain crossfade */
+    if (tab && !move) play(under, [{ opacity: seen }, { opacity: 0 }], { duration: MT.FADE.duration * 1000, fill: 'forwards' });   /* nothing to carry over: the plain crossfade */
     /* the blocks of the new view are there already: they ride the sheet (blocks that come later, after a skeleton, still rise) */
     if (tab && move) [].forEach.call(wrap.querySelectorAll('.cs-rise, .cs-amtsum--rise > *'), function (el) { el.style.animation = 'none'; });
     var f = tab && !move ? play(wrap, [{ opacity: 0 }, { opacity: 1 }], { duration: MT.FADE.duration * 1000, fill: 'backwards' })
@@ -88,9 +88,9 @@
     wrap.classList.add('is-morphing');
     f.onfinish = f.oncancel = function () { wrap.classList.remove('is-morphing'); if (done) done(); };
   }
-  /* TabViews (owner 2026-12-22: Home ↔ Pay "白色窗口原地移动"): the view of the tab that is on · k (its key) · still (no motion: a page covers it) · children.
-     Two views with a brand top and a white sheet (Home, Pay) change like Home → Borrow: the black, the logo and the sheet stay, the sheet moves to
-     its place, the rest fades (MT.SWAP). Any other pair (Account) crossfades (MT.FADE). The old view stays until the new one is in; switching
+  /* TabViews (owner 2026-12-22: Home ↔ Pay "白色窗口原地移动"; Account too since it has the same top, 2026-12-23): the view of the tab that is on · k (its key) · still (no motion: a page covers it) · children.
+     Two views with a brand top and a white sheet (Home, Pay, Account) change like Home → Borrow: the black, the logo and the sheet stay, the sheet moves to
+     its place, the rest fades (MT.SWAP). Any other pair crossfades (MT.FADE). The old view stays until the new one is in; switching
      again before that carries on from what is on screen. */
   CS.TabViews = function TabViews(p) {
     var box = R.useRef(null), st = R.useState({ k: p.k, n: 0, old: null }), s = st[0], kids = R.useRef(p.children);

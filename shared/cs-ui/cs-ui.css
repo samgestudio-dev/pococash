@@ -1036,30 +1036,28 @@ img { display: block; }
   background: var(--bg-inverse-primary); pointer-events: none; transform: translateX(calc(var(--cs-tabs-on, 0) * 100%));
   transition: transform var(--cs-dur-slide) var(--cs-ease); }
 
-/* Account (owner 2026-12-21, after Grab's Account page): a soft tint at the top (so a pull past the top shows it), AccountTop (the tint, the
-   actions, the profile card hanging half over the white page — the only card), then plain-row LinkSections split by grey bands (CS.Band) */
-.cs-page--account { background: linear-gradient(to bottom, var(--bg-promo) 50%, var(--bg-primary) 50%); }
-.cs-page--account .cs-body { background: var(--bg-primary); }
-.cs-accttop { position: relative; display: flex; flex-direction: column; gap: var(--space-300); padding: var(--space-300) var(--cs-page-x) 0; }
-.cs-accttop::before { content: ''; position: absolute; left: 0; right: 0; top: 0; bottom: var(--space-1400); background: var(--bg-promo); }
-.cs-accttop > * { position: relative; }
-.cs-accttop__bar { display: flex; justify-content: flex-end; gap: var(--space-300); }
-.cs-profile { display: flex; flex-direction: column; gap: var(--space-600); padding: var(--space-600); border-radius: var(--radius-400); background: var(--bg-primary); box-shadow: var(--elevation-floating); }
-.cs-profile__head { display: flex; align-items: center; gap: var(--space-500); }
-.cs-profile__text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-100); }
-.cs-profile__sub { color: var(--content-secondary); }
-.cs-profile__chips { display: flex; gap: var(--space-300); }
-.cs-profile__chip { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: var(--space-100); height: var(--space-1000); padding: 0 var(--space-500);
-  border-radius: var(--radius-full); background: transparent; box-shadow: inset 0 0 0 var(--border-width-100) var(--border-opaque); color: var(--content-primary); }
-.cs-profile__chip > .cs-icon { width: var(--space-600); height: var(--space-600); margin-right: var(--space-100); }
-.cs-profile__val { font-weight: var(--font-weight-bold); }
-.cs-profile__lbl { color: var(--content-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cs-acctlist { display: flex; flex-direction: column; padding-top: var(--space-300); }
-.cs-links { display: flex; flex-direction: column; padding: var(--space-600) 0 var(--space-300); }
-.cs-links--bare { padding: var(--space-300) 0; }
-.cs-links__title { padding: 0 var(--cs-page-x) var(--space-300); color: var(--content-primary); }
+/* Account (owner 2026-12-23): AccountHead on the brand top (BrandHeader), then plain-row LinkSections split by grey bands (CS.Band) and the
+   AccountFoot in the white sheet (HomeStage), as on Home and Pay */
+.cs-accthead { display: flex; flex-direction: column; gap: var(--space-600); }
+.cs-accthead__row { display: flex; align-items: center; gap: var(--space-500); width: 100%; text-align: left; color: inherit; }
+.cs-accthead__text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-100); }
+.cs-accthead__sub { color: var(--content-on-brand-surface-secondary); }
+.cs-accthead__cuts { display: flex; gap: var(--space-300); }
+.cs-accthead__cut { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-300); padding: var(--space-500); border-radius: var(--radius-400);
+  background: var(--cs-brand-surface-ghost); color: inherit; text-align: left; }
+.cs-accthead__cut .cs-accthead__text { width: 100%; gap: 0; }
+.cs-acctlist { display: flex; flex-direction: column; }
+.cs-acctlist > .cs-links:first-child { padding-top: var(--space-100); }   /* right under the sheet's handle */
+.cs-acctfoot { display: flex; flex-direction: column; align-items: center; padding: var(--space-300) var(--cs-page-x) var(--space-600); }
+.cs-acctfoot__social { display: flex; gap: var(--space-300); }
+.cs-acctfoot__link { display: grid; place-items: center; width: var(--space-1200); height: var(--space-1200); border-radius: var(--radius-full); }
+.cs-acctfoot__text { display: flex; align-items: center; justify-content: center; gap: var(--space-100); min-height: var(--space-1200); padding: 0 var(--space-600); color: var(--content-tertiary); }
+/* owner 2026-12-23: band → title 20, title → the first row's text 16 (nearer its own rows), the last row's text → band 16 (a row carries its own 16) */
+.cs-links { display: flex; flex-direction: column; padding: var(--space-700) 0 0; }
+.cs-links--bare { padding: 0; }
+.cs-links__title { margin: 0; padding: 0 var(--cs-page-x); color: var(--content-primary); }
 .cs-links__row .cs-row__title { font-weight: var(--font-weight-regular); }
-.cs-links__row--negative .cs-row__title { color: var(--content-negative); }
+.cs-links__row--negative .cs-row__sub { color: var(--content-negative); }
 
 
 /* CrossFade (CS.CrossFade): the old content lies over the new one (absolute, not clickable) and leaves; the new one comes in a beat later.
@@ -1099,8 +1097,7 @@ img { display: block; }
 @media (max-width: 340px) {
   :root { --cs-page-x: var(--space-500); }                        /* page side margin 16 → 12 */
   .cs-nstrip { padding-left: var(--space-300); padding-right: var(--space-300); }   /* the scam tip stays one whole line */
-  .cs-profile__chip { flex: 1 1 auto; padding: 0 var(--space-300); }                /* "Active loans" gets the room "Messages" doesn't need */
-  .cs-profile, .cs-contact { padding-left: var(--space-500); padding-right: var(--space-500); }
-  .cs-profile__head { gap: var(--space-300); }                    /* the masked number stays on one line */
+  .cs-navbar__side { width: var(--space-1000); }                  /* a long title keeps its room */
+  .cs-contact { padding-left: var(--space-500); padding-right: var(--space-500); }
   .cs-contact__head .cs-pill .cs-icon { display: none; }          /* "Second contact" and its check stay on one line */
 }

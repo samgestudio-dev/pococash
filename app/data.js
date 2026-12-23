@@ -123,12 +123,12 @@
   // MOCK(L1): help topics and articles come from L1 / L2 (a CMS)
   D.help = [
     { id: 'borrow', title: 'Credit limit & borrowing', icon: 'hand-coins', articles: [
-      { id: 'limit', title: 'How is my credit limit set?', body: ['We look at your application and how you pay. Paying on time is the best way to grow your limit.'], more: [['How to grow it', 'Pay every payment on or before its due date. We review limits regularly and tell you in the app when yours goes up.']] },
+      { id: 'limit', title: 'How to borrow more', body: ['We look at your application and how you pay. Paying on time is the best way to borrow a bigger amount next time.'], more: [['What to do', 'Pay every payment on or before its due date. We’ll tell you in the app when you can borrow more.']] },
       { id: 'cost', title: 'How much does a loan cost?', body: ['Every loan is 180 days. You pay every 15 days, then a small final payment on day 180. You see every payment before you confirm.'] },
       { id: 'again', title: 'Can I borrow again before my loan is paid off?', body: ['Not yet. You can have one loan at a time. Once it’s paid in full, you can borrow again.'] }] },
     { id: 'money', title: 'Getting your money', icon: 'wallet', articles: [
       { id: 'when', title: 'When will I get my money?', body: ['Most loans are reviewed and sent within 2 hours, 8 AM – 8 PM. We text you when it’s on the way.'] },
-      { id: 'method', title: 'Which e-wallets and banks can I use?', body: ['GCash, Maya, Coins.ph, GrabPay, ShopeePay and most Philippine banks. Choose one when you borrow, or change it in the loan’s details.'] },
+      { id: 'method', title: 'Which e-wallets and banks can I use?', body: ['GCash, Maya, Coins.ph, GrabPay, ShopeePay and most Philippine banks. Choose one when you borrow, or change it in Account → Where we send your loan.'] },
       { id: 'failed', title: 'What if the transfer fails?', body: ['No money is lost. Check your account details, change your withdrawal method, and we’ll send it again.'] }] },
     { id: 'repay', title: 'Payments', icon: 'receipt', articles: [
       { id: 'how', title: 'How do I pay my loan?', body: ['Go to the Pay tab, tick the payments you want to make, then tap Pay. You can pay by e-wallet, QR, bill payment, bank transfer or over the counter.'] },
@@ -136,7 +136,7 @@
       { id: 'early', title: 'Can I pay early?', body: ['Yes. You can make your next payment early, or pay off the whole loan at any time. You only pay interest for the days you actually borrowed.'],
         more: [['How to pay early', 'Go to the Pay tab, tick the payments you want to make, then tap Pay. Upcoming payments can only be ticked in order.']] }] },
     { id: 'account', title: 'Your account', icon: 'user', articles: [
-      { id: 'phone', title: 'How do I change my phone number?', body: ['Go to Account → Change phone number. You’ll confirm with your old number, or with a selfie if you no longer have it.'] },
+      { id: 'phone', title: 'How do I change my phone number?', body: ['Go to Account → Manage account → Change phone number. You’ll confirm with your old number, or with a selfie if you no longer have it.'] },
       { id: 'data', title: 'How is my data protected?', body: ['Your data is encrypted and only used to run your account. We never sell it.'] },
       { id: 'delete', title: 'How do I delete my account?', body: ['Go to Account → Manage account → Delete my account. You can delete it once you have no loan to pay off and no application in progress.'] }] }
   ];

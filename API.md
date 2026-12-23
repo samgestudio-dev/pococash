@@ -197,7 +197,7 @@ static, with some server data or one call; "No" = nothing from the server.
 |---|---|---|---|---|
 | `home` Home | Yes | B2: user state and the top for each (how much can be borrowed; the open or pending loan's amount; frozen until; declined reapply date; expired date); the one payment card, or "No payments due"; the pending loan (review / sending / failed); banners (P2); legal line (M2) | — | Two fixed parts: borrowing on top, "Your payments" in the sheet, under a "Questions about …" notice when there is one (not before the application is sent, while it is in review, nor when a first application is declined), "Why PocoCash" rows (except the SEC number), bell → inbox |
 | `repay` Pay | Yes | H1: overdue and upcoming payments of the open loans, late fees, due dates; guest state from B1 | — (opens pay-methods with the ticked items) | Ticking in order, the running total (shown only), skeleton, scam notice |
-| `account` Account | Partly | B1: masked number, active loans count, unread count | — | Theme switch (saved on the phone), help rows, app version (from the build), "Follow us" (links from M2) |
+| `account` Account | Partly | B1: masked number, unread count; the payout account (F1 / F2) and whether the last transfer failed (B2) | — | Theme switch (saved on the phone), Help, app version (from the build; opens About), social logos (links from M2) |
 
 ### Start, log in, system
 
@@ -281,7 +281,7 @@ static, with some server data or one call; "No" = nothing from the server.
 | `help-topic` (title = topic) | Yes | L1 articles of the topic | — | — |
 | `faq` Help article | Yes | L2 article, related | L4 feedback | "Not helpful" toast → contact |
 | `chat` Chat with us | Yes | L5 thread, agent replies, hours | L6 send; L5 Poll | Composer, scrolling |
-| `about` About CashSaya | Partly | Company name, social links (M2) | — | Version from the build, links to legal / sec / bir |
+| `about` About PocoCash | Partly | Company name (M2) | — | Version from the build, links to legal / sec / bir |
 | `sec` SEC registration | Yes | M2: SEC no., Certificate of Authority no., company, head office, SEC check URL | — | Copy, open browser |
 | `bir` BIR registration | Yes | M2: company name, RSN (`birSealNo`), its picture (`birSealImageUrl`), BIR URL (the link in the picture's QR code); the TIN isn't shown | — | Open browser |
 | `legal` (title = document) | Yes | M1, or E2 / G4 for a loan's own documents | — | — |
@@ -310,7 +310,7 @@ Typed into the demo today, but likely to change without an app release. Suggeste
 |---|---|---|
 | Legal entity: Copperstone Lending Inc., SEC Registration No. 2021050012959-04, Certificate of Authority No. 3454, head office in Taguig, BIR RSN 044RC20250000010797 and its picture (`D.COMPANY`); "© 2026 …" | `D.legal`, sec, bir, about, home "Why CashSaya" | M2 |
 | Support: hotline (02) 8000 0000, help@cashsaya.ph, WhatsApp, hours "8 AM – 8 PM", "Usually replies in a few minutes", agent name in chat | contact, account, faqs, home notices, chat | M2 / L5 |
-| Social links ("Follow us") | account (guest), about | M2 |
+| Social links | account | M2 |
 | FAQ topics and articles (some still speak of a credit limit — see PRODUCT.md "Still to look at") | `D.help` | L1 / L2 (a CMS) |
 | Terms, Privacy, Loan Agreement, Disclosure Statement, "Last updated" | `D.docs` | M1, E2, G4 with versions (consents store the version) |
 | Fees: total = principal × 1.12, final payment 1.6 %, payment split (33 % principal, 3 % interest, rest service fee), "price before discount" +25 %, late fee 2.5 % | `data.js` (`RATE`, `FINAL`, `was`, `lateFee`) | Server only (D1, H1). Never on the phone |

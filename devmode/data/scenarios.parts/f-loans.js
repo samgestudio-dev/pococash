@@ -1,8 +1,8 @@
   /* ================= Loan history (group 'loans', parked: off unless Tune → Loan history is on) — app/screens-more.js ================= */
   /* notes used on more than one step */
   var NL = {
-    parked: dev('借款记录可能不上线（负责人 2026-11-20）：保留，但在 Figma 里单独放着，演示里默认关；Tune → Loan history: On 才有入口（APP.hasHistory）。关掉时我的页 "Active loan" 打开还款页，消息里的 "View loan" 也去还款页。',
-      'Loan history may not ship (owner 2026-11-20): kept, parked on its own Figma page, off in the demo; only Tune → Loan history: On links to it (APP.hasHistory). Off, Account’s "Active loan" opens the Pay tab, and so does a message’s "View loan".'),
+    parked: dev('借款记录可能不上线（负责人 2026-11-20）：保留，但在 Figma 里单独放着，演示里默认关；Tune → Loan history: On 才有入口（APP.hasHistory）。关掉时我的页没有 "Loan history" 这一行，消息里的 "View loan" 去还款页。',
+      'Loan history may not ship (owner 2026-11-20): kept, parked on its own Figma page, off in the demo; only Tune → Loan history: On links to it (APP.hasHistory). Off, Account has no "Loan history" row, and a message’s "View loan" opens the Pay tab.'),
     ships: ask('借款记录（列表、单笔详情、取消 → 退还 → 已取消）到底上不上线？', 'Does loan history (the list, a loan’s record, cancel → return → cancelled) ship at all?'),
     list: dev('按月分组，每行：金额、日期、状态（Active · Overdue · Under review · Sending · Action needed · Paid off · Cancelled · Not approved），逾期和失败是红色。', 'Grouped by month; each row: amount, date, status (Active · Overdue · Under review · Sending · Action needed · Paid off · Cancelled · Not approved), overdue and failed in red.'),
     cancel24: dev('"Cancel my loan" 和 "You can cancel within 24 hours of getting the money." 只在拿到钱 24 小时内显示（负责人 2026-11-21，MOCK(G2) canCancel）；之后这块没有了。', '"Cancel my loan" and "You can cancel within 24 hours of getting the money." show only within 24 hours (owner 2026-11-21, MOCK(G2) canCancel); after that the block is gone.'),
@@ -17,7 +17,7 @@
       steps: [
         { id: 'home', page: 'home', state: 'Overdue', cost: { inputs: 0 }, notes: [NL.parked] },
         { id: 'acc', page: 'account', state: 'Logged in', cost: { inputs: 0 }, action: tab('Account') },
-        { id: 'hist', page: 'history', state: 'With loans', cost: { inputs: 0 }, action: tap('Active loan', '（个人卡上的胶囊）', ' (the chip on the profile card)'), notes: [NL.list, NL.ships] },
+        { id: 'hist', page: 'history', state: 'With loans', cost: { inputs: 0 }, action: tap('Loan history', '（收款账户下面）', ' (under the payout account)'), notes: [NL.list, NL.ships] },
         { id: 'od', page: 'loan-record', state: 'Overdue', cost: { inputs: 0 }, action: t('点标着 "Overdue" 的那一笔', 'Tap the loan marked "Overdue"'),
           notes: [dev('金额下写 "Overdue since <日期> · late fee added"；底部 "Pay ₱1,886.00 now" 和 "A late fee is added from day 4. Borrowing is paused until this is paid."。', 'Under the amount: "Overdue since <date> · late fee added"; at the foot "Pay ₱1,886.00 now" and "A late fee is added from day 4. Borrowing is paused until this is paid."')] },
         { id: 'pay', page: 'repay', state: 'Overdue', cost: { inputs: 0 }, action: tap('Pay ₱1,886.00 now'),
@@ -43,7 +43,7 @@
         { id: 'home', page: 'home', state: 'Paying', cost: { inputs: 0 },
           notes: [dev('演示：Tune → Loan → "Paying · got it today (can cancel)"，再打开 Loan history。', 'Demo: Tune → Loan → "Paying · got it today (can cancel)", with Loan history on.')] },
         { id: 'acc', page: 'account', state: 'Logged in', cost: { inputs: 0 }, action: tab('Account') },
-        { id: 'hist', page: 'history', state: 'With loans', cost: { inputs: 0 }, action: tap('Active loan', '（个人卡上的胶囊）', ' (the chip on the profile card)'), notes: [NL.parked] },
+        { id: 'hist', page: 'history', state: 'With loans', cost: { inputs: 0 }, action: tap('Loan history', '（收款账户下面）', ' (under the payout account)'), notes: [NL.parked] },
         { id: 'rec', page: 'loan-record', state: 'Active', cost: { inputs: 0 }, action: t('点标着 "Active" 的那一笔（今天借的）', 'Tap the loan marked "Active" (taken today)'),
           notes: [NL.cancel24, dev('"Active · sent to GCash ••• 4057"；Details、Payment plan、Documents。', '"Active · sent to GCash ••• 4057"; Details, Payment plan, Documents.')] },
         { id: 'cancel', page: 'cancel-loan', cost: { inputs: 1 }, action: tap('Cancel my loan'),
@@ -63,7 +63,7 @@
       steps: [
         { id: 'home', page: 'home', state: 'Loan in review', cost: { inputs: 0 } },
         { id: 'acc', page: 'account', state: 'Logged in', cost: { inputs: 0 }, action: tab('Account') },
-        { id: 'hist', page: 'history', state: 'In review', cost: { inputs: 0 }, action: tap('Active loan', '（个人卡上的胶囊）', ' (the chip on the profile card)'), notes: [NL.list] },
+        { id: 'hist', page: 'history', state: 'In review', cost: { inputs: 0 }, action: tap('Loan history', '（收款账户下面）', ' (under the payout account)'), notes: [NL.list] },
         { id: 'loan', page: 'loan', state: 'In review', cost: { inputs: 0, wait: true }, action: t('点标着 "Under review" 的那一笔', 'Tap the loan marked "Under review"'),
           notes: [dev('审核中、放款中、放款失败的那一笔打开借款页的 Loan details（openLoan），不是借款记录详情。', 'A loan in review, being sent or failed opens Borrow’s Loan details (openLoan), not the loan record.')] },
         { id: 'card', page: 'loan', state: 'In review', from: 'home', cost: { inputs: 0, wait: true }, action: t('点 "Your loan" 卡片', 'Tap the "Your loan" card') }] },
@@ -76,6 +76,6 @@
       steps: [
         { id: 'home', page: 'home', state: 'New user', cost: { inputs: 0 } },
         { id: 'acc', page: 'account', state: 'Logged in', cost: { inputs: 0 }, action: tab('Account') },
-        { id: 'hist', page: 'history', state: 'Empty', cost: { inputs: 0 }, exception: 'empty', action: tap('Active loans', '（显示 0）', ' (it shows 0)'),
+        { id: 'hist', page: 'history', state: 'Empty', cost: { inputs: 0 }, exception: 'empty', action: tap('Loan history', '（收款账户下面）', ' (under the payout account)'),
           notes: [dev('"No loans yet" · "After you borrow, each loan and its status will show here."，没有按钮（负责人：空状态不加自造的操作）。借款记录关掉时，点 0 笔什么也不发生。', '"No loans yet" · "After you borrow, each loan and its status will show here.", no button (owner: no invented actions). With loan history off, tapping 0 loans does nothing.')] },
         { id: 'apply', page: 'kyc-info', state: 'Empty', action: t('返回，点底部 "Home" 标签，再点 "Check your limit"', 'Go back, tap the "Home" tab, then "Check your limit"') }] });
