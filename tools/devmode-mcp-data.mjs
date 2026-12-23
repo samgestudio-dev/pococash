@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /* Dev Mode data for the hosted MCP server — writes devmode/data/pages.js, iterations.js, status.js and changes.js as one JSON file (the Worker in
-   the devmode-platform repo reads it from this repo's branch devmode-mcp; Cloudflare Workers can't run those scripts). The "Dev Mode
-   live" workflow runs it on every push to main.   node tools/devmode-mcp-data.mjs [out.json]   (default: stdout) */
+   the devmode-platform repo reads it from this repo's branch devmode-mcp; Cloudflare Workers can't run those scripts), and scenarios.js and
+   strings.js as scenarios.json and strings.json beside it (read only when an AI asks for them). The "Dev Mode live" workflow runs it on every
+   push to main.   node tools/devmode-mcp-data.mjs [out.json]   (default: only the first, to stdout) */
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -20,4 +21,7 @@ const d = { BASE: pages.BASE, tabParam: pages.TAB_PARAM, sections: JSON.parse(JS
   iterations: JSON.parse(JSON.stringify(run(read('iterations')).DM_ITERATIONS)), status: JSON.parse(JSON.stringify(run(read('status')).DM_STATUS)),
   changes: JSON.parse(JSON.stringify(run(read('changes')).DM_CHANGES)) };
 const json = JSON.stringify({ commit: process.env.GITHUB_SHA || null, made: new Date().toISOString(), ...d });
-if (process.argv[2]) fs.writeFileSync(process.argv[2], json); else process.stdout.write(json);
+if (process.argv[2]) {
+  fs.writeFileSync(process.argv[2], json);
+  for (const f of ['scenarios', 'strings']) fs.writeFileSync(path.join(path.dirname(process.argv[2]), f + '.json'), JSON.stringify(run(read(f))['DM_' + f.toUpperCase()]));
+} else process.stdout.write(json);

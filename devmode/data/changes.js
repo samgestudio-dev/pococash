@@ -27,6 +27,16 @@ window.DM_CHANGES = {
     { id: 'global', name: { zh: '全局', en: 'Whole app' } },
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   items: [
+    { id: 39,
+      title: { zh: '场景和文案也发布给 AI 工具（MCP）', en: 'The scenarios and the texts reach the AI tools (MCP) too' },
+      type: 'improvement', areas: ['devmode'],
+      scope: ['tools/devmode-mcp-data.mjs'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-23：检查 MCP 有没有没覆盖的功能。场景和文案只有 Dev Mode 网页读得到，开发的 AI 工具读不到；现在和页面、改动一起发布，每样单独一个文件，用到才读。', en: 'The owner, 2026-12-23: check what the MCP doesn’t cover. Only the Dev Mode pages could read the scenarios and the texts, not the developers’ AI tools; they are now published with the pages and the changes, each in a file of its own that is read only when needed.' },
+      verify: [
+        { zh: '推送后分支 devmode-mcp 里有 data.json、scenarios.json、strings.json', en: 'After a push the branch devmode-mcp holds data.json, scenarios.json and strings.json' },
+        { zh: '在连了 Dev Mode 的 AI 工具里问「列出 PocoCash 的场景」「下单页有哪些文案」，都有答案', en: 'In an AI tool connected to Dev Mode, ask for PocoCash’s scenarios and for the texts on Borrow: both are answered' }],
+      pages: [], components: [], scenarios: [], related: [38] },
     { id: 38,
       title: { zh: '给 Dev Mode 的文案审核准备数据', en: 'The texts, with where each one shows, for Dev Mode → Strings' },
       type: 'feature', areas: ['devmode'],
