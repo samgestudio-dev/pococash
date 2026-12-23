@@ -50,6 +50,9 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **2026-12-23 · No purple ramp** (owner: "删掉紫色"). Already in the demo (tokens rebuilt). PocoCash has no Figma file of its own yet: both existing files are CashSaya's, so they
+  were not touched. **When the PocoCash file is made**: leave out `color/purple50`–`950` (nothing aliases them).
+
 - **2026-12-23 · Account: no Messages, Contact us in the list** (owner: "没有站内信功能，先隐藏，contact us放到下面白卡里列表"). Already in the demo. **Figma to change** (Account, Light and Dark, logged in, logged out, loading): remove the two tiles from the black top (it ends after Manage account, or the Log in button); add the row Contact us (icon headset, chevron) above Help. Park the Inbox and Message frames with Loan history. Pushed 2026-12-23 in a77905a.
 
 - **2026-12-23 · Home, not approved: the offers page in our colours** (owner; replaces the grey box of 2026-12-22). Already in the demo. **Figma to change** (Not approved, Light and Dark): no grey ground any more. Offer cards straight on the sheet, full width, gap scale500: fill `background/backgroundSecondary`, radius400, padding scale600; logo scale900, name and amount 16, `content/contentPrimary`, labels 12 `content/contentSecondary`, button `background/backgroundInversePrimary` with `content/contentInversePrimary`. Button text 14. The page keeps its own font. Pushed 2026-12-23 in b2d9a7b, a2b1c04, 39bf357.

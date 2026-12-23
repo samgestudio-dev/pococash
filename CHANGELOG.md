@@ -12,6 +12,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-23 · PocoCash
 
+- Tokens: the purple ramp (`--color-purple50` … `950`) is removed; nothing used it.
 - Every change now names its `scope`, the files it may touch. `tools/changes.mjs` refuses the merge when a commit goes outside it, names no change or names two. Dev Mode → AI setup and Changes show the rules to give to an AI.
 - Dev Mode: Tokens has two groups, Primitive and Reference, by purpose, with Light / Dark / narrow-phone values and what points to what. `tools/devmode-index.py` counts how often the code names each token (`DM_INDEX.tokenUse`), so unused ones are marked. No token changed.
 - Dev Mode: 36 more page states and two pages (`payout`, `step-reward`) are listed, and five new scenarios. `devmode/data/scenarios.parts/z-answers.js` says where an exception that looks the same everywhere is drawn; `node tools/check-scenarios.mjs --gaps` now lists only what has no design yet. The check also fails on a screen or sheet no page lists.

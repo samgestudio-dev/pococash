@@ -59,7 +59,6 @@ Change the ramp by changing that rule, never one hex by hand.
 | **green** | `#E6F2ED` | `#ADDEC9` | `#66D19E` | `#06C167` | `#048848` | `#03703C` | `#03582F` | `#10462D` | `#0D3723` | `#0E2B1C` | `#081A10` |
 | **red** | `#FFEFED` | `#FED7D2` | `#F1998E` | `#E85C4A` | `#E11900` | `#AB1300` | `#870F00` | `#5A0A00` | `#470801` | `#360A04` | `#210503` |
 | **amber** | `#FFFAF0` | `#FFF2D9` | `#FFE3AC` | `#FFCF70` | `#FFC043` | `#BC8B2C` | `#997328` | `#674D1B` | `#533E16` | `#413216` | `#291F0E` |
-| **purple** | `#F3F1F9` | `#E3DDF2` | `#C1B5E3` | `#957FCE` | `#7356BF` | `#574191` | `#453473` | `#2E224C` | `#241A3C` | `#1B152D` | `#0F0B1B` |
 
 ### Content — text and icons
 

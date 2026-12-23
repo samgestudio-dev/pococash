@@ -27,6 +27,16 @@ window.DM_CHANGES = {
     { id: 'global', name: { zh: '全局', en: 'Whole app' } },
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   items: [
+    { id: 5,
+      title: { zh: '删掉没用到的紫色色阶', en: 'The unused purple ramp is gone' },
+      type: 'removal', areas: ['global'],
+      scope: ['tokens/figma-vars.json', 'tokens/tokens.css', 'tokens/tokens.json', 'DESIGN.md'],
+      state: 'open',
+      why: { zh: '紫色 11 个 token 没有任何页面、组件或别的 token 用到。', en: 'No page, component or other token used any of the 11 purples.' },
+      verify: [
+        { zh: 'Dev Mode 的 Token → 色板里不再有 purple 一段', en: 'Dev Mode → Tokens → Palette has no purple section' },
+        { zh: 'App 的亮色和暗色外观没有变化', en: 'The app looks the same in Light and Dark' }],
+      pages: [], components: [], scenarios: [], related: [3] },
     { id: 4,
       title: { zh: '改动超出范围或不合 PR 规范，不能 merge', en: 'A change outside its scope, or not by the PR rules, can’t be merged' },
       type: 'feature', areas: ['devmode'],
