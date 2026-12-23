@@ -1,9 +1,10 @@
-/* PocoCash Dev Mode — the iteration record. Figma is not final (owner, 2026-11-18): the demo changes a lot and changes are NOT recorded as
-   iterations yet, so this holds only the draft baseline; Dev Mode shows the live code. Format: as PeraSure's devmode/data/iterations.js. */
+/* PocoCash Dev Mode — the iteration record. One entry only: PocoCash is a new package, so everything up to 2026-12-23 is its baseline (owner,
+   2026-12-23). Never add an entry per push or a version number: later changes are recorded by feature, like GitHub pull requests (CLAUDE.md).
+   Format: as PeraSure's devmode/data/iterations.js. */
 window.DM_ITERATIONS = [
-  { id: 'draft', label: 'Draft', major: 0, date: '2026-12-18', jira: null, baseline: true,
-    title: { zh: '草稿 · 设计未定稿', en: 'Draft · design not final' },
-    summary: { zh: 'PocoCash app demo 的第一个版本：从 CashSaya 橙色版复制，按 PocoCash VI（Ink / Lime / Paper）换了品牌。设计还在改，改动暂不记录为迭代；Dev Mode 一直显示最新代码。',
-      en: 'The first version of the PocoCash app demo: a copy of the CashSaya orange demo, re-skinned to the PocoCash VI (Ink, Lime, Paper). The design is still changing, so changes are not recorded as iterations yet; Dev Mode always shows the latest code.' },
+  { id: 'draft', label: 'PocoCash', major: 1, date: '2026-12-23', jira: null, baseline: true,
+    title: { zh: '新包 · 基线', en: 'New package · baseline' },
+    summary: { zh: 'PocoCash 是新包，到 2026-12-23 为止的所有改动合并为这一条，按全新 App 开发即可，不需要对照旧版本。包含：品牌和颜色（Ink / Lime / Paper）、启动页、登录、填资五步、首页、借款、还款、账户、帮助、系统页，亮色和暗色。Dev Mode 一直显示最新代码。',
+      en: 'PocoCash is a new package: every change up to 2026-12-23 is merged into this one entry, so build it as a new app, with no earlier version to compare. It holds the brand and colours (Ink, Lime, Paper), splash, log in, the five applying steps, Home, Borrow, Pay, Account, Help and system pages, in Light and Dark. Dev Mode always shows the latest code.' },
     changes: [] }
 ];

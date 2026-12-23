@@ -15,8 +15,9 @@ the Cloudflare Worker in `samgestudio-dev/devmode-platform` (`worker/`) serves `
 
 ## The design is a draft (owner, 2026-11-18)
 
-Figma is not final and the demo will change a lot. Keep everything easy to change, and **do not record changes as iterations**:
-`devmode/data/iterations.js` holds only the "Draft" baseline, statuses are all `draft`, there are no snapshots or `devmode-*` tags. When the
+Figma is not final and the demo will change a lot. Keep everything easy to change. PocoCash is a new package, so `devmode/data/iterations.js` holds
+**one entry, the baseline** (everything up to 2026-12-23; owner). **Later changes are recorded by feature, like GitHub pull requests, never by push or
+version number** (owner, 2026-12-23; the Dev Mode view for it is being designed, until then nothing is recorded). statuses are all `draft`, there are no snapshots or `devmode-*` tags. When the
 owner says the design is final, start iterations the PeraSure way (its skill `perasure-iteration-log`).
 
 ## Figma first, then the demo, then push (owner, 2026-11-18)
@@ -26,7 +27,7 @@ changed, what the demo needs). Two separate steps follow, each only when the own
 - **"Sync the demo" (同步到本地 demo)**: bring the local demo up to date from the "To do in the demo" list (not by comparing the whole
   canvas), check it on the local server, and move the entries to "Demo changes already made". Then commit (not push).
 - **"Push" = push to GitHub**: commit and push what is ready in one go, then move the entries to "Done" with the commit.
-The Dev Mode iteration stays at the current "Draft" baseline.
+The Dev Mode iteration stays at the one baseline entry.
 - **Commit after every finished task** (owner, 2026-11-19: "每次做完commit，本地接口可以看到实时的更新"): once a change is done and
   checked, commit it locally (never HANDOFF.md; no push unless asked) and bump the `?v=` stamp in app/index.html and shared/stage.html when
   JS / CSS changed. Keep the local server running (`tools/phone-server.command`, port 8787: it serves the working folder and reloads the
