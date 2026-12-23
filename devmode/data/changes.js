@@ -27,6 +27,16 @@ window.DM_CHANGES = {
     { id: 'global', name: { zh: '全局', en: 'Whole app' } },
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   items: [
+    { id: 18,
+      title: { zh: '填资拍证件：去掉两个多余的 toast', en: 'ID photos: two toasts that repeated the page are gone' },
+      type: 'removal', areas: ['apply'],
+      scope: ['app/screens-apply.js', 'devmode/data/pages.js', 'devmode/data/scenarios.js', 'devmode/data/scenarios.parts/b-applying.js'],
+      state: 'open',
+      why: { zh: '照片填进框里、相机打开，页面本身就是反馈，不用再弹一句。', en: 'The photo in its tile and the open camera are the feedback; a toast said the same again.' },
+      verify: [
+        { zh: '填资第 2 步从相册选照片：照片框直接变成已上传，没有 toast', en: 'Step 2, Choose from gallery: the tile fills, with no toast' },
+        { zh: '允许相机后直接进相机，没有 toast', en: 'Allowing the camera opens it, with no toast' }],
+      pages: ['kyc-id'], components: [], scenarios: [], related: [17] },
     { id: 17,
       title: { zh: '填资提交成功：圆环变成对勾，停住等 Done', en: 'Application submitted: the ring turns into a check and waits for Done' },
       type: 'improvement', areas: ['apply'],

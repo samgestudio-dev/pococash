@@ -146,11 +146,11 @@
         onClick: function () { APP.close(); setTimeout(function () { shoot(side); }, 260); } }),
       h(CS.ListRow, { icon: 'image', title: 'Choose from gallery', sub: 'Use a photo already on your phone',
         // MOCK(sample): no picker opens; production opens the phone's photo picker and uploads the chosen photo with I4
-        onClick: function () { var o = {}; o[side] = true; put(o); APP.close(); APP.toast('Photo added.'); } })) };
+        onClick: function () { var o = {}; o[side] = true; put(o); APP.close(); } })) };
   });
   APP.sheets['camera-access'] = APP.sheet(function (p) {
     return { header: { title: 'Allow camera access' },
-      footer: { buttons: [{ label: 'Open Settings', onClick: function () { camAllowed = true; APP.close(); APP.toast('Camera allowed.'); APP.go('kyc-camera', { side: p.params.side || 'front' }); } }, { label: 'Not now', variant: 'secondary', onClick: APP.close }] },
+      footer: { buttons: [{ label: 'Open Settings', onClick: function () { camAllowed = true; APP.close(); APP.go('kyc-camera', { side: p.params.side || 'front' }); } }, { label: 'Not now', variant: 'secondary', onClick: APP.close }] },
       body: pad(h(T, { t: 'paragraph-medium', style: { color: 'var(--content-secondary)' } }, 'We need your camera to take photos of your ID and a selfie. Turn it on in your phone’s Settings, then come back.'), { padding: 'var(--space-300) var(--cs-page-x) var(--space-600)' }) };
   });
   /* KYC · ID 59:4081 (no ID type: no photo tiles, Next off) · chosen 476:30521 (Front side + Back side) · passport 476:30600 (one tile, "Photo page")

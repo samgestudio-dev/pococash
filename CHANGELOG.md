@@ -12,6 +12,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-23 · PocoCash
 
+- ID photos: the "Photo added." and "Camera allowed." toasts are gone; the page itself shows it (#18)
 - Applying, last step: the closed ring turns into a lime check with "Your application is in" and stays until Done, instead of leaving for a toast (#17)
 - Deleting the account ends on a page that says so instead of a toast (#16)
 - Changing the phone number ends on a page with the new number instead of a toast (#15)
