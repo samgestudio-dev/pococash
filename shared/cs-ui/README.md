@@ -87,7 +87,7 @@ Generated 2026-11-19 from `shared/gallery.js` and the doc comments; 115 componen
 | `CS.ListRow` | List row (min 56): icon or logo, title, subtitle, trailing chevron / value / toggle / radio / pill; disabled state. | `ListRow` (Rows and cards) | `26:94` |
 | `CS.AccountHead` | The Account tab's brand top: the masked number (never a name) → Manage account, and the Messages / Contact us shortcuts; loading and logged-out states. | `AccountHead` (Rows and cards) | — |
 | `CS.LinkSection` | Plain rows with an icon, a title above them or none, split from the next section by a grey band (Account: no cards). A row can carry a sub (negative tone), or no chevron (Log out). | `LinkSection` (Rows and cards) | — |
-| `CS.AccountFoot` | The end of Account: one row of social logos, then a quiet line with the app version that opens About. | `AccountFoot` (Rows and cards) | — |
+| `CS.AccountFoot` | The end of Account: one row of social logos, then the company and the app version. | `AccountFoot` (Rows and cards) | — |
 | `CS.LoanStatusCard` | The one payment Home shows: amount, badge, due date, "Pay now". | `LoanStatusCard` (Rows and cards) | `34:263` |
 | `CS.InfoCard` | Card with a title, text and an action (small pill or large button). | `InfoCard` (Rows and cards) | `68:479` |
 | `CS.PageDots` | Dots under paged content. | `Pager · PageDots` (Rows and cards) | `342:25445` |

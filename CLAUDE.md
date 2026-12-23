@@ -180,8 +180,8 @@ back to an older Figma frame. A Figma comparison or layout review checks this li
 - Account (owner 2026-12-23, replaces the 2026-12-21 profile card): a tab, so no back button. The same black top and white sheet as Home and Pay
   (`CS.BrandHeader` + `CS.HomeStage`). **Only the functions people come back for**; a page read once never gets a row here (owner). Top
   (`CS.AccountHead`): logo, theme switch; the masked number → Manage account; Messages and Contact us tiles. Sheet: plain icon rows
-  (`CS.LinkSection`), no cards, no titles: Where we send your loan (hidden until they have applied), Help · Log out alone, no chevron · a band ·
-  `CS.AccountFoot` (three social logos in one row, then the quiet line "About PocoCash · v1.0.0"). FAQs and "How to borrow more" are inside Help, scam tips
+  (`CS.LinkSection`), no cards, no titles: Where we send your loan (hidden until they have applied), Help, About PocoCash · Log out alone, no chevron · a band ·
+  `CS.AccountFoot` (three social logos in one row, then the company and version). FAQs and "How to borrow more" are inside Help, scam tips
   on Pay; the documents, SEC and BIR only on the About page. After a failed transfer the payout row says "Transfer failed. Change account" and opens
   with `fix`, so the loan is sent again.
 - Home's loan card and the "Your loan" arrow open the Pay tab's list; "Pay now" opens Choose how to pay, then the method's pay page (2026-11-20).

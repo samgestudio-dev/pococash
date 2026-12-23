@@ -1048,10 +1048,10 @@ img { display: block; }
 .cs-accthead__cut .cs-accthead__text { width: 100%; gap: 0; }
 .cs-acctlist { display: flex; flex-direction: column; }
 .cs-acctlist > .cs-links:first-child { padding-top: var(--space-100); }   /* right under the sheet's handle */
-.cs-acctfoot { display: flex; flex-direction: column; align-items: center; padding: var(--space-300) var(--cs-page-x) var(--space-600); }
+.cs-acctfoot { display: flex; flex-direction: column; align-items: center; gap: var(--space-100); padding: var(--space-300) var(--cs-page-x) var(--space-800); }
 .cs-acctfoot__social { display: flex; gap: var(--space-300); }
 .cs-acctfoot__link { display: grid; place-items: center; width: var(--space-1200); height: var(--space-1200); border-radius: var(--radius-full); }
-.cs-acctfoot__text { display: flex; align-items: center; justify-content: center; gap: var(--space-100); min-height: var(--space-1200); padding: 0 var(--space-600); color: var(--content-tertiary); }
+.cs-acctfoot__text { color: var(--content-tertiary); text-align: center; }
 /* owner 2026-12-23: band → title 20, title → the first row's text 16 (nearer its own rows), the last row's text → band 16 (a row carries its own 16) */
 .cs-links { display: flex; flex-direction: column; padding: var(--space-700) 0 0; }
 .cs-links--bare { padding: 0; }

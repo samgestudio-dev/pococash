@@ -72,7 +72,7 @@
       steps: [
         { id: 'acc', page: 'account', state: 'Logged in', cost: { inputs: 0 } },
         { id: 'sheet', page: 'logout', cost: { inputs: 0 }, action: tap('Log out', '（页面最下面单独一段的那一行）', ' (the lone row at the end of the page)'),
-          notes: [dev('我的页只放常用功能，看一次就够的信息页不单独占一行（负责人 2026-12-23）：Where we send your loan、Help，隔一条 band 是 Log out（没有箭头），再隔一条 band 是一排社媒标志和 "About PocoCash · v1.0.0"。', 'Account holds only the functions people come back for; a page read once gets no row (owner, 2026-12-23): Where we send your loan, Help, a band, Log out (no chevron), a band, then one row of social logos and "About PocoCash · v1.0.0".')] },
+          notes: [dev('我的页只放常用功能，看一次就够的信息页不单独占一行（负责人 2026-12-23）：Where we send your loan、Help、About PocoCash，隔一条 band 是 Log out（没有箭头），再隔一条 band 是一排社媒标志、公司名和版本号。', 'Account holds only the functions people come back for; a page read once gets no row (owner, 2026-12-23): Where we send your loan, Help, About PocoCash, a band, Log out (no chevron), a band, then one row of social logos with the company and version.')] },
         { id: 'out', page: 'account', state: 'Logged out', cost: { inputs: 0 },
           action: tap('Log out', '（留在我的页，提示 “You’re logged out.”）', ' (stays on Account, with “You’re logged out.”)'),
           notes: [dev('正式 App 调 A4 结束会话；演示只把用户换成未登录（Tune 里的借款状态不变）。', 'The real app sends A4 and ends the session; the demo only switches the user to logged out (the loan state in Tune stays).')] },
@@ -152,8 +152,8 @@
       na: [{ exception: 'declined', why: t('看帮助和联系客服不需要任何批准，不会被拒。', 'Reading help and contacting us need no approval, so nothing can be declined.') }],
       steps: [
         { id: 'acc', page: 'account', state: 'Logged out', cost: { inputs: 0 },
-          notes: [dev('未登录的我的页：黑顶是欢迎标题、"Log in" 和 Contact us；白卡里只有 Help 和最底部的社媒、About，没有 Messages、收款账户和 Log out（负责人 2026-12-23）。',
-            'Account logged out: the black top has the welcome title, "Log in" and Contact us; the sheet has only Help and the foot (social, About), with no Messages, payout account or Log out (owner, 2026-12-23).')] },
+          notes: [dev('未登录的我的页：黑顶是欢迎标题、"Log in" 和 Contact us；白卡里只有 Help、About PocoCash 和最底部的社媒，没有 Messages、收款账户和 Log out（负责人 2026-12-23）。',
+            'Account logged out: the black top has the welcome title, "Log in" and Contact us; the sheet has only Help, About PocoCash and the foot (social), with no Messages, payout account or Log out (owner, 2026-12-23).')] },
         { id: 'faqs', page: 'faqs', state: 'Topics', cost: { inputs: 0 }, action: tap('Help') },
         { id: 'topic', page: 'help-topic', cost: { inputs: 0 }, action: t('点主题 "Your account"', 'Tap the topic "Your account"') },
         { id: 'article', page: 'faq', state: 'Default', cost: { inputs: 0 }, action: tap('How do I change my phone number?'), notes: [NC.faqPhone] },
@@ -170,7 +170,7 @@
         { exception: 'declined', why: t('看文件不需要任何批准，不会被拒。', 'Reading documents needs no approval, so nothing can be declined.') }],
       steps: [
         { id: 'acc', page: 'account', state: 'Logged in', cost: { inputs: 0 } },
-        { id: 'about', page: 'about', cost: { inputs: 0 }, action: tap('About PocoCash · v1.0.0', '（页面最底部的小字）', ' (the quiet line at the foot)'),
+        { id: 'about', page: 'about', cost: { inputs: 0 }, action: tap('About PocoCash', '（Help 下面）', ' (under Help)'),
           notes: [dev('SEC、BIR 和协议只在 About 页，不直接放在我的页（负责人 2026-12-23）；社媒在我的页最底部。', 'SEC, BIR and the documents are only on About, not on Account itself (owner, 2026-12-23); the social accounts are at Account’s foot.'),
             opp(1, '这里有借款协议，却没有借款披露（Loan Disclosure Statement），只能在下单页的勾选框里打开。', 'It lists the Loan Agreement but not the Loan Disclosure Statement, which only opens from the order page’s tick box.')] },
         { id: 'terms', page: 'legal', state: 'Terms', cost: { inputs: 0 }, action: tap('Terms of Service'),

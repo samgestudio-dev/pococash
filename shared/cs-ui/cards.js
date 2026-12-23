@@ -55,16 +55,15 @@
   };
   /* The social accounts (owner 2026-11-20: Instagram, Facebook, YouTube) */
   CS.SOCIAL = [{ logo: 'instagram', label: 'Instagram' }, { logo: 'facebook', label: 'Facebook' }, { logo: 'youtube', label: 'YouTube' }];
-  /* AccountFoot: the end of Account (owner 2026-12-23) — the social accounts as one row of logos (24 in a 48 tap area), then one quiet
-     line that opens About (it is read once, so it isn't a row) · onSocial(item) · text · onText */
+  /* AccountFoot: the end of Account (owner 2026-12-23) — the social accounts as one row of logos (24 in a 48 tap area), then the company and
+     the app version · onSocial(item) · text */
   CS.AccountFoot = function AccountFoot(p) {
     return h('footer', { className: CS.cx('cs-acctfoot', p.className) },
       h('div', { className: 'cs-acctfoot__social' }, CS.SOCIAL.map(function (x) {
         return h(CS.m.button, Object.assign({ key: x.logo, type: 'button', className: 'cs-acctfoot__link', 'aria-label': 'PocoCash on ' + x.label, onClick: function () { p.onSocial && p.onSocial(x); } }, CS.press(true)),
           h(CS.Logo, { name: x.logo, className: 'cs-logo--24' }));
       })),
-      p.text ? h(p.onText ? CS.m.button : 'div', Object.assign({ className: 'cs-acctfoot__text' }, p.onText ? Object.assign({ type: 'button', onClick: p.onText }, CS.press()) : {}),
-        h(T, { t: 'paragraph-xsmall' }, p.text), p.onText ? h(CS.Icon, { name: 'chevron-right', size: 16 }) : null) : null);
+      p.text ? h(T, { t: 'paragraph-xsmall', className: 'cs-acctfoot__text' }, p.text) : null);
   };
 
   /* loading: three bars in the same places, for the Ink top (Pay while its payments load) */

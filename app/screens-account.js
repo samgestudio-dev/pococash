@@ -36,7 +36,7 @@
   }
   /* Account (owner 2026-12-23, "A": the same black top and white sheet as Home and Pay — a tab, so no back button). Top: the logo and the theme
      switch, the masked number (→ Manage account), Messages and Contact us. Sheet: a few plain rows, no titles — where the loan is sent (only
-     once they have applied), Help · Log out · the social accounts and About, split by grey bands (one above and one under Log out — owner).
+     once they have applied), Help, About · Log out · the social accounts, the company and the version, split by grey bands (one above and one under Log out — owner).
      Logged out: a welcome with Log in; no Messages, payout account or Log out. */
   APP.tabs.account = function Account(p) {
     // MOCK(delay): the masked number, the unread count and the payout account are a skeleton until B1 returns
@@ -47,13 +47,13 @@
       : h(CS.AccountHead, { loading: !ready, title: s.phoneMasked || D.phoneMasked, sub: 'Manage account', onClick: go('manage'),
         shortcuts: [{ icon: 'mail', label: 'Messages', value: unread ? unread + ' new' : 'All caught up', wait: true, onClick: go('inbox') }, contact] });
     /* only what people come back to do (owner 2026-12-23): anything read once — FAQs, scam tips, how to borrow more — is inside Help, and the
-       company, the documents, SEC and BIR are on About, the quiet line at the foot */
+       documents, SEC and BIR are on About */
     var rows = [!guest && s.user !== 'new' ? (ready ? payout() : { icon: 'wallet', title: 'Where we send your loan', loading: true }) : null,
       !guest && s.user !== 'new' && APP.hasHistory() ? { icon: 'history', title: 'Loan history', onClick: go('history') } : null,
-      { icon: 'circle-help', title: 'Help', onClick: go('faqs') }].filter(Boolean);
+      { icon: 'circle-help', title: 'Help', onClick: go('faqs') }, { icon: 'info', title: 'About PocoCash', onClick: go('about') }].filter(Boolean);
     var list = [h(CS.LinkSection, { key: 'do', rows: rows }),
       guest ? null : h(CS.LinkSection, { key: 'out', rows: [{ icon: 'log-out', title: 'Log out', trailing: 'none', onClick: function () { APP.open('logout'); } }] }),
-      h(CS.AccountFoot, { key: 'foot', text: 'About PocoCash · v1.0.0', onText: go('about'), onSocial: function (x) { APP.toast('This opens ' + x.label + '.'); } })].filter(Boolean);
+      h(CS.AccountFoot, { key: 'foot', text: D.COMPANY.name + ' · v1.0.0', onSocial: function (x) { APP.toast('This opens ' + x.label + '.'); } })].filter(Boolean);
     return h(CS.Page, { bg: 'brand', className: 'cs-home', still: true, scrollStyle: { overflow: 'hidden' } },
       h(CS.HomeStage, { header: h(CS.BrandHeader, { appName: 'PocoCash', title: 'Account', action: h(CS.ThemeToggle, { dark: dark, onChange: function (d) { APP.setTheme(d ? 'dark' : 'light'); } }) }, head) },
         h('div', { className: 'cs-acctlist' }, list.reduce(function (out, k, i) { return out.concat(i ? [h(CS.Band, { key: 'b' + i }), k] : [k]); }, []))));
