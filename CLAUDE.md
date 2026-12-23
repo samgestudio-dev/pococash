@@ -209,12 +209,12 @@ back to an older Figma frame. A Figma comparison or layout review checks this li
   (`CS.AccountHead`): logo, theme switch; the masked number → Manage account, nothing else. Sheet: plain icon rows
   (`CS.LinkSection`), no cards, no titles: Where we send your loan (hidden until they have applied), Contact us, Help, About PocoCash · Log out alone, no chevron · a band ·
   `CS.AccountFoot` (three social logos in one row, then the company and version). FAQs and "How to borrow more" are inside Help, scam tips
-  on Pay; the documents, SEC and BIR only on the About page. After a failed transfer the payout row says "Transfer failed. Change account" and opens
-  with `fix`, so the loan is sent again.
+  on Pay; the documents, SEC and BIR only on the About page. After a failed transfer the payout row says "Transfer failed. Check your account" and opens
+  with `fix`; the change only saves the account.
 - Home's payment card and the "Your payments" arrow open the Pay tab's list; "Pay now" opens Choose how to pay, then the method's pay page (2026-11-20).
 - Loan history (history, a loan's record, cancel → return → cancelled) may not ship: kept, parked on its own Figma page, off in the demo
   unless Tune → Loan history is on (`APP.hasHistory()`); with it off nothing links to it (2026-11-20).
-- A failed transfer whose method is changed becomes "Being sent to you · Sending to <new account>" in Home's top (2026-11-20; in the top since 2026-12-23).
+- A failed transfer isn't sent again by itself (owner, 2026-12-23, as the FAQs; it was): Home's "See what to do" opens Loan details (Loan reference, Contact us, Change account); a changed account is only saved, and support starts the retry.
 - Messages (inbox, a message) aren't built yet (owner 2026-12-23): kept, off in the demo unless Tune → Messages is on (`APP.hasMessages()`, then a row on Account); off, nothing opens them.
 - Inbox: the Unread / Read tabs stay still; only the list bounces (2026-11-20).
 - Borrow order details (owner 2026-11-21, 2026-12-23): the same rows for every term — Loan term (180 days), First payment (its date), and
@@ -225,7 +225,7 @@ back to an older Figma frame. A Figma comparison or layout review checks this li
   first in the sheet, above the payments (owner 2026-12-23); after the payments, For you: only the banner. Not approved: an embedded web page of other offers comes last (`CS.WebEmbed`; CredFlux's page takes our tokens through `diversion:theme`, rules in API.md "The offers page"; the demo always shows `shared/embed-sample.html`, a sample in their layout: owner, 2026-12-23). Hidden: ratings and reviews, the Partner card (LoadCash). A loan open or on
   its way: the top shows its amount and Borrow is off (a faint white pill on the brand top). Frozen: "Borrowing paused for · 30 days".
 - Home's base rule (owner 2026-12-23): **the black top only says borrowing things, one state at a time** (can borrow, in review, being sent, transfer failed, amount borrowed, frozen); **the card in the white sheet is always the payment
-  card** ("Your payments": overdue, next payment, or "No payments due" with the deck-chair picture). A failed transfer takes Borrow's place: "We couldn’t send your money" + "Change account". In review / being sent: the line under the amount opens Loan details.
+  card** ("Your payments": overdue, next payment, or "No payments due" with the deck-chair picture). A failed transfer takes Borrow's place: "We couldn’t send your money" + "See what to do". In review / being sent: the line under the amount opens Loan details.
 - Amounts go up in steps of ₱100 (owner 2026-12-23, `D.STEP`): slider, Max and typing; ₱12,222 shows an error and Confirm is off.
 - Pay's sheet rests in the same place in every state with nothing overdue (64: 16 under the logo, as much as above it), empty and logged out too; the empty state sits in the middle of the sheet (owner 2026-12-23).
 - Toasts (owner 2026-12-23): in the app the native side draws them, triggered through the bridge, same place as here (API.md T1, docs/decisions/0016). Pages only ever call `APP.toast`.

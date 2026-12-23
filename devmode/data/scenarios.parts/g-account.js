@@ -249,7 +249,7 @@
         { id: 'changed', page: 'method-done', state: 'Changed', cost: { inputs: 0, wait: true }, action: auto('活体识别通过', 'the face check passes') },
         { id: 'done', page: 'account', state: 'Logged in', cost: { inputs: 0 }, action: tap('Done', '（回到我的页，这一行显示新账户）', ' (back on Account, the row shows the new account)') },
         { id: 'failed', page: 'account', state: 'Transfer failed', from: 'acc', exception: 'fail', cost: { inputs: 0 }, action: t('上一次放款失败时打开我的页', 'Open Account after a transfer failed'),
-          notes: [dev('这一行变成红字 "Transfer failed. Change account"。从这里换账户和首页卡片一样会重新放款（fix：F3 之后发 F4）。', 'The row turns to a red "Transfer failed. Change account". A change from here also sends the loan again, as Home’s card does (fix: F4 after F3).')] },
+          notes: [dev('这一行变成红字 "Transfer failed. Check your account"。从这里换账户只保存账户，成功页请用户联系客服重新放款。', 'The row turns to a red "Transfer failed. Check your account". A change from here only saves the account; its last page says to contact us to send the money again.')] },
         { id: 'fix', page: 'borrow-method', state: 'Form', cost: { inputs: 2 }, action: tap('Where we send your loan') }] },
 
     { id: 'change-phone', group: 'account',

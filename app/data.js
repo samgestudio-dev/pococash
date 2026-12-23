@@ -93,8 +93,8 @@
   D.credit.available = Math.max(0, D.credit.total - onLoan);
   D.credit.tempLeft = Math.max(0, D.credit.temp - onLoan);
 
-  /* a loan just applied for (review / sending / failed): ₱10,000 to GCash */
-  D.pending = /review|sending|failed/.test(loanState) ? { state: loanState, amount: 10000, plan: D.plan(10000), method: loanState === 'sending' ? 'Maya ••• 2201' : 'GCash · 0917 ••• 4057' } : null;
+  /* a loan just applied for (review / sending / failed): ₱10,000 to GCash; ref = the loan reference support asks for (G2) */
+  D.pending = /review|sending|failed/.test(loanState) ? { state: loanState, ref: 'PC-1112-004821', amount: 10000, plan: D.plan(10000), method: loanState === 'sending' ? 'Maya ••• 2201' : 'GCash · 0917 ••• 4057' } : null;
 
   /* the order on the Borrow page: amount picked (default ₱10,000, never more than available) */
   D.defaultAmount = Math.min(10000, D.credit.available || 10000);

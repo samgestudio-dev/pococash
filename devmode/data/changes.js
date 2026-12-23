@@ -27,6 +27,16 @@ window.DM_CHANGES = {
     { id: 'global', name: { zh: '全局', en: 'Whole app' } },
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   items: [
+    { id: 26,
+      title: { zh: '放款失败：换账户后不再自动重发，按客服指引重试', en: 'A failed transfer isn’t sent again by itself: our team helps to retry' },
+      type: 'improvement', areas: ['borrow', 'home', 'account'],
+      scope: ['app/data.js', 'app/screens-home.js', 'app/screens-borrow.js', 'app/screens-account.js', 'shared/gallery.js', 'devmode/data/pages.js', 'devmode/data/scenarios.js', 'devmode/data/scenarios.parts/c-borrow.js', 'devmode/data/scenarios.parts/g-account.js', 'API.md', 'PRODUCT.md', 'CLAUDE.md'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-23：FAQ 和 App 不一致的地方，以 FAQ 为准。FAQ 说放款失败后按客服的指引重试，要改账户就先改好；联系客服时要报借款编号。原来换完账户就自动重发。', en: 'The owner, 2026-12-23: where the FAQs and the app differ, the FAQs win. They say to follow support’s retry instructions, to change the account first if needed, and to have the loan reference ready. Changing the account used to send the money again by itself.' },
+      verify: [
+        { zh: 'Tune → Loan → Transfer failed：首页按钮 See what to do 进借款详情，里面有 Loan reference、Contact us、Change account', en: 'Tune → Loan → Transfer failed: See what to do on Home opens Loan details with the Loan reference, Contact us and Change account' },
+        { zh: '换账户并通过人脸后：成功页写明联系我们重发，首页仍是放款失败', en: 'Change the account and pass the face check: the page says to contact us, and Home still says the transfer failed' }],
+      pages: ['home', 'loan', 'method-done', 'account'], components: ['HomeHeader', 'LinkSection', 'Result'], scenarios: ['transfer-failed'], api: { zh: 'F4 不再由 App 在 F3 之后调用，由客服发起重试；G2 增加 reference。', en: 'The app no longer calls F4 after F3: support starts the retry; G2 gets a reference.' }, related: [21] },
     { id: 25,
       title: { zh: '填资第 4 步改叫 Emergency contacts', en: 'Applying, step 4 is called Emergency contacts' },
       type: 'improvement', areas: ['apply'],

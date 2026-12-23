@@ -33,19 +33,6 @@
     if (D.pending && D.pending.state === 'sending' && k && k.method) D.pending.method = payTo(k.method).short;
     /* the account added while applying is still there after a reload (Tune); an address that sets the account state (Dev Mode) starts clean */
     if (k && k.method && !D.payoutUnsupported && !new URLSearchParams(location.search).has('user')) APP.S.order.method = k.method; })();
-  /* the transfer failed and the method was changed (owner 2026-11-20): the loan becomes "sending again" to the new account — Home's card,
-     Loan details and the history row follow at once, and Tune → Loan keeps it on a reload */
-  // MOCK(F4): production re-reads the pending loan (G2) after F4; the demo changes the sample in place and writes Tune
-  function resend(m) {
-    var to = payTo(m); if (!D.pending) return;
-    D.pending.state = 'sending'; D.pending.method = to.short;
-    D.history.forEach(function (x) { if (x.id === 'current') { x.state = 'disbursing'; x.method = to.long; } });
-    try { var t = JSON.parse(localStorage.getItem('pococash.app.tune') || '{}'); t.loan = 'sending'; localStorage.setItem('pococash.app.tune', JSON.stringify(t)); } catch (e) {}
-    try { var q = new URLSearchParams(location.search); if (q.get('loan')) { q.set('loan', 'sending'); history.replaceState(history.state, '', location.pathname + '?' + q.toString()); } } catch (e) {}
-    if (window.CS_TUNE) window.CS_TUNE.loan = 'sending';
-    APP.set({ loan: 'sending' });
-  }
-
   /* Borrow (owner, 2026-11-18: Home B's order page becomes its own page; it replaces "amount" + "Review your loan") — Figma Borrow ·
      order 318:27852 (Dark 318:30644) · 6 payments 318:28025 · 8 payments 318:28190 · temporary credit 318:28355 · agreement nudge
      318:28522. The dark top (back bar, amount, slider, terms) stays put and the sheet rises over it (CS.HomeStage); no tabs. Its sheets
@@ -132,17 +119,18 @@
     if (!ready) return h(CS.Page, { top: h(CS.NavBar, { title: 'Loan details', onBack: APP.back }) },
       h(CS.Stack, { gap: 800, style: { padding: 'var(--space-600) 0 var(--space-800)' } },
         h(CS.Placeholders, { className: 'cs-stack cs-gap-800' }, h('div', { className: 'cs-pad' }, h(CS.SkLoanCard, { state: 'review' })), h('div', { className: 'cs-pad' }, h(CS.SkTracker))),
-        h(CS.Section, { title: 'Details' }, h(CS.KVs, null, h(CS.SkKV, { k: 'First payment', w: 'var(--space-2400)' }), h(CS.SkKV, { k: 'Loan term', w: 'var(--space-3200)' }), h(CS.SkKV, { k: 'Loan date', w: 'var(--space-2400)' }), h(CS.SkKV, { k: 'Send to', w: 'var(--space-2800)' }))),
+        h(CS.Section, { title: 'Details' }, h(CS.KVs, null, h(CS.SkKV, { k: 'Loan reference', w: 'var(--space-2800)' }), h(CS.SkKV, { k: 'First payment', w: 'var(--space-2400)' }), h(CS.SkKV, { k: 'Loan term', w: 'var(--space-3200)' }), h(CS.SkKV, { k: 'Loan date', w: 'var(--space-2400)' }), h(CS.SkKV, { k: 'Send to', w: 'var(--space-2800)' }))),
         h(CS.Section, { title: 'While you wait' }, h(CS.Banner))));
     return h(CS.Page, { top: h(CS.NavBar, { title: 'Loan details', onBack: APP.back }),
-      bottom: failed ? h(CS.BottomBar, { buttons: [{ label: 'Change withdrawal method', onClick: function () { APP.go('borrow-method', { fix: true }); } }] }) : null },
+      /* failed (owner, 2026-12-23, as the FAQs): our team starts the retry; a wrong account is changed first */
+      bottom: failed ? h(CS.BottomBar, { buttons: [{ label: 'Contact us', onClick: function () { APP.go('contact'); } }, { label: 'Change account', variant: 'secondary', onClick: function () { APP.go('borrow-method', { fix: true }); } }] }) : null },
       /* "Details" and "While you wait" are Section headers (36 tall, list 8 under them), as in Figma 46:2215 */
       h(CS.Stack, { gap: 800, style: { padding: 'var(--space-600) 0 var(--space-800)' } },
         h('div', { className: 'cs-pad' }, h(CS.LoanStatusCard, { state: 'review', badge: failed ? ['Not sent', 'negative'] : sending ? ['Sending', 'accent'] : ['In review', 'accent'], amount: P2(pend.amount), meta: sending ? 'To ' + pend.method : 'Applied ' + D.date(D.today) })),
-        h('div', { className: 'cs-pad' }, h(CS.Tracker, failed ? { title: 'We couldn’t send your money', sub: 'Change your withdrawal method to try again', tone: 'negative', filled: 3, steps: 'Submitted · Reviewed · Sending failed' }
+        h('div', { className: 'cs-pad' }, h(CS.Tracker, failed ? { title: 'We couldn’t send your money', sub: 'Check your account, then contact us to send it again.', tone: 'negative', filled: 3, steps: 'Submitted · Reviewed · Sending failed' }
           : sending ? { title: 'Sending your money again', sub: 'To ' + pend.method + ' · usually about 10 minutes', filled: 2, of: 3, steps: 'Submitted · Reviewed · Sending again' }
           : { title: 'Reviewing your application', sub: 'Usually done within 2 hours', filled: 2, steps: 'Submitted · Reviewing · Sending · Done' })),
-        h(CS.Section, { title: 'Details' }, h(CS.KVs, null,
+        h(CS.Section, { title: 'Details' }, h(CS.KVs, null, pend.ref ? h(CS.KV, { k: 'Loan reference', v: pend.ref }) : null,
           h(CS.KV, { k: 'First payment', v: D.date(tt.plan.first) }), h(CS.KV, { k: 'Loan term', v: tt.n + ' days · ' + tt.label }), h(CS.KV, { k: 'Loan date', v: D.date(D.today) }), h(CS.KV, { k: 'Send to', v: sending ? pend.method : to.short }))),
         failed ? null : h(CS.Section, { title: 'While you wait' }, h(CS.Banner))));
   }
@@ -186,17 +174,17 @@
   };
   /* the face check passed: the account is saved and its feedback page takes the place of the form, the guide and the camera (method-selfie, screens-apply.js) */
   APP.keepMethod = function (m, fix) {
-    // MOCK(F3, F4): F3 saves the account; opened with fix (the transfer failed), production also sends the loan again with F4
-    APP.saveMethod(m); if (fix) resend(m);
+    // MOCK(F3): F3 saves the account; after a failed transfer (fix) nothing is sent again here: support starts the retry (F4)
+    APP.saveMethod(m);
     APP.set(function (s) { var i = s.stack.map(function (e) { return e.name; }).lastIndexOf('borrow-method'); return { stack: s.stack.slice(0, Math.max(0, i)), sheet: null }; });
     APP.go('method-done', { method: m, fix: fix });
   };
-  /* A changed account's feedback page (owner, 2026-12-23): the new account, and after a failed transfer what is being sent again. Done goes back to the page that opened the form */
+  /* A changed account's feedback page (owner, 2026-12-23): the new account, and after a failed transfer how to get the money sent again. Done goes back to the page that opened the form */
   APP.screens['method-done'] = function MethodDone(p) {
     var fix = p.params.fix, to = ['Send to', payTo(p.params.method || APP.S.order.method).short];
-    return h(CS.Page, { top: h(CS.NavBar, { title: 'Where we send your loan', onBack: false }), bottom: h(CS.BottomBar, { buttons: [{ label: 'Done', onClick: APP.back }] }) },
+    return h(CS.Page, { top: h(CS.NavBar, { title: 'Where we send your loan', onBack: false }), bottom: h(CS.BottomBar, { buttons: fix ? [{ label: 'Contact us', onClick: function () { APP.go('contact'); } }, { label: 'Done', variant: 'secondary', onClick: APP.back }] : [{ label: 'Done', onClick: APP.back }] }) },
       h('div', { className: 'cs-center' }, h(CS.Result, { art: 'caught-up', title: 'Your account is changed',
-        body: fix ? 'We’re sending your money again, usually in about 10\u00a0minutes.' : 'We’ll send your next loan here.', rows: fix && D.pending ? [['Amount', P2(D.pending.amount)], to] : [to] })));
+        body: fix ? 'Contact us to send your money again. Have your loan reference ready.' : 'We’ll send your next loan here.', rows: fix && D.pending ? [['Loan reference', D.pending.ref], ['Amount', P2(D.pending.amount)], to] : [to] })));
   };
   APP.screens['borrow-method'] = function Method(p) {
     /* opens on the account saved so far (APP.S.order.method, or the loan's after a failed transfer) */

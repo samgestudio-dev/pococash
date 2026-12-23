@@ -23,8 +23,8 @@
     /* frozen for 30 days (owner, 2026-12-22; it was "Limit paused"): the days left where the amount is, and Borrow off in its usual place */
     if (u === 'hold') return Object.assign(base, { type: 'offer', label: 'Borrowing paused for', amount: D.FREEZE_DAYS + ' days', meta: 'You can borrow again on ' + D.date(D.add(D.today, D.FREEZE_DAYS)) + '.', metaIcon: false, cta: 'Borrow', ctaDisabled: true });
     /* everything about borrowing is said here and nowhere else, one state at a time (owner, 2026-12-23): the transfer that failed takes Borrow's place … */
-    if (pend && pend.state === 'failed') return Object.assign(base, { type: 'status', label: 'Transfer failed', title: 'We couldn’t send your money', body: P(pend.amount) + ' to ' + pend.method.split(' ')[0] + ' didn’t go through. Change your account and we’ll send it again.',
-      cta: 'Change account', onCta: function () { APP.go('borrow-method', { fix: true }); } });
+    if (pend && pend.state === 'failed') return Object.assign(base, { type: 'status', label: 'Transfer failed', title: 'We couldn’t send your money', body: P(pend.amount) + ' to ' + pend.method.split(' ')[0] + ' didn’t go through. Our team will help you send it again.',
+      cta: 'See what to do', onCta: function () { APP.go('loan', { id: 'pending' }); } });
     /* … a loan in review or on its way says so, and its line opens Loan details … */
     if (pend) return Object.assign(base, { type: 'offer', label: pend.state === 'review' ? 'Loan in review' : 'Being sent to you', amount: P(pend.amount), meta: pend.state === 'review' ? 'We’ll update you within 2 hours' : 'Sending to ' + pend.method, metaIcon: false,
       onMeta: function () { APP.go('loan', { id: 'pending' }); }, cta: 'Borrow', ctaDisabled: true });
