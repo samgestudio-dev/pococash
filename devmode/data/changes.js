@@ -27,6 +27,16 @@ window.DM_CHANGES = {
     { id: 'global', name: { zh: '全局', en: 'Whole app' } },
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   items: [
+    { id: 7,
+      title: { zh: '小屏 Pay 日历的月份标题看不见', en: 'The month title of the Pay calendar shows on small phones' },
+      type: 'fix', areas: ['pay'],
+      scope: ['shared/cs-ui/cs-ui.css'],
+      state: 'open',
+      why: { zh: '屏幕矮时日历用紧凑版，月份标题是黑底黑字。', en: 'On a short screen the calendar is the compact one, and its month title was black on black.' },
+      verify: [
+        { zh: '320×568 打开 Pay 日历：月份标题和旁边的箭头是白色，点一下能展开整月', en: 'Open the Pay calendar at 320×568: the month title and its arrow are white, and a tap opens the whole month' },
+        { zh: '普通屏幕的日历没有变化', en: 'The calendar on normal screens is unchanged' }],
+      pages: ['repay'], components: ['MonthCalendar'], scenarios: [], related: [] },
     { id: 6,
       title: { zh: 'Pay 页白卡离 logo 太远', en: 'The white sheet on Pay sits closer to the logo' },
       type: 'fix', areas: ['pay'],

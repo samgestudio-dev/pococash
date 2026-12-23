@@ -12,6 +12,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-23 · PocoCash
 
+- Pay calendar on short screens: the month title (a button there) is Paper on the Ink top; it was Ink on Ink.
 - Pay with nothing overdue: the white sheet rests 16 under the logo (y 64; it was 92), as much as above the logo. `CS.BrandHeader` has a new prop `bare`; there `CS.HomeStage` lets the list scroll at rest, since the sheet has no room left to rise.
 - Tokens: the purple ramp (`--color-purple50` … `950`) is removed; nothing used it.
 - Every change now names its `scope`, the files it may touch. `tools/changes.mjs` refuses the merge when a commit goes outside it, names no change or names two. Dev Mode → AI setup and Changes show the rules to give to an AI.

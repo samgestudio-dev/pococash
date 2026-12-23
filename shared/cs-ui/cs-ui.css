@@ -347,7 +347,7 @@ body { isolation: isolate; }
 /* secondary text on the Ink brand top: contentOnBrandSurfaceSecondary (gray300) */
 .cs-bhead .cs-mcal__wd, .cs-bhead .cs-amtsum__text { color: var(--content-on-brand-surface-secondary); }
 /* text and icons on the Ink brand top are Paper; the raised day, due and overdue days keep their own colours */
-.cs-bhead .cs-mcal__nav, .cs-bhead .cs-amtsum, .cs-bhead .cs-cday:not(.cs-cday--selected):not(.cs-cday--due):not(.cs-cday--overdue) { color: var(--content-on-brand-surface); }
+.cs-bhead .cs-mcal__nav, .cs-bhead .cs-mcal__toggle, .cs-bhead .cs-amtsum, .cs-bhead .cs-cday:not(.cs-cday--selected):not(.cs-cday--due):not(.cs-cday--overdue) { color: var(--content-on-brand-surface); }
 .cs-bhead .cs-cday--selected { color: var(--content-primary); }
 .cs-tabviews, .cs-tabview { position: absolute; inset: 0; }
 .cs-tabview { isolation: isolate; }   /* the old view's sheet stays under the new view */
