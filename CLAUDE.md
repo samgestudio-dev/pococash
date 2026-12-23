@@ -107,10 +107,12 @@ tools/                  build-tokens.py, devmode-index.py, devmode-mcp-data.mjs,
   horizontal rails / pagers.
 - **Light and Dark**: everything follows `[data-theme]` on `<html>`. A surface that stays dark in both themes (Home's top, `CS.HomeHeader`)
   sets `data-theme="light"` on itself, so its inverse colours don't flip in Dark. Test both themes (Tune → Theme, or the Account header's switch).
-- **The phone's bar above the page** (owner, 2026-12-23: Safari's top must not stay white) continues the colour of the page's own top: `CS.tintTop` (layout.js)
-  reads it from the page's ground, its nav bar, the splash or the reward screen, darker under a sheet, and sets both `theme-color` (iOS 15–18, Android Chrome) and
-  `.cs-edge` (iOS 26 on, which ignores theme-color and looks at what is fixed to the top edge). It calls itself for pages, tabs, the theme and `CS.Sheet`; a page with a
-  new kind of top needs adding to `readTop`. Keep a page's first 8 px empty, and nothing else fixed at the top edge.
+- **The phone's bars above and below the page** (owner, 2026-12-23: Safari's top must not stay white) continue the page: the top one the colour of the page's own top,
+  the bottom one that of its foot. `CS.tintTop` (layout.js) reads both from what is on screen (ground, nav bar, bottom bar, splash, camera, reward, an open sheet and
+  its scrim) and sets `theme-color` (iOS 15–18, Android Chrome), `.cs-edge` (the top from iOS 26 on, which ignores theme-color) and the document's own background (the
+  bottom from iOS 26 on). It calls itself for pages, tabs, the theme and `CS.Sheet`; a page with a new kind of top or foot needs adding to `readTop`.
+  Safari 26 keeps the **first** colour of a fixed strip 10 px thin or less and of a fixed layer as big as the screen, so: `.cs-edge` stays 16 high (8 above the
+  screen), `.cs-app` keeps `z-index: -1`, and never add another screen-sized fixed layer. Keep a page's first 8 px empty. iPad keeps the first colour after a tap.
 - **Motion** (owner: direct and clean, like Trading 212): Motion (`vendor/motion@14.4.0`, `LazyMotion` + `m`, strict) with the values in
   `CS.MT` (core.js) — page push 0.28 s tween; springs are react-motion's presets (owner, 2026-11-18: noWobble 170/26 for sheets and
   sliding indicators, stiff 210/20 for toasts; `CS.MT.spring(name)`; Tune → Springs compares them), press scale 0.97, content rises in (`CS.Rise`). A sliding selection (side rail, segmented, bottom nav) is a `CS.MaskTrack`: a clipped copy

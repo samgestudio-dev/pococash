@@ -16,26 +16,33 @@
     return h(M.LazyMotion, { features: M.domAnimation, strict: true }, h(M.MotionConfig, { reducedMotion: 'user' },
       h('div', { className: CS.cx('cs-app', p.className) }, p.children, h('i', { className: 'cs-edge', 'aria-hidden': true }))));
   };
-  /* tintTop(): the phone's own bar above the page continues the colour of the page's top (owner 2026-12-23: Safari's was always white): the black
-     top on the three tabs and Borrow, white (or the theme's) on the others, darker under a pop-up's scrim. Called whenever the page, tab,
-     theme, sheet or a page's ground changes; at most once a frame, it only reads styles, no layout.
-     Two ways in, because browsers differ: <meta name="theme-color"> (Safari up to iOS 18, Chrome on Android) and .cs-edge, a strip fixed to
-     the top edge (Safari from iOS 26 ignores the meta and takes the colour of what is fixed there; cs-ui.css shows it on iOS only). */
+  /* tintTop(): the phone's own bars above and below the page continue the page (owner 2026-12-23: Safari's top was always white): the top one the
+     colour of the page's top (black on the three tabs and Borrow, white or the theme's on the others), the bottom one that of its foot (the
+     bottom bar, or an open sheet); both darker under a pop-up's scrim. Called whenever the page, tab, theme, sheet or a page's ground
+     changes; at most once a frame, it only reads styles, no layout.
+     Browsers differ. Safari up to iOS 18 and Chrome on Android read <meta name="theme-color">. Safari from iOS 26 ignores it and looks at what is
+     fixed to the edge of the screen (WebKit's LocalFrameView::fixedContainerEdges), and it follows a change only if that is
+     · taller than 10 px: a thinner one counts as a line, is looked at once and its first colour kept (.cs-edge is 16, half of it above the screen);
+     · not as big as the screen: that one is looked at once too, so .cs-app has a z-index below 0, which rules it out.
+     With nothing fixed at the bottom edge Safari takes the document's own colour there, which does follow. */
   var tint = { raf: 0, sheets: 0, on: false, last: '' };
   function rgba(c) { var m = String(c).match(/[\d.]+/g) || []; return m.length < 3 ? null : { r: +m[0], g: +m[1], b: +m[2], a: m[3] == null ? 1 : +m[3] }; }
   function groundOf(el) { var c = el && rgba(getComputedStyle(el).backgroundColor); return c && c.a > 0.99 ? c : null; }
+  function lastOf(el, q) { var a = el ? el.querySelectorAll(q) : []; return a[a.length - 1]; }
   function readTop() {
     tint.raf = 0;
-    var app = document.querySelector('.cs-app'), edge = app && app.querySelector(':scope > .cs-edge'), meta = document.querySelector('meta[name="theme-color"]'); if (!edge) return;
-    var wraps = app.querySelectorAll('.cs-pagewrap:not([data-leaving]):not([data-gone])'), wrap = wraps[wraps.length - 1] || app;
-    var pages = wrap.querySelectorAll('.cs-page'), page = pages[pages.length - 1];
-    var c = groundOf(app.querySelector('.cs-reward:not(.is-leaving)')) || groundOf(page && page.querySelector('.cs-splash, :scope > .cs-navbar')) || groundOf(page) || groundOf(app); if (!c) return;
-    var o = tint.sheets > 0 && rgba(getComputedStyle(document.documentElement).getPropertyValue('--bg-overlay'));
-    var mix = function (k) { return Math.round(o ? c[k] * (1 - o.a) + o[k] * o.a : c[k]); }, col = 'rgb(' + [mix('r'), mix('g'), mix('b')].join(', ') + ')';
-    if (col === tint.last) return;
-    var t = tint.move; tint.last = col;
-    edge.style.transition = tint.on && t && !CS.reduce ? 'background-color ' + t.duration + 's ' + (t.ease === 'linear' ? 'linear' : CS.bezier(t.ease)) : 'none'; tint.on = true;
-    edge.style.backgroundColor = col; if (meta) meta.content = col;
+    var app = document.querySelector('.cs-app'), edge = app && app.querySelector(':scope > .cs-edge'), meta = document.querySelector('meta[name="theme-color"]'), html = document.documentElement; if (!edge) return;
+    var page = lastOf(lastOf(app, '.cs-pagewrap:not([data-leaving]):not([data-gone])') || app, '.cs-page');
+    var reward = groundOf(app.querySelector('.cs-reward:not(.is-leaving)')), whole = reward || groundOf(page && page.querySelector('.cs-splash, .cs-camera'));
+    var top = whole || groundOf(page && page.querySelector(':scope > .cs-navbar')) || groundOf(page) || groundOf(app); if (!top) return;
+    var foot = whole || groundOf(lastOf(page, '.cs-bnav, .cs-bottombar')) || groundOf(lastOf(page, '.cs-hstage__sheet')) || groundOf(page) || top;
+    var o = tint.sheets > 0 && rgba(getComputedStyle(html).getPropertyValue('--bg-overlay')), sheet = o && groundOf(lastOf(app, '.cs-sheet'));
+    var css = function (c) { return 'rgb(' + ['r', 'g', 'b'].map(function (k) { return Math.round(o ? c[k] * (1 - o.a) + o[k] * o.a : c[k]); }).join(', ') + ')'; };
+    var up = css(top); if (sheet) o = null;   /* a sheet reaches the foot, over the scrim */
+    var down = css(sheet || foot), t = tint.move; if (up + down === tint.last) return;
+    tint.last = up + down;
+    edge.style.transition = html.style.transition = document.body.style.transition = tint.on && t && !CS.reduce ? 'background-color ' + t.duration + 's ' + (t.ease === 'linear' ? 'linear' : CS.bezier(t.ease)) : 'none'; tint.on = true;
+    edge.style.backgroundColor = up; html.style.backgroundColor = document.body.style.backgroundColor = down; if (meta) meta.content = up;
   }
   CS.tintTop = function (scrim) {   /* scrim: 1 when a scrim comes over the page, -1 when it goes; nothing: the page itself may have changed */
     if (scrim) { tint.sheets += scrim; tint.move = scrim > 0 ? MT.SCRIM_IN : MT.SCRIM_OUT; }

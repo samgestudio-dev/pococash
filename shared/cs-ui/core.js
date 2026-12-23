@@ -109,7 +109,7 @@
   var fading = 0;
   CS.themeFade = function (change) {
     var el = document.documentElement, id = ++fading;
-    var go = function () { window.ReactDOM.flushSync(change); }, end = function () { if (id === fading) el.classList.remove('is-theme-fade', 'is-theme-ease'); };
+    var go = function () { window.ReactDOM.flushSync(change); }, end = function () { if (id === fading) el.classList.remove('is-theme-fade', 'is-theme-ease'); CS.tintTop(); };   /* the colours were still on their way when the phone's bars were set */
     if (CS.reduce) return go();
     if (!document.startViewTransition) { el.classList.add('is-theme-ease'); go(); setTimeout(end, MT.THEME_FADE.duration * MT.SLOW * 1000 + 50); return; }
     el.classList.add('is-theme-fade');
