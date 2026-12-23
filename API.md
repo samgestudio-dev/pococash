@@ -368,10 +368,10 @@ Typed into the demo today, but likely to change without an app release. Suggeste
 | Legal entity: Copperstone Lending Inc., SEC Registration No. 2021050012959-04, Certificate of Authority No. 3454, head office in Taguig, BIR RSN 044RC20250000010797 and its picture (`D.COMPANY`); "© 2026 …" | `D.legal`, sec, bir, about, home "Why CashSaya" | M2 |
 | Support: hotline (02) 8000 0000, help@cashsaya.ph, WhatsApp, hours "8 AM – 8 PM", "Usually replies in a few minutes", agent name in chat | contact, account, faqs, home notices, chat | M2 / L5 |
 | Social links | account | M2 |
-| FAQ topics and articles (some still speak of a credit limit — see PRODUCT.md "Still to look at") | `D.help` | L1 / L2 (a CMS) |
+| FAQ topics and articles (the owner's official FAQs; where they differ from the app: PRODUCT.md) | `D.help` | L1 / L2 (a CMS) |
 | Terms, Privacy, Loan Agreement, Disclosure Statement, "Last updated" | `D.docs` | M1, E2, G4 with versions (consents store the version) |
 | Fees: total = principal × 1.12, final payment 1.6 %, payment split (33 % principal, 3 % interest, rest service fee), "price before discount" +25 %, late fee 2.5 % | `data.js` (`RATE`, `FINAL`, `was`, `lateFee`) | Server only (D1, H1). Never on the phone |
-| Late payment rule: no fee for 3 days, a fee each day from day 4 | FAQ, loan-record, payment-detail notices | P1 `rules.graceDays`, copy from the server |
+| Late payment rule: no fee for 3 days, a fee each day from day 4 | loan-record, payment-detail notices | P1 `rules.graceDays`, copy from the server |
 | Withdrawal account no longer supported (`payout=unsupported`) | `D.payoutUnsupported`, Borrow notice + `payout` sheet | F2 default account `supported: false` (or C1) |
 | Loan model: 180 days, every 15 days, 3 / 6 / 8 payments + final; term chips "3 / 6 / 8 payments" | `TERM_DAYS`, `EVERY`, `D.TERMS`, submitting / loan / estimate copy | C1 `terms` + D1 (see Part 4) |
 | Amount rules: min ₱500, step ₱100 (₱12,200 yes, ₱12,222 no; owner, 2026-12-23), the server checks it too and rounds max down to a step, default ₱10,000, chips ₱5,000 / ₱10,000 / ₱20,000, one loan at a time | `MIN`, `STEP`, `defaultAmount`, amount sheet, `MAX_LOANS` | C1 |

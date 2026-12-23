@@ -105,15 +105,15 @@
             : h('div', { style: { paddingTop: 'calc(var(--space-2400) - var(--space-100))' } }, h(CS.EmptyState, { art: 'no-articles', title: 'No matching articles', body: 'Try different words, or contact us and we’ll help.', action: 'Contact us', onAction: function () { APP.go('contact'); } })))
           /* loading (owner 2026-11-21): the title, search and "Explore all topics" real; topic rows (icon circle, title, "N articles") as bars */
           : [h(CS.Section, { key: 't', title: 'Explore all topics', pad: false, gap: 600 }, ready ? D.help.map(function (t) { return h(CS.ListRow, { key: t.id, icon: t.icon, title: t.title, sub: t.articles.length + ' articles', onClick: function () { APP.go('help-topic', { id: t.id }); } }); })
-              : h(CS.Placeholders, { className: 'cs-stack cs-gap-600' }, [0, 1, 2, 3].map(function (i) { return h(CS.SkListRow, { key: i, icon: true, sub: true, i: i, subW: '28%' }); }))),
+              : h(CS.Placeholders, { className: 'cs-stack cs-gap-600' }, [0, 1, 2, 3, 4].map(function (i) { return h(CS.SkListRow, { key: i, icon: true, sub: true, i: i, subW: '28%' }); }))),
             pad(h(CS.Notice, { text: 'Still need help? Our team is here 8 AM – 8 PM.', action: 'Contact us', onAction: function () { APP.go('contact'); } }), { key: 'n' })]));
   };
   APP.screens['help-topic'] = function HelpTopic(p) {
     // MOCK(delay): the article titles are a skeleton until L1 returns
     var ready = APP.useLoad('help-topic');
-    var t = D.help.filter(function (x) { return x.id === p.params.id; })[0] || D.help[2];
+    var t = D.help.filter(function (x) { return x.id === p.params.id; })[0] || D.help[3];
     return h(CS.Page, { top: h(CS.NavBar, { title: t.title, onBack: APP.back }) },
-      !ready ? h(CS.Placeholders, { style: { padding: 'var(--space-300) 0 var(--space-800)' } }, [0, 1, 2].map(function (i) { return h(CS.SkListRow, { key: i, i: i, divider: i < 2 }); }))
+      !ready ? h(CS.Placeholders, { style: { padding: 'var(--space-300) 0 var(--space-800)' } }, [0, 1, 2, 3, 4].map(function (i) { return h(CS.SkListRow, { key: i, i: i, divider: i < 4 }); }))
         : h('div', { style: { padding: 'var(--space-300) 0 var(--space-800)' } }, t.articles.map(function (x, i) { return h(CS.ListRow, { key: x.id, title: x.title, divider: i < t.articles.length - 1, onClick: function () { APP.go('faq', { id: x.id }); } }); })));
   };
   APP.screens.faq = function Faq(p) {
@@ -123,7 +123,7 @@
     var related = x.topic.articles.filter(function (y) { return y.id !== x.id; }).slice(0, 2);
     /* loading (owner 2026-11-21): topic line, the title as 2 bars, paragraphs; "Was this article helpful?" and the related articles wait for it */
     if (!ready) return h(CS.Page, { top: h(CS.NavBar, { title: 'Help', onBack: APP.back }) },
-      h(CS.SkArticle, { titleSize: 'large', top: 300, paragraphs: [3], sections: 1 }));
+      h(CS.SkArticle, { titleSize: 'large', top: 300, paragraphs: [4, 4] }));
     return h(CS.Page, { top: h(CS.NavBar, { title: 'Help', onBack: APP.back }) },
       h(CS.Article, { meta: x.topic.title, title: x.title, titleSize: 'large', top: 300, paragraphs: x.body, sections: x.more }),
       // Figma Body (61:5993): Article · Helpful · band · Related header · rows, 24 between each (the Article's own 24 bottom padding is the first)

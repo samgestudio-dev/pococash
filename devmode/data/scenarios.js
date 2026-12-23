@@ -1059,8 +1059,8 @@ window.DM_SCENARIOS = (function () {
       'A badly formed new number: "Enter your 10-digit mobile number, starting with 9."; the same as the old one: "This is your previous number. Enter the new one." (N3 SAME_AS_OLD). The demo types the code 427815 by itself (not with ?auto=0).'),
     inUse: ask('N3 还有 IN_USE（新号码已被别的账户使用），N1 有 NO_MATCH（旧号码对不上），演示都没有画出来。这两种情况页面怎么说？',
       'N3 can also return IN_USE (the new number belongs to another account) and N1 NO_MATCH (the old number doesn’t match); the demo draws neither. What do the pages say then?'),
-    faqPhone: ask('帮助文章 "How do I change my phone number?" 说 "用旧号码确认，没有旧号码时用自拍"，但流程总是要自拍、从不给旧号码发验证码。哪个对？',
-      'The help article "How do I change my phone number?" says you confirm "with your old number, or with a selfie if you no longer have it", but the flow always asks for a selfie and never texts the old number. Which is right?')
+    faqPhone: ask('正式 FAQ 说旧号码丢失时用 "account recovery" 或联系客服；App 里换号总是输入旧号码再自拍，没有叫 account recovery 的功能。指的就是这个流程吗？',
+      'The official FAQ says to use "account recovery" or contact support when the old number is lost; the app always asks for the old number and a selfie, and has nothing called account recovery. Is this flow what it means?')
   };
 
   scenarios.push(
@@ -1140,10 +1140,10 @@ window.DM_SCENARIOS = (function () {
         { id: 'acc', page: 'account', state: 'Logged in', cost: { inputs: 0 } },
         { id: 'faqs', page: 'faqs', state: 'Topics', cost: { inputs: 0 }, action: tap('Help'),
           notes: [dev('主题和文章来自 L1 / L2（公开，不用登录）；未登录时我的页也有 Help。', 'Topics and articles come from L1 / L2 (public, no login needed); Account has Help when logged out too.'),
-            ask('第一个主题叫 "Credit limit & borrowing"，和没有额度的产品规则不一致（PRODUCT.md "Still to look at"）。',
-              'The first topic is "Credit limit & borrowing": at odds with the no-credit-line rule (PRODUCT.md "Still to look at").')] },
-        { id: 'topic', page: 'help-topic', cost: { inputs: 0 }, action: t('在 "Explore all topics" 里点一个主题（例如 "Payments"）', 'Tap a topic under "Explore all topics" (e.g. "Payments")') },
-        { id: 'article', page: 'faq', state: 'Default', cost: { inputs: 0 }, action: t('点一个问题（例如 "Can I pay early?"）', 'Tap a question (e.g. "Can I pay early?")'),
+            ask('正式 FAQ（负责人 2026-12-23）有几处和 App 或产品规则不一致，清单在 PRODUCT.md "Still to look at"，要逐条定哪边对。',
+              'The official FAQs (owner, 2026-12-23) differ from the app or the product rules in a few places, listed in PRODUCT.md "Still to look at": which side is right, one by one?')] },
+        { id: 'topic', page: 'help-topic', cost: { inputs: 0 }, action: t('在 "Explore all topics" 里点一个主题（例如 "Payments & charges"）', 'Tap a topic under "Explore all topics" (e.g. "Payments & charges")') },
+        { id: 'article', page: 'faq', state: 'Default', cost: { inputs: 0 }, action: t('点一个问题（例如 "Can I repay before the due date?"）', 'Tap a question (e.g. "Can I repay before the due date?")'),
           notes: [dev('"Was this article helpful?" 的回答发给 L4，之后显示 "Thanks for your feedback."。', 'The answer to "Was this article helpful?" goes to L4, then "Thanks for your feedback." shows.')] },
         { id: 'related', page: 'faq', state: 'Default', cost: { inputs: 0 }, action: t('在 "Related articles" 里点另一篇（叠在这篇上面，返回回到这篇）', 'Tap another under "Related articles" (it opens on top; Back returns to this one)') },
         { id: 'nothelpful', page: 'faq', state: 'Not helpful', from: 'article', cost: { inputs: 1 }, action: t('在 "Was this article helpful?" 点 "No"', 'Tap "No" under "Was this article helpful?"') },
@@ -1151,7 +1151,7 @@ window.DM_SCENARIOS = (function () {
           action: t('在 "Was this article helpful?" 点 "No"，再点提示里的 "Contact us"', 'Tap "No" under "Was this article helpful?", then "Contact us" in the toast'),
           notes: [pain(1, '"Contact us" 只在一条 2.6 秒后消失的提示里；错过了，文章页上就没有别的联系入口，只能返回。', '"Contact us" is only in a toast that goes after 2.6 s; miss it and the article has no other way to contact us, only Back.')] },
         { id: 'notice', page: 'contact', from: 'faqs', cost: { inputs: 0 }, action: tap('Contact us', '（"Still need help?" 提示里）', ' (in the "Still need help?" notice)') },
-        { id: 'limit', page: 'faq', state: 'Default', from: 'faqs', cost: { inputs: 0 }, action: t('进 "Credit limit & borrowing"，点 "How to borrow more"', 'Open "Credit limit & borrowing", tap "How to borrow more"') },
+        { id: 'limit', page: 'faq', state: 'Default', from: 'faqs', cost: { inputs: 0 }, action: t('进 "Credit limit"，点 "How can I increase my credit limit?"', 'Open "Credit limit", tap "How can I increase my credit limit?"') },
         { id: 'faqs-slow', page: 'faqs', state: 'Loading', from: 'acc', exception: 'timeout', cost: { inputs: 0 }, action: tap('Help', '（网络慢）', ' (slow network)'),
           notes: [NC.skel, dev('帮助中心加载中：标题、搜索框和 "Explore all topics" 是真的，主题行是骨架。', 'Help loading: the title, the search field and "Explore all topics" are real; the topic rows are skeletons.')] },
         { id: 'topic-slow', page: 'help-topic', state: 'Loading', from: 'topic', exception: 'timeout', cost: { inputs: 0 }, action: t('点一个主题（网络慢）', 'Tap a topic (slow network)') },
@@ -1166,7 +1166,7 @@ window.DM_SCENARIOS = (function () {
       steps: [
         { id: 'acc', page: 'account', state: 'Logged in', cost: { inputs: 0 } },
         { id: 'faqs', page: 'faqs', state: 'Topics', cost: { inputs: 0 }, action: tap('Help') },
-        { id: 'search', page: 'faqs', state: 'Search', cost: { inputs: 1 }, action: t('在 "Search help articles" 输入（例如 "pay early"）', 'Type in "Search help articles" (e.g. "pay early")'),
+        { id: 'search', page: 'faqs', state: 'Search', cost: { inputs: 1 }, action: t('在 "Search help articles" 输入（例如 "payout"）', 'Type in "Search help articles" (e.g. "payout")'),
           notes: [dev('正式 App 边输入边搜（L3，防抖）；演示在手机上按标题、正文和主题名找包含这串字的文章。', 'The real app searches as the user types (L3, debounced); the demo looks for the words in titles, text and topic names on the phone.')] },
         { id: 'hit', page: 'faq', state: 'Default', cost: { inputs: 0 }, action: t('点一个结果', 'Tap a result') },
         { id: 'none', page: 'faqs', state: 'No results', from: 'faqs', exception: 'empty', cost: { inputs: 1 },
@@ -1205,8 +1205,8 @@ window.DM_SCENARIOS = (function () {
           notes: [dev('未登录的我的页：黑顶是欢迎标题和 "Log in"；白卡里只有 Contact us、Help、About PocoCash 和最底部的社媒，没有收款账户和 Log out（负责人 2026-12-23）。',
             'Account logged out: the black top has the welcome title and "Log in"; the sheet has only Contact us, Help, About PocoCash and the foot (social), with no payout account or Log out (owner, 2026-12-23).')] },
         { id: 'faqs', page: 'faqs', state: 'Topics', cost: { inputs: 0 }, action: tap('Help') },
-        { id: 'topic', page: 'help-topic', cost: { inputs: 0 }, action: t('点主题 "Your account"', 'Tap the topic "Your account"') },
-        { id: 'article', page: 'faq', state: 'Default', cost: { inputs: 0 }, action: tap('How do I change my phone number?'), notes: [NC.faqPhone] },
+        { id: 'topic', page: 'help-topic', cost: { inputs: 0 }, action: t('点主题 "Account & security"', 'Tap the topic "Account & security"') },
+        { id: 'article', page: 'faq', state: 'Default', cost: { inputs: 0 }, action: tap('Can I change my registered mobile number even if I still have an outstanding loan?'), notes: [NC.faqPhone] },
         { id: 'contact', page: 'contact', from: 'acc', cost: { inputs: 0 }, action: tap('Contact us') },
         { id: 'chat', page: 'chat', state: 'Default', cost: { inputs: 1 }, action: tap('Chat with us'),
           notes: [ask('没登录也能进在线客服：客服怎么知道对方是谁、能不能谈借款？要先验证手机号吗？', 'The chat opens without logging in: how does the team know who they’re talking to, and can they discuss a loan? Should it ask for the number first?')] },

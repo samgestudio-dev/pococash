@@ -27,6 +27,17 @@ window.DM_CHANGES = {
     { id: 'global', name: { zh: '全局', en: 'Whole app' } },
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   items: [
+    { id: 21,
+      title: { zh: '帮助中心换成正式 FAQ：5 个主题、23 个问题', en: 'Help: the official FAQs, 5 topics and 23 questions' },
+      type: 'improvement', areas: ['help'],
+      scope: ['app/data.js', 'app/screens-more.js', 'devmode/data/pages.js', 'devmode/data/scenarios.js', 'devmode/data/scenarios.parts/g-account.js', 'PRODUCT.md', 'API.md'],
+      state: 'open',
+      why: { zh: '负责人给了正式文案（028PocoCash-FAQs文案.docx），替换演示自己写的 12 篇。英文原文照搬，一字未改。', en: 'The owner supplied the official copy (028PocoCash-FAQs文案.docx); it replaces the demo’s own 12 articles, word for word.' },
+      verify: [
+        { zh: 'Account → Help：5 个主题，分别有 5、5、5、5、3 篇', en: 'Account → Help: 5 topics with 5, 5, 5, 5 and 3 articles' },
+        { zh: '打开任意一篇，和文档的英文原文一致', en: 'Any article reads the same as the document’s English' },
+        { zh: '搜索 payout 有结果，搜索 refund fee 没有结果', en: 'Searching “payout” finds articles, “refund fee” finds none' }],
+      pages: ['faqs', 'help-topic', 'faq'], components: [], scenarios: ['help-find-answer', 'help-search', 'help-logged-out'], related: [] },
     { id: 20,
       title: { zh: '项目规则：状态更新要有反馈页，不能只有 toast', en: 'Project rule: a status update gets a feedback page, never only a toast' },
       type: 'docs', areas: ['global'],

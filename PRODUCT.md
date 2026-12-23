@@ -48,6 +48,23 @@ screen is wrong. Owner: Sam.
   the reminder no longer says the limit grows.
 - KYC · estimate: "Estimated credit limit" → "Estimated amount you can borrow".
 
+## The official FAQs against the app (2026-12-23, not decided)
+
+The owner's FAQs (Help) are shown word for word. These lines say something else than the rules above or the screens; each needs a decision, then the FAQ or the app changes.
+
+| FAQ | Says | The app / the rules |
+|---|---|---|
+| Can I apply for another loan before my current loan is fully repaid? | Yes, once a payment is posted and we reassess | One loan at a time: "Pay off this loan to borrow again." |
+| What amount must I pay on each due date? | The small last amount is only an illustration, never billed; the last payable installment is due on day 180 | A small final payment on day 180 is owed (3 × ₱3,680 + ₱160); payments every 15 days |
+| How long does it take to receive the funds after approval? | About 10 minutes after approval | "Usually within 2 hours" (review and transfer together) |
+| What happens if I pay after the due date? | A penalty may be charged | No late fee for the first 3 days, from day 4 one each day |
+| What should I do if I entered the wrong payout details? · What happens if my disbursement fails? | Changing the saved account doesn't move a payout; follow support's retry instructions | After a failed transfer, "Change account" sends the money again by itself |
+| How do I make a repayment? | Four kinds: QR code, Bills Payment, Bank transfer, Offline Payment; "Open Payments" | Choose how to pay has five: QR code, Bill payment, Online transfer, Bank transfer, Over the counter; the tab is "Pay" |
+| What are the requirements to use PocoCash? | A steady source of income | Applying no longer asks about work or income |
+| How do I complete my application? | Emergency contacts | "Trusted contacts" |
+| Can I change my registered mobile number … | Account recovery; ID replacement | Neither exists in the app |
+| Several | "repay", "repayment", "credit limit" | "pay", "payment"; no credit limit (Words, Each loan on its own) |
+
 ## Still to look at
 
 These screens still speak of a credit line; not decided yet.
@@ -56,10 +73,10 @@ These screens still speak of a credit line; not decided yet.
 |---|---|
 | Home header (no loan) | "AVAILABLE TO BORROW ₱40,000" · "₱40,000 limit" |
 | Home A / B, new user | "See your limit in 5 minutes" · "Check your limit" · "Checking won’t affect your credit." · "Get your limit in about 5 minutes" |
-| Account | (gone 2026-12-23: the logged-out line and "Grow your limit"; the article is "How to borrow more", inside Help) |
+| Account | (gone 2026-12-23: the logged-out line and "Grow your limit"; the article is "How can I increase my credit limit?", inside Help) |
 | Loans · cancel | "Your credit limit returns once we receive your payment." |
-| Help · FAQs | topic "Credit limit & borrowing" |
-| ~~Help · FAQ "Can I borrow again before my loan is paid off?"~~ | solved: `app/data.js` says one loan at a time |
+| Help · FAQs | the official FAQs (below): topic "Credit limit" |
+| ~~Help · FAQ "Can I borrow again before my loan is paid off?"~~ | gone: the official FAQ says the opposite (below) |
 | ~~Home B with a loan~~ | solved (2026-11-18): Home B is binned, Home is the dashboard only, ordering is its own Borrow page (Figma + local demo) |
 | Settings · delete confirm | "Your credit limit resets, and your credit history and data are removed." |
 

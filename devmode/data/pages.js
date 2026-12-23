@@ -222,7 +222,7 @@ window.DM_PAGES = (function () {
     { id: 'help', name: '帮助', en: 'Help', pages: [
       { id: 'faqs', name: '帮助中心', en: 'Help centre', page: 'faqs', states: [
         { name: '首页', en: 'Topics' },
-        { name: '搜索', en: 'Search', params: { q: 'pay early' } },
+        { name: '搜索', en: 'Search', params: { q: 'payout' } },
         { name: '无结果', en: 'No results', params: { q: 'refund fee' } },
         { name: '加载中', en: 'Loading', q: 'net=hold' }] },
       { id: 'help-topic', name: '主题', en: 'Topic', page: 'help-topic', params: { id: 'repay' }, states: [
