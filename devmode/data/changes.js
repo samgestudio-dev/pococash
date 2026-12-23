@@ -29,6 +29,17 @@ window.DM_CHANGES = {
     { id: 'global', name: { zh: '全局', en: 'Whole app' } },
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   items: [
+    { id: 42,
+      title: { zh: 'Dev Mode 的代码索引：页面源码完整，组件和样式条件不再漏掉', en: 'Dev Mode’s code index: whole page sources, no missing components or style conditions' },
+      type: 'fix', areas: ['devmode'],
+      scope: ['tools/devmode-index.py'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-24：请 3 个 agent 以使用者角度审查 Dev Mode，改进易用性。开发角色发现：80 个页面里 70 个的源码只截到一半，55 个页面的组件清单是空的（首页的顶部组件显示“还没有页面在用”）；组件的样式丢了 @media 条件，AI 会把只给小屏的尺寸当成所有手机的尺寸。', en: 'The owner, 2026-12-24: three agents try Dev Mode as its users and it is improved with what they find. The developer found that for 70 of 80 pages the source stopped halfway, 55 pages had no components at all (the top of Home was “not on a page yet”), and that a component’s styles had lost their @media conditions, so an AI tool took a size for small phones as the size for all.' },
+      verify: [
+        { zh: 'python3 tools/devmode-index.py 的最后一行没有“ends too early”的提醒', en: 'python3 tools/devmode-index.py ends without a warning “ends too early”' },
+        { zh: 'Dev Mode → 设计 → 组件 → HomeHeader：用在首页；首页的源码从头到尾完整', en: 'Dev Mode → Design → Components → HomeHeader: used on Home; the source of Home is there from start to end' },
+        { zh: 'NavBar 的样式里，左右两侧 40 宽的那条写着“只在 340 及以下”', en: 'In NavBar’s styles, the 40 wide sides say “340 and under”' }],
+      pages: [], components: [], scenarios: [], related: [] },
     { id: 41,
       title: { zh: 'AI 工作说明：网站改成每人用自己的账号登录', en: 'Agent guide: everybody signs in to the site with their own account' },
       type: 'docs', areas: ['devmode'],

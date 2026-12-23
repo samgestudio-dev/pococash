@@ -48,6 +48,42 @@ def block_end(src, i):
     return n
 
 
+def statement_end(src, i):
+    """index just after the statement that starts at src[i]: its ';' outside every bracket (strings, comments, templates and regular expressions skipped). A page is one statement, however
+    it is written: = function Home(p) {…}; = APP.sheet(function (p) {…}); = sysPage('error', …);"""
+    depth, n, last = 0, len(src), ''   # last: the character before, to tell a regular expression from a division
+    while i < n:
+        c = src[i]
+        if c in '"\'`':
+            q = c; i += 1
+            while i < n and src[i] != q:
+                if src[i] == '\\': i += 1
+                i += 1
+        elif c == '/' and src[i + 1:i + 2] == '/':
+            i = src.find('\n', i)
+            if i < 0: return n
+            continue
+        elif c == '/' and src[i + 1:i + 2] == '*':
+            i = src.find('*/', i + 2) + 2; continue
+        elif c == '/' and (last in '(,=:[!&|?{};' or last == ''):
+            i += 1; inside = False
+            while i < n and (inside or src[i] != '/'):
+                if src[i] == '\\': i += 1
+                elif src[i] == '[': inside = True
+                elif src[i] == ']': inside = False
+                i += 1
+        elif c in '([{':
+            depth += 1
+        elif c in ')]}':
+            depth -= 1
+            if depth < 0: return i   # the end of what it stands in
+        elif c == ';' and depth == 0:
+            return i + 1
+        if not c.isspace(): last = c
+        i += 1
+    return n
+
+
 def line_of(src, i):
     return src.count('\n', 0, i) + 1
 
@@ -94,23 +130,29 @@ def comment_above(src, start):
 
 # ---- CSS rules of cs-ui.css ----
 def css_rules(path):
-    src, rules, i = read(path), [], 0
-    while True:
-        b = src.find('{', i)
+    """every rule: sel, body, line, end, note (the comment behind it) and, for one inside @media / @supports / @container, at: that condition"""
+    src, rules, i, at = read(path), [], 0, []
+    n = len(src)
+    while i < n:
+        if src[i].isspace(): i += 1; continue
+        if src.startswith('/*', i): i = src.find('*/', i + 2) + 2; continue
+        if src[i] == '}':   # the end of a condition
+            if at: at.pop()
+            i += 1; continue
+        b, s = src.find('{', i), src.find(';', i)
         if b < 0: break
-        sel_start = max(src.rfind('}', 0, b), src.rfind('*/', 0, b) + 1 if src.rfind('*/', 0, b) >= 0 else -1) + 1
-        sel = src[sel_start:b].strip()
-        if sel.startswith('@keyframes') or sel.startswith('@media') or sel.startswith('@supports'):
+        if 0 <= s < b: i = s + 1; continue   # @import …;
+        sel = re.sub(r'\s*/\*.*?\*/', '', src[i:b], flags=re.S).strip()
+        if sel.startswith('@keyframes'):
             e = block_end(src, b)
-            if sel.startswith('@keyframes'):
-                rules.append({'sel': sel, 'body': src[b + 1:e - 1].strip(), 'line': line_of(src, b), 'end': line_of(src, e)})
-                i = e; continue
-            i = b + 1; continue
+            rules.append({'sel': sel, 'body': src[b + 1:e - 1].strip(), 'line': line_of(src, i), 'end': line_of(src, e - 1)})
+            i = e; continue
+        if re.match(r'@(media|supports|container|layer)\b', sel): at.append(sel); i = b + 1; continue
         e = src.find('}', b)
-        body = src[b + 1:e].strip()
-        tail = src[e + 1:src.find('\n', e + 1) if src.find('\n', e + 1) > 0 else len(src)]
-        note = re.findall(r'/\*\s*(.*?)\s*\*/', tail)
-        rules.append({'sel': sel, 'body': body, 'line': line_of(src, sel_start + len(src[sel_start:b]) - len(src[sel_start:b].lstrip())), 'end': line_of(src, e), 'note': ' '.join(note)})
+        tail = src[e + 1:src.find('\n', e + 1) if src.find('\n', e + 1) > 0 else n]
+        r = {'sel': sel, 'body': src[b + 1:e].strip(), 'line': line_of(src, i), 'end': line_of(src, e), 'note': ' '.join(re.findall(r'/\*\s*(.*?)\s*\*/', tail))}
+        if at: r['at'] = ' '.join(at)
+        rules.append(r)
         i = e + 1
     return rules
 
@@ -163,7 +205,7 @@ def components():
             hit = cls & own or set(x for x in cls if x.split('__')[0].split('--')[0] in blocks and x.split('__')[0].split('--')[0] in own)
             if hit:
                 picked.append(r)
-        c['css'] = [{'sel': r['sel'], 'body': r['body'], 'line': r['line'], 'end': r['end'], 'note': r.get('note', '')} for r in picked]
+        c['css'] = [dict({'sel': r['sel'], 'body': r['body'], 'line': r['line'], 'end': r['end'], 'note': r.get('note', '')}, **({'at': r['at']} if r.get('at') else {})) for r in picked]
         tok = set()
         for r in picked:
             tok |= set(re.findall(r'var\((--[a-z0-9-]+)', r['body']))
@@ -189,18 +231,31 @@ def gallery_entries():
     return out
 
 
+FN = r'(?:APP\.)?[A-Za-z_$][\w$]*'   # a function of the app's own: HomeA, APP.useLoan
+
+
+def named(body):
+    """what a piece of code shows and uses: the shared components, and the app's own functions it calls or draws (h(HomeA, p))"""
+    return (set(re.findall(r'\bCS\.([A-Z][A-Za-z0-9]*)\b', body)), set(re.findall(r'(?<![\w$.])(' + FN + r')\s*\(', body)) | set(re.findall(r'\bh\(\s*(' + FN + r')\s*[,)]', body)))
+
+
 def pages(comps):
-    out = {}
+    """parts: the page's own pieces that stand outside it in the source (Home is one line that draws HomeA), each with its lines"""
+    out, others, files, shared = {}, {}, [], {}
     for fn in sorted(os.listdir(APPDIR)):
-        if not (fn.startswith('screens-') or fn == 'app.js') or not fn.endswith('.js'): continue
-        src = read(os.path.join(APPDIR, fn))
+        if (fn.startswith('screens-') or fn == 'app.js') and fn.endswith('.js'): files.append((fn, read(os.path.join(APPDIR, fn))))
+    def functions(fn, src):   # the ones at the top of the file: name -> what it shows, what it calls, where it is
+        got = {}
+        for m in re.finditer(r'^ {0,2}(?:function\s+([A-Za-z_$][\w$]*)|(?:var\s+)?(' + FN + r')\s*=\s*function)\b[^{]*', src, re.M):
+            he = block_end(src, src.find('{', m.end() - 1)); body = src[m.start():he]
+            got[m.group(1) or m.group(2)] = named(body) + ({'name': m.group(1) or m.group(2), 'file': 'app/' + fn, 'line': line_of(src, m.start()), 'end': line_of(src, he)}, bool(re.search(r'\bh\(', body)))
+        return got
+    for fn, src in files: shared.update((n, f) for n, f in functions(fn, src).items() if n.startswith('APP.'))
+    for fn, src in files:
         marks = [(m.start(), 'screen' if m.group(1) == 'screens' else 'sheet', m.group(2) or m.group(3)) for m in re.finditer(r"APP\.(screens|sheets)(?:\.([\w]+)|\['([^']+)'\])\s*=", src)]
         marks += [(m.start(), 'tab', m.group(1)) for m in re.finditer(r"APP\.tabs\.([a-z]+)\s*=\s*function", src)]   # the three tab pages (Home / Payment / Account)
         marks.sort()
-        helpers = {}   # function name -> (components, calls): a screen also uses what the helpers it calls render
-        for m in re.finditer(r'^\s*(?:function\s+([A-Za-z_$][\w$]*)|(APP\.[A-Za-z_$][\w$]*)\s*=\s*function)\b[^{]*', src, re.M):
-            hb = src.find('{', m.end() - 1); he = block_end(src, hb); hbody = src[m.start():he]
-            helpers[m.group(1) or m.group(2)] = (set(re.findall(r'\bCS\.([A-Z][A-Za-z0-9]*)\b', hbody)), set(re.findall(r'\b((?:APP\.)?[A-Za-z_$][\w$]*)\s*\(', hbody)))
+        helpers = dict(shared, **functions(fn, src))   # a screen also uses what the helpers it calls render
         def reach(calls, seen):
             got = set()
             for c in calls:
@@ -208,12 +263,21 @@ def pages(comps):
                     seen.add(c); got |= helpers[c][0] | reach(helpers[c][1], seen)
             return got
         for k, (pos, kind, name) in enumerate(marks):
-            b = src.find('{', src.find('function', pos)) if kind == 'tab' else src.find('{', src.find(',', pos))
-            e = block_end(src, b) if kind == 'screen' else block_end(src, b)
-            body = src[pos:e]
-            doc = comment_above(src, pos)
-            out[name] = {'id': name, 'kind': kind, 'file': 'app/' + fn, 'line': line_of(src, pos), 'end': line_of(src, e), 'doc': doc,
-                         'figma': figma_nodes(doc), 'components': sorted(set(x for x in set(re.findall(r'\bCS\.([A-Z][A-Za-z0-9]*)\b', body)) | reach(set(re.findall(r'\b((?:APP\.)?[A-Za-z_$][\w$]*)\s*\(', body)), set()) if x in comps))}
+            e = statement_end(src, pos); body = src[pos:e]
+            if body.count('{') != body.count('}') and not re.search(r'[\'"/`][^\'"/`\n]*[{}]', body): print('devmode index: %s (%s:%d) ends too early' % (name, fn, line_of(src, pos)))
+            doc, (shows, calls), seen = comment_above(src, pos), named(body), set()
+            shows |= reach(calls, seen)
+            out[name] = {'id': name, 'kind': kind, 'file': 'app/' + fn, 'line': line_of(src, pos), 'end': line_of(src, e - 1), 'doc': doc,
+                         'figma': figma_nodes(doc), 'components': sorted(x for x in shows if x in comps),
+                         'parts': sorted((helpers[c][2] for c in seen if helpers[c][3]), key=lambda x: (x['file'] != 'app/' + fn, x['file'], x['line']))}
+            others[name] = set(a or b for a, b in re.findall(r"\bh\(\s*APP\.(?:screens|sheets)(?:\.(\w+)|\['([^']+)'\])", body))
+    # a page that draws another one shows what that one shows
+    def both(n, seen):
+        got = set(out[n]['components'])
+        for o in others.get(n, ()):
+            if o in out and o not in seen: seen.add(o); got |= both(o, seen)
+        return got
+    for n in list(out): out[n]['components'] = sorted(both(n, {n}))
     # a component is on a page when the page renders it, or renders a component that uses it (PaymentCard → Card): pages lists both,
     # via says which of the page's own components brings it in when it isn't used directly
     def inside(n, seen):
@@ -232,6 +296,10 @@ def pages(comps):
                 through = sorted(x for x in v['components'] if n in deep.get(x, ()))
                 if through:
                     c['pages'].append(p); c['via'][p] = through
+    # on no page of its own, but in what stands around every page (app.js: the tabs, the pages, the toasts)
+    around = set(re.findall(r'\bCS\.([A-Z][A-Za-z0-9]*)\b', dict(files).get('app.js', '')))
+    for n, c in comps.items():
+        if not c['pages'] and (n in around or any(n in deep.get(x, ()) for x in around)): c['frame'] = True
     return out
 
 
