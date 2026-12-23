@@ -50,6 +50,9 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **2026-12-23 · Borrow slider: a white dot in the knob** (owner: "下单页滑动条绿点加一个白色内圆"). Already in the demo. **Figma to change**: Home header · dark (317:674) and the Borrow frames, Light and Dark:
+  in the 24 knob a centred circle, scale500 (12), radiusFull, white in both modes (`color/white`; no semantic token is white in Light and Dark, so a new one is needed, e.g. `content/contentKnobDot`).
+
 - **2026-12-23 · Order of the white sheets** (owner: "questions about… 默认放在白卡第一个。下单页 order details 放在白卡第一个，send money to 放下面"). Already in the demo. **Figma to change** (Light and Dark):
   - Home, Frozen for 30 days (with and without a loan): the "Questions about the pause?" notice above "Your payments".
   - Borrow · order (318:27852, Dark 318:30644, 6 payments 318:28025, 8 payments 318:28190, nudge 318:28522, account not supported 566:31069 / 566:31408): Order details → Promo ticker → band → "Send money to" (with its notice). Gaps stay scale800. Pushed 2026-12-23 in 0839f53.

@@ -9,6 +9,7 @@
   --cs-status: 2rem;                            /* the Android status bar the design draws (Status bar, 32) */
   --cs-tap: 2.75rem;                            /* smallest tap target */
   --cs-brand-surface-ghost: var(--color-whiteAlpha10);   /* a faint white fill for buttons on the Ink brand top (owner 2026-12-18) */
+  --cs-knob-dot: var(--color-white);            /* the dot in the Borrow slider's knob: white in Light and Dark (owner 2026-12-23) */
   /* motion (--cs-ease*, --cs-dur-*, --cs-cross-*, --cs-rise-*, --cs-rows-*) comes from CS.MT: core.js sets it on <html>. Never type a time or a curve here */
   --cs-sysbars: calc(var(--cs-status) + var(--space-800));   /* status bar 32 + gesture bar 24: drawn in Figma's 800 frame, not on the demo's screen (.cs-center) */
   --cs-bottombar-h: calc(var(--space-1400) + 2 * var(--space-600));   /* Bottom bar with one button, 88 (30:250) */
@@ -625,6 +626,7 @@ img { display: block; }
 .cs-hhead--brand .cs-slider__rail { background: var(--cs-brand-surface-ghost); }   /* faint white on the Ink top (owner 2026-12-18) */
 .cs-hhead--brand .cs-slider__fill { background: var(--bg-brand); }   /* Lime on the Ink top (the inverse fill would be Ink on Ink) */
 .cs-hhead--brand .cs-slider__knob { background: var(--bg-brand); box-shadow: inset 0 0 0 var(--border-width-300) var(--cs-brand-surface-ghost); }
+.cs-hhead--brand .cs-slider__knob::after { content: ''; position: absolute; inset: calc(var(--space-500) / 2); border-radius: var(--radius-full); background: var(--cs-knob-dot); }   /* a white dot, 12 in the 24 knob, white in Light and Dark (owner 2026-12-23) */
 .cs-hhead--brand .cs-slider__ends { color: var(--content-on-brand-surface-secondary); }
 .cs-hhead--brand .cs-term { background: var(--cs-brand-surface-ghost); color: var(--content-on-brand-surface); }   /* off: faint white, white text (owner 2026-12-18) */
 .cs-hhead--brand .cs-term.is-on { background: var(--bg-brand); color: var(--content-on-brand); }   /* Lime with Ink text on the Ink top */

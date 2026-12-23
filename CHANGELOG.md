@@ -12,6 +12,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-23 · PocoCash
 
+- `borrow`: the amount slider's lime knob has a white dot in it, 12 in 24 (`CS.HomeOrderHeader` · `CS.AmountSlider` on the brand top; `--cs-knob-dot`). The light slider on `kyc-estimate` is unchanged.
 - Home: the "Questions about …" notice (Chat) is always first in the sheet, above "Your payments" (`home`, frozen; in its loading state too). In review and not approved already were.
 - `borrow`: the sheet starts with Order details, then the promo box, then "Send money to" (it was the other way round).
 - Small phones: under 390 wide the text styles from 24 up are one step smaller (new tokens `--type-*`, `--font-size-22`; `tokens.json` → `type.*` with `regular` / `compact`). No page or component changes; from 390 up nothing changes. 340 wide and under: page margin 12 (`--cs-page-x`), tighter `CS.ContactFields`, `CS.ProfileCard`, `CS.NoticeStrip`.
