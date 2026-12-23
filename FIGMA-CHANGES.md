@@ -50,6 +50,9 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **2026-12-23 · Pay: the sheet closer to the logo** (owner: "白卡高度不对，距离顶部pococash距离太多了"). Already in the demo. **Figma to change** (Pay, Light and Dark: nothing overdue, nothing to pay,
+  logged out, loading): the sheet's top at y 64 (was 92), 16 under the logo. Overdue and the calendar stay.
+
 - **2026-12-23 · No purple ramp** (owner: "删掉紫色"). Already in the demo (tokens rebuilt). PocoCash has no Figma file of its own yet: both existing files are CashSaya's, so they
   were not touched. **When the PocoCash file is made**: leave out `color/purple50`–`950` (nothing aliases them). Pushed 2026-12-23 in 6b607e1.
 

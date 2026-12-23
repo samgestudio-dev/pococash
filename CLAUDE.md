@@ -226,7 +226,7 @@ back to an older Figma frame. A Figma comparison or layout review checks this li
 - Home's base rule (owner 2026-12-23): **the black top only says borrowing things, one state at a time** (can borrow, in review, being sent, transfer failed, amount borrowed, frozen); **the card in the white sheet is always the payment
   card** ("Your payments": overdue, next payment, or "No payments due" with the deck-chair picture). A failed transfer takes Borrow's place: "We couldn’t send your money" + "Change account". In review / being sent: the line under the amount opens Loan details.
 - Amounts go up in steps of ₱100 (owner 2026-12-23, `D.STEP`): slider, Max and typing; ₱12,222 shows an error and Confirm is off.
-- Pay's sheet rests in the same place in every state with nothing overdue (92), empty and logged out too; the empty state sits in the middle of the sheet (owner 2026-12-23).
+- Pay's sheet rests in the same place in every state with nothing overdue (64: 16 under the logo, as much as above it), empty and logged out too; the empty state sits in the middle of the sheet (owner 2026-12-23).
 - Toasts (owner 2026-12-23): in the app the native side draws them, triggered through the bridge, same place as here (API.md T1, docs/decisions/0016). Pages only ever call `APP.toast`.
 - Selfie guide (owner 2026-12-23): the ring in the middle of the free room, the tips on the bottom bar; a short screen keeps the plain order and scrolls.
 - "Tell us more" boxes grow with their text from 96 up, 500 characters at most (`CS.TextArea`, owner 2026-12-23).

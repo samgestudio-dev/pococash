@@ -22,9 +22,10 @@
      to just under it) and the content under it (children) follows a pull, like Home's. On bgBrandSurface: yellow in Light, black in Dark.
      12 above the 40 title row (as Home's, so the logo and the buttons keep their place from tab to tab), 16 between items, 40 under (24 to the resting sheet + the sheet's 16 overlap). · title · action (a button at the
      title's right, e.g. the Pay calendar's; an array for several; CircleButton look 'onbrand': plain white icons, Contact us always at the edge) · appName (owner 2026-11-23: the title row as Home's App bar —
-     the app name in Heading/XSmall instead of a page title; Figma Pay "Title row": App name + Contact us + Calendar) · children */
+     the app name in Heading/XSmall instead of a page title; Figma Pay "Title row": App name + Contact us + Calendar) · bare (nothing under the title row: the sheet rests 16 under
+     the logo, as much as above it; owner 2026-12-23) · children */
   CS.BrandHeader = function BrandHeader(p) {
-    return h('div', { className: CS.cx('cs-bhead', p.className) },   /* Ink with Paper text in Light, near-black in Dark (PocoCash VI) */
+    return h('div', { className: CS.cx('cs-bhead', p.bare && 'cs-bhead--bare', p.className) },   /* Ink with Paper text in Light, near-black in Dark (PocoCash VI) */
       h('div', { className: 'cs-hhead__bar' }, p.appName ? h(CS.AppName, { name: p.appName })
         : h(T, { t: 'heading-large', as: 'h1', style: { margin: 0, flex: '1 1 auto' } }, p.title), p.action || null),
       p.children ? h('div', { className: 'cs-hhead__content' }, p.children) : null);
@@ -161,7 +162,9 @@
      giving; restKey — when it changes, a risen sheet springs back to rest (the Pay list ↔ calendar switch). The page's bottom bar
      (CS.Page bottom, e.g. the Pay bar) drags the sheet as its content does: at rest a vertical drag moves the sheet; risen, a drag down
      with the content at its top moves the sheet, any other vertical drag scrolls the content (with a short glide on release); a tap on its
-     buttons still taps. */
+     buttons still taps.
+     A top with only its title row (BrandHeader bare, owner 2026-12-23) leaves the sheet no room to rise (`flat`: under space-300): its content scrolls
+     at rest, as if risen; only a pull down at the content's top moves the sheet. */
   CS.HomeStage = function HomeStage(p) {
     var stage = R.useRef(null), head = R.useRef(null), scroller = R.useRef(null), content = R.useRef(null), footRef = R.useRef(null), y = M.useMotionValue(0);
     var st = R.useState({ rest: 0, open: 0, ready: false, fits: false }), pos = st[0], posRef = R.useRef(pos); posRef.current = pos;
@@ -175,6 +178,9 @@
        or a quick swipe) instead of raising the sheet. Read through refs: the listeners are set once. */
     var pullRef = R.useRef(null); pullRef.current = p.onPullDown; var pullUpRef = R.useRef(null); pullUpRef.current = p.onPullUp;   /* onPullUp: a drag up past 48px from rest, instead of raising the sheet */ var springRef = R.useRef(false); springRef.current = p.springRest && typeof p.springRest === 'object' ? p.springRest : !!p.springRest; var lastRest = R.useRef(null);
     var riseRef = R.useRef(false); riseRef.current = !!p.riseShort;
+    var isFlat = function (q) { return q.ready && q.rest - q.open < 8; }, flat = isFlat(pos);
+    /* whose is a vertical drag that starts on the content (or the bottom bar): the sheet's, or the content's scroll */
+    var sheetTakes = R.useRef(null); sheetTakes.current = function (top, dy) { return !openRef.current && !isFlat(posRef.current) ? true : top <= 1 && dy > 0; };
     /* the legal note sits at the visible bottom of the sheet and moves with it — a transform driven by the sheet's own position, so it
        never jumps when the sheet settles (owner, 125:8358). It rises by the part of the sheet that is below the screen, but never above
        the end of the content (`slack`: the empty space the note was pushed down by). */
@@ -288,10 +294,10 @@
       var tm = function (e) {
         if (!g) return; var cy = e.touches[0].clientY, dy = cy - g.y0, dx = Math.abs(e.touches[0].clientX - g.x0);
         if (!g.mode) {
-          var rest = !openRef.current;
+          var rest = !openRef.current && !isFlat(posRef.current);
           if (Math.abs(dy) < (rest ? 2 : 6) && dx < 6) return;                /* at rest the sheet owns every vertical drag: follow at once */
           if (dx > Math.abs(dy)) { g.mode = 'none'; return; }                 /* mostly sideways: never the sheet's (as in CS.Sheet) */
-          g.mode = rest || (g.top <= 1 && el.scrollTop <= 1 && dy > 0) ? 'sheet' : 'scroll';   /* (≤ 1: the bounce pixel still counts as the top) */
+          g.mode = sheetTakes.current(Math.max(g.top, el.scrollTop), dy) ? 'sheet' : 'scroll';   /* (≤ 1: the bounce pixel still counts as the top) */
           if (g.mode === 'sheet') { snap(); begin(g.y0); }
         }
         if (g.mode === 'sheet') { e.preventDefault(); move(cy); }
@@ -300,7 +306,7 @@
       /* the mouse (desktop checks): the same, by pointer */
       var md = function (e) {
         if (e.pointerType !== 'mouse' || e.button) return; var x0 = e.clientX, y0 = e.clientY, top = el.scrollTop, mode = null;
-        var mv = function (ev) { var dy = ev.clientY - y0, dx = Math.abs(ev.clientX - x0); if (!mode) { if (Math.abs(dy) < 6 && dx < 6) return; if (dx > Math.abs(dy)) { mode = 'none'; return; } mode = !openRef.current || (top <= 1 && dy > 0) ? 'sheet' : 'none'; if (mode === 'sheet') { snap(); begin(y0); } } if (mode === 'sheet') move(ev.clientY); };
+        var mv = function (ev) { var dy = ev.clientY - y0, dx = Math.abs(ev.clientX - x0); if (!mode) { if (Math.abs(dy) < 6 && dx < 6) return; if (dx > Math.abs(dy)) { mode = 'none'; return; } mode = sheetTakes.current(top, dy) ? 'sheet' : 'none'; if (mode === 'sheet') { snap(); begin(y0); } } if (mode === 'sheet') move(ev.clientY); };
         if (winOff.current) winOff.current();
         var off = function () { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); if (winOff.current === off) winOff.current = null; };
         var up = function (ev) { off(); if (mode === 'sheet') end(ev.clientY, false); };
@@ -345,6 +351,8 @@
       if (openRef.current && !drag.current) { go(false, 0, typeof springRef.current === 'object' ? springRef.current : null);
         var sc = scroller.current; if (sc && sc.scrollTop) sc.scrollTo({ top: 0, behavior: CS.reduce ? 'auto' : 'smooth' }); }   /* at rest the content starts at its top */
     }, [p.restKey]);
+    /* no longer flat (Pay's list → calendar): a list scrolled at rest goes back to its top, once the sheet has stopped scrolling (is-rest) */
+    R.useEffect(function () { var sc = scroller.current; if (!flat && !openRef.current && sc && sc.scrollTop) sc.scrollTo({ top: 0, behavior: CS.reduce ? 'auto' : 'smooth' }); }, [flat]);
     /* the page's bottom bar drags the sheet too (see above). One pointer listener on the page (the bar is CS.Page's `bottom`, a sibling of
        the stage, and may be swapped); the bar has touch-action: none (cs-ui.css), so the browser leaves its drags to us. */
     R.useEffect(function () {
@@ -358,7 +366,7 @@
           if (!mode) {
             if (Math.abs(dy) < 6 && dx < 6) return;
             if (dx > Math.abs(dy)) { mode = 'none'; return; }                  /* sideways: not ours */
-            mode = !openRef.current || (el.scrollTop <= 1 && dy > 0) ? 'sheet' : 'scroll';
+            mode = sheetTakes.current(el.scrollTop, dy) ? 'sheet' : 'scroll';
             if (mode === 'sheet') begin(y0); else if (CS.gesture) CS.gesture();   /* (both drop the click that ends the drag) */
           }
           if (mode === 'sheet') move(cy);
@@ -383,7 +391,7 @@
       h('div', { className: 'cs-hstage__head', ref: head }, p.header),
       h(CS.m.div, { className: 'cs-hstage__sheet', style: { y: yView, height: 'calc(100% - ' + pos.open + 'px)', visibility: pos.ready ? 'inherit' : 'hidden' } },
         h('div', { className: 'cs-hstage__grab', onPointerDown: handleDown, role: 'button', 'aria-label': open ? 'Show the top' : 'Expand' }, h('i')),
-        h('div', { className: CS.cx('cs-hstage__scroll', !open && 'is-rest'), ref: scroller },
+        h('div', { className: CS.cx('cs-hstage__scroll', !open && !flat && 'is-rest'), ref: scroller },
           h('div', { className: 'cs-hstage__body' },
             h('div', { ref: content }, p.children), p.foot ? h(CS.m.div, { className: 'cs-hstage__foot', ref: footRef, style: { y: footY } }, p.foot) : null))));
   };

@@ -110,7 +110,7 @@
           buttons: [{ label: 'Pay', disabled: !picked.length,   /* black again on the yellow page (owner 2026-11-21) */ onClick: function () { APP.open('pay-methods', { amount: total, n: picked.length, due: picked[0] && picked[0].row.date }); } }] },
         scam());
     }, [listKey, selKey]);
-    var emptyTop = R.useMemo(function () { return h('div', { key: 'none' }); }, []);   /* nothing overdue: an empty line, so the sheet rests in the same place in every state (92; owner, 2026-12-23: with nothing to pay it sat 16 higher) */
+    var emptyTop = R.useMemo(function () { return h('div', { key: 'none' }); }, []);   /* nothing overdue: the top is only the title row (BrandHeader bare), so the sheet rests in the same place in every such state, 16 under the logo (64; owner, 2026-12-23) */
     function page(top, sheet, bottom, withCal) {
       var on = withCal && cal;
       var flip = function (v) { cs[1](v); };
@@ -127,7 +127,7 @@
           riseShort: !on, restKey: mode,   /* the list rises however short (owner 2026-11-23); switching list ↔ calendar lowers a risen sheet */
           onPullDown: withCal && !cal ? function () { flip(true); } : on && fit === 'week' && !open ? function () { os[1](true); } : null,   /* small screens: a pull down opens the whole month */
           onPullUp: on ? function () { if (open) os[1](false); else flip(false); } : null,   /* calendar: a drag up folds the month back, then goes back to the list (owner) */
-          header: h(CS.BrandHeader, { appName: 'PocoCash', title: 'Pay', action: action }, withCal ? h(CS.Morph, { k: mode, innerClass: 'cs-stack cs-gap-600', win: [0.22, 0.1, 0.45], rise: [-6, 0],
+          header: h(CS.BrandHeader, { appName: 'PocoCash', title: 'Pay', action: action, bare: !on && !top }, withCal ? h(CS.Morph, { k: mode, innerClass: 'cs-stack cs-gap-600', win: [0.22, 0.1, 0.45], rise: [-6, 0],
               panes: { list: top || emptyTop, cal: calTop } }) : h('div', { className: 'cs-stack cs-gap-600' }, top || emptyTop)) },
           withCal ? h(CS.Morph, { k: mode, className: 'cs-pay-sheet', innerClass: 'cs-stack cs-gap-600', win: [0.3, 0.15, 0.6], rise: [-6, 8], panes: { list: sheet, cal: calSheet } })
             : h('div', { className: 'cs-pay-sheet cs-stack cs-gap-600' }, sheet)));
@@ -136,7 +136,7 @@
     /* loading (owner 2026-11-21): "Upcoming" real, payment rows shaped like PaymentRow; the bottom bar real with "Pay" disabled, the scam tip
        real, "Total" real and the amount a bar */
     // MOCK(H1): Home has read the loan already, so whether something is overdue is known before the payments are; the top keeps its place for it
-    if (!ready) return page([od.length ? h(CS.AmountSummary, { key: 'sum', loading: true }) : emptyTop], (od.length ? [h(CS.ListLabel, { key: 'o', text: 'Overdue', tone: 'negative', space: 'flush' }), h(CS.Placeholders, { key: 'op', className: 'cs-stack cs-gap-600' }, od.map(function (x, i) { return h(CS.SkPaymentRow, { key: i, i: i }); }))] : []).concat([
+    if (!ready) return page(od.length ? [h(CS.AmountSummary, { key: 'sum', loading: true })] : null, (od.length ? [h(CS.ListLabel, { key: 'o', text: 'Overdue', tone: 'negative', space: 'flush' }), h(CS.Placeholders, { key: 'op', className: 'cs-stack cs-gap-600' }, od.map(function (x, i) { return h(CS.SkPaymentRow, { key: i, i: i }); }))] : []).concat([
         h(CS.ListLabel, { key: 'u', text: 'Upcoming', space: 'flush' }),
         h(CS.Placeholders, { key: 'p', className: 'cs-stack cs-gap-600' }, [0, 1, 2, 3].slice(od.length).map(function (i) { return h(CS.SkPaymentRow, { key: i, i: i }); }))]),
       h(CS.BottomBar, { total: { label: 'Total', value: null }, buttons: [{ label: 'Pay', disabled: true }] }, scam()));

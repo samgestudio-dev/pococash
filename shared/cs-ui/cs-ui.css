@@ -335,6 +335,7 @@ body { isolation: isolate; }
 /* the Pay tab (owner 2026-11-21): a solid brand top (BrandHeader) and Home's sheet over it (HomeStage) */
 .cs-page--brand { background: var(--bg-brand-surface); }   /* Ink in Light, near-black in Dark (PocoCash VI: brand surfaces are Ink) */
 .cs-bhead { padding: var(--space-500) 0 var(--space-1000); color: var(--content-on-brand-surface); display: flex; flex-direction: column; gap: var(--space-600); }
+.cs-bhead--bare { gap: 0; padding-bottom: calc(var(--space-600) + var(--space-500)); }   /* only the title row: 12 + the sheet's 16 overlap, so the sheet rests 16 under the logo (the row has 4 of its own) */
 .cs-bhead .cs-hhead__content { gap: var(--space-600); }
 /* MonthCalendar · CalendarDay (Figma 616:33332, 615:33624): on the yellow Pay top, in Light colours */
 .cs-mcal { display: flex; flex-direction: column; gap: var(--space-600); padding: 0 var(--cs-page-x); }

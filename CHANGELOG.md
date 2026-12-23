@@ -12,6 +12,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-23 · PocoCash
 
+- Pay with nothing overdue: the white sheet rests 16 under the logo (y 64; it was 92), as much as above the logo. `CS.BrandHeader` has a new prop `bare`; there `CS.HomeStage` lets the list scroll at rest, since the sheet has no room left to rise.
 - Tokens: the purple ramp (`--color-purple50` … `950`) is removed; nothing used it.
 - Every change now names its `scope`, the files it may touch. `tools/changes.mjs` refuses the merge when a commit goes outside it, names no change or names two. Dev Mode → AI setup and Changes show the rules to give to an AI.
 - Dev Mode: Tokens has two groups, Primitive and Reference, by purpose, with Light / Dark / narrow-phone values and what points to what. `tools/devmode-index.py` counts how often the code names each token (`DM_INDEX.tokenUse`), so unused ones are marked. No token changed.

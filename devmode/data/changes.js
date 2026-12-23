@@ -27,6 +27,18 @@ window.DM_CHANGES = {
     { id: 'global', name: { zh: '全局', en: 'Whole app' } },
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   items: [
+    { id: 6,
+      title: { zh: 'Pay 页白卡离 logo 太远', en: 'The white sheet on Pay sits closer to the logo' },
+      type: 'fix', areas: ['pay'],
+      scope: ['shared/cs-ui/home.js', 'shared/cs-ui/cs-ui.css', 'shared/gallery.js', 'app/screens-repay.js', 'CLAUDE.md'],
+      state: 'open',
+      why: { zh: '没有逾期时，黑色顶部还留着一行空位，白卡离 logo 有 44。', en: 'With nothing overdue the black top still kept an empty line, so the sheet was 44 below the logo.' },
+      verify: [
+        { zh: '没有逾期、没有还款、未登录、加载中：白卡都在 logo 下方 16，和 logo 上方的距离一样', en: 'Nothing overdue, nothing to pay, logged out, loading: the sheet is 16 under the logo, the same as above it' },
+        { zh: '有逾期时位置不变，金额和白卡之间的距离照旧', en: 'With a payment overdue nothing moves' },
+        { zh: '小屏上列表放不下时，上滑直接滚动列表；在顶部往下拉仍会打开日历', en: 'On a small phone a swipe up scrolls the list at once; a pull down at its top still opens the calendar' },
+        { zh: '打开日历再返回，白卡平滑移动，不跳', en: 'Open the calendar and go back: the sheet moves smoothly, no jump' }],
+      pages: ['repay'], components: ['BrandHeader'], scenarios: [], related: [] },
     { id: 5,
       title: { zh: '删掉没用到的紫色色阶', en: 'The unused purple ramp is gone' },
       type: 'removal', areas: ['global'],
