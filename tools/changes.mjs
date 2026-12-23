@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 /* Dev Mode's change record (devmode/data/changes.js), kept by the rules of GitHub pull requests.
      node tools/changes.mjs           check it: ids, labels, required texts, links to pages / components / scenarios; an entry already merged on
-                                      origin/main was not edited; every unpushed commit names an entry that exists (exit 1 on an error)
-     node tools/changes.mjs merge     at a push: every open entry becomes merged, with today's date and the commits whose message has "Change: #n" */
+                                      origin/main was not edited; every unpushed commit names one entry that exists, and touches only files inside
+                                      that entry's scope (exit 1 on an error)
+     node tools/changes.mjs merge     at a push: every open entry becomes merged, with today's date and the commits whose message has "Change: #n".
+                                      Refused while the check has an error: no entry, no scope or a file outside it = no merge (owner, 2026-12-23) */
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -18,11 +20,17 @@ const run = (...codes) => {
 };
 const data = f => fs.readFileSync(path.join(ROOT, 'devmode/data', f + '.js'), 'utf8');
 
-/* the unpushed commits, oldest first: { hash, subject, changes: [n] } */
+/* files that go with any change, so they need no scope: the record itself, the changelog, what the tools generate, the ?v= stamps' pages */
+const ALWAYS = ['devmode/data/changes.js', 'devmode/data/index.js', 'CHANGELOG.md', 'FIGMA-CHANGES.md', 'app/index.html', 'shared/stage.html'];
+/* a scope line: a file, a folder ending in / or a name with * (devmode/data/scenarios.parts/*.js) */
+const inScope = (file, list) => ALWAYS.includes(file) || list.some(p => p.endsWith('/') ? file.startsWith(p) : new RegExp('^' + p.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^/]*') + '$').test(file));
+const TOO_WIDE = /^(\*+\/?|\.\/?|\/|app\/|shared\/|shared\/cs-ui\/|devmode\/)$/;   /* a whole part of the repo is no limit */
+
+/* the unpushed commits, oldest first: { hash, subject, changes: [n], files } */
 function commits() {
-  return git('log', '--reverse', '--format=%h%x1f%s%x1f%b%x1e', 'origin/main..HEAD').split('\x1e').map(s => s.trim()).filter(Boolean).map(s => {
+  return git('log', '--reverse', '--no-merges', '--format=%h%x1f%s%x1f%b%x1e', 'origin/main..HEAD').split('\x1e').map(s => s.trim()).filter(Boolean).map(s => {
     const [hash, subject, body = ''] = s.split('\x1f');
-    return { hash, subject, changes: [...body.matchAll(/^Change: *(.+)$/gm)].flatMap(m => [...m[1].matchAll(/#(\d+)/g)].map(x => +x[1])) };
+    return { hash, subject, files: git('show', '--name-only', '--no-renames', '--format=', hash).split('\n').filter(Boolean), changes: [...body.matchAll(/^Change: *(.+)$/gm)].flatMap(m => [...m[1].matchAll(/#(\d+)/g)].map(x => +x[1])) };
   });
 }
 function check() {
@@ -35,6 +43,10 @@ function check() {
     if (k && ids[k - 1] <= it.id) err.push(`${at}: newest (highest number) first`);
     if (!both(it.title) || !both(it.why)) err.push(`${at}: title and why need zh and en`);
     if (!(it.verify || []).length || !it.verify.every(both)) err.push(`${at}: say how to check it (verify, zh and en)`);
+    if (it.id > 1) {   /* #1 was merged before the rule */
+      if (!(it.scope || []).length) err.push(`${at}: needs a scope: the files this change may touch, written before the work starts`);
+      for (const p of it.scope || []) if (typeof p !== 'string' || TOO_WIDE.test(p)) err.push(`${at}: scope "${p}" is too wide; name the files`);
+    }
     if (!C.types.some(t => t.id === it.type)) err.push(`${at}: unknown type "${it.type}"`);
     if (!(it.areas || []).length) err.push(`${at}: needs an area`);
     for (const a of it.areas || []) if (!C.areas.some(x => x.id === a)) err.push(`${at}: unknown area "${a}"`);
@@ -50,7 +62,17 @@ function check() {
     const now = C.items.find(i => i.id === old.id);
     if (JSON.stringify(now) !== JSON.stringify(old)) err.push(`#${old.id}: already merged, so it can't change; add a new entry with related: [${old.id}]`);
   }
-  for (const c of commits()) for (const n of c.changes) if (!ids.includes(n)) err.push(`commit ${c.hash}: Change: #${n} doesn't exist`);
+  for (const c of commits()) {
+    const at = `commit ${c.hash} "${c.subject}"`;
+    if (!c.changes.length) { if (c.files.some(f => f !== 'devmode/data/changes.js')) err.push(`${at}: no "Change: #n" line`); continue; }   /* only marking the record needs none */
+    if (c.changes.length > 1) err.push(`${at}: names ${c.changes.map(n => '#' + n).join(' ')}; one commit = one change, split it`);
+    for (const n of c.changes) {
+      const it = C.items.find(i => i.id === n);
+      if (!it) { err.push(`${at}: Change: #${n} doesn't exist`); continue; }
+      const out = c.files.filter(f => !inScope(f, it.scope || []));
+      if (n > 1 && out.length) err.push(`${at}: outside the scope of #${n}: ${out.join(', ')}`);
+    }
+  }
   return { C, err, hint };
 }
 function merge(C) {
@@ -70,6 +92,6 @@ function merge(C) {
 
 const r = check();
 for (const h of r.hint) console.log('hint  ' + h);
-if (r.err.length) { for (const e of r.err) console.error('ERROR ' + e); process.exit(1); }
+if (r.err.length) { for (const e of r.err) console.error('ERROR ' + e); console.error('Not ready to merge: fix these first (never widen a scope just to pass).'); process.exit(1); }
 if (process.argv[2] === 'merge') merge(r.C);
 else console.log(`Changes: ${r.C.items.length} (${r.C.items.filter(i => i.state === 'open').length} open), every reference fine.`);

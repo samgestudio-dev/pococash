@@ -1,11 +1,13 @@
 /* PocoCash Dev Mode — changes since the new-package baseline (iterations.js), recorded like GitHub pull requests (owner, 2026-12-23).
    Rules (tools/changes.mjs checks them):
    · One entry = one change with ONE purpose. Two purposes = two entries, even in the same request or the same push. No version numbers.
+   · scope = the files the change may touch, written BEFORE the work: a file, a folder/ or a name with *. A commit that touches anything else can't be
+     merged. Something else needs fixing too? Tell the owner; it is a change of its own. A scope grows only when the owner asks for more.
    · title says what changed. One type label, one or more area labels (where it is in the app).
    · open = done, not pushed yet: more changes to the same thing before the push go into the same entry.
      merged = pushed: never edited again. A later change to the same thing is a NEW entry with `related: [n]`.
-   · Commits name their entry with a line "Change: #n". `node tools/changes.mjs merge` (at a push) turns open into merged: date + commits.
-   Newest first. Fields: id · title · type · areas · state · merged · commits · why · verify [] · pages [ids of pages.js] · components [names] ·
+   · One commit = one change: its message ends with a line "Change: #n". `node tools/changes.mjs merge` (at a push) turns open into merged: date + commits.
+   Newest first. Fields: id · title · type · areas · scope · state · merged · commits · why · verify [] · pages [ids of pages.js] · components [names] ·
    scenarios [ids] · figma [node ids] · api (what the backend / native side must do) · related [ids]. Texts are { zh, en }. */
 window.DM_CHANGES = {
   types: [
@@ -25,9 +27,20 @@ window.DM_CHANGES = {
     { id: 'global', name: { zh: '全局', en: 'Whole app' } },
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   items: [
+    { id: 4,
+      title: { zh: '改动超出范围或不合 PR 规范，不能 merge', en: 'A change outside its scope, or not by the PR rules, can’t be merged' },
+      type: 'feature', areas: ['devmode'],
+      scope: ['tools/changes.mjs', 'CLAUDE.md', 'README.md'],
+      state: 'open',
+      why: { zh: 'AI 改一处时容易顺手改别的，规则只写在说明里拦不住。', en: 'An AI asked for one thing tends to change others on the way, and a written rule alone doesn’t stop it.' },
+      verify: [
+        { zh: '“AI 接入”和“改动”里有一段可以复制给 AI 的规则；“复制给 AI”会自动带上', en: 'AI setup and Changes have rules to copy to an AI; “Copy for AI” adds them by itself' },
+        { zh: 'commit 改了 scope 以外的文件、没写编号或一次写两个编号时，node tools/changes.mjs merge 报错并停下', en: 'node tools/changes.mjs merge stops when a commit touches a file outside its scope, names no change, or names two' }],
+      pages: [], components: [], scenarios: [], related: [1] },
     { id: 3,
       title: { zh: 'Token 分成 Primitive 和引用两层，标出没用到的', en: 'Tokens are split into Primitive and Reference, and unused ones are marked' },
       type: 'improvement', areas: ['devmode'],
+      scope: ['tools/devmode-index.py'],
       state: 'open',
       why: { zh: '“其它”一类里塞了 100 多个 token，看不出哪些是基础值、谁引用了谁，也看不出紫色整套没用到。', en: '“Other” held over 100 tokens, with no way to tell the base values, what points to what, or that the whole purple ramp is unused.' },
       verify: [
@@ -38,6 +51,7 @@ window.DM_CHANGES = {
     { id: 2,
       title: { zh: '场景覆盖所有页面和状态', en: 'Scenarios cover every page and state' },
       type: 'improvement', areas: ['devmode'],
+      scope: ['devmode/data/pages.js', 'devmode/data/scenarios.js', 'devmode/data/scenarios.parts/*.js', 'tools/check-scenarios.mjs'],
       state: 'open',
       why: { zh: '有 36 个状态和两个页面 App 里有、Dev Mode 里没登记，所以场景也没画到。', en: 'The app had 36 states and two pages that Dev Mode didn’t list, so no scenario showed them.' },
       verify: [
