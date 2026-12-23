@@ -29,6 +29,20 @@ input, textarea { font: inherit; color: inherit; }
 img { display: block; }
 .cs-num { font-family: var(--font-family-mono); font-variant-numeric: tabular-nums; }
 
+/* ------------------------------------------------------------------ press (CS.press in core.js; owner 2026-12-23)
+   While held, a layer of the element's own text colour lies over it, in its own shape, and fades out when let go: opacity only, nothing moves.
+   --cs-press: how strong (MT.PRESS). --cs-press-inset: how far it reaches past an element that has no padding of its own. */
+:where([data-press]) { position: relative; }
+[data-pressed]::after { content: ''; position: absolute; inset: var(--cs-press-inset, 0); border-radius: inherit; background: currentColor; opacity: var(--cs-press, var(--cs-press-layer)); pointer-events: none; }
+[data-pressed="off"]::after { opacity: 0; transition: opacity var(--cs-dur-press) var(--cs-ease-soft); }
+/* an icon with no shape of its own: a 40 circle round it */
+[data-press="icon"][data-pressed]:not(.cs-circle:not(.cs-circle--onbrand), .cs-hhead__icon:not(.cs-hhead__icon--plain))::after { inset: calc(50% - var(--space-1000) / 2); width: var(--space-1000); height: var(--space-1000); border-radius: var(--radius-full); }
+/* filled buttons, and anything on the Ink brand top, need a stronger one to be seen */
+.cs-btn, .cs-pill, .cs-circle, .cs-chip, .cs-term, .cs-hhead__icon, .cs-camera__shutter, .cs-accthead [data-press] { --cs-press: var(--cs-press-layer-fill); }
+.cs-btn--tertiary, .cs-pill--text { --cs-press: var(--cs-press-layer); }
+.cs-accthead__row, .cs-pay__amt--btn { --cs-press-inset: calc(-1 * var(--space-300)); border-radius: var(--radius-300); }
+.cs-pay__amt--btn { --cs-press-inset: 0 calc(-1 * var(--space-300)); }
+
 /* ------------------------------------------------------------------ icon (Icon/*, 24 box; drawn with currentColor) */
 .cs-icon { display: inline-block; flex: none; width: var(--space-800); height: var(--space-800); background: currentColor;
   -webkit-mask: var(--cs-src) center / contain no-repeat; mask: var(--cs-src) center / contain no-repeat; }
@@ -879,7 +893,7 @@ button.cs-hhead__meta::after { content: ''; position: absolute; inset: calc(var(
 /* bottom: the Shutter row (16 / 24) or the two pills (28 / 36, 16 between) */
 .cs-camera__shootrow { flex: none; display: flex; justify-content: center; padding: var(--space-600) 0 calc(var(--space-800) + env(safe-area-inset-bottom)); }
 .cs-camera--face .cs-camera__shootrow, .cs-camera__btns { min-height: calc(var(--cs-camera-bottom) + env(safe-area-inset-bottom)); }
-.cs-camera__shutter { all: unset; box-sizing: content-box; display: grid; place-items: center; padding: var(--space-300); border: var(--border-width-300) solid var(--border-selected); border-radius: var(--radius-full); cursor: pointer; touch-action: manipulation; }
+.cs-camera__shutter { all: unset; position: relative; color: var(--content-inverse-primary); box-sizing: content-box; display: grid; place-items: center; padding: var(--space-300); border: var(--border-width-300) solid var(--border-selected); border-radius: var(--radius-full); cursor: pointer; touch-action: manipulation; }
 .cs-camera__shutter > span { display: block; width: var(--space-1400); height: var(--space-1400); border-radius: var(--radius-full); background: var(--bg-inverse-primary); }
 .cs-camera__shutter:focus-visible { outline: var(--border-width-200) solid var(--border-accent); outline-offset: var(--border-width-200); }
 .cs-camera__btns { flex: none; display: flex; align-items: flex-start; gap: var(--space-600); padding: var(--space-850) var(--space-600) calc(var(--space-950) + env(safe-area-inset-bottom)); }
@@ -894,7 +908,7 @@ button.cs-hhead__meta::after { content: ''; position: absolute; inset: calc(var(
 .cs-cal__arrow { all: unset; position: relative; flex: none; display: grid; place-items: center; width: var(--space-800); height: var(--space-800); color: var(--content-primary); cursor: pointer; touch-action: manipulation; }
 .cs-cal__arrow::before { content: ''; position: absolute; inset: calc(var(--space-300) * -1); }   /* a 40 tap area around the 24 chevron */
 .cs-cal__arrow:disabled { color: var(--content-state-disabled); cursor: default; }
-.cs-cal__value { all: unset; flex: 1 1 0; min-width: 0; text-align: center; color: var(--content-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; touch-action: manipulation; }
+.cs-cal__value { all: unset; position: relative; margin: calc(-1 * var(--space-300)) 0; padding: var(--space-300) 0; border-radius: var(--radius-300); flex: 1 1 0; min-width: 0; text-align: center; color: var(--content-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; touch-action: manipulation; }
 .cs-cal__grid { display: flex; flex-direction: column; justify-content: center; min-height: calc(var(--space-800) + 6 * var(--space-1000)); }   /* owner, 2026-11-19: "su mo … 29 30 这个container居中显示" — the weekday row AND the dates centre together in a box six weeks tall (the sheet never changes height) */
 .cs-cal__wds { display: grid; grid-template-columns: repeat(7, 1fr); height: var(--space-800); }   /* the weekday row, centred with the dates */
 .cs-cal__days { display: grid; grid-template-columns: repeat(7, 1fr); grid-auto-rows: var(--space-1000); }
@@ -1045,7 +1059,7 @@ button.cs-hhead__meta::after { content: ''; position: absolute; inset: calc(var(
 
 /* ---- Rise / Spinner as CSS (performance audit, owner 2026-11-19) ---- */
 /* ---- from agent B (core.js performance pass, 2026-11-19): Rise and Spinner as CSS animations (the compositor runs them, not JavaScript).
-   Press needs no CSS: core.js plays it as a Web Animation, so it can't clash with the colour "transition" rules on buttons / chips / rows. */
+   (Press: see "press" at the top of this file.) */
 
 /* add to the :root block at the top of cs-ui.css */
 :root {

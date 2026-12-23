@@ -119,7 +119,7 @@ tools/                  build-tokens.py, devmode-index.py, devmode-mcp-data.mjs,
   `preventScroll`, never React's `autoFocus`. See it on a computer: Tune → Keyboard (`?keyboard=on`). Real phones only: how closely the bar follows the keyboard.
 - **Motion** (owner: direct and clean, like Trading 212): Motion (`vendor/motion@14.4.0`, `LazyMotion` + `m`, strict) with the values in
   `CS.MT` (core.js) — page push 0.28 s tween; springs are react-motion's presets (owner, 2026-11-18: noWobble 170/26 for sheets and
-  sliding indicators, stiff 210/20 for toasts; `CS.MT.spring(name)`; Tune → Springs compares them), press scale 0.97, content rises in (`CS.Rise`). A sliding selection (side rail, segmented, bottom nav) is a `CS.MaskTrack`: a clipped copy
+  sliding indicators, stiff 210/20 for toasts; `CS.MT.spring(name)`; Tune → Springs compares them), press = a layer of colour, never a scale (`MT.PRESS`; owner, 2026-12-23: shrinking felt cheap), content rises in (`CS.Rise`). A sliding selection (side rail, segmented, bottom nav) is a `CS.MaskTrack`: a clipped copy
   in the selected colours slides like a mask, so a label never changes colour before the box reaches it (owner, 2026-11-19). Use the tokens, don't
   invent new curves in a page. **One look for the same effect** (owner, 2026-12-22): every time and curve is in `CS.MT`, nowhere else — core.js writes them
   to CSS as `--cs-*`; never type a duration or a curve in cs-ui.css, a component or a page, add a token. Every page change is the same push
@@ -127,7 +127,7 @@ tools/                  build-tokens.py, devmode-index.py, devmode-mcp-data.mjs,
 - **Motion must be cheap** (owner, 2026-11-19: most phones in the Philippines are low-end; see reviews/audit-as-perf-eng.md): animate only
   `transform` and `opacity`. With Motion, move things with a `transform` string (`transform: 'translateX(100%)'`), not `x` / `y` / `scale` —
   Motion runs those in JavaScript every frame. Give a big moving surface `will-change` only while it moves. Press feedback is `CS.press()`
-  (one document listener, a Web Animation), content rising in is `CS.Rise` (CSS keyframes), sliding selections are `CS.MaskTrack`. No layout
+  (one document listener sets `data-pressed`, cs-ui.css fades a `::after`; a pressable element keeps its `::after` for this), content rising in is `CS.Rise` (CSS keyframes), sliding selections are `CS.MaskTrack`. No layout
   reads (`getBoundingClientRect`, `offsetHeight`) inside move / scroll handlers — measure at gesture start; throttle scroll work to one per frame.
   Don't re-render the app per drag step (keep live values in the page, write app state on release). Motion loads `domAnimation`: no
   `layout` / `layoutId` / Motion drag. Respect reduced motion (MotionConfig + the CSS block).

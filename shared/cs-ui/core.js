@@ -28,11 +28,10 @@
             (owner, 2026-11-18: the tall bank list felt slow on the spring); the scrim fades
      FADE   tabs and swapped content crossfade
      RISE   content that arrives on a page lifts 8 px and fades in, one block after another
-     PRESS  anything pressable shrinks a touch while held
+     PRESS  anything pressable gets a layer of its own text colour while held; nothing shrinks (owner, 2026-12-23)
      TOAST  drops in from the top */
   var EASE = [0.2, 0, 0, 1], EASE_OUT = [0.4, 0, 1, 1],
-    EASE_SOFT = [0.22, 0.61, 0.36, 1],                         /* what CSS plays beside the MORPH spring (PeraSure's ENTER curve) */
-    EASE_PRESS = [0.42, 0, 0.58, 1];                           /* Motion's default ease-in-out, for the press */
+    EASE_SOFT = [0.22, 0.61, 0.36, 1];                         /* what CSS plays beside the MORPH spring (PeraSure's ENTER curve) */
   /* Springs: react-motion's (github.com/chenglou/react-motion, src/presets.js) — owner, 2026-11-18. Same physics as Motion's spring
      (mass 1, stiffness, damping). noWobble is react-motion's default. Tune → Springs can put every spring on one preset to compare them on a phone.
      When a spring stops: Motion's own rest thresholds (no restDelta / restSpeed given) — it stops a move in pixels within half a pixel at under
@@ -44,7 +43,7 @@
     return { type: 'spring', stiffness: p[0], damping: p[1], mass: 1 }; }
   var MT = CS.MT = {
     RM: RM, spring: rm,
-    EASE: EASE, EASE_OUT: EASE_OUT, EASE_SOFT: EASE_SOFT, EASE_PRESS: EASE_PRESS,
+    EASE: EASE, EASE_OUT: EASE_OUT, EASE_SOFT: EASE_SOFT,
     PAGE: { type: 'tween', duration: 0.28, ease: EASE },
     PAGE_BACK: { type: 'tween', duration: 0.24, ease: EASE },
     PAGE_UNDER: 0.25,                                          /* how far the page below moves, of the width */
@@ -67,7 +66,10 @@
     SWAP: { MOVE: 340, MOVE_BACK: 300, OUT: 130, AT: 80, IN: 220, BACK: 180, EASE: [0.4, 0, 0.2, 1], FADE: [0.4, 0, 0.6, 1] },
     SLOW: Math.max(1, +(new URLSearchParams(location.search).get('slow')) || 1),   /* ?slow=10: the morphs 10× slower, for checking */
     RISE: { duration: 0.24, ease: EASE, step: 0.03 }, RISE_Y: 8,   /* step: each block after the one before (8 steps at most, CS.rise) */
-    PRESS: { duration: 0.1, ease: EASE_PRESS }, PRESS_SCALE: 0.97, PRESS_SCALE_ICON: 0.9,
+    /* PRESS (ms, owner 2026-12-23): the layer is there at once and fades out over OUT, on EASE_SOFT. HOLD: how long a quick tap shows it at least.
+       WAIT: a finger on something that scrolls may only be starting a scroll, so the layer waits that long (a tap shows it anyway).
+       LAYER / LAYER_FILL: how strong it is on the page's ground (rows, cards, icons) and on a filled button */
+    PRESS: { OUT: 220, HOLD: 90, WAIT: 60, LAYER: 0.08, LAYER_FILL: 0.14 },
     TOAST: rm('stiff'),
     LAYOUT: rm('noWobble'),                                   /* indicators that move between options (tab bar, segments) */
     COLOR: { duration: 0.15 },                                /* a colour or border that changes state (buttons, chips, fields, dots) */
@@ -102,6 +104,7 @@
       'dur-rise': ms(MT.RISE.duration), 'rise-step': ms(MT.RISE.step), 'rise-y': CS.rem(MT.RISE_Y),
       'cross-out': MT.CROSS.OUT + 'ms', 'cross-at': MT.CROSS.AT + 'ms', 'cross-in': MT.CROSS.IN + 'ms',
       'dur-morph-color': ms(MT.MORPH_COLOR.duration), 'dur-rows': ms(MT.MORPH_ROWS.duration), 'rows-at': ms(MT.MORPH_ROWS.delay), 'rows-step': ms(MT.MORPH_ROWS.step),
+      'dur-press': MT.PRESS.OUT + 'ms', 'press-layer': MT.PRESS.LAYER, 'press-layer-fill': MT.PRESS.LAYER_FILL,
       'dur-pick': ms(MT.PICK.duration), 'dur-ticker': ms(MT.TICKER.duration), 'dur-theme': ms(MT.THEME_FADE.duration * MT.SLOW), 'dur-pulse': ms(MT.PULSE.duration) };
     Object.keys(v).forEach(function (k) { s.setProperty('--cs-' + k, v[k]); });
   })();
@@ -120,39 +123,42 @@
     v.ready.catch(function () {});   /* skipped (the app in the background, a second tap): the change itself has still run */
     v.finished.then(end, end);
   };
-  /* Press (performance pass, 2026-11-19): CS.press(icon) only marks the element (data-press, "icon" for icon buttons); one listener on the
-     page does the shrinking for every marked element. Same look as before: 0.97 (icons 0.9) over MT.PRESS (0.1 s) while the finger is down,
-     back the same way on release, with Motion's own default curve for a timed move (ease-in-out, which whileTap used). It is a Web Animation
-     on transform, so the phone's compositor runs it — Motion's whileTap ran the scale in JavaScript on every frame. It is not a CSS
-     transition on purpose: cs-ui.css already gives buttons, chips and rows their own "transition" (colour fades), and a second one would
-     replace those. Only the innermost marked element under the finger shrinks; disabled ones and the phone's reduced-motion setting don't.
-     Works on plain elements and on CS.m.* alike; merge it with Object.assign as before. */
+  /* Press (owner 2026-12-23: a layer of colour, nothing shrinks any more): CS.press(icon) only marks the element (data-press, "icon" for icon
+     buttons); one listener on the page sets data-pressed on the one under the finger: "on" while held, "off" while the layer fades out, then
+     gone. cs-ui.css draws the layer (::after, the element's own text colour at a low opacity, so it darkens a light surface and lightens a dark
+     one, in both themes). Only its opacity changes, so the phone's compositor runs it. Only the innermost marked element answers; disabled ones
+     don't. The phone's reduced-motion setting keeps the layer and drops the fade. Works on plain elements and on CS.m.* alike; merge it with
+     Object.assign. A marked element's ::after belongs to the press: use ::before for anything else. */
   CS.press = function (icon) { return { 'data-press': icon ? 'icon' : '' }; };
+  var SCROLLS = '.cs-scroll, .cs-hstage, .cs-sheet__body, .cs-places__list, .cs-raillist__list';
   if (!CS._pressOn && document.addEventListener) {
     CS._pressOn = true;
-    var held = null;   /* the element being pressed */
-    var release = function () {
-      var el = held; held = null; if (!el) return;
-      el.removeEventListener('pointerleave', release);
-      var a = el._csPress; if (a && a.playbackRate > 0) a.reverse();   /* back to full size from wherever it got to */
+    var held = null, wait = 0, since = 0;   /* the element being pressed · the timer before its layer shows · when it showed */
+    var show = function () { clearTimeout(wait); wait = 0; since = performance.now(); clearTimeout(held._csPress); held.setAttribute('data-pressed', 'on'); };
+    /* tap: the finger was lifted on it, so the layer shows even when the tap was shorter than WAIT */
+    var release = function (tap) {
+      var el = held; if (!el) return;
+      if (wait && tap === true) show();
+      held = null; el.removeEventListener('pointerleave', release);
+      if (wait) { clearTimeout(wait); wait = 0; return; }   /* it was a scroll: nothing was shown */
+      el._csPress = setTimeout(function () {
+        el.setAttribute('data-pressed', 'off');
+        el._csPress = setTimeout(function () { el.removeAttribute('data-pressed'); }, MT.PRESS.OUT);
+      }, Math.max(0, MT.PRESS.HOLD - (performance.now() - since)));
     };
     document.addEventListener('pointerdown', function (e) {
       if (e.button > 0 || e.isPrimary === false) return;   /* a second finger leaves the first press alone */
       release();
-      if (CS.reduce || !e.target || !e.target.closest) return;
+      if (!e.target || !e.target.closest) return;
       var el = e.target.closest('[data-press]');
-      if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true' || el.classList.contains('is-disabled') || !el.animate) return;
+      if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true' || el.classList.contains('is-disabled')) return;
       held = el; el.addEventListener('pointerleave', release, { passive: true });
-      var a = el._csPress;
-      if (a) { if (a.playbackRate < 0) a.reverse(); return; }   /* pressed again while it was still growing back */
-      var s = el.getAttribute('data-press') === 'icon' ? MT.PRESS_SCALE_ICON : MT.PRESS_SCALE;
-      a = el._csPress = el.animate([{ transform: 'scale(1)' }, { transform: 'scale(' + s + ')' }],
-        { duration: MT.PRESS.duration * 1000, easing: CS.bezier(MT.PRESS.ease), fill: 'forwards' });
-      a.onfinish = function () { if (a.playbackRate < 0) { a.cancel(); if (el._csPress === a) el._csPress = null; } };   /* back to normal: drop it */
+      if (e.pointerType === 'touch' && el.closest(SCROLLS)) wait = setTimeout(show, MT.PRESS.WAIT); else show();
     }, { capture: true, passive: true });
-    ['pointerup', 'pointercancel'].forEach(function (t) { document.addEventListener(t, release, { capture: true, passive: true }); });
+    document.addEventListener('pointerup', function () { release(true); }, { capture: true, passive: true });
+    document.addEventListener('pointercancel', release, { capture: true, passive: true });
     document.addEventListener('scroll', release, { capture: true, passive: true });
-    /* CS.gesture(): call when a drag takes over (a sheet, the Home top, a pager). The pressed button grows back at once, and the click that
+    /* CS.gesture(): call when a drag takes over (a sheet, the Home top, a pager). The pressed layer goes at once, and the click that
        a mouse sends when it is let go over the same button is dropped, so a drag never also taps (a finger that moved sends no click). */
     var dragging = false, swallow = false;
     CS.gesture = function () { release(); dragging = true; };

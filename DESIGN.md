@@ -328,7 +328,7 @@ caret) are named in cs-ui.css; the splash keeps its own set at the top of splash
 | `REWARD` | ink in 0.16 s, then the page changes · the piece grows from its own round end 0.48 s from 0.24 s · the amount rolls 0.44 s from 0.28 s through a soft-edged window · the "+₱500" pill rises 0.28 s from 0.32 s · out at 1.5 s (2.2 s the last) in 0.18 s | An applying step is done and the amount grows (`CS.StepReward`). `EASE_SOFT` for the ring and the amount. Transform and opacity only; reduced motion: it only fades |
 | `PULSE` | 1.2 s, loops | The face check breathing |
 | `RISE` | 0.24 s EASE · 8 px · 0.03 s stagger | Blocks arriving on a page |
-| `PRESS` | 0.1 s · scale 0.97 (icons 0.9) | Anything pressable while held |
+| `PRESS` | a layer at once, fades out in 0.22 s EASE_SOFT · 8 % (14 % on filled buttons and the brand top) · at least 0.09 s on a quick tap | Anything pressable while held (owner, 2026-12-23): a layer of the element's own text colour in its own shape, so light surfaces darken and dark ones lighten; a plain icon gets a 40 circle, a row its full width. Nothing shrinks or moves. On something that scrolls it waits 0.06 s, so a scroll doesn't flash |
 | `TOAST` (spring) | stiff · stiffness 210 · damping 20 | Toasts dropping in from the top. In the app they are native, triggered through the bridge (API.md, T1) |
 
 **Drag to close**: a sheet closes when dragged past a quarter of its height or flicked faster than 800 px/s — from the handle or the

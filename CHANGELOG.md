@@ -12,6 +12,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-23 · PocoCash
 
+- **Breaking** · Press feedback: nothing shrinks any more. A pressed element gets a layer of its own text colour (8 %, 14 % on filled buttons and the brand top) that is there at once and fades out over 0.22 s (`CS.MT.PRESS`; `PRESS_SCALE`, `PRESS_SCALE_ICON` and `EASE_PRESS` are gone). `CS.press()` is used as before; the listener sets `data-pressed`, cs-ui.css draws the layer on `::after`.
 - **Breaking** · Toasts are native in the app: the page only calls the bridge (`toast.show`, new T1 in API.md; decision 0016). `CS.Toast` / `CS.Toasts` are the look and place to copy, not code to ship; pages keep calling `APP.toast`.
 - **Breaking** · `home`: the black top says every borrowing state, one at a time; the card in the sheet is always the payment card, titled "Your payments". A failed transfer is a status top ("We couldn’t send your money", "Change account") instead of a red card; in review / being sent, the line under the amount opens `loan` (`CS.HomeHeader` `onMeta`: a chevron after it).
 - **Breaking** · `borrow`, `amount`: amounts go up in steps of ₱100 (`CSD.STEP`, C1 `step: 10000` centavos; it was ₱500). A typed amount off the step shows an error and Confirm is off. `CS.AmountSlider` steps by 100 unless told otherwise and never passes its max.

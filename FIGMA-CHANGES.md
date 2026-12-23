@@ -50,6 +50,10 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **2026-12-23 · Pressed state** (owner: option A, a layer of colour instead of shrinking). Already in the demo. **Figma to change** (every pressable component; Light and Dark):
+  - State=Pressed: a layer over the component in its own shape, filled with the component's own text colour, 8 % (14 % on filled buttons, chips, circles and anything on the Ink brand top). A plain icon: a 40 circle (scale1000) behind it. A list row: its full width. No scale. **Needs a token**: the two opacities (`opacity` has no 8 / 14 step).
+  - Motion note: at once when pressed, out in 0.22 s when let go.
+
 - **2026-12-23 · Twelve points from the owner's review.** Already in the demo. **Figma to change** (Light and Dark; every value a token):
   - Home (161:618): the black top holds every borrowing state, one at a time; the card in the sheet is always the payment card and its title always "Your payments". Transfer failed: Type=Status, "TRANSFER FAILED" · "We couldn’t send your money" · "₱10,000 to GCash didn’t go through. Change your account and we’ll send it again." · button "Change account"; the red card goes. In review / being sent: the line under the amount gets a chevron-right 16.
   - Loan status card, state None (34:263): as high as the payment card, fill `background/backgroundPromo`, no line, radius400, padding scale500 (left scale600), row, gap scale300: words left (Fill; Heading/XSmall + Paragraph/Small, scale300 between), the picture "nothing-to-repay" right, about 40 % wide.

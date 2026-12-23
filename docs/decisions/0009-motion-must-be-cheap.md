@@ -16,6 +16,6 @@ Most phones in the Philippines are low-end Android. The prototype dropped frames
 - Keep payloads small: logos ≤ 128 px bitmaps, loaded lazily; long lists draw their first screen first.
 
 ## Consequences
-- In the prototype: press feedback is one listener + a Web Animation (`CS.press()`), `CS.Rise` is CSS keyframes, sliding selections are
+- In the prototype: press feedback is one listener + a colour layer whose opacity fades (`CS.press()`; a scale until 2026-12-23), `CS.Rise` is CSS keyframes, sliding selections are
   `CS.MaskTrack`, Motion loads `domAnimation` (no `layout` / `layoutId` / Motion drag).
 - A production build must pass the low-end Android checks in docs/qa/devices.md.
