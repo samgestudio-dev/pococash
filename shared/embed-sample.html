@@ -37,12 +37,14 @@ dd { margin: 2px 0 0; font-size: 16px; font-weight: 600; line-height: 24px; colo
     main.hidden = false; height(); new ResizeObserver(height).observe(main);
   }
   window.addEventListener('message', function (e) {
-    if (e.source !== window.parent || e.origin !== location.origin || !e.data || e.data.type !== 'diversion:theme') return;
+    if (e.source !== window.parent || e.origin !== location.origin || !e.data) return;
+    if (e.data.type === 'diversion:tap') { var hit = document.elementFromPoint(e.data.x, e.data.y); if (hit) hit.click(); return; }   /* the app keeps drags for its sheet and passes the taps on */
+    if (e.data.type !== 'diversion:theme') return;
     var v = e.data.vars || {};
     NAMES.forEach(function (n) { if (v[n]) root.style.setProperty(n, v[n]); else root.style.removeProperty(n); });   /* always the whole set: what is missing goes back to its own colour */
     draw();
   });
   main.addEventListener('click', function (e) { var b = e.target.closest('.cta'); e.preventDefault(); if (b) post({ type: 'diversion:product-click', url: location.origin + location.pathname + '/go/' + b.dataset.i }); });
-  post({ type: 'diversion:hello' }); setTimeout(draw, 300);
+  post({ type: 'diversion:hello', taps: true }); setTimeout(draw, 300);
 })();
 </script></body></html>

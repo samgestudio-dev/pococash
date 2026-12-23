@@ -505,6 +505,9 @@ body { isolation: isolate; }
 .cs-option em { font-style: normal; color: var(--content-positive); }
 .cs-embed.is-on:not(.is-themed) { padding: var(--space-500); border-radius: var(--radius-400); background: var(--bg-secondary); }
 .cs-embed__frame { display: block; width: 100%; border: 0; background: transparent; color-scheme: normal; }   /* normal: a page with no dark theme keeps its see-through ground in Dark */
+.cs-embed__view { position: relative; }
+.cs-embed__glass { position: absolute; inset: 0; display: none; }   /* keeps drags and scrolls with the sheet (CS.WebEmbed) */
+.is-taps .cs-embed__glass, .cs-hstage__scroll.is-rest .cs-embed__glass { display: block; }
 .cs-embed__wait { display: grid; place-items: center; width: 100%; aspect-ratio: 328 / 240; border-radius: var(--radius-400); background: var(--bg-tertiary); color: var(--content-tertiary); }
 .cs-banner { display: grid; place-items: center; width: 100%; aspect-ratio: 328 / 120; border-radius: var(--radius-400); background: var(--bg-tertiary); color: var(--content-tertiary); overflow: hidden; }
 .cs-promo { display: flex; align-items: center; gap: var(--space-300); padding: var(--space-300) var(--space-500); border-radius: var(--radius-300); background: var(--bg-accent-light); color: var(--content-accent); }

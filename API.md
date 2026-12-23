@@ -215,8 +215,9 @@ From CredFlux's embedding note, **V0.1 draft, 2026-12-23**. `CS.WebEmbed` does a
 | `diversion:ready` | page → app | `height` (CSS px) | Open the frame to that height; 0: stay folded away. Comes again after a reload |
 | `diversion:resize` | page → app | `height` | New height; 0 folds it away |
 | `diversion:product-click` | page → app | `url` (https, valid 30 minutes) | Check it starts with the page's own address + `/go/`, then T2 |
-| `diversion:hello` *to be developed* | page → app | none | Answer at once with `diversion:theme` (after 300 ms it uses its own colours) |
+| `diversion:hello` *to be developed* | page → app | `taps`: true when the page understands `diversion:tap` *(our proposal)* | Answer at once with `diversion:theme` (after 300 ms it uses its own colours) |
 | `diversion:theme` *to be developed* | app → page | `vars` | Sent after hello and each time Light / Dark changes, always the whole set |
+| `diversion:tap` *our proposal, 2026-12-23* | app → page | `x`, `y` (CSS px in the frame) | Sent for a tap on the cards; the page clicks what is there: `document.elementFromPoint(x, y)?.click()` |
 
 | `vars` | Our token | Light | Dark |
 |---|---|---|---|
@@ -227,6 +228,7 @@ From CredFlux's embedding note, **V0.1 draft, 2026-12-23**. `CS.WebEmbed` does a
 | `--cf-radius` | `radius400` | 20px | 20px |
 
 - The link as it is: no parameters (`phone` or `user_id` gives a 400). Never send the page a phone number, a user id or a login token.
+- **Drags belong to the app.** A finger on an iframe never reaches the page around it, so Home's sheet could not be dragged from the cards. A clear layer over the frame keeps drags and scrolling with the sheet and passes taps on with `diversion:tap`. Without that message on their side the layer is there only while the sheet rests: the sheet can be pulled up from the cards and an offer tapped once it is up, but not pulled down again from the cards.
 - Listen first, then set the iframe's `src`. Fold away with height 0, never `display: none` or `loading="lazy"`. No message (offline, page switched off): stay folded, no timeout that opens it.
 - The WebView must allow third-party cookies or the list stays empty: Android `CookieManager.setAcceptThirdPartyCookies(webView, true)`; iOS to be checked on the oldest version we support.
 - Done when: the height is right and nothing is cut; no products, offline or switched off leaves no gap; a tap opens the browser once and the person can come back; an address that isn't allowed can't embed it; checked on real phones, the oldest Android and iOS we support.

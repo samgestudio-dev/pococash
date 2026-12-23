@@ -272,11 +272,15 @@
      whole set in the colours of the theme now on, sent again when Light / Dark changes, so the page follows without reloading. Only messages
      from this iframe and its own address count, only links under the page's own /go/ open, and nothing about the person is ever sent.
      The page's server must allow our address; until then the browser blocks it, it never says ready, and the frame stays folded away.
+     The glass: a finger on an iframe belongs to the page inside, so the sheet around it could not be dragged from the cards (owner, 2026-12-23). A clear
+     layer over the frame keeps every drag and scroll ours; a tap on it is passed on as { type: 'diversion:tap', x, y } (px in the frame) and the
+     page clicks what is there. A page says it can with hello { taps: true }; for one that can't, the glass is only there while the sheet rests
+     (.is-rest), so its cards can still be tapped once the sheet is up.
      A page that never says hello has white cards with no line, so it sits on a grey ground; one that takes our colours needs none. */
   var EMBED_LOOK = { '--cf-card': '--bg-secondary', '--cf-text': '--content-primary', '--cf-text-2': '--content-secondary',
     '--cf-btn': '--bg-inverse-primary', '--cf-btn-text': '--content-inverse-primary', '--cf-radius': '--radius-400' };
   CS.WebEmbed = function WebEmbed(p) {
-    var ref = R.useRef(null), height = R.useState(null), own = R.useState(false), live = R.useRef(null), H = height[0];
+    var ref = R.useRef(null), height = R.useState(null), own = R.useState(false), taps = R.useState(false), live = R.useRef(null), H = height[0];
     live.current = { open: p.onOpen || function (url) { window.open(url, '_blank', 'noopener'); }, look: p.look || EMBED_LOOK };
     R.useEffect(function () {
       var el = ref.current, page = new URL(p.src, location.href), hello = false;
@@ -292,20 +296,25 @@
       function on(e) {
         var d = e.data;
         if (e.source !== el.contentWindow || e.origin !== page.origin || !d) return;
-        if (d.type === 'diversion:hello') { hello = true; own[1](true); paint(); }
+        if (d.type === 'diversion:hello') { hello = true; own[1](true); taps[1](d.taps === true); paint(); }
         else if ((d.type === 'diversion:ready' || d.type === 'diversion:resize') && isFinite(d.height) && d.height >= 0) height[1](Math.min(Math.ceil(d.height), 10000));
         else if (d.type === 'diversion:product-click' && String(d.url).indexOf(page.origin + page.pathname + '/go/') === 0) live.current.open(String(d.url));
       }
       var theme = new MutationObserver(function () { if (hello) paint(); });
-      height[1](null); own[1](false); window.addEventListener('message', on);
+      height[1](null); own[1](false); taps[1](false); window.addEventListener('message', on);
       theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
       el.src = page.href;   /* only now that someone listens */
       return function () { window.removeEventListener('message', on); theme.disconnect(); };
     }, [p.src]);
-    return h('div', { className: CS.cx('cs-embed', H && 'is-on', own[0] && 'is-themed', p.className) },
+    /* a click only comes from a tap: a drag that moved the sheet or scrolled sends none */
+    function tap(e) {
+      var r = e.currentTarget.getBoundingClientRect();
+      if (taps[0]) ref.current.contentWindow.postMessage({ type: 'diversion:tap', x: Math.round(e.clientX - r.left), y: Math.round(e.clientY - r.top) }, new URL(p.src, location.href).origin);
+    }
+    return h('div', { className: CS.cx('cs-embed', H && 'is-on', own[0] && 'is-themed', taps[0] && 'is-taps', p.className) },
       H === null && p.placeholder ? h('div', { className: 'cs-embed__wait' }, h(T, { t: 'label-xsmall' }, p.placeholder)) : null,
-      h('iframe', { ref: ref, title: p.title, className: 'cs-embed__frame', sandbox: 'allow-scripts allow-same-origin', tabIndex: H ? undefined : -1, 'aria-hidden': H ? undefined : true,
-        style: { height: (H || 0) + 'px' } }));   /* px: the page measures itself in px */
+      h('div', { className: 'cs-embed__view' }, h('iframe', { ref: ref, title: p.title, className: 'cs-embed__frame', sandbox: 'allow-scripts allow-same-origin', tabIndex: H ? undefined : -1, 'aria-hidden': H ? undefined : true,
+        style: { height: (H || 0) + 'px' } }), H ? h('div', { className: 'cs-embed__glass', 'aria-hidden': true, onClick: tap }) : null));   /* px: the page measures itself in px */
   };
   /* PromoTag (103:11041): text · icon (percent) — the blue tag for the early-settlement waiver (owner) */
   CS.PromoTag = function PromoTag(p) { return h('div', { className: CS.cx('cs-promo', p.className) }, h(CS.Icon, { name: p.icon || 'percent' }), h(T, { t: 'label-small' }, p.text)); };
