@@ -345,6 +345,7 @@ static, with some server data or one call; "No" = nothing from the server.
 | `cant-delete` Unable to delete account (sheet) | Yes | O1 reason | — | — |
 | `delete-confirm` Delete your account? (sheet) | No | — | — (next step sends A1 purpose delete_account) | Static copy |
 | `delete-verify` Verify it's you (sheet) | Yes | `resendIn` | A1 on open, O2 with the code | 6 boxes |
+| `account-deleted` Your account is deleted | No | — | — | Static, after O2 |
 | `phone-old` Change phone number · previous number | Yes | — | N1 | Number format |
 | `phone-selfie` Change phone number · selfie intro | No | — | — | Static |
 | `phone-face` Confirm your identity | Yes | — | N2 | Camera, oval |

@@ -246,6 +246,7 @@ window.DM_PAGES = (function () {
         { name: '无法注销', en: 'Can’t delete', q: A, js: sheet('cant-delete') },
         { name: '确认', en: 'Confirm', js: sheet('delete-confirm') },
         { name: '验证', en: 'Verify', q: 'auto=0', js: sheet('delete-verify') }] },
+      { id: 'account-deleted', name: '账户已注销', en: 'Account deleted', q: 'user=guest', page: 'account-deleted' },
       { id: 'phone-old', name: '换手机号 · 旧号码', en: 'Change phone · old number', page: 'phone-old', states: [
         { name: '默认', en: 'Default' }, { name: '号码不对', en: 'Number not valid', js: then(type('.cs-page input', '12345'), NEXT) }] },
       { id: 'phone-selfie', name: '换手机号 · 自拍', en: 'Change phone · selfie', page: 'phone-selfie' },
@@ -605,6 +606,16 @@ window.DM_PAGES = (function () {
       boundary: ['Mock: the code types itself (427815) unless auto=0; any 6 digits pass; the countdown text never changes; the masked number always starts "0917".', 'Production-ready: PageHead, TextField, OTP, PillButton, Chip.'],
       accept: ['Bad format and the previous number each show their error.', 'Send code switches to the code view with the masked new number.', 'A channel chip shows its toast.', '"Use a different number" returns to an empty code and the number field.', 'The 6th digit opens Your number is updated with the new number.', 'Light and Dark match.'],
       questions: ['Copy for a wrong code, a locked code and IN_USE.', 'The feedback page and Manage account show the first 4 and the last 4 digits of the new number.'] },
+    'account-deleted': {
+      purpose: 'Confirms the account is gone.',
+      entry: ['Delete my account → Verify it’s you: the code is right'],
+      exits: ['"Close" → Home, logged out'],
+      rules: ['Owner, 2026-12-23: a page, not a toast. No back arrow. "Your account is deleted" · "Your credit history and data are removed."'],
+      states: [['Default', TUNE + 'user=guest, ?page=account-deleted']],
+      data: ['None: static text, shown once O2 answers 204. The session is already over.'],
+      edge: ['A back gesture does what Close does.'],
+      boundary: ['Production-ready: Result.'],
+      accept: ['Close lands on Home, logged out.'] },
     'phone-done': {
       purpose: 'Confirms the new number, the one to log in with.',
       entry: ['Change phone · new number: the code is right'],

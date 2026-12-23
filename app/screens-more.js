@@ -227,12 +227,17 @@
       footer: { buttons: [{ label: 'Delete account', onClick: function () { APP.close(); setTimeout(function () { APP.open('delete-verify'); }, 260); } }, { label: 'Cancel', variant: 'secondary', onClick: APP.close }] },
       body: pad(h(T, { t: 'paragraph-medium', style: { color: 'var(--content-secondary)' } }, 'Your credit limit resets, and your credit history and data are removed. This can’t be undone.'), { padding: 'var(--space-300) var(--cs-page-x) var(--space-600)' }) };
   });
+  /* the account is gone (owner, 2026-12-23): its feedback page, over Home logged out */
+  APP.screens['account-deleted'] = function AccountDeleted() {
+    return h(CS.Page, { top: h(CS.NavBar, { title: 'Delete my account', onBack: false }), bottom: h(CS.BottomBar, { buttons: [{ label: 'Close', onClick: APP.back }] }) },
+      h('div', { className: 'cs-center' }, h(CS.Result, { art: 'loan-cancelled', title: 'Your account is deleted', body: 'Your credit history and data are removed.' })));
+  };
   APP.sheets['delete-verify'] = APP.sheet(function () {
     var c = R.useState(''), auto = !/[?&]auto=0/.test(location.search);
     // MOCK(sample): types a sample code by itself (?auto=0 stops it); production sends A1 (purpose delete_account) on open and the user types the code
     R.useEffect(function () { if (!auto) return; var i = 0, s = '814270', id = setInterval(function () { i++; c[1](s.slice(0, i)); if (i >= 6) clearInterval(id); }, 280); return function () { clearInterval(id); }; }, []);
     // MOCK(delay): production sends O2 with the code and ends the session on 204
-    R.useEffect(function () { if (c[0].length === 6) { var t = setTimeout(function () { APP.close(); APP.set({ user: 'guest', loan: 'none' }); APP.home(); APP.toast('Your account is deleted.'); }, 500); return function () { clearTimeout(t); }; } }, [c[0]]);
+    R.useEffect(function () { if (c[0].length === 6) { var t = setTimeout(function () { APP.close(); APP.set({ user: 'guest', loan: 'none' }); APP.home(); APP.go('account-deleted'); }, 500); return function () { clearTimeout(t); }; } }, [c[0]]);
     return { header: { title: 'Verify it’s you' },
       body: h(CS.Stack, { pad: true, gap: 600, style: { padding: 'var(--space-300) var(--cs-page-x) var(--space-800)' } },
         h(T, { t: 'paragraph-medium', style: { color: 'var(--content-secondary)' } }, 'We sent a 6-digit code to ' + D.phoneMasked + '.'),
