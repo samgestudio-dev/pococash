@@ -32,7 +32,10 @@
         { id: 'info', page: 'kyc-info', state: 'Empty', from: 'home', cost: { inputs: 2 }, action: tap('Check your limit', '（默认：直接进第 1 步）', ' (by default: straight to step 1)'),
           notes: [dev('只有邮箱和婚姻状况两栏，工作和收入已去掉（负责人 2026-12-22）。导航栏和 “Step 1 of 5 · About you” 固定在顶部不随内容滚动（负责人 2026-11-19）。每个选择栏打开对应的选项表（见「填写第 1 步」）。',
             'Only email and marital status; work and income were removed (owner, 2026-12-22). The nav bar and “Step 1 of 5 · About you” stay fixed above the scroll (owner, 2026-11-19). Each select field opens its sheet (see “Fill in step 1”).')] },
-        { id: 'id', page: 'kyc-id', state: 'Empty', cost: { inputs: 1 }, action: t('填好，点 "Next"', 'Fill it in, tap "Next"'),
+        { id: 'reward', page: 'step-reward', state: 'Step 1', cost: { inputs: 0 }, action: t('填好，点 "Next"', 'Fill it in, tap "Next"'),
+          notes: [dev('五步每完成一步都出现一次：圆环多一段，金额加 ₱500（₱0 → ₱2,500），约 2 秒后自己进入下一步，点一下跳过；退回去再点 Next 不会重复出现（负责人 2026-12-22）。下面第 2、3、4 步的动画相同，不再画。',
+            'Shown once after each of the five steps: the ring gains a piece and the amount grows by ₱500 (₱0 → ₱2,500). It goes on by itself after about 2 s, a tap skips it, and going back and tapping Next again doesn’t show it twice (owner, 2026-12-22). Steps 2, 3 and 4 look the same and aren’t drawn again.')] },
+        { id: 'id', page: 'kyc-id', state: 'Empty', cost: { inputs: 1 }, action: auto('动画结束，进入第 2 步', 'the ring leaves and step 2 is there'),
           notes: [dev('还没选证件类型：只有类型栏和提示，没有照片框，"Next" 不能点。', 'No ID type yet: only the type field and the notice, no photo tiles, "Next" off.')] },
         { id: 'type', page: 'pick', state: 'ID type', cost: { inputs: 1 }, action: tap('ID type', ' 栏', ' field') },
         { id: 'chosen', page: 'kyc-id', state: 'Chosen', cost: { inputs: 2 }, action: t('选 "PhilSys National ID"（选完自动关闭）', 'Pick "PhilSys National ID" (the sheet closes by itself)'),
@@ -65,7 +68,9 @@
         { id: 'contact-err', page: 'kyc-contact', state: 'Errors', cost: { inputs: 4 }, exception: 'fail', action: tap('Next', '（还没填）', ' (nothing filled in)') },
         { id: 'contact-same', page: 'kyc-contact', state: 'Same number', from: 'contact', cost: { inputs: 1 }, exception: 'fail', action: t('两位填同一个号码，点 "Next"', 'Give both the same number, tap "Next"') },
         { id: 'account', page: 'kyc-account', state: 'Empty', from: 'contact', cost: { inputs: 1 }, action: t('填好两位联系人，点 "Next"', 'Fill in both contacts, tap "Next"'), notes: [APPLY.account] },
-        { id: 'sent', page: 'home', state: 'Application in review', cost: { inputs: 0, wait: true }, action: tap('Submit application', '（账户已填好）', ' (with the account filled in)'), notes: [APPLY.submit] }] },
+        { id: 'reward5', page: 'step-reward', state: 'Step 5', cost: { inputs: 0 }, action: tap('Submit application', '（账户已填好）', ' (with the account filled in)'),
+          notes: [dev('最后一步：圆环合拢，金额到 ₱2,500。', 'The last step closes the ring at ₱2,500.')] },
+        { id: 'sent', page: 'home', state: 'Application in review', cost: { inputs: 0, wait: true }, action: auto('动画结束，回到首页', 'the ring leaves over Home'), notes: [APPLY.submit] }] },
 
     { id: 'pc-apply-step-1', group: 'applying',
       title: t('填写第 1 步：邮箱和婚姻状况', 'Fill in step 1: email and marital status'),
@@ -81,7 +86,9 @@
         { id: 'errors', page: 'kyc-info', state: 'Errors', from: 'info', cost: { inputs: 1 }, exception: 'fail', action: t('邮箱漏了 “@”，点 "Next"', 'Leave the “@” out of the email, tap "Next"'),
           notes: [dev('邮箱标红并写明原因（“Enter an email like name@gmail.com”），弹出 “Check the highlighted fields.”；一改，红色马上消失。',
             'Email turns red with the reason (“Enter an email like name@gmail.com”) and the toast “Check the highlighted fields.”; changing it clears the error at once.')] },
-        { id: 'id', page: 'kyc-id', state: 'Empty', cost: { inputs: 1 }, action: t('改好邮箱，点 "Next"', 'Fix the email, tap "Next"') }] },
+        { id: 'id', page: 'kyc-id', state: 'Empty', cost: { inputs: 1 }, action: t('改好邮箱，点 "Next"', 'Fix the email, tap "Next"') },
+        { id: 'suggest', page: 'kyc-info', state: 'Email suggestions', from: 'info', cost: { inputs: 1 }, action: t('在 "Email" 里输入到 “@g”', 'Type the email up to “@g”'),
+          notes: [dev('打出 @ 后给出常用邮箱后缀，点一下就补全。', 'Once there is an @, common mail domains are offered; a tap completes the address.')] }] },
 
     { id: 'pc-apply-id-details', group: 'applying',
       title: t('核对证件信息：性别、生日、城市', 'Check the ID details: gender, birth date, city'),
@@ -98,7 +105,14 @@
             'The locate icon in the search field finds the current city (MOCK: San Fernando City, Pampanga after 0.9 s; with Tune → Location → Location off a toast says “Location is off…” and the sheet stays). From 2 characters, search looks through every city.')] },
         { id: 'cities', page: 'pick-city', state: 'Cities', cost: { inputs: 1 }, action: t('点一个大区，再点一个省份（例如 Central Luzon → Pampanga）', 'Tap a region, then a province (e.g. Central Luzon → Pampanga)'),
           notes: [dev('点一个城市，保存为 “City, Province” 并关闭；点顶部更前面的标签回到那一层。', 'A city saves “City, Province” and closes; tapping an earlier tab at the top goes back to that level.')] },
-        { id: 'guide', page: 'kyc-selfie-guide', from: 'details', cost: { inputs: 1 }, action: tap('Next') }] },
+        { id: 'guide', page: 'kyc-selfie-guide', from: 'details', cost: { inputs: 1 }, action: tap('Next') },
+        { id: 'errors', page: 'kyc-details', state: 'Errors', from: 'details', exception: 'fail', cost: { inputs: 2 }, action: t('证件号太短或未满 18 岁，点 "Next"', 'With an ID number too short or an age under 18, tap "Next"'),
+          notes: [dev('出错的栏位变红并各自说明原因，顶部提示 “Check the highlighted fields.”；改了哪一栏，哪一栏就恢复。', 'Each wrong field turns red with its own reason, and a toast says “Check the highlighted fields.”; a field goes back to normal as soon as it changes.')] },
+        { id: 'month', page: 'pick-date', state: 'Month', from: 'dob', cost: { inputs: 1 }, action: t('点月份', 'Tap the month') },
+        { id: 'year', page: 'pick-date', state: 'Year', from: 'dob', cost: { inputs: 1 }, action: t('点年份', 'Tap the year') },
+        { id: 'nocity', page: 'pick-city', state: 'No results', from: 'city', exception: 'empty', cost: { inputs: 1 }, action: t('搜一个找不到的城市', 'Search for a place that isn’t there') },
+        { id: 'nolocation', page: 'pick-city', state: 'Location off', from: 'city', exception: 'fail', cost: { inputs: 1 }, action: t('点搜索框右边的定位图标，但手机定位没开', 'Tap the location icon beside the search, with the phone’s location off'),
+          notes: [dev('提示 “Location is off. …”，列表照常可以手动选。演示：Tune → Location → denied。', 'A toast says “Location is off. …”; the list still works by hand. Demo: Tune → Location → denied.')] }] },
 
     { id: 'pc-apply-passport', group: 'applying',
       title: t('用护照申请', 'Apply with a passport'),
@@ -199,7 +213,39 @@
         { id: 'declined', page: 'home', state: 'Not approved', from: 'still', cost: { inputs: 0 }, exception: 'declined', action: auto('审核结束，没有通过', 'the review ends: not approved'),
           notes: [dev('“Application wasn’t approved”，写明可以再申请的日期（MOCK：日期来自 B1 declined，演示写死 Dec 12, 2026）；接下来见「被拒与额度受限」。', '“Application wasn’t approved”, with the date they can apply again (MOCK: the date comes from B1 declined; the demo types Dec 12, 2026); what follows is in “Declined & limit on hold”.')] },
         { id: 'approved', page: 'home', state: 'Credit ready · no loan', from: 'still', cost: { inputs: 0 }, action: auto('审核通过，首页显示可借金额', 'approved: Home shows the amount to borrow'),
-          notes: [ask('结果出来时怎么通知？首页说 “We’ll text you when it’s done”，要不要同时发 App 推送和 Inbox 消息？', 'How is the outcome told? Home says “We’ll text you when it’s done”; should a push and an Inbox message go out too?')] }] });
+          notes: [ask('结果出来时怎么通知？首页说 “We’ll text you when it’s done”，要不要同时发 App 推送和 Inbox 消息？', 'How is the outcome told? Home says “We’ll text you when it’s done”; should a push and an Inbox message go out too?')] }] },
+
+    { id: 'pc-apply-contacts', group: 'applying',
+      title: t('填写第 4 步：两位联系人', 'Fill in step 4: two trusted contacts'),
+      who: t('自拍通过、要留两位联系人的人', 'Someone whose selfie has passed and who now adds two contacts'),
+      goal: t('用打字或手机通讯录填好两位联系人', 'Fill in two contacts, typed or from the phone’s contacts'),
+      na: [
+        { exception: 'empty', why: t('页面上没有列表；通讯录由手机系统自己显示。', 'The page has no list; the phone itself draws the contact picker.') },
+        { exception: 'declined', why: t('这一步只填联系人，审核在提交之后。', 'This step only takes the contacts; the review comes after submitting.') },
+        { exception: 'timeout', why: t('页面不读数据，联系人在最后提交时才一起发送（I8）。', 'The page reads nothing; the contacts are only sent with the final submit (I8).') }],
+      steps: [
+        { id: 'empty', page: 'kyc-contact', state: 'Empty', cost: { inputs: 4 } },
+        { id: 'filled', page: 'kyc-contact', state: 'Filled', cost: { inputs: 2 }, action: t('每位联系人点 "From contacts"，在手机的通讯录里选一个人（或直接打字）', 'Tap "From contacts" for each one and pick a person in the phone’s list (or type)'),
+          notes: [dev('直接打开手机系统的联系人选择器，只拿到选中的那一位；不要通讯录权限，也不读整个通讯录（负责人 2026-12-22）。', 'Opens the phone’s own contact picker and gets only the chosen person; never ask for the contacts permission or read the whole list (owner, 2026-12-22).')] },
+        { id: 'landline', page: 'kyc-contact', state: 'Not a mobile number', from: 'empty', exception: 'fail', cost: { inputs: 1 }, action: t('点 "From contacts"，选到只有座机号码的人', 'Tap "From contacts" and pick someone who only has a landline') },
+        { id: 'errors', page: 'kyc-contact', state: 'Errors', from: 'empty', exception: 'fail', cost: { inputs: 4 }, action: tap('Next', '（没填完）', ' (not all filled in)') },
+        { id: 'same', page: 'kyc-contact', state: 'Same number', from: 'filled', exception: 'fail', cost: { inputs: 1 }, action: t('两位联系人用了同一个号码，点 "Next"', 'Use the same number for both, tap "Next"') },
+        { id: 'account', page: 'kyc-account', state: 'Empty', from: 'filled', cost: { inputs: 2 }, action: tap('Next') }] },
+
+    { id: 'pc-apply-account', group: 'applying',
+      title: t('填写第 5 步：收款账户（电子钱包或银行）', 'Fill in step 5: the account the loan goes to'),
+      who: t('走到最后一步、要留收款账户的人', 'Someone on the last step, adding the account for their loan'),
+      goal: t('填好收款账户并提交申请', 'Add the account and submit the application'),
+      na: [
+        { exception: 'declined', why: t('审核结果在提交之后，见「提交后等待审核结果」。', 'The review’s answer comes after submitting; see “Wait for the review”.') }],
+      steps: [
+        { id: 'wallet', page: 'kyc-account', state: 'Empty', cost: { inputs: 2 }, notes: [APPLY.account] },
+        { id: 'bank', page: 'kyc-account', state: 'Bank', cost: { inputs: 2 }, action: tap('Online bank') },
+        { id: 'banks', page: 'banks', state: 'All banks', cost: { inputs: 1 }, action: tap('Bank name', ' 栏', ' field') },
+        { id: 'nobank', page: 'banks', state: 'No results', exception: 'empty', cost: { inputs: 1 }, action: t('搜一个列表里没有的银行', 'Search for a bank that isn’t listed') },
+        { id: 'errors', page: 'kyc-account', state: 'Errors', from: 'bank', exception: 'fail', cost: { inputs: 2 }, action: tap('Submit application', '（没选银行、没填账号）', ' (no bank, no number)') },
+        { id: 'reward', page: 'step-reward', state: 'Step 5', from: 'banks', cost: { inputs: 1 }, action: t('选好银行，填账号，点 "Submit application"', 'Pick the bank, type the number, tap "Submit application"') },
+        { id: 'sent', page: 'home', state: 'Application in review', cost: { inputs: 0, wait: true }, action: auto('动画结束，回到首页', 'the ring leaves over Home'), notes: [APPLY.submit] }] });
 
   unreachable.push(
     { page: 'kyc-details', state: 'Manual', why: t('识别失败弹层去掉了 “Enter details myself”（负责人 2026-12-18），手动填写页暂时没有入口，代码保留，等以后决定。', 'The ID failed sheet lost “Enter details myself” (owner, 2026-12-18), so the manual details page has no way in for now; the code stays for a later decision.') });

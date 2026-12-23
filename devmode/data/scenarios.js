@@ -36,6 +36,8 @@
        An automatic hand-off, like the splash, is not a wait.
      Unsure: write no `cost` (a scenario with no cost on any step shows "—", never 0; `cost: { inputs: 0 }` is a real 0).
    `na` only when the code shows the exception cannot happen in that scenario, with the reason; unsure: leave it missing.
+     An exception that looks the same everywhere is drawn once: z-answers.js then writes an `na` that names the scenario it is drawn in.
+     What is still missing after that has no design yet (`node tools/check-scenarios.mjs --gaps` lists it).
    Dark states are not drawn as steps (owner, 2026-12-18: "dark就不用记入了"): every page's "Dark" state is listed in `unreachable` below. */
 window.DM_SCENARIOS = (function () {
   function t(zh, en) { return { zh: zh, en: en }; }
@@ -61,7 +63,8 @@ window.DM_SCENARIOS = (function () {
     { id: 'declined', name: t('被拒与额度受限', 'Declined & limit on hold') },
     { id: 'repay', name: t('还款中 / 逾期', 'Paying / overdue') },
     { id: 'loans', name: t('借款记录（暂停中，可能不上线）', 'Loan history (parked, may not ship)') },
-    { id: 'account', name: t('账户与帮助（消息暂未上线）', 'Account & help (messages not built yet)') }];
+    { id: 'account', name: t('账户与帮助（消息暂未上线）', 'Account & help (messages not built yet)') },
+    { id: 'any', name: t('断网和出错（任何页面）', 'Offline and errors (any page)') }];
 
   var scenarios = [], unreachable = [];
 
@@ -114,7 +117,9 @@ window.DM_SCENARIOS = (function () {
               '"Not now" does the same as "Agree and continue" today: both go to Home. In the real app, when are camera, location and the rest asked for again after "Not now"?')] },
         { id: 'home-new', page: 'home', state: 'New user', cost: { inputs: 0 }, action: tap('Agree and continue'), notes: [NEW.newUser] },
         { id: 'home-later', page: 'home', state: 'New user', from: 'perm', cost: { inputs: 0 }, action: tap('Not now'),
-          notes: [dev('之后第一次在 “Your ID” 点照片框时，会弹 “Allow camera access” 再问一次相机权限。', 'The first photo tile tap on “Your ID” asks for the camera again with “Allow camera access”.')] }] },
+          notes: [dev('之后第一次在 “Your ID” 点照片框时，会弹 “Allow camera access” 再问一次相机权限。', 'The first photo tile tap on “Your ID” asks for the camera again with “Allow camera access”.')] },
+        { id: 'badnumber', page: 'login', state: 'Number not valid', from: 'login', exception: 'fail', cost: { inputs: 1 }, action: t('号码没填对，点 "Continue"', 'Type a number that isn’t valid, tap "Continue"'),
+          notes: [dev('只在点 Continue 时检查；一改动就回到正常样式。', 'Checked only on Continue; any change brings back the normal look.')] }] },
 
     { id: 'pc-log-in-wrong-code', group: 'new',
       title: t('输错验证码，或尝试过多被锁', 'Wrong code, or too many tries'),
@@ -164,7 +169,9 @@ window.DM_SCENARIOS = (function () {
         { id: 'offline', page: 'system-offline', from: 'splash', cost: { inputs: 0 }, exception: 'offline', action: t('打开 App 时没有网络', 'No connection when the app opens'),
           notes: [dev('演示里断网页只能用地址打开（?page=system-offline），App 不会自己进入；"Try again" 等 0.9 秒后回到上一页或首页。正式 App 重做失败的请求。',
             'In the demo the offline page only opens from the address (?page=system-offline), never by itself; "Try again" waits 0.9 s, then goes back or to Home. The real app repeats the call that failed.')] },
-        { id: 'retry', page: 'home', state: 'New user', cost: { inputs: 0 }, action: tap('Try again', '（网络恢复后）', ' (once the connection is back)') }] });
+        { id: 'retry', page: 'home', state: 'New user', cost: { inputs: 0 }, action: tap('Try again', '（网络恢复后）', ' (once the connection is back)') },
+        { id: 'account', page: 'account', state: 'New user', from: 'home', cost: { inputs: 0 }, action: tab('Account'),
+          notes: [dev('还没申请过，所以没有 "Where we send your loan" 这一行；申请提交后才出现。', 'Nothing applied for yet, so there is no "Where we send your loan" row; it appears once the application is sent.')] }] });
 
 
   /* ======== part: b-applying.js ======== */
@@ -202,7 +209,10 @@ window.DM_SCENARIOS = (function () {
         { id: 'info', page: 'kyc-info', state: 'Empty', from: 'home', cost: { inputs: 2 }, action: tap('Check your limit', '（默认：直接进第 1 步）', ' (by default: straight to step 1)'),
           notes: [dev('只有邮箱和婚姻状况两栏，工作和收入已去掉（负责人 2026-12-22）。导航栏和 “Step 1 of 5 · About you” 固定在顶部不随内容滚动（负责人 2026-11-19）。每个选择栏打开对应的选项表（见「填写第 1 步」）。',
             'Only email and marital status; work and income were removed (owner, 2026-12-22). The nav bar and “Step 1 of 5 · About you” stay fixed above the scroll (owner, 2026-11-19). Each select field opens its sheet (see “Fill in step 1”).')] },
-        { id: 'id', page: 'kyc-id', state: 'Empty', cost: { inputs: 1 }, action: t('填好，点 "Next"', 'Fill it in, tap "Next"'),
+        { id: 'reward', page: 'step-reward', state: 'Step 1', cost: { inputs: 0 }, action: t('填好，点 "Next"', 'Fill it in, tap "Next"'),
+          notes: [dev('五步每完成一步都出现一次：圆环多一段，金额加 ₱500（₱0 → ₱2,500），约 2 秒后自己进入下一步，点一下跳过；退回去再点 Next 不会重复出现（负责人 2026-12-22）。下面第 2、3、4 步的动画相同，不再画。',
+            'Shown once after each of the five steps: the ring gains a piece and the amount grows by ₱500 (₱0 → ₱2,500). It goes on by itself after about 2 s, a tap skips it, and going back and tapping Next again doesn’t show it twice (owner, 2026-12-22). Steps 2, 3 and 4 look the same and aren’t drawn again.')] },
+        { id: 'id', page: 'kyc-id', state: 'Empty', cost: { inputs: 1 }, action: auto('动画结束，进入第 2 步', 'the ring leaves and step 2 is there'),
           notes: [dev('还没选证件类型：只有类型栏和提示，没有照片框，"Next" 不能点。', 'No ID type yet: only the type field and the notice, no photo tiles, "Next" off.')] },
         { id: 'type', page: 'pick', state: 'ID type', cost: { inputs: 1 }, action: tap('ID type', ' 栏', ' field') },
         { id: 'chosen', page: 'kyc-id', state: 'Chosen', cost: { inputs: 2 }, action: t('选 "PhilSys National ID"（选完自动关闭）', 'Pick "PhilSys National ID" (the sheet closes by itself)'),
@@ -235,7 +245,9 @@ window.DM_SCENARIOS = (function () {
         { id: 'contact-err', page: 'kyc-contact', state: 'Errors', cost: { inputs: 4 }, exception: 'fail', action: tap('Next', '（还没填）', ' (nothing filled in)') },
         { id: 'contact-same', page: 'kyc-contact', state: 'Same number', from: 'contact', cost: { inputs: 1 }, exception: 'fail', action: t('两位填同一个号码，点 "Next"', 'Give both the same number, tap "Next"') },
         { id: 'account', page: 'kyc-account', state: 'Empty', from: 'contact', cost: { inputs: 1 }, action: t('填好两位联系人，点 "Next"', 'Fill in both contacts, tap "Next"'), notes: [APPLY.account] },
-        { id: 'sent', page: 'home', state: 'Application in review', cost: { inputs: 0, wait: true }, action: tap('Submit application', '（账户已填好）', ' (with the account filled in)'), notes: [APPLY.submit] }] },
+        { id: 'reward5', page: 'step-reward', state: 'Step 5', cost: { inputs: 0 }, action: tap('Submit application', '（账户已填好）', ' (with the account filled in)'),
+          notes: [dev('最后一步：圆环合拢，金额到 ₱2,500。', 'The last step closes the ring at ₱2,500.')] },
+        { id: 'sent', page: 'home', state: 'Application in review', cost: { inputs: 0, wait: true }, action: auto('动画结束，回到首页', 'the ring leaves over Home'), notes: [APPLY.submit] }] },
 
     { id: 'pc-apply-step-1', group: 'applying',
       title: t('填写第 1 步：邮箱和婚姻状况', 'Fill in step 1: email and marital status'),
@@ -251,7 +263,9 @@ window.DM_SCENARIOS = (function () {
         { id: 'errors', page: 'kyc-info', state: 'Errors', from: 'info', cost: { inputs: 1 }, exception: 'fail', action: t('邮箱漏了 “@”，点 "Next"', 'Leave the “@” out of the email, tap "Next"'),
           notes: [dev('邮箱标红并写明原因（“Enter an email like name@gmail.com”），弹出 “Check the highlighted fields.”；一改，红色马上消失。',
             'Email turns red with the reason (“Enter an email like name@gmail.com”) and the toast “Check the highlighted fields.”; changing it clears the error at once.')] },
-        { id: 'id', page: 'kyc-id', state: 'Empty', cost: { inputs: 1 }, action: t('改好邮箱，点 "Next"', 'Fix the email, tap "Next"') }] },
+        { id: 'id', page: 'kyc-id', state: 'Empty', cost: { inputs: 1 }, action: t('改好邮箱，点 "Next"', 'Fix the email, tap "Next"') },
+        { id: 'suggest', page: 'kyc-info', state: 'Email suggestions', from: 'info', cost: { inputs: 1 }, action: t('在 "Email" 里输入到 “@g”', 'Type the email up to “@g”'),
+          notes: [dev('打出 @ 后给出常用邮箱后缀，点一下就补全。', 'Once there is an @, common mail domains are offered; a tap completes the address.')] }] },
 
     { id: 'pc-apply-id-details', group: 'applying',
       title: t('核对证件信息：性别、生日、城市', 'Check the ID details: gender, birth date, city'),
@@ -268,7 +282,14 @@ window.DM_SCENARIOS = (function () {
             'The locate icon in the search field finds the current city (MOCK: San Fernando City, Pampanga after 0.9 s; with Tune → Location → Location off a toast says “Location is off…” and the sheet stays). From 2 characters, search looks through every city.')] },
         { id: 'cities', page: 'pick-city', state: 'Cities', cost: { inputs: 1 }, action: t('点一个大区，再点一个省份（例如 Central Luzon → Pampanga）', 'Tap a region, then a province (e.g. Central Luzon → Pampanga)'),
           notes: [dev('点一个城市，保存为 “City, Province” 并关闭；点顶部更前面的标签回到那一层。', 'A city saves “City, Province” and closes; tapping an earlier tab at the top goes back to that level.')] },
-        { id: 'guide', page: 'kyc-selfie-guide', from: 'details', cost: { inputs: 1 }, action: tap('Next') }] },
+        { id: 'guide', page: 'kyc-selfie-guide', from: 'details', cost: { inputs: 1 }, action: tap('Next') },
+        { id: 'errors', page: 'kyc-details', state: 'Errors', from: 'details', exception: 'fail', cost: { inputs: 2 }, action: t('证件号太短或未满 18 岁，点 "Next"', 'With an ID number too short or an age under 18, tap "Next"'),
+          notes: [dev('出错的栏位变红并各自说明原因，顶部提示 “Check the highlighted fields.”；改了哪一栏，哪一栏就恢复。', 'Each wrong field turns red with its own reason, and a toast says “Check the highlighted fields.”; a field goes back to normal as soon as it changes.')] },
+        { id: 'month', page: 'pick-date', state: 'Month', from: 'dob', cost: { inputs: 1 }, action: t('点月份', 'Tap the month') },
+        { id: 'year', page: 'pick-date', state: 'Year', from: 'dob', cost: { inputs: 1 }, action: t('点年份', 'Tap the year') },
+        { id: 'nocity', page: 'pick-city', state: 'No results', from: 'city', exception: 'empty', cost: { inputs: 1 }, action: t('搜一个找不到的城市', 'Search for a place that isn’t there') },
+        { id: 'nolocation', page: 'pick-city', state: 'Location off', from: 'city', exception: 'fail', cost: { inputs: 1 }, action: t('点搜索框右边的定位图标，但手机定位没开', 'Tap the location icon beside the search, with the phone’s location off'),
+          notes: [dev('提示 “Location is off. …”，列表照常可以手动选。演示：Tune → Location → denied。', 'A toast says “Location is off. …”; the list still works by hand. Demo: Tune → Location → denied.')] }] },
 
     { id: 'pc-apply-passport', group: 'applying',
       title: t('用护照申请', 'Apply with a passport'),
@@ -369,7 +390,39 @@ window.DM_SCENARIOS = (function () {
         { id: 'declined', page: 'home', state: 'Not approved', from: 'still', cost: { inputs: 0 }, exception: 'declined', action: auto('审核结束，没有通过', 'the review ends: not approved'),
           notes: [dev('“Application wasn’t approved”，写明可以再申请的日期（MOCK：日期来自 B1 declined，演示写死 Dec 12, 2026）；接下来见「被拒与额度受限」。', '“Application wasn’t approved”, with the date they can apply again (MOCK: the date comes from B1 declined; the demo types Dec 12, 2026); what follows is in “Declined & limit on hold”.')] },
         { id: 'approved', page: 'home', state: 'Credit ready · no loan', from: 'still', cost: { inputs: 0 }, action: auto('审核通过，首页显示可借金额', 'approved: Home shows the amount to borrow'),
-          notes: [ask('结果出来时怎么通知？首页说 “We’ll text you when it’s done”，要不要同时发 App 推送和 Inbox 消息？', 'How is the outcome told? Home says “We’ll text you when it’s done”; should a push and an Inbox message go out too?')] }] });
+          notes: [ask('结果出来时怎么通知？首页说 “We’ll text you when it’s done”，要不要同时发 App 推送和 Inbox 消息？', 'How is the outcome told? Home says “We’ll text you when it’s done”; should a push and an Inbox message go out too?')] }] },
+
+    { id: 'pc-apply-contacts', group: 'applying',
+      title: t('填写第 4 步：两位联系人', 'Fill in step 4: two trusted contacts'),
+      who: t('自拍通过、要留两位联系人的人', 'Someone whose selfie has passed and who now adds two contacts'),
+      goal: t('用打字或手机通讯录填好两位联系人', 'Fill in two contacts, typed or from the phone’s contacts'),
+      na: [
+        { exception: 'empty', why: t('页面上没有列表；通讯录由手机系统自己显示。', 'The page has no list; the phone itself draws the contact picker.') },
+        { exception: 'declined', why: t('这一步只填联系人，审核在提交之后。', 'This step only takes the contacts; the review comes after submitting.') },
+        { exception: 'timeout', why: t('页面不读数据，联系人在最后提交时才一起发送（I8）。', 'The page reads nothing; the contacts are only sent with the final submit (I8).') }],
+      steps: [
+        { id: 'empty', page: 'kyc-contact', state: 'Empty', cost: { inputs: 4 } },
+        { id: 'filled', page: 'kyc-contact', state: 'Filled', cost: { inputs: 2 }, action: t('每位联系人点 "From contacts"，在手机的通讯录里选一个人（或直接打字）', 'Tap "From contacts" for each one and pick a person in the phone’s list (or type)'),
+          notes: [dev('直接打开手机系统的联系人选择器，只拿到选中的那一位；不要通讯录权限，也不读整个通讯录（负责人 2026-12-22）。', 'Opens the phone’s own contact picker and gets only the chosen person; never ask for the contacts permission or read the whole list (owner, 2026-12-22).')] },
+        { id: 'landline', page: 'kyc-contact', state: 'Not a mobile number', from: 'empty', exception: 'fail', cost: { inputs: 1 }, action: t('点 "From contacts"，选到只有座机号码的人', 'Tap "From contacts" and pick someone who only has a landline') },
+        { id: 'errors', page: 'kyc-contact', state: 'Errors', from: 'empty', exception: 'fail', cost: { inputs: 4 }, action: tap('Next', '（没填完）', ' (not all filled in)') },
+        { id: 'same', page: 'kyc-contact', state: 'Same number', from: 'filled', exception: 'fail', cost: { inputs: 1 }, action: t('两位联系人用了同一个号码，点 "Next"', 'Use the same number for both, tap "Next"') },
+        { id: 'account', page: 'kyc-account', state: 'Empty', from: 'filled', cost: { inputs: 2 }, action: tap('Next') }] },
+
+    { id: 'pc-apply-account', group: 'applying',
+      title: t('填写第 5 步：收款账户（电子钱包或银行）', 'Fill in step 5: the account the loan goes to'),
+      who: t('走到最后一步、要留收款账户的人', 'Someone on the last step, adding the account for their loan'),
+      goal: t('填好收款账户并提交申请', 'Add the account and submit the application'),
+      na: [
+        { exception: 'declined', why: t('审核结果在提交之后，见「提交后等待审核结果」。', 'The review’s answer comes after submitting; see “Wait for the review”.') }],
+      steps: [
+        { id: 'wallet', page: 'kyc-account', state: 'Empty', cost: { inputs: 2 }, notes: [APPLY.account] },
+        { id: 'bank', page: 'kyc-account', state: 'Bank', cost: { inputs: 2 }, action: tap('Online bank') },
+        { id: 'banks', page: 'banks', state: 'All banks', cost: { inputs: 1 }, action: tap('Bank name', ' 栏', ' field') },
+        { id: 'nobank', page: 'banks', state: 'No results', exception: 'empty', cost: { inputs: 1 }, action: t('搜一个列表里没有的银行', 'Search for a bank that isn’t listed') },
+        { id: 'errors', page: 'kyc-account', state: 'Errors', from: 'bank', exception: 'fail', cost: { inputs: 2 }, action: tap('Submit application', '（没选银行、没填账号）', ' (no bank, no number)') },
+        { id: 'reward', page: 'step-reward', state: 'Step 5', from: 'banks', cost: { inputs: 1 }, action: t('选好银行，填账号，点 "Submit application"', 'Pick the bank, type the number, tap "Submit application"') },
+        { id: 'sent', page: 'home', state: 'Application in review', cost: { inputs: 0, wait: true }, action: auto('动画结束，回到首页', 'the ring leaves over Home'), notes: [APPLY.submit] }] });
 
   unreachable.push(
     { page: 'kyc-details', state: 'Manual', why: t('识别失败弹层去掉了 “Enter details myself”（负责人 2026-12-18），手动填写页暂时没有入口，代码保留，等以后决定。', 'The ID failed sheet lost “Enter details myself” (owner, 2026-12-18), so the manual details page has no way in for now; the code stays for a later decision.') });
@@ -453,7 +506,11 @@ window.DM_SCENARIOS = (function () {
         { id: 'term8', page: 'borrow', state: 'Default', from: 'back', cost: { inputs: 2 }, action: tap('8 payments', '（期数）', ' (the term chip)'),
           notes: [dev('换期数时 Order details 的行不变（Loan term 一律 180 天），只有日期和金额跟着新报价变（负责人 2026-11-21）。', 'Switching the term keeps the same Order details rows (Loan term is always 180 days); only the dates and amounts follow the new quote (owner 2026-11-21).'),
             ask('每个期数都是 180 天、第 180 天有一笔小额尾款（负责人 2026-11-21）；3 / 6 / 8 期这个选项本身定了吗？', 'Every term is 180 days with a small final payment on day 180 (owner 2026-11-21); is the 3 / 6 / 8 list itself final?')] },
-        { id: 'sched8', page: 'schedule', state: '8 payments', cost: { inputs: 0 }, action: tap('View payment schedule') }] },
+        { id: 'sched8', page: 'schedule', state: '8 payments', cost: { inputs: 0 }, action: tap('View payment schedule') },
+        { id: 'range', page: 'amount', state: 'Out of range', from: 'amount', exception: 'fail', cost: { inputs: 1 }, action: t('输入 ₱50,000（超过上限）', 'Type ₱50,000 (over the most they can borrow)'),
+          notes: [dev('“Enter an amount from … to …”，"Confirm" 不能点。', '“Enter an amount from … to …”, and "Confirm" is off.')] },
+        { id: 'odd', page: 'amount', state: 'Not in ₱100 steps', from: 'amount', exception: 'fail', cost: { inputs: 1 }, action: t('输入 ₱12,222', 'Type ₱12,222'),
+          notes: [dev('金额只能是 ₱100 的倍数（负责人 2026-12-23）；提示里给出最接近的较小金额。', 'Amounts go up in steps of ₱100 (owner, 2026-12-23); the message gives the nearest lower amount.')] }] },
 
     { id: 'borrow-sms-failed', group: 'borrow',
       title: t('验证码发不出去', 'The code can’t be sent'),
@@ -471,6 +528,40 @@ window.DM_SCENARIOS = (function () {
         { id: 'submitting', page: 'borrow-submitting', cost: { inputs: 0, wait: true }, action: NBorrow.code, notes: [NBorrow.submit] },
         { id: 'phone', page: 'phone-old', from: 'failed', cost: { inputs: 1 }, action: tap('Use a different number'),
           notes: [ask('"Use a different number" 会离开借款、半路去换手机号。真的要这样吗？', 'Should "Use a different number" really leave the order half-way for the phone change?')] }] },
+
+    { id: 'borrow-wrong-code', group: 'borrow',
+      title: t('借款验证码输错', 'Wrong code while borrowing'),
+      who: t('确认借款时输错验证码的用户', 'A user who types a wrong code to confirm the loan'),
+      goal: t('改对验证码，完成借款', 'Get the code right and finish the loan'),
+      na: [NBorrow.noEmpty,
+        { exception: 'declined', why: t('验证码通过后才提交借款，审核在那之后。', 'The loan is only sent once the code passes; the review comes after that.') }],
+      steps: [
+        { id: 'verify', page: 'verify', state: 'Default', cost: { inputs: 0 } },
+        { id: 'code', page: 'code', state: 'Typing', cost: { inputs: 1, wait: true }, action: tap('Get verification code'), notes: [NBorrow.otp] },
+        { id: 'wrong', page: 'code', state: 'Wrong code', exception: 'fail', cost: { inputs: 1 }, action: t('输入错误的 6 位验证码', 'Type a wrong 6-digit code'),
+          notes: [dev('输错太多次被锁时显示什么还没设计（登录的验证码有「Too many tries」）。', 'What to show after too many wrong codes is still to design (the log in code has “Too many tries”).')] },
+        { id: 'submitting', page: 'borrow-submitting', cost: { inputs: 0, wait: true }, action: t('改成正确的验证码', 'Type the right code'), notes: [NBorrow.submit] },
+        { id: 'done', page: 'borrow-done', cost: { inputs: 0 }, action: auto('提交成功', 'the loan request is in') }] },
+
+    { id: 'payout-not-supported', group: 'borrow',
+      title: t('原来的收款账户不能用了', 'The saved account no longer works'),
+      who: t('想借款、但保存的钱包或银行已停用的用户', 'A user ready to borrow whose saved e-wallet or bank is no longer supported'),
+      goal: t('换一个收款账户，继续借款', 'Choose another account and go on borrowing'),
+      na: [
+        { exception: 'declined', why: t('这里只换收款账户，不提交借款。', 'Only the account changes here; no loan is sent.') }],
+      steps: [
+        { id: 'borrow', page: 'borrow', state: 'Account not supported', exception: 'fail', cost: { inputs: 0 },
+          notes: [dev('红色提示和 “Choose where we send your money” 在白卡的收款那一段，要往下滚才看到。演示：Tune → Withdrawal account → 不再支持；正式 App 看 F2 的 supported。', 'The red notice and “Choose where we send your money” sit in the sheet’s “Send money to” part, below the fold. Demo: Tune → Withdrawal account → no longer supported; the real app reads F2 supported.'),
+            pain(2, '第一屏看不到账户有问题：订单详情在最上面，用户点 “Get” 才被弹窗拦下。', 'Nothing on the first screen says the account has a problem: Order details comes first, so people only find out when “Get” is stopped by the sheet.')] },
+        { id: 'sheet', page: 'payout', cost: { inputs: 0 }, action: tap('Get ₱10,000') },
+        { id: 'method', page: 'borrow-method', state: 'Form', cost: { inputs: 2 }, action: tap('Change account') },
+        { id: 'check', page: 'borrow-method', state: 'Confirm account', cost: { inputs: 0 }, action: t('填好新账户，点 "Save"', 'Fill in the new account, tap "Save"') },
+        { id: 'guide', page: 'method-selfie-guide', cost: { inputs: 0 }, action: t('确认账户正确', 'Confirm the account is right') },
+        { id: 'checking', page: 'method-selfie', state: 'Checking', cost: { inputs: 1, wait: true }, action: t('打开相机，拍照，点 "Next"', 'Open the camera, take the photo, tap "Next"') },
+        { id: 'back', page: 'borrow', state: 'Default', cost: { inputs: 1 }, action: auto('活体识别通过，新账户保存', 'the face check passes and the new account is saved') },
+        { id: 'later', page: 'borrow', state: 'Account not supported', from: 'sheet', cost: { inputs: 0 }, action: tap('Not now') },
+        { id: 'account', page: 'account', state: 'Account not supported', from: 'borrow', cost: { inputs: 0 }, action: t('返回，点底部 "Account" 标签', 'Go back, tap the "Account" tab'),
+          notes: [dev('收款账户那一行变成红字 “Choose a new account”。', 'The account row turns red: “Choose a new account”.')] }] },
 
     { id: 'borrow-change-method', group: 'borrow',
       title: t('借款前换收款账户', 'Change where the money goes before borrowing'),
@@ -505,7 +596,10 @@ window.DM_SCENARIOS = (function () {
         { id: 'bank-take', page: 'method-selfie', state: 'Take', cost: { inputs: 0 }, action: tap('Open camera') },
         { id: 'bank-review', page: 'method-selfie', state: 'Review', cost: { inputs: 0 }, action: t('点快门（"Take photo"）', 'Tap the shutter ("Take photo")') },
         { id: 'bank-checking', page: 'method-selfie', state: 'Checking', cost: { inputs: 0, wait: true }, action: tap('Next') },
-        { id: 'saved-bank', page: 'borrow', state: 'Default', cost: { inputs: 0 }, action: auto('活体识别通过', 'the face check passes') }] },
+        { id: 'saved-bank', page: 'borrow', state: 'Default', cost: { inputs: 0 }, action: auto('活体识别通过', 'the face check passes') },
+        { id: 'bank-tab', page: 'borrow-method', state: 'Bank', from: 'method', cost: { inputs: 2 }, action: tap('Online bank') },
+        { id: 'bank-errors', page: 'borrow-method', state: 'Errors', from: 'bank-tab', exception: 'fail', cost: { inputs: 2 }, action: tap('Save', '（没选银行、没填账号）', ' (no bank, no number)') },
+        { id: 'nobank', page: 'banks', state: 'No results', from: 'banks', exception: 'empty', cost: { inputs: 1 }, action: t('搜一个列表里没有的银行', 'Search for a bank that isn’t listed') }] },
 
     { id: 'cannot-borrow-yet', group: 'borrow',
       title: t('还有一笔在还，暂时不能再借', 'A loan is open: can’t borrow yet'),
@@ -534,7 +628,9 @@ window.DM_SCENARIOS = (function () {
           notes: [dev('骨架屏：状态卡和进度条是色块，Details 的标签是真的、值是色块，"While you wait" 是真的；底部按钮等状态出来再决定。演示：Tune → Network → Stuck loading（net=hold）一直停在这里。',
             'Skeleton: the status card and tracker as blocks, Details’ labels real with bars for values, "While you wait" real; the bottom button waits for the state. Demo: Tune → Network → Stuck loading (net=hold) keeps it here.')] },
         { id: 'error', page: 'system-error', exception: 'fail', cost: { inputs: 0 }, action: auto('详情读取失败（G2 出错）', 'the details can’t be read (G2 fails)'),
-          notes: [dev('按交接说明：G2 失败时显示系统错误页 "Something went wrong" 和 "Try again"。演示里这一步不会失败。', 'Per the handoff: when G2 fails, the system error page "Something went wrong" with "Try again". The demo never fails here.')] }] },
+          notes: [dev('按交接说明：G2 失败时显示系统错误页 "Something went wrong" 和 "Try again"。演示里这一步不会失败。', 'Per the handoff: when G2 fails, the system error page "Something went wrong" with "Try again". The demo never fails here.')] },
+        { id: 'account', page: 'account', state: 'Loan in review', from: 'home', cost: { inputs: 0 }, action: tab('Account'),
+          notes: [dev('收款账户那一行写 “Next loan: …”：审核中的这一笔用它自己的账户，现在改只影响下一笔。', 'The account row says “Next loan: …”: the loan in review keeps its own account, so a change is for the next one.')] }] },
 
     { id: 'transfer-failed', group: 'borrow',
       title: t('放款失败：换收款账户重新放款', 'Transfer failed: change the withdrawal method'),
@@ -709,7 +805,9 @@ window.DM_SCENARIOS = (function () {
         { id: 'm-load', page: 'pay-methods', state: 'Loading', from: 'list', cost: { inputs: 0, wait: true }, exception: 'timeout', action: tap('Pay', '（H2 还没返回）', ' (H2 not back yet)'),
           notes: [NR.skel, ask('方式列表加载失败时：在 sheet 里显示错误和重试（交接文档写 "待设计"）。', 'If the methods fail to load: an error with Retry inside the sheet (the handoff says "to design").')] },
         { id: 'qr-load', page: 'pay', state: 'Loading · QR code', from: 'methods', cost: { inputs: 0, wait: true }, exception: 'timeout', action: t('点 "QR Ph"（H3 还没返回）', 'Tap "QR Ph" (H3 not back yet)') },
-        { id: 'tr-load', page: 'pay', state: 'Loading · Transfer', from: 'methods', cost: { inputs: 0, wait: true }, exception: 'timeout', action: t('点 "BDO Online"（H3 还没返回）', 'Tap "BDO Online" (H3 not back yet)') }] },
+        { id: 'tr-load', page: 'pay', state: 'Loading · Transfer', from: 'methods', cost: { inputs: 0, wait: true }, exception: 'timeout', action: t('点 "BDO Online"（H3 还没返回）', 'Tap "BDO Online" (H3 not back yet)') },
+        { id: 'bill', page: 'pay', state: 'Bill payment', from: 'methods', cost: { inputs: 0 }, action: t('在 "Bill payment" 下点 "Maya"', 'Tap "Maya" under "Bill payment"') },
+        { id: 'nomethod', page: 'pay-methods', state: 'No results', from: 'methods', exception: 'empty', cost: { inputs: 1 }, action: t('搜一个没有的付款方式', 'Search for a way to pay that isn’t there') }] },
 
     { id: 'pay-off-loan', group: 'repay',
       title: t('一次付几期，或提前还清', 'Pay several payments, or pay off the loan'),
@@ -721,7 +819,8 @@ window.DM_SCENARIOS = (function () {
         { id: 'tick', page: 'repay', state: 'Paying', cost: { inputs: 1 }, action: t('点 "Final payment" 那一期（它之前的几期一起勾上）', 'Tap the "Final payment" row (every earlier payment is ticked with it)'),
           notes: [opp(2, '提前还清能免掉最后一期的利息和费用（PRODUCT.md），但还款页一个字都没提，也没有 "全部还清" 的快捷方式。', 'Settling early waives the final payment’s interest and fees (PRODUCT.md), but the Pay tab never says so and has no "pay off this loan" shortcut.'),
             ask('全部勾上时，合计里是否已扣掉最后一期免掉的利息和费用？演示是原价相加。', 'With every payment ticked, does the total already leave out the waived final interest and fees? The demo adds the full amounts.')] },
-        { id: 'untick', page: 'repay', state: 'Paying', from: 'tick', cost: { inputs: 1 }, action: t('再点第二行取消勾选（之后的几行一起取消）', 'Tap the second row again to untick it (every later row unticks too)') },
+        { id: 'untick', page: 'repay', state: 'Nothing selected', from: 'tick', cost: { inputs: 1 }, action: t('再点第一行，全部取消勾选（取消一期，之后的几期一起取消）', 'Tap the first row again to untick them all (unticking one unticks every later one)'),
+          notes: [dev('一期都没选时合计 ₱0.00，"Pay" 不能点。', 'With nothing ticked the total is ₱0.00 and "Pay" is off.')] },
         { id: 'methods', page: 'pay-methods', state: 'All available', from: 'tick', cost: { inputs: 1 }, action: tap('Pay', '（"Total · 4 selected"）', ' ("Total · 4 selected")') },
         { id: 'app', page: 'pay', state: 'App', cost: { inputs: 0 }, action: t('在 "Pay in app" 下点 "GCash app"', 'Tap "GCash app" under "Pay in app"'),
           notes: [dev('页头写 "Due <第一期日期> · 4 payments"。', 'The head says "Due <first date> · 4 payments".')] },
@@ -747,7 +846,9 @@ window.DM_SCENARIOS = (function () {
         { id: 'list', page: 'repay', state: 'Overdue', from: 'home', cost: { inputs: 0 }, action: t('点 "Your payments" 卡片', 'Tap the "Your payments" card'),
           notes: [dev('顶部是逾期汇总（"1 payment overdue"、金额、"Pay today to stop the late fee from growing."，逐行升起）；列表先是红色的 "Overdue"，再是 "Upcoming"；逾期的默认勾上。', 'The top holds the overdue summary ("1 payment overdue", the amount, "Pay today to stop the late fee from growing.", lines rising in turn); the list shows the red "Overdue" first, then "Upcoming"; overdue payments are ticked by default.')] },
         { id: 'detail', page: 'payment-detail', cost: { inputs: 0 }, action: t('点逾期那一期的金额（带 ›）', 'Tap the amount (with ›) on the overdue payment'),
-          notes: [dev('徽标 "Overdue n days"；明细：借款日、到期日、利息、服务费、优惠券（有时）、滞纳金（减免时划掉旧值）、逾期天数；不显示本金；最后一期合并为 "Interest & fees"。点 "Got it" 或下滑关闭，不改变勾选。', 'Badge "Overdue n days"; breakdown: loan date, due date, interest, service fee, coupon (when one applies), late payment fee (old value struck through when waived), days overdue; no principal; the final payment shows "Interest & fees". "Got it" or a swipe down closes it; the selection doesn’t change.')] }] },
+          notes: [dev('徽标 "Overdue n days"；明细：借款日、到期日、利息、服务费、优惠券（有时）、滞纳金（减免时划掉旧值）、逾期天数；不显示本金；最后一期合并为 "Interest & fees"。点 "Got it" 或下滑关闭，不改变勾选。', 'Badge "Overdue n days"; breakdown: loan date, due date, interest, service fee, coupon (when one applies), late payment fee (old value struck through when waived), days overdue; no principal; the final payment shows "Interest & fees". "Got it" or a swipe down closes it; the selection doesn’t change.')] },
+        { id: 'waived', page: 'payment-detail', state: 'Late fee waived', from: 'list', cost: { inputs: 0 }, action: t('免掉滞纳金时，点逾期那一期的金额', 'When the late fee is waived, tap the amount on the overdue payment'),
+          notes: [dev('原来的滞纳金划掉，后面写 ₱0.00；优惠券单独一行。演示：Tune → Discount；正式 App 由 H1 返回。', 'The old late fee is struck through beside ₱0.00; a coupon has its own line. Demo: Tune → Discount; the real app gets both from H1.')] }] },
 
     { id: 'pay-calendar', group: 'repay',
       title: t('看还款日历、某一期的明细和防骗提示', 'Check the calendar, a payment’s detail and the scam tips'),
@@ -765,7 +866,10 @@ window.DM_SCENARIOS = (function () {
         { id: 'back', page: 'repay', state: 'Overdue', from: 'cal', cost: { inputs: 0 }, action: t('再点日历按钮（现在是绿色），或把列表往上拖', 'Tap the calendar button again (lime now), or drag the sheet up') },
         { id: 'scams', page: 'scams', from: 'list', cost: { inputs: 0 }, action: tap('Tips', '（提示条 "We never ask you to pay outside this app."）', ' (on the strip "We never ask you to pay outside this app.")'),
           notes: [dev('3 页，跟手滑动并吸附到页（CS.Pager，负责人 2026-11-20）；"Next" 翻页，最后一页 "Got it" 关闭。文案是静态的（或放 P1 配置）。', 'Three pages that follow the finger and snap (CS.Pager, owner 2026-11-20); "Next" moves on, the last page’s "Got it" closes. Static copy (or P1 config).')] },
-        { id: 'contact', page: 'contact', from: 'list', cost: { inputs: 0 }, action: t('点右上角的耳机按钮（"Contact us"）', 'Tap the headset button (top right, "Contact us")') }] },
+        { id: 'contact', page: 'contact', from: 'list', cost: { inputs: 0 }, action: t('点右上角的耳机按钮（"Contact us"）', 'Tap the headset button (top right, "Contact us")') },
+        { id: 'noday', page: 'repay', state: 'Calendar · no payment', from: 'cal', exception: 'empty', cost: { inputs: 0 }, action: tap('Today', '（今天没有要还的）', ' (nothing is due today)') },
+        { id: 'upcoming', page: 'payment-detail', state: 'Upcoming', from: 'list', cost: { inputs: 0 }, action: t('点还没到期那一期的金额（带 ›）', 'Tap the amount (with ›) on a payment that isn’t due yet') },
+        { id: 'coupon', page: 'payment-detail', state: 'Coupon', from: 'list', cost: { inputs: 0 }, action: t('有优惠券时，点下一期的金额（带 ›）', 'With a coupon, tap the amount (with ›) on the next payment') }] },
 
     { id: 'payment-not-through', group: 'repay',
       title: t('付款没成功，或一直在确认中', 'A payment that fails or stays confirming'),
@@ -814,7 +918,7 @@ window.DM_SCENARIOS = (function () {
         { id: 'home', page: 'home', state: 'Paying', cost: { inputs: 0 },
           notes: [dev('演示：Tune → Loan → "Paying · got it today (can cancel)"；借款超过 24 小时（loan=active）就没有取消入口（MOCK(G2) canCancel）。', 'Demo: Tune → Loan → "Paying · got it today (can cancel)"; after 24 hours (loan=active) there is no way to cancel (MOCK(G2) canCancel).')] },
         { id: 'list', page: 'repay', state: 'Paying', cost: { inputs: 0 }, action: t('点 "Your payments" 卡片', 'Tap the "Your payments" card') },
-        { id: 'detail', page: 'payment-detail', cost: { inputs: 0 }, action: t('点第一期的金额（带 ›）', 'Tap the amount (with ›) on the first payment'),
+        { id: 'detail', page: 'payment-detail', state: 'Can cancel', cost: { inputs: 0 }, action: t('点第一期的金额（带 ›）', 'Tap the amount (with ›) on the first payment'),
           notes: [dev('"Cancel loan" 是最下面的小链接，只在下单后 24 小时内显示（负责人 2026-11-21）。', '"Cancel loan" is a small link at the bottom, only within 24 hours of the order (owner 2026-11-21).')] },
         { id: 'cancel', page: 'cancel-loan', cost: { inputs: 1 }, action: tap('Cancel loan'),
           notes: [ask('取消流程原属于搁置的借款记录（CLAUDE.md：关掉时没有任何入口），但还款明细里的 "Cancel loan" 在借款记录关闭时也能打开它。取消功能是否跟借款记录分开上线？', 'The cancel flow belongs to the parked loan history (CLAUDE.md: off, nothing links to it), yet Payment detail’s "Cancel loan" opens it with history off. Does cancelling ship without loan history?')] },
@@ -1016,7 +1120,8 @@ window.DM_SCENARIOS = (function () {
         { id: 'article', page: 'faq', state: 'Default', cost: { inputs: 0 }, action: t('点一个问题（例如 "Can I pay early?"）', 'Tap a question (e.g. "Can I pay early?")'),
           notes: [dev('"Was this article helpful?" 的回答发给 L4，之后显示 "Thanks for your feedback."。', 'The answer to "Was this article helpful?" goes to L4, then "Thanks for your feedback." shows.')] },
         { id: 'related', page: 'faq', state: 'Default', cost: { inputs: 0 }, action: t('在 "Related articles" 里点另一篇（叠在这篇上面，返回回到这篇）', 'Tap another under "Related articles" (it opens on top; Back returns to this one)') },
-        { id: 'no', page: 'contact', from: 'article', cost: { inputs: 0 },
+        { id: 'nothelpful', page: 'faq', state: 'Not helpful', from: 'article', cost: { inputs: 1 }, action: t('在 "Was this article helpful?" 点 "No"', 'Tap "No" under "Was this article helpful?"') },
+        { id: 'no', page: 'contact', from: 'nothelpful', cost: { inputs: 0 },
           action: t('在 "Was this article helpful?" 点 "No"，再点提示里的 "Contact us"', 'Tap "No" under "Was this article helpful?", then "Contact us" in the toast'),
           notes: [pain(1, '"Contact us" 只在一条 2.6 秒后消失的提示里；错过了，文章页上就没有别的联系入口，只能返回。', '"Contact us" is only in a toast that goes after 2.6 s; miss it and the article has no other way to contact us, only Back.')] },
         { id: 'notice', page: 'contact', from: 'faqs', cost: { inputs: 0 }, action: tap('Contact us', '（"Still need help?" 提示里）', ' (in the "Still need help?" notice)') },
@@ -1060,7 +1165,9 @@ window.DM_SCENARIOS = (function () {
             'Messages come from L5 (refreshed every 3–5 s while open, or a socket) and go out with L6; the demo shows a sample thread and answers 1.2 s after sending with "Someone from our team will reply here in a few minutes." Home’s "Questions about …" notice (review, declined, hold) opens this too with "Chat".'),
             ask('客服只在 8 AM – 8 PM 在线，聊天页却总写 "Usually replies in a few minutes"。下班时间聊天页怎么说？', 'The team is there 8 AM – 8 PM, but the chat always says "Usually replies in a few minutes". What does it say out of hours?')] },
         { id: 'chat-slow', page: 'chat', state: 'Loading', from: 'top', exception: 'timeout', cost: { inputs: 0 }, action: tap('Chat with us', '（网络慢）', ' (slow network)'),
-          notes: [NC.skel, dev('聊天加载中："Today" 那行是真的，5 个气泡是骨架，输入框在但不能用。', 'Chat loading: the "Today" line is real, 5 bubbles are blocks, the composer is there but off.'), NC.noEnd] }] },
+          notes: [NC.skel, dev('聊天加载中："Today" 那行是真的，5 个气泡是骨架，输入框在但不能用。', 'Chat loading: the "Today" line is real, 5 bubbles are blocks, the composer is there but off.'), NC.noEnd] },
+        { id: 'sent', page: 'chat', state: 'Message sent', from: 'chat', cost: { inputs: 1 }, action: t('打字，点发送', 'Type a message, tap send'),
+          notes: [dev('演示 1.2 秒后自动回一句；正式 App 用 L6 发送、L5 收回复。发送失败怎么显示还没设计。', 'The demo answers by itself after 1.2 s; the real app sends with L6 and reads replies through L5. What a message that fails to send looks like is still to design.')] }] },
 
     { id: 'help-logged-out', group: 'account',
       title: t('没登录时找帮助', 'Get help without logging in'),
@@ -1189,7 +1296,9 @@ window.DM_SCENARIOS = (function () {
             pain(2, '失败页只有快门：一直通不过的人没有求助入口，也不知道还能试几次。', 'The failed screen offers only the shutter: someone who keeps failing has no way to get help and doesn’t know how many tries are left.'),
             ask('人脸核验最多试几次？用完后怎么办（锁定多久、转人工）？', 'How many face check tries are allowed, and what happens after the last one (locked for how long, hand-off to a person)?')] },
         { id: 'again', page: 'phone-face', state: 'Review', cost: { inputs: 0 }, action: t('再点快门重拍', 'Tap the shutter to take it again') },
-        { id: 'recheck', page: 'phone-face', state: 'Checking', cost: { inputs: 0, wait: true }, action: tap('Next', '（这次通过，进入新号码页，同上）', ' (this time it passes and the new number page follows, as above)') }] },
+        { id: 'recheck', page: 'phone-face', state: 'Checking', cost: { inputs: 0, wait: true }, action: tap('Next', '（这次通过，进入新号码页，同上）', ' (this time it passes and the new number page follows, as above)') },
+        { id: 'old-bad', page: 'phone-old', state: 'Number not valid', from: 'old', exception: 'fail', cost: { inputs: 1 }, action: t('旧号码没填对，点 "Next"', 'Type an old number that isn’t valid, tap "Next"') },
+        { id: 'same', page: 'phone-new', state: 'Same number', from: 'new', exception: 'fail', cost: { inputs: 1 }, action: t('新号码填成旧号码，点 "Send code"', 'Type the old number as the new one, tap "Send code"') }] },
 
     { id: 'change-phone-from-login', group: 'account',
       title: t('旧号码用不了时从登录页换号', 'Change the number from log in, without the old one'),
@@ -1240,6 +1349,96 @@ window.DM_SCENARIOS = (function () {
   unreachable.push(
     { page: 'system-missing', why: t('占位页：只在页面栈里出现一个不存在的页面名时显示（app.js 的 Missing），或借款记录找不到那笔借款时（借款记录默认关着，id 都来自同一份数据）。App 里每个打开页面的地方都指向已有的页面，所以用户走不到。API.md 把它和 P1 minVersion 的 "更新 App" 联系在一起，但 App 不检查版本。',
       'Placeholder: shows only when the page stack names a page that doesn’t exist (Missing in app.js), or when a loan record can’t find its loan (loan history is off by default and its ids come from the same data). Every way to open a page in the app points to a real one, so no user gets here. API.md ties it to P1 minVersion ("update the app"), but the app never checks the version.') });
+
+
+  /* ======== part: z-answers.js ======== */
+  /* ================= Offline and errors on any page, and where each exception is drawn (runs last, over every scenario above) ================= */
+  scenarios.push(
+    { id: 'any-page-no-connection', group: 'any',
+      title: t('任何页面断网或读取失败', 'Any page: offline, or it can’t be read'),
+      who: t('网络不好、正在用 App 的人', 'Anyone using the app with a poor connection'),
+      goal: t('知道是网络的问题，恢复后接着用', 'Know it is the connection, and carry on once it is back'),
+      na: [
+        { exception: 'empty', why: t('没读到和「没有内容」是两回事：读取失败不能显示成空状态。', 'Not being able to read is not the same as having nothing: a failed read never shows an empty state.') },
+        { exception: 'declined', why: t('这里只是读取数据，没有审批。', 'This only reads data; nothing is approved.') }],
+      steps: [
+        { id: 'page', page: 'home', state: 'Credit ready · no loan', cost: { inputs: 0 } },
+        { id: 'loading', page: 'repay', state: 'Loading', exception: 'timeout', cost: { inputs: 0, wait: true }, action: t('打开任何一个要读数据的页面（例：底部 "Pay" 标签），网很慢', 'Open any page that reads data (here the "Pay" tab) on a slow connection'),
+          notes: [dev('有数据要读的页面都先显示自己的骨架；各页的骨架在 Pages 里的「加载中」。演示：Tune → Network → Slow / Stuck loading。', 'Every page that reads data shows its own skeleton first; each one is the page’s “Loading” state in Pages. Demo: Tune → Network → Slow / Stuck loading.')] },
+        { id: 'error', page: 'system-error', exception: 'fail', cost: { inputs: 0 }, action: auto('服务器出错，没读到', 'the server fails and nothing is read'),
+          notes: [dev('只用于「读取」失败。提交失败（Next、Submit、Pay …）要留在原页保留填写内容，那些画面大多还没设计：运行 node tools/check-scenarios.mjs --gaps 可以列出。', 'Only for reads that fail. When sending fails (Next, Submit, Pay …) the person stays on the page with their answers kept; most of those are still to design: node tools/check-scenarios.mjs --gaps lists them.')] },
+        { id: 'offline', page: 'system-offline', from: 'page', exception: 'offline', cost: { inputs: 0 }, action: t('手机断网后打开一个页面', 'Open a page with the phone offline'),
+          notes: [dev('演示里只能用地址打开（?page=system-offline）；正式 App 看手机的连接状态。', 'In the demo it only opens from the address (?page=system-offline); the real app watches the phone’s connection.')] },
+        { id: 'back', page: 'home', state: 'Credit ready · no loan', cost: { inputs: 0 }, action: tap('Try again', '（网络恢复后）', ' (once the connection is back)') }] });
+
+  (function () {
+    var BY = {}; scenarios.forEach(function (s) { BY[s.id] = s; });
+    /* drawn once, in another scenario: scenario id → { exception: the scenario that draws it } */
+    var READ = 'any-page-no-connection', PAYFAIL = 'payment-not-through', REVIEW = 'pc-wait-for-review';
+    var SEEN = {
+      'pc-first-open-log-in': { timeout: 'pc-open-app-new-user' },
+      'pc-open-app-new-user': { fail: READ },
+      'pc-apply-for-limit': { declined: REVIEW },
+      'pc-apply-passport': { fail: 'pc-apply-id-problems', declined: REVIEW },
+      'pc-apply-id-problems': { declined: REVIEW },
+      'pc-apply-selfie': { declined: REVIEW },
+      'pc-reapply': { fail: 'pc-apply-id-problems', declined: REVIEW },
+      'pc-wait-for-review': { fail: READ },
+      'borrow-first': { fail: 'borrow-wrong-code', timeout: 'borrow-amount-term' },
+      'cannot-borrow-yet': { fail: READ, timeout: 'pay-next' },
+      'transfer-failed': { empty: 'borrow-change-method' },
+      'payout-not-supported': { empty: 'borrow-change-method' },
+      'not-approved': { fail: READ },
+      'limit-expired': { fail: 'pc-apply-id-problems', timeout: REVIEW, declined: REVIEW },
+      'frozen-30-days': { fail: READ, timeout: REVIEW },
+      'pay-next': { fail: PAYFAIL, empty: 'pay-off-loan' },
+      'pay-other-ways': { fail: PAYFAIL },
+      'pay-off-loan': { fail: PAYFAIL, timeout: PAYFAIL },
+      'pay-overdue': { fail: PAYFAIL, timeout: PAYFAIL, empty: 'pay-off-loan' },
+      'pay-calendar': { fail: READ, timeout: 'pay-next' },
+      'payment-not-through': { empty: 'pay-off-loan' },
+      'pay-logged-out': { fail: 'pc-log-in-wrong-code' },
+      'browse-history': { fail: READ, empty: 'history-empty' },
+      'history-in-review': { fail: READ, empty: 'history-empty', timeout: 'browse-history', declined: 'browse-history' },
+      'history-empty': { fail: READ, timeout: 'browse-history' },
+      'inbox-messages': { fail: READ },
+      'help-find-answer': { fail: READ, empty: 'help-search' },
+      'help-search': { fail: READ, timeout: 'help-find-answer' },
+      'help-logged-out': { fail: READ, empty: 'help-search', timeout: 'help-find-answer' },
+      'about-and-legal': { fail: READ }
+    };
+    scenarios.forEach(function (s) {   /* being offline looks the same everywhere */
+      if (s.id !== READ && !s.steps.some(function (x) { return x.exception === 'offline'; })) (SEEN[s.id] = SEEN[s.id] || {}).offline = READ;
+    });
+    Object.keys(SEEN).forEach(function (id) { Object.keys(SEEN[id]).forEach(function (x) {
+      var o = BY[SEEN[id][x]];
+      if (!BY[id] || !o || !o.steps.some(function (st) { return st.exception === x; })) throw new Error('z-answers.js: "' + SEEN[id][x] + '" does not draw "' + x + '" for "' + id + '"');
+      (BY[id].na = BY[id].na || []).push({ exception: x, why: t('会发生，画面一样，画在「' + o.title.zh + '」里。', 'Can happen and looks the same: drawn in “' + o.title.en + '”.') });
+    }); });
+
+    /* cannot happen */
+    var FIXED = t('这条路上没有从服务器读的列表，不会出现空状态。', 'Nothing on this path is a list read from the server, so there is no empty state.');
+    var NOAPPROVAL = t('这里不提交需要批准的申请，不会被拒。', 'Nothing here is sent for approval, so nothing can be declined.');
+    var LATER = t('这条场景停在审核结果之前。', 'This scenario ends before the review’s answer.');
+    var NOREAD = t('这些页面不从服务器读数据，没有加载过程。', 'These pages read nothing from the server, so nothing loads.');
+    var NA = {
+      'pc-open-app-new-user': { empty: FIXED }, 'pc-apply-for-limit': { empty: FIXED }, 'pc-apply-step-1': { empty: FIXED },
+      'pc-apply-passport': { empty: FIXED }, 'pc-reapply': { empty: FIXED }, 'pc-wait-for-review': { empty: FIXED },
+      'borrow-sms-failed': { declined: LATER }, 'cannot-borrow-yet': { declined: NOAPPROVAL }, 'transfer-failed': { declined: NOAPPROVAL },
+      'not-approved': { empty: t('没有可推荐的产品时，下面的网页整块收起，不占位（API.md）。', 'With no offers to show, the web page below folds away and leaves no gap (API.md).') },
+      'limit-expired': { empty: FIXED }, 'frozen-30-days': { empty: FIXED },
+      'pay-logged-out': { empty: t('没登录时这一页就是登录提示，不读还款列表。', 'Logged out, the page is the log in prompt; no payments are read.'), timeout: t('没登录时不读数据，没有加载。', 'Logged out nothing is read, so nothing loads.') },
+      'return-loan': { empty: FIXED }, 'cancel-from-history': { empty: FIXED },
+      'account-log-out': { empty: FIXED, timeout: NOREAD },
+      'contact-and-chat': { empty: t('聊天总有一句客服的问候，不会是空的。', 'The chat always opens with a greeting, so it is never empty.') },
+      'change-payout': { declined: NOAPPROVAL }, 'change-phone': { declined: NOAPPROVAL }, 'change-phone-from-login': { declined: NOAPPROVAL },
+      'rate-app': { fail: t('评分只是可选的反馈（P3），发送失败也不打扰用户。', 'The rating is optional feedback (P3); a failed send never bothers the person.'), timeout: NOREAD }
+    };
+    Object.keys(NA).forEach(function (id) { Object.keys(NA[id]).forEach(function (x) {
+      if (!BY[id]) throw new Error('z-answers.js: no scenario "' + id + '"');
+      (BY[id].na = BY[id].na || []).push({ exception: x, why: NA[id][x] });
+    }); });
+  })();
 
 
   /* Dark (owner, 2026-12-18): not drawn as scenario steps — the Dark states stay in Pages to look at, and are listed here */

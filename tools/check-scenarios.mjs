@@ -146,9 +146,25 @@ export function loadData(root) {
   return { pages: sandbox.window.DM_PAGES, scenarios: sandbox.window.DM_SCENARIOS, iterations: sandbox.window.DM_ITERATIONS };
 }
 
+/* every screen, tab and sheet the app registers (APP.screens / tabs / sheets) is named in pages.js: a page nobody registered would never be missed */
+const ALIAS = ['kyc-reapply'];   // the same page under a second name (kyc-info, state Reapply)
+export function unregistered(root) {
+  const pages = fs.readFileSync(path.join(root, 'devmode/data/pages.js'), 'utf8'), out = [];
+  for (const f of fs.readdirSync(path.join(root, 'app')).filter((x) => x.endsWith('.js'))) {
+    const src = fs.readFileSync(path.join(root, 'app', f), 'utf8');
+    for (const m of src.matchAll(/APP\.(screens|tabs|sheets)(?:\.(\w+)|\['([\w-]+)'\]) = /g)) {
+      const id = m[2] || m[3];
+      if (ALIAS.includes(id)) continue;
+      if (!pages.includes("'" + id + "'") && !new RegExp('\\b' + id + ': \\{').test(pages)) out.push(`app/${f}: ${m[1].slice(0, -1)} "${id}" is in no page of pages.js`);
+    }
+  }
+  return out;
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   const r = check(loadData(root), { partial: process.argv.includes('--partial'), gaps: process.argv.includes('--gaps') });
+  r.errors.push(...unregistered(root));
   if (r.errors.length) { console.log(r.errors.join('\n')); process.exit(1); }
   console.log(`Scenarios: ${r.covered} of ${r.total} page states covered, every reference fine.`);
   if (r.hints.length) {

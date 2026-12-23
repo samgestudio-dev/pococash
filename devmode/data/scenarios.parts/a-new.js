@@ -45,7 +45,9 @@
               '"Not now" does the same as "Agree and continue" today: both go to Home. In the real app, when are camera, location and the rest asked for again after "Not now"?')] },
         { id: 'home-new', page: 'home', state: 'New user', cost: { inputs: 0 }, action: tap('Agree and continue'), notes: [NEW.newUser] },
         { id: 'home-later', page: 'home', state: 'New user', from: 'perm', cost: { inputs: 0 }, action: tap('Not now'),
-          notes: [dev('之后第一次在 “Your ID” 点照片框时，会弹 “Allow camera access” 再问一次相机权限。', 'The first photo tile tap on “Your ID” asks for the camera again with “Allow camera access”.')] }] },
+          notes: [dev('之后第一次在 “Your ID” 点照片框时，会弹 “Allow camera access” 再问一次相机权限。', 'The first photo tile tap on “Your ID” asks for the camera again with “Allow camera access”.')] },
+        { id: 'badnumber', page: 'login', state: 'Number not valid', from: 'login', exception: 'fail', cost: { inputs: 1 }, action: t('号码没填对，点 "Continue"', 'Type a number that isn’t valid, tap "Continue"'),
+          notes: [dev('只在点 Continue 时检查；一改动就回到正常样式。', 'Checked only on Continue; any change brings back the normal look.')] }] },
 
     { id: 'pc-log-in-wrong-code', group: 'new',
       title: t('输错验证码，或尝试过多被锁', 'Wrong code, or too many tries'),
@@ -95,4 +97,6 @@
         { id: 'offline', page: 'system-offline', from: 'splash', cost: { inputs: 0 }, exception: 'offline', action: t('打开 App 时没有网络', 'No connection when the app opens'),
           notes: [dev('演示里断网页只能用地址打开（?page=system-offline），App 不会自己进入；"Try again" 等 0.9 秒后回到上一页或首页。正式 App 重做失败的请求。',
             'In the demo the offline page only opens from the address (?page=system-offline), never by itself; "Try again" waits 0.9 s, then goes back or to Home. The real app repeats the call that failed.')] },
-        { id: 'retry', page: 'home', state: 'New user', cost: { inputs: 0 }, action: tap('Try again', '（网络恢复后）', ' (once the connection is back)') }] });
+        { id: 'retry', page: 'home', state: 'New user', cost: { inputs: 0 }, action: tap('Try again', '（网络恢复后）', ' (once the connection is back)') },
+        { id: 'account', page: 'account', state: 'New user', from: 'home', cost: { inputs: 0 }, action: tab('Account'),
+          notes: [dev('还没申请过，所以没有 "Where we send your loan" 这一行；申请提交后才出现。', 'Nothing applied for yet, so there is no "Where we send your loan" row; it appears once the application is sent.')] }] });

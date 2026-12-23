@@ -36,6 +36,8 @@
        An automatic hand-off, like the splash, is not a wait.
      Unsure: write no `cost` (a scenario with no cost on any step shows "—", never 0; `cost: { inputs: 0 }` is a real 0).
    `na` only when the code shows the exception cannot happen in that scenario, with the reason; unsure: leave it missing.
+     An exception that looks the same everywhere is drawn once: z-answers.js then writes an `na` that names the scenario it is drawn in.
+     What is still missing after that has no design yet (`node tools/check-scenarios.mjs --gaps` lists it).
    Dark states are not drawn as steps (owner, 2026-12-18: "dark就不用记入了"): every page's "Dark" state is listed in `unreachable` below. */
 window.DM_SCENARIOS = (function () {
   function t(zh, en) { return { zh: zh, en: en }; }
@@ -61,6 +63,7 @@ window.DM_SCENARIOS = (function () {
     { id: 'declined', name: t('被拒与额度受限', 'Declined & limit on hold') },
     { id: 'repay', name: t('还款中 / 逾期', 'Paying / overdue') },
     { id: 'loans', name: t('借款记录（暂停中，可能不上线）', 'Loan history (parked, may not ship)') },
-    { id: 'account', name: t('账户与帮助（消息暂未上线）', 'Account & help (messages not built yet)') }];
+    { id: 'account', name: t('账户与帮助（消息暂未上线）', 'Account & help (messages not built yet)') },
+    { id: 'any', name: t('断网和出错（任何页面）', 'Offline and errors (any page)') }];
 
   var scenarios = [], unreachable = [];

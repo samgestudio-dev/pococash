@@ -7,9 +7,17 @@ window.DM_PAGES = (function () {
   var BASE = 'tune=0&fast=1&user=approved&loan=none&theme=light&otp=ok&kyc=pass&selfie=pass&inbox=unread&net=normal&pay=ok&history=off&messages=off';
   var A = 'user=approved&loan=active', O = 'user=approved&loan=overdue';
   function sheet(name, params) { return "APP.open('" + name + "'" + (params ? ', ' + JSON.stringify(params) : '') + ')'; }
+  /* what a person types or taps to reach a state: run in the app, each part once the one before has been drawn */
+  function type(sel, text, n) { return "var e=document.querySelectorAll('" + sel + "')[" + (n || 0) + "];Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,'" + text + "');e.dispatchEvent(new Event('input',{bubbles:true}));"; }
+  function click(sel, text) { return "[].filter.call(document.querySelectorAll('" + sel + "'),function(e){return !e.disabled" + (text ? "&&e.textContent.trim()==='" + text + "'" : '') + "})[0].click();"; }
+  function then() { return [].map.call(arguments, function (js, i) { return 'setTimeout(function(){' + js + '},' + (400 + i * 250) + ')'; }).join(';'); }
+  function reward(n, title) { return "APP.reward({show:{step:" + n + ",of:5,from:'₱" + ((n - 1) * 500).toLocaleString('en-US') + "',to:'₱" + (n * 500).toLocaleString('en-US') + "',add:'+₱500',title:'" + title + "',note:'Final amount after review',still:true}})"; }
+  var NEXT = click('.cs-page .cs-bottombar .cs-btn');
   var SECTIONS = [
     { id: 'start', name: '启动与登录', en: 'Start & log in', pages: [
-      { id: 'login', name: '登录', en: 'Log in', q: 'user=guest', page: 'login' },
+      { id: 'login', name: '登录', en: 'Log in', q: 'user=guest', page: 'login', states: [
+        { name: '默认', en: 'Default', q: 'user=guest' },
+        { name: '号码不对', en: 'Number not valid', q: 'user=guest', js: then(type('.cs-page input[inputmode=numeric]', '12345'), NEXT) }] },
       { id: 'sending', name: '发送验证码', en: 'Sending code', q: 'user=guest', page: 'sending', note: '约 2 秒后进入输入验证码', noteEn: 'Moves on to the code after about 2 seconds' },
       { id: 'otp', name: '输入验证码', en: 'Verification code', q: 'user=guest', page: 'otp', states: [
         { name: '输入中', en: 'Typing', q: 'user=guest' },
@@ -39,16 +47,23 @@ window.DM_PAGES = (function () {
       { id: 'borrow', name: '下单页', en: 'Borrow · order', page: 'borrow', states: [
         { name: '默认', en: 'Default' },
         { name: '加载中', en: 'Loading', q: 'net=hold' },
+        { name: '收款账户停用', en: 'Account not supported', q: 'payout=unsupported' },
         { name: '未勾选协议', en: 'Agreement nudge', js: "APP.set({ order: Object.assign({}, APP.S.order, { nudge: true }) })" },
         { name: '深色', en: 'Dark', q: 'theme=dark' }] },
       { id: 'schedule', name: '还款计划', en: 'Payment schedule', kind: 'sheet', page: 'borrow', js: sheet('schedule', { amount: 10000 }), states: [
         { name: '3 期', en: '3 payments', js: sheet('schedule', { amount: 10000 }) },
         { name: '8 期', en: '8 payments', js: sheet('schedule', { amount: 10000, term: 2 }) }] },
-      { id: 'amount', name: '修改金额', en: 'Change amount', kind: 'sheet', page: 'borrow', js: sheet('amount', { max: 40000 }) },
+      { id: 'amount', name: '修改金额', en: 'Change amount', kind: 'sheet', page: 'borrow', js: sheet('amount', { max: 40000 }), states: [
+        { name: '默认', en: 'Default' },
+        { name: '超出范围', en: 'Out of range', js: sheet('amount', { max: 40000 }) + ';' + then(type('.cs-sheet input', '50000')) },
+        { name: '不是 ₱100 的倍数', en: 'Not in ₱100 steps', js: sheet('amount', { max: 40000 }) + ';' + then(type('.cs-sheet input', '12222')) }] },
+      { id: 'payout', name: '先换收款账户', en: 'Choose a new account first', kind: 'sheet', q: 'payout=unsupported', page: 'borrow', js: sheet('payout') },
       { id: 'verify', name: '验证 · 发送验证码', en: 'Verify · send code', kind: 'sheet', page: 'borrow', js: sheet('verify', { amount: 10000 }), states: [
         { name: '正常', en: 'Default', js: sheet('verify', { amount: 10000 }) },
         { name: '短信发送失败', en: 'SMS failed', q: 'otp=fail', js: sheet('verify', { amount: 10000 }) }] },
-      { id: 'code', name: '验证 · 输入验证码', en: 'Verify · enter code', kind: 'sheet', page: 'borrow', js: sheet('code', { amount: 10000 }) },
+      { id: 'code', name: '验证 · 输入验证码', en: 'Verify · enter code', kind: 'sheet', page: 'borrow', js: sheet('code', { amount: 10000 }), states: [
+        { name: '输入中', en: 'Typing' },
+        { name: '验证码错误', en: 'Wrong code', q: 'otp=wrong', js: sheet('code', { amount: 10000 }) + ';' + then(type('.cs-sheet input', '814270')) }] },
       { id: 'borrow-submitting', name: '提交中', en: 'Submitting', page: 'borrow-submitting', note: '约 2 秒后进入已提交', noteEn: 'Moves on after about 2 seconds' },
       { id: 'borrow-done', name: '已提交', en: 'Submitted', page: 'borrow-done', params: { amount: 10000 } },
       { id: 'loan', name: '借款详情', en: 'Loan details', q: 'loan=review', page: 'loan', states: [
@@ -58,6 +73,8 @@ window.DM_PAGES = (function () {
         { name: '加载中', en: 'Loading', q: 'loan=review&net=hold' }] },
       { id: 'borrow-method', name: '收款方式', en: 'Withdrawal method', page: 'borrow-method', states: [
         { name: '填写', en: 'Form' },
+        { name: '银行', en: 'Bank', js: then(click('.cs-page button', 'Online bank')) },
+        { name: '有错误', en: 'Errors', js: then(click('.cs-page button', 'Online bank'), NEXT) },
         { name: '确认账户', en: 'Confirm account', js: sheet('account-check', { method: { kind: 'bank', name: 'BDO Unibank', no: '001234567890' } }) }] },
       { id: 'method-selfie-guide', name: '更改账户 · 自拍引导', en: 'Change account · selfie guide', page: 'method-selfie-guide' },
       { id: 'method-selfie', name: '更改账户 · 活体识别', en: 'Change account · face check', page: 'method-selfie', states: [
@@ -65,27 +82,38 @@ window.DM_PAGES = (function () {
         { name: '确认照片', en: 'Review', params: { state: 'review' } },
         { name: '检查中', en: 'Checking', params: { state: 'checking' } },
         { name: '失败', en: 'Failed', params: { state: 'failed' } }] },
-      { id: 'banks', name: '选择银行', en: 'Choose your bank', kind: 'sheet', js: sheet('banks') }] },
+      { id: 'banks', name: '选择银行', en: 'Choose your bank', kind: 'sheet', js: sheet('banks'), states: [
+        { name: '全部', en: 'All banks' },
+        { name: '搜不到', en: 'No results', js: sheet('banks') + ';' + then(type('.cs-sheet input', 'zzz')) }] }] },
     { id: 'repay', name: '还款', en: 'Pay', pages: [
       { id: 'repay', name: '还款', en: 'Pay', q: O, tab: 'repay', states: [
         { name: '逾期', en: 'Overdue', q: O },
         { name: '还款中', en: 'Paying', q: A },
-        { name: '日历', en: 'Calendar', q: O, note: 'Tap the calendar icon (left of the headset), or pull the resting sheet down' },
+        { name: '日历', en: 'Calendar', q: O, js: then(click('[aria-label="Show the calendar"]')), note: '点耳机左边的日历图标，或把停住的白卡往下拉', noteEn: 'Tap the calendar icon (left of the headset), or pull the resting sheet down' },
+        { name: '日历 · 当天无还款', en: 'Calendar · no payment', q: O, js: then(click('[aria-label="Show the calendar"]'), click('.cs-page button', 'Today')) },
+        { name: '一期都没选', en: 'Nothing selected', q: A, js: then(click('.cs-pay-sheet .cs-pay')) },
         { name: '无待还', en: 'Nothing to pay', q: 'loan=none' },
         { name: '未登录', en: 'Logged out', q: 'user=guest' },
         { name: '深色', en: 'Dark', q: O + '&theme=dark' },
         { name: '加载中', en: 'Loading', q: A + '&net=hold' }] },
-      { id: 'payment-detail', name: '还款明细', en: 'Payment detail', kind: 'sheet', q: O, tab: 'repay', js: sheet('payment-detail', { id: 1 }) },
+      { id: 'payment-detail', name: '还款明细', en: 'Payment detail', kind: 'sheet', q: O, tab: 'repay', js: sheet('payment-detail', { id: 1 }), states: [
+        { name: '逾期', en: 'Overdue', q: O },
+        { name: '未到期', en: 'Upcoming', q: A },
+        { name: '24 小时内可取消', en: 'Can cancel', q: 'user=approved&loan=today' },
+        { name: '有优惠券', en: 'Coupon', q: A + '&discount=coupon' },
+        { name: '逾期 · 免滞纳金', en: 'Late fee waived', q: O + '&discount=waiver' }] },
       { id: 'scams', name: '防骗提示', en: 'Scam tips', kind: 'sheet', q: O, tab: 'repay', js: sheet('scams') },
       { id: 'pay-methods', name: '还款方式', en: 'Choose how to pay', kind: 'sheet', q: O, tab: 'repay', js: sheet('pay-methods', { amount: 3726, n: 2 }), states: [
         { name: '全部可用', en: 'All available', q: O, js: sheet('pay-methods', { amount: 3726, n: 2 }) },
         { name: '部分不可用', en: 'Some unavailable', q: O + '&payMethods=some', js: sheet('pay-methods', { amount: 3726, n: 2 }) },
+        { name: '搜不到', en: 'No results', q: O, js: sheet('pay-methods', { amount: 3726, n: 2 }) + ';' + then(type('.cs-sheet input', 'zzz')) },
         { name: '深色', en: 'Dark', q: O + '&theme=dark', js: sheet('pay-methods', { amount: 3726, n: 2 }) },
         { name: '加载中', en: 'Loading', q: O + '&net=hold', js: sheet('pay-methods', { amount: 3726, n: 2 }) }] },
       { id: 'pay', name: '去还款', en: 'Pay', q: O, page: 'pay', params: { kind: 'app', method: 'GCash app', amount: 3726, n: 2 }, states: [
         { name: 'App', en: 'App', q: O, params: { kind: 'app', method: 'GCash app', amount: 3726, n: 2 } },
         { name: '二维码', en: 'QR code', q: O, params: { kind: 'qr', method: 'QR Ph', amount: 3726, n: 2 } },
         { name: '转账', en: 'Transfer', q: O, params: { kind: 'transfer', method: 'BDO Online', amount: 3726, n: 2 } },
+        { name: '账单缴费', en: 'Bill payment', q: O, params: { kind: 'bill', method: 'Maya', amount: 3726, n: 2 } },
         { name: '退还借款', en: 'Return a loan', q: 'loan=review', params: { ret: true, kind: 'app', method: 'GCash app' } },
         { name: '加载中 · App', en: 'Loading · App', q: O + '&net=hold', params: { kind: 'app', method: 'GCash app', amount: 3726, n: 2 } },
         { name: '加载中 · 二维码', en: 'Loading · QR code', q: O + '&net=hold', params: { kind: 'qr', method: 'QR Ph', amount: 3726, n: 2 } },
@@ -98,7 +126,10 @@ window.DM_PAGES = (function () {
       { id: 'account', name: '我的', en: 'Account', tab: 'account', states: [
         { name: '已登录', en: 'Logged in', q: A },
         { name: '未登录', en: 'Logged out', q: 'user=guest' },
+        { name: '新用户', en: 'New user', q: 'user=new' },
+        { name: '借款审核中', en: 'Loan in review', q: 'loan=review' },
         { name: '放款失败', en: 'Transfer failed', q: 'user=approved&loan=failed' },
+        { name: '收款账户停用', en: 'Account not supported', q: 'payout=unsupported' },
         { name: '深色', en: 'Dark', q: A + '&theme=dark' },
         { name: '加载中', en: 'Loading', q: A + '&net=hold' }] },
       { id: 'logout', name: '退出登录', en: 'Log out', kind: 'sheet', tab: 'account', js: sheet('logout') },
@@ -118,15 +149,21 @@ window.DM_PAGES = (function () {
       { id: 'kyc-info', name: '基本信息 · 第 1 步', en: 'Basic info · step 1', q: 'user=new', page: 'kyc-info', states: [
         { name: '空白', en: 'Empty', q: 'user=new' },
         { name: '有错误', en: 'Errors', q: 'user=new', js: "APP.set({kyc:{email:'name.gmail.com',marital:'Single'}}); setTimeout(function(){document.querySelector('.cs-bottombar .cs-btn').click()},300)" },
+        { name: '邮箱补全', en: 'Email suggestions', q: 'user=new', js: then("document.querySelector('.cs-page input[type=email]').focus();" + type('.cs-page input[type=email]', 'maria@g')) },
         { name: '重新申请', en: 'Reapply', q: 'user=declined', params: { reapply: true } }] },
       { id: 'pick', name: '选项列表', en: 'Option list', kind: 'sheet', q: 'user=new', page: 'kyc-info', js: sheet('pick', { key: 'marital' }), states: [
         { name: '婚姻状况', en: 'Marital status', q: 'user=new', js: sheet('pick', { key: 'marital' }) },
         { name: '证件类型', en: 'ID type', q: 'user=new', js: sheet('pick', { key: 'idType' }) },
         { name: '性别', en: 'Gender', q: 'user=new', js: sheet('pick', { key: 'gender' }) }] },
-      { id: 'pick-date', name: '选择日期', en: 'Select date', kind: 'sheet', q: 'user=new', page: 'kyc-details', js: sheet('pick-date', { key: 'dob' }) },
+      { id: 'pick-date', name: '选择日期', en: 'Select date', kind: 'sheet', q: 'user=new', page: 'kyc-details', js: sheet('pick-date', { key: 'dob' }), states: [
+        { name: '日期', en: 'Days' },
+        { name: '选月份', en: 'Month', js: sheet('pick-date', { key: 'dob' }) + ';' + then(click('[aria-label^="Choose the month"]')) },
+        { name: '选年份', en: 'Year', js: sheet('pick-date', { key: 'dob' }) + ';' + then(click('[aria-label^="Choose the year"]')) }] },
       { id: 'pick-city', name: '选择城市', en: 'Select city', kind: 'sheet', q: 'user=new', page: 'kyc-details', js: sheet('pick-city', { key: 'city' }), states: [
         { name: '大区', en: 'Regions', q: 'user=new', js: sheet('pick-city', { key: 'city' }) },
-        { name: '城市', en: 'Cities', q: 'user=new', js: sheet('pick-city', { key: 'city', start: { region: 'Central Luzon', province: 'Pampanga' } }) }] },
+        { name: '城市', en: 'Cities', q: 'user=new', js: sheet('pick-city', { key: 'city', start: { region: 'Central Luzon', province: 'Pampanga' } }) },
+        { name: '搜不到', en: 'No results', q: 'user=new', js: sheet('pick-city', { key: 'city' }) + ';' + then(type('.cs-sheet input', 'zzz')) },
+        { name: '定位没开', en: 'Location off', q: 'user=new&location=denied', js: sheet('pick-city', { key: 'city' }) + ';' + then(click('[aria-label="Use my current location"]')) }] },
       { id: 'kyc-id', name: '上传证件 · 第 2 步', en: 'Your ID · step 2', q: 'user=new', page: 'kyc-id', states: [
         { name: '空白', en: 'Empty', q: 'user=new' },
         { name: '已选证件', en: 'Chosen', q: 'user=new', js: "APP.set({kyc:{idType:'PhilSys National ID'}})" },
@@ -143,6 +180,7 @@ window.DM_PAGES = (function () {
         { name: '护照', en: 'Passport', q: 'user=new', params: { side: 'passport' } }] },
       { id: 'kyc-details', name: '核对证件信息', en: 'Check the details', q: 'user=new', page: 'kyc-details', states: [
         { name: '已识别', en: 'Read from ID', q: 'user=new' },
+        { name: '有错误', en: 'Errors', q: 'user=new', js: "APP.set({kyc:{idType:'PhilSys National ID',idNo:'12',gender:'Female',dob:new Date(2012,4,8)}});" + then(NEXT) },
         { name: '手动填写', en: 'Manual', q: 'user=new', params: { manual: true } }] },
       { id: 'kyc-selfie-guide', name: '自拍引导 · 第 3 步', en: 'Selfie guide · step 3', q: 'user=new', page: 'kyc-selfie-guide' },
       { id: 'kyc-selfie', name: '自拍相机 · 第 3 步', en: 'Selfie camera · step 3', q: 'user=new', page: 'kyc-selfie', states: [
@@ -153,9 +191,16 @@ window.DM_PAGES = (function () {
       { id: 'kyc-contact', name: '两个紧急联系人 · 第 4 步', en: 'Two trusted contacts · step 4', q: 'user=new', page: 'kyc-contact', states: [
         { name: '空白', en: 'Empty', q: 'user=new' },
         { name: '有错误', en: 'Errors', q: 'user=new', js: "setTimeout(function(){document.querySelector('.cs-bottombar .cs-btn').click()},300)" },
+        { name: '填好了', en: 'Filled', q: 'user=new', js: "APP.set({kyc:{contact1Name:'Maria Santos',contact1No:'09175550123',contact2Name:'Jose Cruz',contact2No:'09185550199'}})" },
+        { name: '选到座机', en: 'Not a mobile number', q: 'user=new', js: "CSD.sampleContacts[0]={name:'Maria Santos',number:'8123 4567'};" + then(click('.cs-page button', 'From contacts')) },
         { name: '号码重复', en: 'Same number', q: 'user=new', js: "APP.set({kyc:{contact1Name:'Maria Santos',contact1No:'09175550123',contact2Name:'Jose Cruz',contact2No:'9175550123'}}); setTimeout(function(){document.querySelector('.cs-bottombar .cs-btn').click()},300)" }] },
       { id: 'kyc-account', name: '收款账户 · 第 5 步', en: 'Your account · step 5', q: 'user=new', page: 'kyc-account', states: [
-        { name: '填写', en: 'Empty', q: 'user=new' }] }] },
+        { name: '填写', en: 'Empty', q: 'user=new' },
+        { name: '银行', en: 'Bank', q: 'user=new', js: then(click('.cs-page button', 'Online bank')) },
+        { name: '有错误', en: 'Errors', q: 'user=new', js: then(click('.cs-page button', 'Online bank'), NEXT) }] },
+      { id: 'step-reward', name: '每步完成 · 额度增加', en: 'Step done · amount grows', code: 'kyc-info', q: 'user=new', page: 'kyc-info', note: '真实 App 里约 2 秒后自己进入下一步，点一下跳过；这里停住给人看', noteEn: 'In the app it goes on by itself after about 2 seconds, a tap skips it; held still here', js: reward(1, 'Details added'), states: [
+        { name: '第 1 步', en: 'Step 1', js: reward(1, 'Details added') },
+        { name: '第 5 步 · 圆环合拢', en: 'Step 5', js: reward(5, 'All 5 steps done') }] }] },
     { id: 'loans', name: '借款记录（搁置 · 可能不上，Tune 默认关）', en: 'Loans (parked · may not ship; off in Tune by default)', pages: [
       { id: 'history', name: '借款记录', en: 'Loan history', q: 'history=on', page: 'history', states: [
         { name: '有记录', en: 'With loans', q: A + '&history=on' },
@@ -179,9 +224,9 @@ window.DM_PAGES = (function () {
       { id: 'help-topic', name: '主题', en: 'Topic', page: 'help-topic', params: { id: 'repay' }, states: [
         { name: '默认', en: 'Default' }, { name: '加载中', en: 'Loading', q: 'net=hold' }] },
       { id: 'faq', name: '文章', en: 'Article', page: 'faq', params: { id: 'early' }, states: [
-        { name: '默认', en: 'Default' }, { name: '加载中', en: 'Loading', q: 'net=hold' }] },
+        { name: '默认', en: 'Default' }, { name: '没帮上忙', en: 'Not helpful', js: then(click('.cs-feedback button', 'No')) }, { name: '加载中', en: 'Loading', q: 'net=hold' }] },
       { id: 'chat', name: '在线客服', en: 'Chat', page: 'chat', states: [
-        { name: '默认', en: 'Default' }, { name: '加载中', en: 'Loading', q: 'net=hold' }] }] },
+        { name: '默认', en: 'Default' }, { name: '发了消息', en: 'Message sent', js: then(type('.cs-composer input', 'When will I get my money?'), click('.cs-composer button')) }, { name: '加载中', en: 'Loading', q: 'net=hold' }] }] },
     { id: 'settings', name: '设置', en: 'Settings', pages: [
       { id: 'about', name: '关于', en: 'About', page: 'about' },
       { id: 'sec', name: 'SEC 注册', en: 'SEC registration', page: 'sec' },
@@ -198,13 +243,14 @@ window.DM_PAGES = (function () {
         { name: '无法注销', en: 'Can’t delete', q: A, js: sheet('cant-delete') },
         { name: '确认', en: 'Confirm', js: sheet('delete-confirm') },
         { name: '验证', en: 'Verify', q: 'auto=0', js: sheet('delete-verify') }] },
-      { id: 'phone-old', name: '换手机号 · 旧号码', en: 'Change phone · old number', page: 'phone-old' },
+      { id: 'phone-old', name: '换手机号 · 旧号码', en: 'Change phone · old number', page: 'phone-old', states: [
+        { name: '默认', en: 'Default' }, { name: '号码不对', en: 'Number not valid', js: then(type('.cs-page input', '12345'), NEXT) }] },
       { id: 'phone-selfie', name: '换手机号 · 自拍', en: 'Change phone · selfie', page: 'phone-selfie' },
       { id: 'phone-face', name: '换手机号 · 人脸核验', en: 'Change phone · face check', page: 'phone-face', states: [
         { name: '拍摄', en: 'Take' }, { name: '确认照片', en: 'Review', params: { state: 'review' } }, { name: '检查中', en: 'Checking', params: { state: 'checking' } },
         { name: '失败', en: 'Failed', params: { state: 'failed' } }] },
       { id: 'phone-new', name: '换手机号 · 新号码', en: 'Change phone · new number', page: 'phone-new', states: [
-        { name: '输入', en: 'Enter' }, { name: '验证码', en: 'Code', q: 'auto=0', params: { code: true } }] }] },
+        { name: '输入', en: 'Enter' }, { name: '和旧号码一样', en: 'Same number', q: 'auto=0', js: then(type('.cs-page input', '9171236789'), NEXT) }, { name: '验证码', en: 'Code', q: 'auto=0', params: { code: true } }] }] },
     { id: 'system', name: '系统', en: 'System', pages: [
       { id: 'splash', name: '启动页', en: 'Splash', page: 'splash', params: { stay: 1 }, states: [
         { name: '打开', en: 'Opening' }, { name: '还在加载', en: 'Still loading', params: { stay: 1, loading: 1 } }] },
