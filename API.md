@@ -124,6 +124,8 @@ The server should check the "pay in order" rule too (the Pay tab ticks earlier p
 
 ### K · Inbox / messages
 
+**Not built yet (owner, 2026-12-23):** off in the app, nothing opens these screens (`APP.hasMessages()`, Tune → Messages). Skip K1–K4 and `unreadMessages` for the first release.
+
 | Id | Method + path | Accepts → returns (key fields) | Screens | When |
 |---|---|---|---|---|
 | K1 | `GET /messages?status=unread\|read&cursor=` | `[{ id, kind: system\|reminder, title, preview, sentAt, unread }]` | inbox (Unread / Read tabs, empty states) | Open |
@@ -131,7 +133,7 @@ The server should check the "pay in order" rule too (the Pay tab ticks earlier p
 | K3 | `POST /messages/{id}/read` | — | message (opening one marks it read) | Open |
 | K4 | `POST /messages/read-all` | — | inbox ("Mark all read") | Action |
 
-The unread count is in B1 (Account stat card). The message note "borrowing is paused · Pay ₱X to borrow again" must come from the server.
+The unread count is in B1 (the Messages row on Account, when on). The message note "borrowing is paused · Pay ₱X to borrow again" must come from the server.
 
 ### L · Help
 
@@ -171,7 +173,7 @@ The unread count is in B1 (Account stat card). The message note "borrowing is pa
 
 | Id | Method + path | Accepts → returns (key fields) | Screens | When |
 |---|---|---|---|---|
-| P1 | `GET /config` *public* | `{ minVersion, latestVersion, forceUpdate, storeUrl, maintenance: { on, message }, offersUrl (the web page under Home when not approved), features: { loanEstimate }, rating: { askAfterBorrow, storeUrl }, otp: { resendSeconds, channels }, placesVersion, listsVersion, channelsVersion, rules: { maxLoans, graceDays: 3, cancelHours: 24 } }` | splash (and every app start), system-missing ("Update CashSaya") | Cache, refresh on app start |
+| P1 | `GET /config` *public* | `{ minVersion, latestVersion, forceUpdate, storeUrl, maintenance: { on, message }, offersUrl (the web page under Home when not approved), features: { loanEstimate, messages }, rating: { askAfterBorrow, storeUrl }, otp: { resendSeconds, channels }, placesVersion, listsVersion, channelsVersion, rules: { maxLoans, graceDays: 3, cancelHours: 24 } }` | splash (and every app start), system-missing ("Update CashSaya") | Cache, refresh on app start |
 | P2 | `GET /banners?placement=home\|loan-waiting\|declined` *public* | `[{ id, imageUrl (656×240 @2x), alt, link }]` | home ("For you"), loan ("While you wait") | Open (inside B2 for home) |
 | P3 | `POST /feedback/app-rating` | `{ answer: like\|dislike, source: after_borrow }` | rating, rating-good, rating-bad sheets | Action. Optional |
 | P4 | `GET /partner-offers?placement=home` | Not used now: the partner card on Home is hidden (owner, 2026-12-22) | — | — |
@@ -249,7 +251,7 @@ static, with some server data or one call; "No" = nothing from the server.
 |---|---|---|---|---|
 | `home` Home | Yes | B2: user state and the top for each (how much can be borrowed; the open or pending loan's amount; frozen until; declined reapply date; expired date); the one payment card, or "No payments due"; the pending loan (review / sending / failed); banners (P2); legal line (M2) | — | Two fixed parts: borrowing on top, "Your payments" in the sheet, under a "Questions about …" notice when there is one (not before the application is sent, while it is in review, nor when a first application is declined), "Why PocoCash" rows (except the SEC number), bell → inbox |
 | `repay` Pay | Yes | H1: overdue and upcoming payments of the open loans, late fees, due dates; guest state from B1 | — (opens pay-methods with the ticked items) | Ticking in order, the running total (shown only), skeleton, scam notice |
-| `account` Account | Partly | B1: masked number, unread count; the payout account (F1 / F2) and whether the last transfer failed (B2) | — | Theme switch (saved on the phone), Help, app version (from the build), social logos (links from M2) |
+| `account` Account | Partly | B1: masked number (unread count only when messages are on); the payout account (F1 / F2) and whether the last transfer failed (B2) | — | Theme switch (saved on the phone), Help, app version (from the build), social logos (links from M2) |
 
 ### Start, log in, system
 
@@ -327,8 +329,8 @@ static, with some server data or one call; "No" = nothing from the server.
 | Screen (id + title) | Needs API? | Data from the server | Actions sent to the server | Stays in the app |
 |---|---|---|---|---|
 | `logout` Log out? (sheet) | Yes | — | A4 | Clear tokens and cached data |
-| `inbox` Inbox | Yes | K1 messages, unread count | K4 mark all read | Tabs, empty states |
-| `message` Message | Yes | K2 text, note, action | K3 mark read | Action routing (loan / pay / home) |
+| `inbox` Inbox (off for now) | Yes | K1 messages, unread count | K4 mark all read | Tabs, empty states |
+| `message` Message (off for now) | Yes | K2 text, note, action | K3 mark read | Action routing (loan / pay / home) |
 | `faqs` Help | Yes | L1 topics; L3 results | L3 search | No-results state |
 | `help-topic` (title = topic) | Yes | L1 articles of the topic | — | — |
 | `faq` Help article | Yes | L2 article, related | L4 feedback | "Not helpful" toast → contact |
@@ -381,6 +383,7 @@ Typed into the demo today, but likely to change without an app release. Suggeste
 | Places (PSGC 2025-2Q) | `app/ph-places.js` | J1 static file with version |
 | Rating prompt: when to ask, Google Play link | borrow-done → `?sheet=rating` | P1 `rating` |
 | Loan estimate on / off | Tune `estimate` | P1 `features.loanEstimate` |
+| Messages on / off | Tune `messages` | P1 `features.messages` |
 | Fine to keep in the app | scam tips, selfie tips, permission reasons, email domain suggestions, empty states, app version | — |
 
 Tune settings that are server states: Account, Loan, Overdue: borrowing, Temporary credit, Verification code, ID check, Selfie check,

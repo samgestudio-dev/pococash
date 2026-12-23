@@ -63,6 +63,9 @@
      Tune → Loan history is on. Off, nothing opens it: Home's payment card and "Your payments" go to the Pay tab, and Account has no "Loan history" row. */
   // MOCK(tune): whether loan history ships is a product decision (or P1 features.loanHistory), not a Tune switch
   APP.hasHistory = function () { return T.history === 'on'; };
+  /* Messages (inbox, a message) isn't built yet (owner, 2026-12-23): kept, but off unless Tune → Messages is on. Off, nothing opens it. */
+  // MOCK(tune): whether messages ship is a product decision (or P1 features.messages), not a Tune switch
+  APP.hasMessages = function () { return T.messages === 'on'; };
   APP.wait = function (ms) { return new Promise(function (r) { setTimeout(r, (ms || 900) * (T.net === 'slow' ? 3 : 1)); }); };
 
   /* a page's first data: a content-shaped skeleton the first time it opens in this visit (Tune → Network: slow makes it longer; "Stuck loading"

@@ -189,8 +189,8 @@ back to an older Figma frame. A Figma comparison or layout review checks this li
   reads (banks, cities, dropdown lists, company) get none. Tune → Network → Stuck loading (`net=hold`) to look at them.
 - Account (owner 2026-12-23, replaces the 2026-12-21 profile card): a tab, so no back button. The same black top and white sheet as Home and Pay
   (`CS.BrandHeader` + `CS.HomeStage`). **Only the functions people come back for**; a page read once never gets a row here (owner). Top
-  (`CS.AccountHead`): logo, theme switch; the masked number → Manage account; Messages and Contact us tiles. Sheet: plain icon rows
-  (`CS.LinkSection`), no cards, no titles: Where we send your loan (hidden until they have applied), Help, About PocoCash · Log out alone, no chevron · a band ·
+  (`CS.AccountHead`): logo, theme switch; the masked number → Manage account, nothing else. Sheet: plain icon rows
+  (`CS.LinkSection`), no cards, no titles: Where we send your loan (hidden until they have applied), Contact us, Help, About PocoCash · Log out alone, no chevron · a band ·
   `CS.AccountFoot` (three social logos in one row, then the company and version). FAQs and "How to borrow more" are inside Help, scam tips
   on Pay; the documents, SEC and BIR only on the About page. After a failed transfer the payout row says "Transfer failed. Change account" and opens
   with `fix`, so the loan is sent again.
@@ -198,6 +198,7 @@ back to an older Figma frame. A Figma comparison or layout review checks this li
 - Loan history (history, a loan's record, cancel → return → cancelled) may not ship: kept, parked on its own Figma page, off in the demo
   unless Tune → Loan history is on (`APP.hasHistory()`); with it off nothing links to it (2026-11-20).
 - A failed transfer whose method is changed becomes "Being sent to you · Sending to <new account>" in Home's top (2026-11-20; in the top since 2026-12-23).
+- Messages (inbox, a message) aren't built yet (owner 2026-12-23): kept, off in the demo unless Tune → Messages is on (`APP.hasMessages()`, then a row on Account); off, nothing opens them.
 - Inbox: the Unread / Read tabs stay still; only the list bounces (2026-11-20).
 - Borrow order details (owner 2026-11-21): the same rows for every term — Loan term (180 days), First payment, Final payment · date, and
   "Loan amount" (the amount applied for, not the total paid back) at the foot; no Daily fee, no "Every 15 days". Under them, one fixed-height
@@ -226,8 +227,7 @@ back to an older Figma frame. A Figma comparison or layout review checks this li
   CTA ("Pay now", "Borrow" …) is the primary button (black; white in Dark). Borrow's top too (`CS.HomeOrderHeader`, Home header · dark
   317:674): the amount slider and term chips in ink (white rail and chips, black fill, knob and chosen chip; Dark flips).
 - Top right of the three tabs (owner 2026-12-23): plain white icons, no circle (`CS.CircleButton` look `onbrand`, 24 in a 48 tap area, stroke 2). Home and
-  Pay always have Contact us (headset) at the edge, logged out too; Pay's calendar sits left of it, Lime when on. Home has no bell: Messages is on
-  Account. Account has the theme switch, which never swaps icons: the moon turns into the sun and back (`CS.ThemeToggle`, a GSAP timeline, `CS.MT.THEME`),
+  Pay always have Contact us (headset) at the edge, logged out too; Pay's calendar sits left of it, Lime when on. Home has no bell. Account has the theme switch, which never swaps icons: the moon turns into the sun and back (`CS.ThemeToggle`, a GSAP timeline, `CS.MT.THEME`),
   and the page never cuts: the new theme fades in over the old (`CS.themeFade`, `MT.THEME_FADE`; `APP.setTheme` calls it).
 - Pay tab (owner 2026-11-21): a solid yellow top (no gradient) with the title row as Home's App bar — the logo, the calendar, Contact us (headset → Contact us); no "Pay" (owner 2026-11-23) — and the overdue summary (`CS.AmountSummary`, no card, its lines
   rising in turn); the scam tip is a one-line `CS.NoticeStrip` above the bottom bar, always shown; the bottom bar is one row — the total ("Total · n selected" + amount) left, "Pay" right, 128 wide (`CS.BottomBar` `total`, Figma Buttons=Total 643:34854, 2026-11-23); the list in Home's sheet (`CS.HomeStage` + `CS.BrandHeader`: handle, drag, rises to just under "Pay"; corners radius500 like every sheet; the Pay button stays black) from its first label to the bottom bar. In Dark the

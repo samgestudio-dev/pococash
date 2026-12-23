@@ -1100,10 +1100,6 @@ button.cs-hhead__meta::after { content: ''; position: absolute; inset: calc(var(
 .cs-accthead__row { display: flex; align-items: center; gap: var(--space-500); width: 100%; text-align: left; color: inherit; }
 .cs-accthead__text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-100); }
 .cs-accthead__sub { color: var(--content-on-brand-surface-secondary); }
-.cs-accthead__cuts { display: flex; gap: var(--space-300); }
-.cs-accthead__cut { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-300); padding: var(--space-500); border-radius: var(--radius-400);
-  background: var(--cs-brand-surface-ghost); color: inherit; text-align: left; }
-.cs-accthead__cut .cs-accthead__text { width: 100%; gap: 0; }
 .cs-acctlist { display: flex; flex-direction: column; }
 .cs-acctlist > .cs-links:first-child { padding-top: var(--space-100); }   /* right under the sheet's handle */
 .cs-acctfoot { display: flex; flex-direction: column; align-items: center; gap: var(--space-100); padding: var(--space-300) var(--cs-page-x) var(--space-800); }

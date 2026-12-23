@@ -23,10 +23,9 @@
   };
   /* Account (owner 2026-12-23): AccountHead in the brand top (CS.BrandHeader), then LinkSections split by grey bands (CS.Band) and
      AccountFoot in the white sheet (CS.HomeStage) — the same black top and sheet as Home and Pay; no cards in the sheet.
-     AccountHead: who is logged in and the two shortcuts, on the brand top · title (the masked number — never the person's name, owner; or
+     AccountHead: who is logged in, on the brand top · title (the masked number — never the person's name, owner; or
      the logged-out welcome) · sub ("Manage account") · onClick (the whole row, with a chevron; none: plain text) · children (under the row:
-     the logged-out Log in button) · shortcuts [{ icon, label, value, onClick }] (faint white tiles sharing the width) · loading (the title
-     and each shortcut with wait: true show a bar; the rest is real) */
+     the logged-out Log in button) · loading (the title shows a bar; the rest is real) */
   CS.AccountHead = function AccountHead(p) {
     var ld = !!p.loading;
     var text = h('span', { className: 'cs-accthead__text' }, ld ? h(CS.SkText, { t: 'heading-medium', w: '70%', dark: true }) : h(T, { t: 'heading-medium', num: true }, p.title),
@@ -34,13 +33,7 @@
     return h(ld ? CS.Placeholders : 'div', { className: CS.cx('cs-accthead', p.className) },
       p.onClick ? h(CS.m.button, Object.assign({ type: 'button', className: 'cs-accthead__row', onClick: p.onClick }, CS.press()), text, h(CS.Icon, { name: 'chevron-right', size: 16 }))
         : h('div', { className: 'cs-accthead__row' }, text),
-      p.children,
-      p.shortcuts && p.shortcuts.length ? h('div', { className: 'cs-accthead__cuts' }, p.shortcuts.map(function (c, i) {
-        return h(CS.m.button, Object.assign({ key: i, type: 'button', className: 'cs-accthead__cut', onClick: c.onClick }, CS.press()),
-          h(CS.Icon, { name: c.icon, size: 20 }),
-          h('span', { className: 'cs-accthead__text' }, h(T, { t: 'label-small' }, c.label),
-            ld && c.wait ? h(CS.SkText, { t: 'paragraph-xsmall', w: '55%', dark: true }) : h(T, { t: 'paragraph-xsmall', className: 'cs-accthead__sub' }, c.value)));
-      })) : null);
+      p.children);
   };
   /* LinkSection: a list of plain rows on the white sheet — no dividers; sections are split by grey bands (CS.Band), never cards (owner
      2026-12-21) · title (Heading/XSmall; none for a lone row like Log out) · rows [{ title, icon, sub, tone ('negative': the sub in the

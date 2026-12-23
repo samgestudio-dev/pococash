@@ -61,7 +61,7 @@ window.DM_SCENARIOS = (function () {
     { id: 'declined', name: t('被拒与额度受限', 'Declined & limit on hold') },
     { id: 'repay', name: t('还款中 / 逾期', 'Paying / overdue') },
     { id: 'loans', name: t('借款记录（暂停中，可能不上线）', 'Loan history (parked, may not ship)') },
-    { id: 'account', name: t('账户、消息与帮助', 'Account, inbox & help') }];
+    { id: 'account', name: t('账户与帮助（消息暂未上线）', 'Account & help (messages not built yet)') }];
 
   var scenarios = [], unreachable = [];
 
@@ -597,9 +597,7 @@ window.DM_SCENARIOS = (function () {
         { id: 'chat', page: 'chat', action: tap('Chat', '（"Questions about this decision?" 提示里）', ' (in the "Questions about this decision?" notice)'),
           notes: [dev('"Chat with us"，"Today · Usually replies in a few minutes"。MOCK(L5/L6)：演示 1.2 秒后自动回一句。', '"Chat with us", "Today · Usually replies in a few minutes". MOCK(L5/L6): the demo answers with one line after 1.2 s.')] },
         { id: 'chat-loading', page: 'chat', state: 'Loading', from: 'home', exception: 'timeout', action: tap('Chat', '（对话还没读出来）', ' (the thread hasn’t loaded yet)'),
-          notes: [dev('骨架屏："Today" 那行是真的，5 个气泡是左右交替的色块，输入框是真的但不能用。演示：Tune → Network → Stuck loading（net=hold）。', 'Skeleton: the "Today" line real, 5 bubbles as blocks alternating in / out, the composer real but disabled. Demo: Tune → Network → Stuck loading (net=hold).')] },
-        { id: 'inbox', page: 'inbox', from: 'home', action: t('点底部 "Account" 标签，再点黑顶上的 "Messages"', 'Tap the "Account" tab, then "Messages" on its black top'),
-          notes: [dev('MOCK(K1)：示例消息是写死的，被拒的人也会看到 "Your loan is approved"；正式 App 由 K1 按账号返回。', 'MOCK(K1): the sample messages are fixed, so a declined person also sees "Your loan is approved"; the real app gets them from K1 for the account.')] }] },
+          notes: [dev('骨架屏："Today" 那行是真的，5 个气泡是左右交替的色块，输入框是真的但不能用。演示：Tune → Network → Stuck loading（net=hold）。', 'Skeleton: the "Today" line real, 5 bubbles as blocks alternating in / out, the composer real but disabled. Demo: Tune → Network → Stuck loading (net=hold).')] }] },
 
     { id: 'limit-expired', group: 'declined',
       title: t('额度过期，重新申请', 'Limit expired: reapply'),
@@ -749,13 +747,7 @@ window.DM_SCENARIOS = (function () {
         { id: 'list', page: 'repay', state: 'Overdue', from: 'home', cost: { inputs: 0 }, action: t('点 "Your payments" 卡片', 'Tap the "Your payments" card'),
           notes: [dev('顶部是逾期汇总（"1 payment overdue"、金额、"Pay today to stop the late fee from growing."，逐行升起）；列表先是红色的 "Overdue"，再是 "Upcoming"；逾期的默认勾上。', 'The top holds the overdue summary ("1 payment overdue", the amount, "Pay today to stop the late fee from growing.", lines rising in turn); the list shows the red "Overdue" first, then "Upcoming"; overdue payments are ticked by default.')] },
         { id: 'detail', page: 'payment-detail', cost: { inputs: 0 }, action: t('点逾期那一期的金额（带 ›）', 'Tap the amount (with ›) on the overdue payment'),
-          notes: [dev('徽标 "Overdue n days"；明细：借款日、到期日、利息、服务费、优惠券（有时）、滞纳金（减免时划掉旧值）、逾期天数；不显示本金；最后一期合并为 "Interest & fees"。点 "Got it" 或下滑关闭，不改变勾选。', 'Badge "Overdue n days"; breakdown: loan date, due date, interest, service fee, coupon (when one applies), late payment fee (old value struck through when waived), days overdue; no principal; the final payment shows "Interest & fees". "Got it" or a swipe down closes it; the selection doesn’t change.')] },
-        { id: 'inbox', page: 'inbox', state: 'Unread', from: 'home', cost: { inputs: 0 }, action: t('点底部 "Account" 标签，再点黑顶上的 "Messages"', 'Tap the "Account" tab, then "Messages" on its black top') },
-        { id: 'msg', page: 'message', state: 'Overdue · borrowing paused', cost: { inputs: 0 }, action: t('点 "Your loan is approved"', 'Tap "Your loan is approved"'),
-          notes: [dev('逾期且暂停借款时，这条消息底部加一行红字（"You have an overdue payment, so borrowing is paused. Pay … to borrow again."），按钮从 "View loan" 换成 "Pay now"。', 'While overdue and paused, the message ends with a red line ("You have an overdue payment, so borrowing is paused. Pay … to borrow again.") and its button turns from "View loan" into "Pay now".'),
-            pain(2, '逾期的提醒只挂在几周前那条 "Your loan is approved" 消息里；收件箱没有一条专门说逾期的消息，"Payment due in 3 days" 说的还是下一期。', 'The overdue warning only hangs off the weeks-old "Your loan is approved" message; no inbox message is about the overdue payment, and "Payment due in 3 days" is about the next one.')] },
-        { id: 'msg-pay', page: 'repay', state: 'Overdue', cost: { inputs: 0 }, action: tap('Pay now'),
-          notes: [dev('消息里的 "Pay now" 打开还款页列表；首页的 "Pay now" 直接打开 Choose how to pay。', 'The message’s "Pay now" opens the Pay tab’s list; Home’s "Pay now" opens Choose how to pay directly.')] }] },
+          notes: [dev('徽标 "Overdue n days"；明细：借款日、到期日、利息、服务费、优惠券（有时）、滞纳金（减免时划掉旧值）、逾期天数；不显示本金；最后一期合并为 "Interest & fees"。点 "Got it" 或下滑关闭，不改变勾选。', 'Badge "Overdue n days"; breakdown: loan date, due date, interest, service fee, coupon (when one applies), late payment fee (old value struck through when waived), days overdue; no principal; the final payment shows "Interest & fees". "Got it" or a swipe down closes it; the selection doesn’t change.')] }] },
 
     { id: 'pay-calendar', group: 'repay',
       title: t('看还款日历、某一期的明细和防骗提示', 'Check the calendar, a payment’s detail and the scam tips'),
@@ -944,18 +936,19 @@ window.DM_SCENARIOS = (function () {
   scenarios.push(
     { id: 'inbox-messages', group: 'account',
       title: t('看消息，按消息去下一步', 'Read the inbox and act on a message'),
-      who: t('登录了、有借款在还的用户', 'A logged-in user with a loan being paid'),
+      who: t('登录了、有借款在还的用户（消息打开）', 'A logged-in user with a loan being paid (messages on)'),
       goal: t('看新消息，按消息里的按钮去该去的地方', 'Read new messages and follow a message’s button'),
       na: [{ exception: 'declined', why: t('看消息和标为已读不需要任何批准，不会被拒。', 'Reading messages and marking them read needs no approval, so nothing can be declined.') }],
       steps: [
-        { id: 'home', page: 'home', state: 'Paying', cost: { inputs: 0 } },
+        { id: 'home', page: 'home', state: 'Paying', cost: { inputs: 0 },
+          notes: [dev('站内信还没有做（负责人 2026-12-23）：页面保留，默认关，App 里没有任何入口；Tune → Messages: On 时我的页才多一行 "Messages"（APP.hasMessages）。', 'Messages aren’t built yet (owner, 2026-12-23): kept, off by default, nothing in the app opens them; only with Tune → Messages: On does Account get a "Messages" row (APP.hasMessages).')] },
         { id: 'acc', page: 'account', state: 'Logged in', cost: { inputs: 0 }, action: tab('Account') },
         { id: 'acc-slow', page: 'account', state: 'Loading', from: 'home', exception: 'timeout', cost: { inputs: 0 },
           action: t('点底部 "Account" 标签（网络慢）', 'Tap the "Account" tab (slow network)'),
-          notes: [NC.skel, dev('我的页加载中：黑顶的打码手机号、未读条数和 "Where we send your loan" 的账户是灰条；其余都是真的。',
-            'Account loading: the masked number on the black top, the unread count and the account under "Where we send your loan" are bars; the rest is real.'), NC.noEnd] },
+          notes: [NC.skel, dev('我的页加载中：黑顶的打码手机号和 "Where we send your loan" 的账户是灰条；其余都是真的。',
+            'Account loading: the masked number on the black top and the account under "Where we send your loan" are bars; the rest is real.'), NC.noEnd] },
         { id: 'inbox', page: 'inbox', state: 'Unread', from: 'acc', cost: { inputs: 0 },
-          action: tap('Messages', '（黑顶左边的快捷入口，写着未读条数）', ' (the left shortcut on the black top, with the unread count)'),
+          action: tap('Messages', '（白卡里的一行，右边写着未读条数）', ' (a row in the sheet, with the unread count on the right)'),
           notes: [dev('Unread / Read 两个标签固定在导航栏下，只有消息列表回弹（负责人 2026-11-20）。消息由 K1 / K2 给；演示在手机上用借款数字拼出两条示例（Tune → Inbox）。',
             'The Unread / Read tabs stay still under the bar; only the list bounces (owner, 2026-11-20). Messages come from K1 / K2; the demo builds two samples on the phone from the loan’s numbers (Tune → Inbox).')] },
         { id: 'approved', page: 'message', state: 'With action', cost: { inputs: 0 },
@@ -970,6 +963,11 @@ window.DM_SCENARIOS = (function () {
         { id: 'due', page: 'message', state: 'No action', from: 'inbox', cost: { inputs: 0 }, action: tap('Payment due in 3 days'),
           notes: [opp(2, '提醒说 "You can pay from the Pay tab."，但页面底部没有按钮，用户要自己返回再找还款页。K2 已支持 "Pay now"（target pay），可以加上。',
             'The reminder says "You can pay from the Pay tab." but has no button, so the user goes back and finds the tab themselves. K2 already allows "Pay now" (target pay); add it.')] },
+        { id: 'od', page: 'message', state: 'Overdue · borrowing paused', from: 'inbox', cost: { inputs: 0 }, action: t('有逾期时，点 "Your loan is approved"', 'With an overdue payment, tap "Your loan is approved"'),
+          notes: [dev('逾期且暂停借款时，这条消息底部加一行红字（"You have an overdue payment, so borrowing is paused. Pay … to borrow again."），按钮从 "View loan" 换成 "Pay now"。', 'While overdue and paused, the message ends with a red line ("You have an overdue payment, so borrowing is paused. Pay … to borrow again.") and its button turns from "View loan" into "Pay now".'),
+            pain(2, '逾期的提醒只挂在几周前那条 "Your loan is approved" 消息里；收件箱没有一条专门说逾期的消息，"Payment due in 3 days" 说的还是下一期。', 'The overdue warning only hangs off the weeks-old "Your loan is approved" message; no inbox message is about the overdue payment, and "Payment due in 3 days" is about the next one.')] },
+        { id: 'od-pay', page: 'repay', state: 'Overdue', cost: { inputs: 0 }, action: tap('Pay now'),
+          notes: [dev('消息里的 "Pay now" 打开还款页列表；首页的 "Pay now" 直接打开 Choose how to pay。', 'The message’s "Pay now" opens the Pay tab’s list; Home’s "Pay now" opens Choose how to pay directly.')] },
         { id: 'read', page: 'inbox', state: 'All read', from: 'inbox', cost: { inputs: 0 },
           action: tap('Mark all read', '（浮在列表上；提示 “All messages marked as read.”）', ' (floating over the list; “All messages marked as read.”)'),
           notes: [dev('全部已读后 Unread 标签显示 "You’re all caught up"，消息都在 Read 下（K4）。', 'With everything read, the Unread tab shows "You’re all caught up" and the messages are under Read (K4).')] },
@@ -980,7 +978,7 @@ window.DM_SCENARIOS = (function () {
           action: t('点一条消息（网络慢）', 'Tap a message (slow network)'),
           notes: [dev('消息加载中：标题两条灰条，两段正文；底部按钮等消息说明是哪个再出现。', 'Message loading: the title as 2 bars, then 2 paragraphs; no bottom button until the message says which.')] },
         { id: 'empty', page: 'inbox', state: 'No messages', from: 'acc', exception: 'empty', cost: { inputs: 0 },
-          action: tap('Messages', '（还没收到过消息的账号，数字是 0）', ' (an account with no messages yet; the number is 0)'),
+          action: tap('Messages', '（还没收到过消息的账号，不显示数字）', ' (an account with no messages yet; no number shown)'),
           notes: [dev('空状态："No messages yet"；Read 标签没有消息时是 "No read messages"。', 'Empty: "No messages yet"; the Read tab with nothing read says "No read messages".')] }] },
 
     { id: 'account-log-out', group: 'account',
@@ -998,10 +996,10 @@ window.DM_SCENARIOS = (function () {
         { id: 'stay', page: 'account', state: 'Logged in', from: 'sheet', cost: { inputs: 0 }, action: tap('Cancel') },
         { id: 'login', page: 'login', from: 'out', cost: { inputs: 0 }, action: tap('Log in') },
         { id: 'help', page: 'contact', from: 'out', cost: { inputs: 0 },
-          action: tap('Contact us', '（黑顶的快捷入口）', ' (the shortcut on the black top)') },
+          action: tap('Contact us', '（白卡里的一行）', ' (a row in the sheet)') },
         { id: 'home', page: 'home', state: 'Logged out', from: 'out', cost: { inputs: 0 }, action: tab('Home') },
         { id: 'guest-help', page: 'contact', cost: { inputs: 0 }, action: t('点首页右上角的耳机图标（"Contact us"）', 'Tap the headset at the top of Home ("Contact us")'),
-          notes: [dev('首页右上角固定是客服（负责人 2026-12-23），消息只从我的页进，所以退出后看不到这个账户的消息。', 'The top right of Home is always Contact us (owner, 2026-12-23) and Messages opens only from Account, so nobody sees this account’s messages after a log out.')] }] },
+          notes: [dev('首页右上角固定是客服（负责人 2026-12-23），未登录也在。', 'The top right of Home is always Contact us (owner, 2026-12-23), logged out too.')] }] },
 
     { id: 'help-find-answer', group: 'account',
       title: t('在帮助中心找答案', 'Find an answer in Help'),
@@ -1053,7 +1051,7 @@ window.DM_SCENARIOS = (function () {
       na: [{ exception: 'declined', why: t('联系客服和发消息不需要任何批准，不会被拒。', 'Contacting us and sending a message need no approval, so nothing can be declined.') }],
       steps: [
         { id: 'acc', page: 'account', state: 'Logged in', cost: { inputs: 0 } },
-        { id: 'top', page: 'contact', cost: { inputs: 0 }, action: tap('Contact us', '（黑顶的快捷入口，写着 8 AM – 8 PM）', ' (the shortcut on the black top, showing 8 AM – 8 PM)'),
+        { id: 'top', page: 'contact', cost: { inputs: 0 }, action: tap('Contact us', '（白卡里的一行）', ' (a row in the sheet)'),
           notes: [NC.contactDemo, NC.email] },
         { id: 'pay', page: 'repay', state: 'Paying', from: 'acc', cost: { inputs: 0 }, action: tab('Pay') },
         { id: 'pay-top', page: 'contact', cost: { inputs: 0 }, action: t('点还款页右上角耳机图标（"Contact us"）', 'Tap the headset at the top of Pay ("Contact us")') },
@@ -1071,8 +1069,8 @@ window.DM_SCENARIOS = (function () {
       na: [{ exception: 'declined', why: t('看帮助和联系客服不需要任何批准，不会被拒。', 'Reading help and contacting us need no approval, so nothing can be declined.') }],
       steps: [
         { id: 'acc', page: 'account', state: 'Logged out', cost: { inputs: 0 },
-          notes: [dev('未登录的我的页：黑顶是欢迎标题、"Log in" 和 Contact us；白卡里只有 Help、About PocoCash 和最底部的社媒，没有 Messages、收款账户和 Log out（负责人 2026-12-23）。',
-            'Account logged out: the black top has the welcome title, "Log in" and Contact us; the sheet has only Help, About PocoCash and the foot (social), with no Messages, payout account or Log out (owner, 2026-12-23).')] },
+          notes: [dev('未登录的我的页：黑顶是欢迎标题和 "Log in"；白卡里只有 Contact us、Help、About PocoCash 和最底部的社媒，没有收款账户和 Log out（负责人 2026-12-23）。',
+            'Account logged out: the black top has the welcome title and "Log in"; the sheet has only Contact us, Help, About PocoCash and the foot (social), with no payout account or Log out (owner, 2026-12-23).')] },
         { id: 'faqs', page: 'faqs', state: 'Topics', cost: { inputs: 0 }, action: tap('Help') },
         { id: 'topic', page: 'help-topic', cost: { inputs: 0 }, action: t('点主题 "Your account"', 'Tap the topic "Your account"') },
         { id: 'article', page: 'faq', state: 'Default', cost: { inputs: 0 }, action: tap('How do I change my phone number?'), notes: [NC.faqPhone] },

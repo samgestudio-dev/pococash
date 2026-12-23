@@ -4,7 +4,7 @@
    The component list, file, lines and Figma nodes of each page come from devmode/data/index.js (tools/devmode-index.py).
    Figma is not final (owner): add a page here when it is built, but no iteration is recorded for changes yet. */
 window.DM_PAGES = (function () {
-  var BASE = 'tune=0&fast=1&user=approved&loan=none&theme=light&otp=ok&kyc=pass&selfie=pass&inbox=unread&net=normal&pay=ok&history=off';
+  var BASE = 'tune=0&fast=1&user=approved&loan=none&theme=light&otp=ok&kyc=pass&selfie=pass&inbox=unread&net=normal&pay=ok&history=off&messages=off';
   var A = 'user=approved&loan=active', O = 'user=approved&loan=overdue';
   function sheet(name, params) { return "APP.open('" + name + "'" + (params ? ', ' + JSON.stringify(params) : '') + ')'; }
   var SECTIONS = [
@@ -102,16 +102,16 @@ window.DM_PAGES = (function () {
         { name: '深色', en: 'Dark', q: A + '&theme=dark' },
         { name: '加载中', en: 'Loading', q: A + '&net=hold' }] },
       { id: 'logout', name: '退出登录', en: 'Log out', kind: 'sheet', tab: 'account', js: sheet('logout') },
-      { id: 'inbox', name: '消息', en: 'Inbox', page: 'inbox', states: [
-        { name: '未读', en: 'Unread', q: 'inbox=unread' },
-        { name: '已读', en: 'All read', q: 'inbox=read' },
-        { name: '无消息', en: 'No messages', q: 'inbox=empty' },
-        { name: '加载中', en: 'Loading', q: 'net=hold' }] },
+      { id: 'inbox', name: '消息（未上线）', en: 'Inbox (off: not built yet)', page: 'inbox', states: [
+        { name: '未读', en: 'Unread', q: 'messages=on&inbox=unread' },
+        { name: '已读', en: 'All read', q: 'messages=on&inbox=read' },
+        { name: '无消息', en: 'No messages', q: 'messages=on&inbox=empty' },
+        { name: '加载中', en: 'Loading', q: 'messages=on&net=hold' }] },
       { id: 'message', name: '消息详情', en: 'Message', page: 'message', params: { id: 'approved' }, states: [
-        { name: '有操作', en: 'With action', params: { id: 'approved' } },
-        { name: '无操作', en: 'No action', q: A, params: { id: 'due' } },
-        { name: '逾期 · 暂停借款', en: 'Overdue · borrowing paused', q: O, params: { id: 'approved' } },
-        { name: '加载中', en: 'Loading', q: 'net=hold', params: { id: 'approved' } }] }] }];
+        { name: '有操作', en: 'With action', q: 'messages=on', params: { id: 'approved' } },
+        { name: '无操作', en: 'No action', q: A + '&messages=on', params: { id: 'due' } },
+        { name: '逾期 · 暂停借款', en: 'Overdue · borrowing paused', q: O + '&messages=on', params: { id: 'approved' } },
+        { name: '加载中', en: 'Loading', q: 'messages=on&net=hold', params: { id: 'approved' } }] }] }];
   SECTIONS.splice(4, 0,
     { id: 'apply', name: '申请', en: 'Apply', pages: [
       { id: 'kyc-estimate', name: '借款估算', en: 'Your loan estimate', q: 'user=new', page: 'kyc-estimate' },
@@ -222,7 +222,7 @@ window.DM_PAGES = (function () {
   var HANDOFF = {
     repay: {
       purpose: 'Shows every payment still due on the open loan(s) and lets the person pay one or more, oldest first.',
-      entry: ['Bottom nav → Pay', 'Home payment card (tap the card) or the "Your payments" arrow', 'Inbox → View loan, while loan history is off', 'Notifications / inbox links (later)'],
+      entry: ['Bottom nav → Pay', 'Home payment card (tap the card) or the "Your payments" arrow', 'Inbox → View loan (messages are off for now)', 'Notifications / inbox links (later)'],
       rules: [
         'On open: a skeleton until the list loads (scam notice and "Upcoming" real, 4 payment rows shaped like PaymentRow, "Pay" disabled, the total a bar; Tune → Network → Stuck loading keeps it); then overdue payments first (red label + red info card), then upcoming.',
         'Calendar (owner 2026-11-21, Figma Payment · calendar 616:33332 / 616:33679): the calendar icon (left of the headset), or a pull down past 72px on the resting sheet, swaps the top for the month calendar (‹ › months, Today; due days black, overdue red, today a ring, the chosen day white with a dot) and the sheet springs down under it with that day\'s payments (‹ › to the previous / next payment day; a row opens the payment detail). Back to the list: the icon (now lime) or a drag up on the sheet. The new content rises in while the sheet springs (no hard cut).',
@@ -656,7 +656,7 @@ window.DM_PAGES = (function () {
       accept: ['Shows the amount and account just ordered.', 'Done lands on Home in review; the rating sheet follows only when P1 says so.'] },
     loan: {
       purpose: 'Details of a loan that is in review, being sent again, or whose transfer failed.',
-      entry: ['Home’s top while a loan is in review or being sent: the line under the amount (with a chevron)', 'Loan history → the pending loan (when on)', 'Account / inbox → View loan'],
+      entry: ['Home’s top while a loan is in review or being sent: the line under the amount (with a chevron)', 'Loan history → the pending loan (when on)', 'Inbox → View loan (messages are off for now)'],
       exits: ['Back arrow', 'Failed: "Change withdrawal method" → Withdrawal method (fix)', 'An active / overdue loan id opens its Loan record instead'],
       rules: [
         'Status card: badge In review / Sending / Not sent (red), the amount, and "Applied <date>" or "To <account>" (sending again: the account it is sent to — after a fix, the new one).',
