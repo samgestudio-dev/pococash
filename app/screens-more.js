@@ -5,7 +5,7 @@
    Help: FAQs + search (61:5769 · 61:5877 · no results 84:8908) · topic (61:5945) · article (61:5993 · not helpful 84:8976) · chat (187:15104)
    Settings: about (63:5588) · SEC (63:5753) · BIR (63:5803) · legal document (63:5850) · manage account (63:5877) · delete account (63:5971) +
      sheets: can't delete (63:6128), confirm (63:6169), verify (63:6222) → deleted, back to the logged-out home (185:4973)
-   System: splash (63:6274) · error (63:6330) · page missing (84:9017) · offline (84:9054) · rating sheets (63:6402 · good 63:6460 · bad 63:6518) */
+   System: splash (63:6274) · error (63:6330) · page missing (84:9017) · offline (84:9054) · rating sheets (good 63:6460 · bad 63:6518) */
 (function () {
   'use strict';
   var R = window.React, CS = window.CS, h = CS.h, T = CS.Text, D = window.CSD, APP = window.APP;
@@ -261,14 +261,11 @@
   APP.screens['system-offline'] = sysPage('offline', 'You’re offline', 'Check your mobile data or Wi-Fi, then try again.', 'Try again');
   APP.screens['system-missing'] = sysPage('page-missing', 'This page isn’t in the app yet', 'Update PocoCash to the latest version, or go back.', 'Go back', function () { APP.S.stack.length ? APP.back() : APP.home(); });
 
-  /* Rating (63:6402): asked on home after a loan request (borrow-done → ?sheet=rating) */
+  /* Rating (good 63:6460 · bad 63:6518): the question itself is on the loan request's feedback page (borrow-done, owner 2026-12-23) */
   function ratingSheet(title, text, yes, no) {
     return APP.sheet(function () { return { header: { title: title }, footer: { buttons: [yes, Object.assign({ variant: 'secondary' }, no)] },   /* Bottom bar Buttons=Two: Primary + Secondary */
       body: pad(h(T, { t: 'paragraph-medium', style: { color: 'var(--content-secondary)' } }, text), { padding: 'var(--space-300) var(--cs-page-x) var(--space-600)' }) }; });   /* Body pad 8 16 16 16 */
   }
-  APP.sheets.rating = ratingSheet('Enjoying PocoCash?', 'Your loan request is in. Mind telling us how it went?',
-    { label: 'Yes, I like it', onClick: function () { APP.close(); setTimeout(function () { APP.open('rating-good'); }, 260); } },
-    { label: 'Not really', onClick: function () { APP.close(); setTimeout(function () { APP.open('rating-bad'); }, 260); } });
   APP.sheets['rating-good'] = ratingSheet('Rate us on Google Play?', 'It takes a few seconds and helps other borrowers find us.',
     { label: 'Rate on Google Play', onClick: function () { APP.close(); APP.toast('This opens Google Play.'); } }, { label: 'Not now', onClick: APP.close });
   APP.sheets['rating-bad'] = ratingSheet('Sorry to hear that', 'Tell us what went wrong and we’ll fix it.',

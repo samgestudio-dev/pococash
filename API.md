@@ -273,7 +273,7 @@ static, with some server data or one call; "No" = nothing from the server.
 |---|---|---|---|---|
 | `borrow` Borrow | Yes | C1 (min, max, step, default, terms), D1 quote, F2 default account, M2 legal line | D1 on every amount / term change | Slider, agreement tick and nudge, term chips UI |
 | `borrow-submitting` Submitting | Yes | E1 progress | E1 (if not already sent from the code sheet) | Progress animation, "keep the app open" |
-| `borrow-done` Submitted | Partly | Amount, account and ETA from the E1 response | — | Done → home; asks for a rating if P1 says so |
+| `borrow-done` Submitted | Partly | Amount, account, first payment and ETA from the E1 response; P1 `rating.askAfterBorrow` (whether "Enjoying PocoCash?" shows) | P3 (optional) | Done → home |
 | `loan` Loan details (pending) | Yes | G2: state, tracker steps, amount, account, first payment, loan date; P2 banner (placement loan-waiting) | — ("Change withdrawal method" → borrow-method) | — |
 | `borrow-method` Withdrawal method | Yes | F1 wallets (with notes) and banks, F2 current account | F3 save; F4 retry when opened from a failed transfer | E-wallet / bank switch, number checks (10 digits; 10–16 digits) |
 | `method-selfie-guide` Change account · selfie guide | No | — | — | Static |
@@ -348,7 +348,7 @@ static, with some server data or one call; "No" = nothing from the server.
 | `phone-selfie` Change phone number · selfie intro | No | — | — | Static |
 | `phone-face` Confirm your identity | Yes | — | N2 | Camera, oval |
 | `phone-new` Change phone number · new number | Yes | — | N3 send code, N4 confirm | Format, "same as old" (server too) |
-| `rating` Enjoying CashSaya? (sheet) | Partly | P1 `rating.askAfterBorrow` | P3 (optional) | — |
+| `rating` Rate us on Google Play? / Sorry to hear that (sheets over `borrow-done`) | Partly | P1 `rating.storeUrl` | P3 (optional) | — |
 | `rating-good` Rate us on Google Play? (sheet) | Partly | P1 store URL | P3 (optional) | Opens the store |
 | `rating-bad` Sorry to hear that (sheet) | No | — | P3 (optional) | → contact |
 
@@ -381,7 +381,7 @@ Typed into the demo today, but likely to change without an app release. Suggeste
 | Option lists: marital status, gender, ID types; cancel and delete reasons | `LISTS`, `CANCEL`, `DELETE` | I1 (codes stored, labels shown) |
 | Inbox messages ("Your loan is approved", "Payment due in 3 days") | `messages()` in screens-account.js | K1 / K2, written by the server |
 | Places (PSGC 2025-2Q) | `app/ph-places.js` | J1 static file with version |
-| Rating prompt: when to ask, Google Play link | borrow-done → `?sheet=rating` | P1 `rating` |
+| Rating question: when to ask, Google Play link | borrow-done | P1 `rating` |
 | Loan estimate on / off | Tune `estimate` | P1 `features.loanEstimate` |
 | Messages on / off | Tune `messages` | P1 `features.messages` |
 | Fine to keep in the app | scam tips, selfie tips, permission reasons, email domain suggestions, empty states, app version | — |

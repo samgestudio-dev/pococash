@@ -764,6 +764,12 @@ button.cs-hhead__meta::after { content: ''; position: absolute; inset: calc(var(
 .cs-result__art--120 { width: 7.5rem; height: 7.5rem; }
 .cs-result__art--200 { width: 12.5rem; height: 12.5rem; }
 .cs-result p { margin: 0; color: var(--content-secondary); }
+.cs-result__rows { align-self: stretch; margin-top: var(--space-600); padding: var(--space-600); border-radius: var(--radius-400); background: var(--bg-secondary); }
+@media (max-height: 43.75rem) { .cs-result--rows .cs-result__art { width: 7.5rem; height: 7.5rem; margin-bottom: var(--space-300); } }   /* a short screen: a smaller picture, so the details show without scrolling */
+.cs-result__rows .cs-kv { align-items: flex-start; gap: var(--space-600); }
+.cs-result__rows .cs-kv__k { flex: none; text-align: left; }
+.cs-result__rows .cs-kv__v { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }   /* a long bank name wraps under itself */
+.cs-result .cs-feedback { align-items: center; margin-top: var(--space-600); min-height: calc(var(--space-700) + var(--space-500) + var(--space-950)); }   /* keeps its height once answered, so the page doesn't move */
 .cs-letter { display: block; padding: 0 var(--cs-page-x); color: var(--content-tertiary); }   /* 46:2648: 16 high, no padding; the list's 8 gap spaces it */
 /* Centred content (sending code, results, system pages, empty lists): the block sits in the middle of the page between the top bar and the
    bottom bar, as Figma's Body (pa=CENTER, padding 16 / 24 — 43:1259, 49:3722 …). Its page body fills the scroller (.cs-body below), so it

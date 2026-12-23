@@ -27,6 +27,18 @@ window.DM_CHANGES = {
     { id: 'global', name: { zh: '全局', en: 'Whole app' } },
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   items: [
+    { id: 12,
+      title: { zh: '借款提交成功页：加明细和评价', en: 'Loan request submitted: what was ordered, and a question on the page' },
+      type: 'improvement', areas: ['borrow'],
+      scope: ['app/screens-borrow.js', 'app/screens-more.js', 'shared/cs-ui/cards.js', 'shared/cs-ui/cs-ui.css', 'shared/gallery.js', 'devmode/data/pages.js', 'devmode/data/scenarios.js', 'devmode/data/scenarios.parts/c-borrow.js',
+        'devmode/data/scenarios.parts/g-account.js', 'API.md'],
+      state: 'open',
+      why: { zh: '负责人要求每个状态更新都有反馈页。原来只有一段文字，回首页后还会弹出评价弹窗。', en: 'The owner wants a feedback page for every status update. It was one sentence, and a rating sheet came up over Home afterwards.' },
+      verify: [
+        { zh: '借款提交后：标题、一句说明，明细有金额、收款账户、第一期还款', en: 'After a loan request: a title, one line, and the amount, the account and the first payment' },
+        { zh: '“Enjoying PocoCash?” 点 Yes 打开去 Google Play 评分的弹窗，点 No 打开联系客服的弹窗；页面不跳动', en: '"Enjoying PocoCash?": Yes opens the Google Play sheet, No the contact sheet; the page does not jump' },
+        { zh: '点 Done 回到首页，不再弹出评价，也不会重新播放启动页', en: 'Done goes Home with no rating sheet and no splash' }],
+      pages: ['borrow-done', 'rating'], components: ['Result'], scenarios: ['borrow-first', 'rate-app'], api: { zh: 'P1 rating.askAfterBorrow 现在决定成功页上要不要显示这个问题', en: 'P1 rating.askAfterBorrow now decides whether the question shows on this page' }, related: [] },
     { id: 11,
       title: { zh: '下单页 Send money to 的标题离内容太远', en: 'Send money to sits closer to its account on the Borrow page' },
       type: 'fix', areas: ['borrow'],

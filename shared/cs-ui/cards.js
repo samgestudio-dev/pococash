@@ -414,11 +414,12 @@
       h(CS.ProgressSteps, { filled: p.filled, of: p.of }), p.note ? h(T, { t: 'paragraph-xsmall', className: 'cs-submit__note' }, p.note) : null);
   };
   /* Result: a full-page outcome — art · title · body · artSize (200 default since the character scenes, 2026-12-21 | 160: sending code
-     43:1259 | 96 | 120). Placed in .cs-center, which centres it between the bars as Figma does. */
+     43:1259 | 96 | 120) · rows [[key, value]…] (what was done, in a grey block) · children (a question: CS.Feedback). Placed in .cs-center, which centres it between the bars as Figma does. */
   CS.Result = function Result(p) {
     var as = p.artSize || 200;
-    return h('div', { className: CS.cx('cs-result', p.className) }, p.art ? h(CS.Art, { name: p.art, className: CS.cx('cs-result__art', as !== 160 && 'cs-result__art--' + as) }) : null,
-      h(T, { t: 'heading-small' }, p.title), p.body ? h(T, { t: 'paragraph-medium', as: 'p' }, p.body) : null, p.children);
+    return h('div', { className: CS.cx('cs-result', p.rows && 'cs-result--rows', p.className) }, p.art ? h(CS.Art, { name: p.art, className: CS.cx('cs-result__art', as !== 160 && 'cs-result__art--' + as) }) : null,
+      h(T, { t: 'heading-small' }, p.title), p.body ? h(T, { t: 'paragraph-medium', as: 'p' }, p.body) : null,
+      p.rows ? h('div', { className: 'cs-result__rows' }, h(CS.KVs, null, p.rows.map(function (r) { return h(CS.KV, { key: r[0], k: r[0], v: r[1] }); }))) : null, p.children);
   };
   /* LetterHeader: an A–Z list's letter (Choose your bank) · letter */
   CS.LetterHeader = function LetterHeader(p) { return h(T, { t: 'label-xsmall', className: 'cs-letter' }, p.letter); };

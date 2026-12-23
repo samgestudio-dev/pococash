@@ -257,10 +257,9 @@ window.DM_PAGES = (function () {
       { id: 'system-error', name: '出错了', en: 'Error', page: 'system-error' },
       { id: 'system-offline', name: '断网', en: 'Offline', page: 'system-offline' },
       { id: 'system-missing', name: '页面不存在', en: 'Page missing', page: 'system-missing' },
-      { id: 'rating', name: '评分', en: 'Rating', kind: 'sheet', q: 'loan=review', js: sheet('rating'), states: [
-        { name: '询问', en: 'Ask', q: 'loan=review', js: sheet('rating') },
-        { name: '满意', en: 'Good', q: 'loan=review', js: sheet('rating-good') },
-        { name: '不满意', en: 'Bad', q: 'loan=review', js: sheet('rating-bad') }] }] });
+      { id: 'rating', name: '评分', en: 'Rating', kind: 'sheet', page: 'borrow-done', params: { amount: 10000 }, js: sheet('rating-good'), states: [
+        { name: '满意', en: 'Good', js: sheet('rating-good') },
+        { name: '不满意', en: 'Bad', js: sheet('rating-bad') }] }] });
   /* Handoff per page (owner, 2026-11-19): what developers and QA need beyond the pixels — Dev Mode shows it as "Handoff" on the page, and the
      MCP's get_page returns it. Fields (all optional): purpose · entry · rules · states [[name, how to reach it]] · data (ids from API.md) · edge ·
      a11y · boundary (what in the demo is mock) · accept (acceptance checklist) · deviation. Written from the demo's code; keep it in step. */
@@ -693,13 +692,14 @@ window.DM_PAGES = (function () {
     'borrow-done': {
       purpose: 'Confirms the loan request is in.',
       entry: ['Submitting finishes'],
-      exits: ['"Done" → Home with the loan in review, then the rating sheet'],
-      rules: ['No back arrow. "Your loan request has been submitted" · "We’ll review it and send ₱x to GCash ending in 4057. Most requests are done within 2 hours."'],
+      exits: ['"Done" → Home with the loan in review', '"Yes" → Rate us on Google Play? sheet · "No" → Sorry to hear that sheet, both over this page'],
+      rules: ['No back arrow. "Your loan request is in" · "We’ll review it and send your money, usually within 2 hours."', 'What was ordered, in a grey block (owner 2026-12-23): Amount, Send to (masked), First payment (amount · date).',
+        '"Enjoying PocoCash?" Yes / No sits on the page (it used to be a sheet over Home): once answered it says "Thanks for your feedback." in the same place and nothing moves.'],
       states: [['Default', '?page=borrow-done, params {amount: 10000}']],
-      data: ['Amount, account and ETA from the E1 response · P1 rating.askAfterBorrow decides the rating sheet.'],
+      data: ['Amount, account, first payment and ETA from the E1 response · P1 rating.askAfterBorrow decides whether the question shows.'],
       edge: ['A back gesture does what Done does.'],
-      boundary: ['Mock: Done writes Tune (loan=review) and reloads with ?sheet=rating — replace with a Home refresh (B2) and the P1 rating rule.', 'Production-ready: Result.'],
-      accept: ['Shows the amount and account just ordered.', 'Done lands on Home in review; the rating sheet follows only when P1 says so.'] },
+      boundary: ['Mock: Done writes Tune (loan=review) and reloads on Home — replace with a Home refresh (B2).', 'Production-ready: Result.'],
+      accept: ['Shows the amount, account and first payment just ordered.', 'The question shows only when P1 says so.', 'Done lands on Home in review, with no sheet.'] },
     loan: {
       purpose: 'Details of a loan that is in review, being sent again, or whose transfer failed.',
       entry: ['Home’s top while a loan is in review or being sent: the line under the amount (with a chevron)', 'Loan history → the pending loan (when on)', 'Inbox → View loan (messages are off for now)'],

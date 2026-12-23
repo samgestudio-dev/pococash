@@ -106,11 +106,13 @@
         h(CS.SubmittingCard, { title: 'Submitting your loan request…', rows: [['banknote', P(amt) + ' to ' + to.short], ['calendar', 'Pay every 15 days · ' + tt.label]], filled: filled, note: 'Please keep the app open.' })));
   };
   APP.screens['borrow-done'] = function Done(p) {
-    var amt = p.params.amount || APP.S.order.amount || 10000, term = p.params.term != null ? p.params.term : (APP.S.order.term || 0), to = payTo(APP.S.order.method);
-    // MOCK(tune): saves the loan state into Tune and reloads; production refreshes B2 and asks for a rating only if P1 rating.askAfterBorrow
-    function done() { APP.set({ loan: 'review' }); try { sessionStorage.setItem(KEEP, JSON.stringify({ amount: amt, term: term, method: APP.S.order.method || null })); } catch (e) {} try { var t = JSON.parse(localStorage.getItem('pococash.app.tune') || '{}'); t.loan = 'review'; localStorage.setItem('pococash.app.tune', JSON.stringify(t)); } catch (e) {} var q = new URLSearchParams(location.search); q.delete('page'); q.delete('params'); q.set('sheet', 'rating'); q.set('loan', 'review'); location.replace(location.pathname + '?' + q.toString()); }
+    var amt = p.params.amount || APP.S.order.amount || 10000, term = p.params.term != null ? p.params.term : (APP.S.order.term || 0), to = payTo(APP.S.order.method), first = D.planFor(amt, term).rows[0], fb = R.useState(null);
+    // MOCK(tune): saves the loan state into Tune and reloads; production refreshes B2 and asks the question only if P1 rating.askAfterBorrow
+    function done() { APP.set({ loan: 'review' }); try { sessionStorage.setItem(KEEP, JSON.stringify({ amount: amt, term: term, method: APP.S.order.method || null })); } catch (e) {} try { var t = JSON.parse(localStorage.getItem('pococash.app.tune') || '{}'); t.loan = 'review'; localStorage.setItem('pococash.app.tune', JSON.stringify(t)); } catch (e) {} var q = new URLSearchParams(location.search); q.delete('page'); q.delete('params'); q.set('tab', 'home'); q.set('loan', 'review'); location.replace(location.pathname + '?' + q.toString()); }
     return h(CS.Page, { top: h(CS.NavBar, { title: 'Borrow', onBack: false }), bottom: h(CS.BottomBar, { buttons: [{ label: 'Done', onClick: done }] }) },
-      h('div', { className: 'cs-center' }, h(CS.Result, { art: 'request-sent', title: 'Your loan request has been submitted', body: 'We’ll review it and send ' + P(amt) + ' to ' + to.name + ' ending in ' + to.last + '. Most requests are done within 2 hours.' })));
+      h('div', { className: 'cs-center' }, h(CS.Result, { art: 'request-sent', title: 'Your loan request is in', body: 'We’ll review it and send your money, usually within 2 hours.',
+          rows: [['Amount', P2(amt)], ['Send to', to.short], ['First payment', P2(first.amount) + ' · ' + D.short(first.date)]] },
+        h(CS.Feedback, { question: 'Enjoying PocoCash?', answered: fb[0], onAnswer: function (a) { fb[1](a); APP.open(a === 'yes' ? 'rating-good' : 'rating-bad'); } }))));
   };
   /* the code sheet's success goes to submitting */
   APP.submit = function (o) { APP.go('borrow-submitting', o); };

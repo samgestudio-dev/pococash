@@ -12,6 +12,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-23 · PocoCash
 
+- Loan request submitted: the page shows the amount, the account and the first payment, and asks "Enjoying PocoCash?" in place; no rating sheet over Home any more. `CS.Result` takes `rows` (#12)
 - Borrow · Send money to: 12 from the title to the account (was 24 + the row's own 12), like Order details.
 - Borrow · Order details: no final payment row; the foot is "First payment amount" (the next payment due after borrowing) instead of "Loan amount".
 - New icon `chevron-up` (chevron-down upside down): the Pay calendar's open month on short screens shows its fold arrow.

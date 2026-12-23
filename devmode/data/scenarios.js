@@ -432,16 +432,16 @@ window.DM_SCENARIOS = (function () {
   /* ================= Borrowing (c-borrow) ================= */
   /* notes used on more than one borrowing step */
   var NBorrow = {
-    order: dev('借款页：深色顶部（金额、滑杆每档 ₱100、期数 "3 payments" / "6 payments" / "8 payments"）不动，白色面板升上来。每个期数的 Order details 都是同样几行：Loan term 180 days、First payment、Final payment · 日期，底部 "Loan amount" 是申请的金额（不是总还款额）；下面一个固定高度的 PromoTicker 轮播两句（负责人 2026-11-21）。',
-      'Borrow: the dark top (amount, a slider in ₱100 steps, the term chips "3 payments" / "6 payments" / "8 payments") stays put and the white sheet rises over it. Every term shows the same Order details: Loan term 180 days, First payment, Final payment · date, and "Loan amount" at the foot (the amount applied for, not the total paid back); under them one fixed-height PromoTicker takes turns with two lines (owner 2026-11-21).'),
+    order: dev('借款页：深色顶部（金额、滑杆每档 ₱100、期数 "3 payments" / "6 payments" / "8 payments"）不动，白色面板升上来。每个期数的 Order details 都是同样几行：Loan term 180 days、First payment（日期），底部 "First payment amount" 是借款后下一期要还的金额；下面一个固定高度的 PromoTicker 轮播两句（负责人 2026-11-21、2026-12-23）。',
+      'Borrow: the dark top (amount, a slider in ₱100 steps, the term chips "3 payments" / "6 payments" / "8 payments") stays put and the white sheet rises over it. Every term shows the same Order details: Loan term 180 days, First payment (its date), and "First payment amount" at the foot (the next payment due after borrowing); under them one fixed-height PromoTicker takes turns with two lines (owner 2026-11-21, 2026-12-23).'),
     quote: dev('MOCK(D1)：订单的几行由 D1 报价算出，松开滑杆或换期数时重新报价；"Get" 永远不能用过期的报价（QUOTE_EXPIRED → 重新报价）。',
       'MOCK(D1): the order rows come from a D1 quote, re-quoted when the slider is released or the term changes; "Get" never uses a stale quote (QUOTE_EXPIRED → re-quote).'),
     otp: dev('演示：任意 6 位都通过；Tune → Verification code 可以让第一次输错（格子变红，"Incorrect code. Please try again."，再输入就清掉）。"Resend code in 0:59" 倒数到 0 后变成 "Resend code"。',
       'Demo: any 6 digits pass; Tune → Verification code can make the first code wrong (red boxes, "Incorrect code. Please try again.", cleared by typing). "Resend code in 0:59" counts down, then becomes "Resend code".'),
     submit: dev('第 6 位输完就发 E1 POST /loans（带 Idempotency-Key，绝不会生成两笔）。提交页没有返回箭头；演示按固定计时约 2.1 秒进入已提交，正式 App 等 E1 返回。E1 在这里失败（断网、CANNOT_BORROW）要显示什么还没设计。',
       'The 6th digit sends E1 POST /loans (with an Idempotency-Key, never two loans). Submitting has no back arrow; the demo moves on after a fixed ~2.1 s, the real app when E1 returns. What to show if E1 fails here (network, CANNOT_BORROW) is still to design.'),
-    done: dev('MOCK(tune)：演示里 "Done" 把 loan=review 写进 Tune 并带 ?sheet=rating 重新加载；正式 App 刷新 B2，只有 P1 rating.askAfterBorrow 为真时才弹评分。',
-      'MOCK(tune): in the demo "Done" writes loan=review into Tune and reloads with ?sheet=rating; the real app refreshes B2 and asks for a rating only when P1 rating.askAfterBorrow says so.'),
+    done: dev('MOCK(tune)：演示里 "Done" 把 loan=review 写进 Tune 并重新加载到首页；正式 App 刷新 B2。',
+      'MOCK(tune): in the demo "Done" writes loan=review into Tune and reloads on Home; the real app refreshes B2.'),
     tick: t('勾选 "I’ve read and agree to the Loan Agreement and the Loan Disclosure Statement."，点 "Get ₱10,000"', 'Tick "I’ve read and agree to the Loan Agreement and the Loan Disclosure Statement.", tap "Get ₱10,000"'),
     code: t('输入 6 位验证码（第 6 位输完自动提交）', 'Type the 6-digit code (the 6th digit sends it)'),
     oneLoan: dev('一次只能有一笔借款（负责人 2026-12-22）：审核、放款、还款中，首页顶部显示这笔的金额，"Borrow" 还在原位但不能点，还清后才能再借。',
@@ -479,10 +479,8 @@ window.DM_SCENARIOS = (function () {
         { id: 'code', page: 'code', cost: { inputs: 1, wait: true }, action: tap('Get verification code'), notes: [NBorrow.otp] },
         { id: 'submitting', page: 'borrow-submitting', cost: { inputs: 0, wait: true }, action: NBorrow.code, notes: [NBorrow.submit] },
         { id: 'done', page: 'borrow-done', cost: { inputs: 0 }, action: auto('约 2 秒后进入已提交（不能返回提交页）', 'after about 2 seconds, Submitted (Back can’t return to Submitting)'),
-          notes: [dev('"Your loan request has been submitted" · "We’ll review it and send ₱10,000 to GCash ending in 4057. Most requests are done within 2 hours."，金额和账户是刚下单的。', '"Your loan request has been submitted" · "We’ll review it and send ₱10,000 to GCash ending in 4057. Most requests are done within 2 hours.", with the amount and account just ordered.')] },
-        { id: 'home-review', page: 'home', state: 'Loan in review', cost: { inputs: 0, wait: true }, action: tap('Done'), notes: [NBorrow.done, NBorrow.oneLoan] },
-        { id: 'rating', page: 'rating', cost: { inputs: 0 }, action: auto('回到首页后弹出评分', 'the rating sheet opens over Home'),
-          notes: [dev('"Enjoying PocoCash?" · "Your loan request is in. Mind telling us how it went?"，按钮 "Yes, I like it" / "Not really"。', '"Enjoying PocoCash?" · "Your loan request is in. Mind telling us how it went?", buttons "Yes, I like it" / "Not really".')] }] },
+          notes: [dev('"Your loan request is in"，明细是刚下单的金额、收款账户和第一期还款（负责人 2026-12-23）；下面问 "Enjoying PocoCash?"，只有 P1 rating.askAfterBorrow 为真时才问。', '"Your loan request is in" with the amount, account and first payment just ordered (owner 2026-12-23); under it "Enjoying PocoCash?", only when P1 rating.askAfterBorrow says so.')] },
+        { id: 'home-review', page: 'home', state: 'Loan in review', cost: { inputs: 0, wait: true }, action: tap('Done'), notes: [NBorrow.done, NBorrow.oneLoan] }] },
 
     { id: 'borrow-amount-term', group: 'borrow',
       title: t('改金额和期数，看还款计划', 'Change the amount and the term, check the schedule'),
@@ -1326,23 +1324,22 @@ window.DM_SCENARIOS = (function () {
       title: t('借款后给 App 评分', 'Rate the app after a loan request'),
       who: t('刚交了借款申请的用户', 'A user who has just sent a loan request'),
       goal: t('说说用得怎么样：满意就去 Google Play 评分，不满意就联系客服', 'Say how it went: rate on Google Play if happy, contact us if not'),
-      na: [{ exception: 'empty', why: t('评分弹窗只有固定的文字和两个按钮，没有列表。', 'The rating sheets are fixed text and two buttons; there is no list.') },
+      na: [{ exception: 'empty', why: t('评分的问题和弹窗只有固定的文字和两个按钮，没有列表。', 'The rating question and its sheets are fixed text and two buttons; there is no list.') },
         { exception: 'declined', why: t('评分不需要任何批准，不会被拒。', 'Rating needs no approval, so nothing can be declined.') }],
       steps: [
-        { id: 'done', page: 'borrow-done', cost: { inputs: 0 } },
-        { id: 'home', page: 'home', state: 'Loan in review', cost: { inputs: 0 }, action: tap('Done', '（回到首页，借款审核中）', ' (Home, with the loan in review)') },
-        { id: 'ask', page: 'rating', state: 'Ask', cost: { inputs: 0 }, action: auto('首页打开后弹出 "Enjoying PocoCash?"', 'once Home is open, "Enjoying PocoCash?" comes up'),
-          notes: [dev('演示每次交完借款都问（保存借款状态后重新载入，带 ?sheet=rating）；正式 App 只在 P1 rating.askAfterBorrow 打开时问。', 'The demo asks after every loan request (it saves the loan state and reloads with ?sheet=rating); the real app asks only when P1 rating.askAfterBorrow is on.'),
+        { id: 'done', page: 'borrow-done', cost: { inputs: 0 },
+          notes: [dev('问题直接在提交成功页上："Enjoying PocoCash?" Yes / No（负责人 2026-12-23，以前是回首页后弹出的弹窗）。选了以后原位变成 "Thanks for your feedback."，页面不动。演示每次都问；正式 App 只在 P1 rating.askAfterBorrow 打开时显示。', 'The question sits on the loan request’s feedback page: "Enjoying PocoCash?" Yes / No (owner 2026-12-23; it used to be a sheet over Home). Once answered it says "Thanks for your feedback." in the same place. The demo always asks; the real app only when P1 rating.askAfterBorrow is on.'),
             ask('Google Play 的应用内评分指南要求评分前不要先问 "你喜欢这个 App 吗？" 这类问题；先问 "Enjoying PocoCash?"、只把满意的人送去 Google Play，需要对照政策确认。',
               'Google Play’s in-app review guidance says not to ask questions like "Do you like the app?" before the rating prompt; asking "Enjoying PocoCash?" first and sending only happy users to Google Play needs checking against the policy.'),
             opp(1, '刚交申请、钱还没到时问 "how it went" 偏早；放款到账或第一次按时还款后再问，评价更准。', 'Asking "how it went" right after the request, before the money arrives, is early; asking after the payout or the first on-time payment would get a truer answer.')] },
-        { id: 'good', page: 'rating', state: 'Good', cost: { inputs: 0 }, action: tap('Yes, I like it') },
-        { id: 'play', page: 'home', state: 'Loan in review', cost: { inputs: 0 }, action: tap('Rate on Google Play', '（演示提示 “This opens Google Play.”）', ' (the demo says “This opens Google Play.”)'),
+        { id: 'good', page: 'rating', state: 'Good', cost: { inputs: 0 }, action: tap('Yes') },
+        { id: 'play', page: 'borrow-done', cost: { inputs: 0 }, action: tap('Rate on Google Play', '（演示提示 “This opens Google Play.”）', ' (the demo says “This opens Google Play.”)'),
           notes: [dev('正式 App 打开 P1 rating.storeUrl（或系统的应用内评分）。', 'The real app opens P1 rating.storeUrl (or the in-app review).')] },
-        { id: 'later', page: 'home', state: 'Loan in review', from: 'good', cost: { inputs: 0 }, action: tap('Not now') },
-        { id: 'bad', page: 'rating', state: 'Bad', from: 'ask', cost: { inputs: 0 }, action: tap('Not really') },
+        { id: 'home', page: 'home', state: 'Loan in review', cost: { inputs: 0 }, action: tap('Done', '（回到首页，借款审核中）', ' (Home, with the loan in review)') },
+        { id: 'later', page: 'borrow-done', from: 'good', cost: { inputs: 0 }, action: tap('Not now') },
+        { id: 'bad', page: 'rating', state: 'Bad', from: 'done', cost: { inputs: 0 }, action: tap('No') },
         { id: 'contact', page: 'contact', cost: { inputs: 0 }, action: tap('Contact us'), notes: [NC.contactDemo] },
-        { id: 'bad-later', page: 'home', state: 'Loan in review', from: 'bad', cost: { inputs: 0 }, action: tap('Not now') }] });
+        { id: 'bad-later', page: 'borrow-done', from: 'bad', cost: { inputs: 0 }, action: tap('Not now') }] });
 
   /* page states no user can reach on their own. system-error and system-offline are drawn as exception steps elsewhere (the real app shows
      them on a failed call / no connection; the demo only opens them from the address) */

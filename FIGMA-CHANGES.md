@@ -50,6 +50,9 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **Loan request submitted: details and a question on the page** (owner 2026-12-23, change #12). "Your loan request is in" · one line · a grey block (backgroundSecondary, radius400, padding scale600) with Amount, Send to, First payment · "Enjoying PocoCash?" Yes / No.
+  The rating sheet over Home (63:6402) is gone; its two follow-ups (63:6460, 63:6518) open over this page. PocoCash has no Figma file of its own.
+
 - **2026-12-23 · Borrow · Send money to: the gap under the title** (owner: "send money to 里面间距是不是有问题"). Already in the demo. **Figma to change** (Borrow · order, Light and Dark): title → account row `scale0`
   (the row has its own 12), title → notice and notice → row `scale500` (12).
 

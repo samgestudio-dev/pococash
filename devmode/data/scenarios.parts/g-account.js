@@ -310,23 +310,22 @@
       title: t('借款后给 App 评分', 'Rate the app after a loan request'),
       who: t('刚交了借款申请的用户', 'A user who has just sent a loan request'),
       goal: t('说说用得怎么样：满意就去 Google Play 评分，不满意就联系客服', 'Say how it went: rate on Google Play if happy, contact us if not'),
-      na: [{ exception: 'empty', why: t('评分弹窗只有固定的文字和两个按钮，没有列表。', 'The rating sheets are fixed text and two buttons; there is no list.') },
+      na: [{ exception: 'empty', why: t('评分的问题和弹窗只有固定的文字和两个按钮，没有列表。', 'The rating question and its sheets are fixed text and two buttons; there is no list.') },
         { exception: 'declined', why: t('评分不需要任何批准，不会被拒。', 'Rating needs no approval, so nothing can be declined.') }],
       steps: [
-        { id: 'done', page: 'borrow-done', cost: { inputs: 0 } },
-        { id: 'home', page: 'home', state: 'Loan in review', cost: { inputs: 0 }, action: tap('Done', '（回到首页，借款审核中）', ' (Home, with the loan in review)') },
-        { id: 'ask', page: 'rating', state: 'Ask', cost: { inputs: 0 }, action: auto('首页打开后弹出 "Enjoying PocoCash?"', 'once Home is open, "Enjoying PocoCash?" comes up'),
-          notes: [dev('演示每次交完借款都问（保存借款状态后重新载入，带 ?sheet=rating）；正式 App 只在 P1 rating.askAfterBorrow 打开时问。', 'The demo asks after every loan request (it saves the loan state and reloads with ?sheet=rating); the real app asks only when P1 rating.askAfterBorrow is on.'),
+        { id: 'done', page: 'borrow-done', cost: { inputs: 0 },
+          notes: [dev('问题直接在提交成功页上："Enjoying PocoCash?" Yes / No（负责人 2026-12-23，以前是回首页后弹出的弹窗）。选了以后原位变成 "Thanks for your feedback."，页面不动。演示每次都问；正式 App 只在 P1 rating.askAfterBorrow 打开时显示。', 'The question sits on the loan request’s feedback page: "Enjoying PocoCash?" Yes / No (owner 2026-12-23; it used to be a sheet over Home). Once answered it says "Thanks for your feedback." in the same place. The demo always asks; the real app only when P1 rating.askAfterBorrow is on.'),
             ask('Google Play 的应用内评分指南要求评分前不要先问 "你喜欢这个 App 吗？" 这类问题；先问 "Enjoying PocoCash?"、只把满意的人送去 Google Play，需要对照政策确认。',
               'Google Play’s in-app review guidance says not to ask questions like "Do you like the app?" before the rating prompt; asking "Enjoying PocoCash?" first and sending only happy users to Google Play needs checking against the policy.'),
             opp(1, '刚交申请、钱还没到时问 "how it went" 偏早；放款到账或第一次按时还款后再问，评价更准。', 'Asking "how it went" right after the request, before the money arrives, is early; asking after the payout or the first on-time payment would get a truer answer.')] },
-        { id: 'good', page: 'rating', state: 'Good', cost: { inputs: 0 }, action: tap('Yes, I like it') },
-        { id: 'play', page: 'home', state: 'Loan in review', cost: { inputs: 0 }, action: tap('Rate on Google Play', '（演示提示 “This opens Google Play.”）', ' (the demo says “This opens Google Play.”)'),
+        { id: 'good', page: 'rating', state: 'Good', cost: { inputs: 0 }, action: tap('Yes') },
+        { id: 'play', page: 'borrow-done', cost: { inputs: 0 }, action: tap('Rate on Google Play', '（演示提示 “This opens Google Play.”）', ' (the demo says “This opens Google Play.”)'),
           notes: [dev('正式 App 打开 P1 rating.storeUrl（或系统的应用内评分）。', 'The real app opens P1 rating.storeUrl (or the in-app review).')] },
-        { id: 'later', page: 'home', state: 'Loan in review', from: 'good', cost: { inputs: 0 }, action: tap('Not now') },
-        { id: 'bad', page: 'rating', state: 'Bad', from: 'ask', cost: { inputs: 0 }, action: tap('Not really') },
+        { id: 'home', page: 'home', state: 'Loan in review', cost: { inputs: 0 }, action: tap('Done', '（回到首页，借款审核中）', ' (Home, with the loan in review)') },
+        { id: 'later', page: 'borrow-done', from: 'good', cost: { inputs: 0 }, action: tap('Not now') },
+        { id: 'bad', page: 'rating', state: 'Bad', from: 'done', cost: { inputs: 0 }, action: tap('No') },
         { id: 'contact', page: 'contact', cost: { inputs: 0 }, action: tap('Contact us'), notes: [NC.contactDemo] },
-        { id: 'bad-later', page: 'home', state: 'Loan in review', from: 'bad', cost: { inputs: 0 }, action: tap('Not now') }] });
+        { id: 'bad-later', page: 'borrow-done', from: 'bad', cost: { inputs: 0 }, action: tap('Not now') }] });
 
   /* page states no user can reach on their own. system-error and system-offline are drawn as exception steps elsewhere (the real app shows
      them on a failed call / no connection; the demo only opens them from the address) */
