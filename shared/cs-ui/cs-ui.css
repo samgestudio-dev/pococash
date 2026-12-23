@@ -78,6 +78,16 @@ img { display: block; }
 .cs-circle.cs-circle--onbrand .cs-icon, .cs-sunmoon { width: var(--space-800); height: var(--space-800); }
 .cs-circle--onbrand.is-on { color: var(--bg-brand); }
 .cs-sunmoon { display: block; overflow: visible; }
+/* Light ↔ Dark (CS.themeFade): the page as it was stays under, the new one fades in over it; the sun ↔ moon icon is its own layer, always live
+   (so its old shape never shows through). Taps still land while it fades */
+.is-theme-fade .cs-sunmoon { view-transition-name: cs-sunmoon; }
+.is-theme-fade::view-transition { pointer-events: none; }
+.is-theme-fade::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+.is-theme-fade::view-transition-new(root) { animation: cs-theme-in var(--cs-dur-theme) var(--cs-ease-soft) both; mix-blend-mode: normal; }
+.is-theme-fade::view-transition-old(cs-sunmoon) { display: none; }
+.is-theme-fade::view-transition-new(cs-sunmoon) { animation: none; }
+@keyframes cs-theme-in { from { opacity: 0; } to { opacity: 1; } }
+.is-theme-ease *, .is-theme-ease *::before, .is-theme-ease *::after { transition: background-color var(--cs-dur-theme) var(--cs-ease-soft), border-color var(--cs-dur-theme) var(--cs-ease-soft) !important; }   /* no View Transitions */
 .cs-circle--48 { width: var(--space-1200); height: var(--space-1200); }
 .cs-circle--56 { width: var(--space-1400); height: var(--space-1400); }
 .cs-circle--filled { background: var(--bg-secondary); color: var(--content-primary); }

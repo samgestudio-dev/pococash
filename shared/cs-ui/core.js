@@ -86,6 +86,7 @@
     THEME: { TURN: 0.45, RAYS_IN: 0.12, GROW_AT: 0.08, GROW: 0.3, BITE_AT: 0.14, BITE_IN: 0.38,
       BITE_OUT: 0.22, SHRINK_AT: 0.03, SHRINK: 0.34, RAYS_AT: 0.2, RAYS_OUT: 0.28, RAY_STEP: 0.018,
       EASE: 'power3.out', EASE_IN: 'power1.in', EASE_TURN: 'power2.out', EASE_RAYS: 'back.out(2)' },
+    THEME_FADE: { duration: 0.36, ease: EASE_SOFT },          /* … while the whole page fades from Light to Dark or back under it (CS.themeFade) */
     PULSE: { duration: 1.2 }                                  /* the face check breathing, loops */
   };
   CS.bezier = function (e) { return 'cubic-bezier(' + e.join() + ')'; };
@@ -98,9 +99,24 @@
       'dur-rise': ms(MT.RISE.duration), 'rise-step': ms(MT.RISE.step), 'rise-y': CS.rem(MT.RISE_Y),
       'cross-out': MT.CROSS.OUT + 'ms', 'cross-at': MT.CROSS.AT + 'ms', 'cross-in': MT.CROSS.IN + 'ms',
       'dur-morph-color': ms(MT.MORPH_COLOR.duration), 'dur-rows': ms(MT.MORPH_ROWS.duration), 'rows-at': ms(MT.MORPH_ROWS.delay), 'rows-step': ms(MT.MORPH_ROWS.step),
-      'dur-pick': ms(MT.PICK.duration), 'dur-ticker': ms(MT.TICKER.duration), 'dur-pulse': ms(MT.PULSE.duration) };
+      'dur-pick': ms(MT.PICK.duration), 'dur-ticker': ms(MT.TICKER.duration), 'dur-theme': ms(MT.THEME_FADE.duration * MT.SLOW), 'dur-pulse': ms(MT.PULSE.duration) };
     Object.keys(v).forEach(function (k) { s.setProperty('--cs-' + k, v[k]); });
   })();
+  /* themeFade(change): Light ↔ Dark is never a cut (owner 2026-12-23). change() switches the theme at once; the phone keeps a picture of the page
+     as it was and the new page fades in over it (View Transitions: one opacity on the compositor, nothing repaints per frame), the sun ↔ moon
+     icon live on top (cs-ui.css, .is-theme-fade). A browser without it (iOS before 18): backgrounds and borders ease over instead.
+     Reduced motion: at once. */
+  var fading = 0;
+  CS.themeFade = function (change) {
+    var el = document.documentElement, id = ++fading;
+    var go = function () { window.ReactDOM.flushSync(change); }, end = function () { if (id === fading) el.classList.remove('is-theme-fade', 'is-theme-ease'); };
+    if (CS.reduce) return go();
+    if (!document.startViewTransition) { el.classList.add('is-theme-ease'); go(); setTimeout(end, MT.THEME_FADE.duration * MT.SLOW * 1000 + 50); return; }
+    el.classList.add('is-theme-fade');
+    var v = document.startViewTransition(go);
+    v.ready.catch(function () {});   /* skipped (the app in the background, a second tap): the change itself has still run */
+    v.finished.then(end, end);
+  };
   /* Press (performance pass, 2026-11-19): CS.press(icon) only marks the element (data-press, "icon" for icon buttons); one listener on the
      page does the shrinking for every marked element. Same look as before: 0.97 (icons 0.9) over MT.PRESS (0.1 s) while the finger is down,
      back the same way on release, with Motion's own default curve for a timed move (ease-in-out, which whileTap used). It is a Web Animation

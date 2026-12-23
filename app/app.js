@@ -52,7 +52,7 @@
   APP.mobile = function (x) { var d = String(x || '').replace(/\D/g, '').replace(/^63(?=9\d{9})/, ''); return d.slice(0, d[0] === '0' ? 11 : 10); };
   /* an applying step is done: the amount grows on a full screen (CS.StepReward), the page changes underneath once it is covered (cover), done runs after */
   APP.reward = function (o) { APP.set(function (s) { return s.reward ? {} : { reward: Object.assign({ key: key('reward') }, o) }; }); };
-  APP.setTheme = function (t) { try { localStorage.setItem('pococash.theme', t); } catch (e) {} APP.set({ theme: t }); };
+  APP.setTheme = function (t) { try { localStorage.setItem('pococash.theme', t); } catch (e) {} CS.themeFade(function () { APP.set({ theme: t }); applyTheme(t); }); };   /* the page fades over (owner 2026-12-23) */
   /* something that takes a moment (a network call): Tune → Network slows it */
   // MOCK(delay): a fixed wait standing in for a network call; production awaits the real request (Tune → Network: slow triples it)
   /* Loan history (history, a loan's record, cancel my loan → return it → cancelled) may not ship (owner, 2026-11-20): kept, but off unless

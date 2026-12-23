@@ -321,6 +321,7 @@ caret) are named in cs-ui.css; the splash keeps its own set at the top of splash
 | `MORPH` (spring) | stiffness 240 · damping 30 | The Pay list ↔ calendar switch |
 | `MORPH_COLOR` / `MORPH_ROWS` | 0.29 s / 0.34 s after 0.055 s, 0.032 s a row · `EASE_SOFT` (0.22, 0.61, 0.36, 1) | Beside that spring: the calendar button's colour, the weeks coming in |
 | `THEME` (GSAP) | sun → moon 0.52 s: rays in 0.12 s, the disc grows 0.3 s from 0.08 s, the bite slides over it 0.38 s from 0.14 s · moon → sun 0.6 s: bite out 0.22 s, the disc shrinks 0.34 s, rays out 0.28 s each from 0.2 s, 0.018 s apart, clockwise · power3.out, power1.in, back.out(2) for the rays | Account's theme switch (`CS.ThemeToggle`): one drawing that turns from one icon into the other. The only place GSAP is used |
+| `THEME_FADE` | 0.36 s EASE_SOFT | Light ↔ Dark: the whole page fades over (`CS.themeFade`, View Transitions, opacity only); a browser without it eases the backgrounds and borders; reduced motion: at once |
 | `PICK` | 0.24 s EASE | A picked calendar day grows to its size, no bounce |
 | `COLOR` / `STEP` | 0.15 s / 0.3 s | A colour or border that changes state / a progress step filling |
 | `TICKER` | 0.4 s EASE | The Borrow page's offers sliding up |
