@@ -51,7 +51,7 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 ## Demo changes already made (waiting for the push)
 
 - **2026-12-23 · No purple ramp** (owner: "删掉紫色"). Already in the demo (tokens rebuilt). PocoCash has no Figma file of its own yet: both existing files are CashSaya's, so they
-  were not touched. **When the PocoCash file is made**: leave out `color/purple50`–`950` (nothing aliases them).
+  were not touched. **When the PocoCash file is made**: leave out `color/purple50`–`950` (nothing aliases them). Pushed 2026-12-23 in 6b607e1.
 
 - **2026-12-23 · Account: no Messages, Contact us in the list** (owner: "没有站内信功能，先隐藏，contact us放到下面白卡里列表"). Already in the demo. **Figma to change** (Account, Light and Dark, logged in, logged out, loading): remove the two tiles from the black top (it ends after Manage account, or the Log in button); add the row Contact us (icon headset, chevron) above Help. Park the Inbox and Message frames with Loan history. Pushed 2026-12-23 in a77905a.
 
