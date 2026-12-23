@@ -56,7 +56,7 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
     `displayLarge` 48/56 → 40/48 · `displayMedium` 36/44 → 32/40 (each has `/size` and `/lineHeight`). The text styles `Heading/XXLarge` … `Small`, `Mono/DisplayLarge` and `DisplayMedium` bind to them.
   - The 360 × 800 screens (Screens · Core, Light and Dark) use the Compact mode; any 390+ frame uses Regular. Styles of 20 and smaller don't change.
   - Native nav bar: Leading / Trailing slots 64 → 48 (scale1200), so long titles fit. Loan status card with a payment is 179 high in Compact (183 in Regular); the empty card the same.
-  - 340 and under is the demo's only (margin 12, tighter contact / profile / scam-tip boxes); no Figma frame.
+  - 340 and under is the demo's only (margin 12, tighter contact / profile / scam-tip boxes); no Figma frame. Pushed 2026-12-23 in 60fefa4.
 
 - **2026-12-22 · Home, first application not approved** (owner: "首贷被拒也不会显示your payments"). Already in the demo. **Figma to change** (Light and Dark): delete "Your payments" from the
   Not approved frame; the sheet starts with the "Questions about this decision?" notice, then For you, then the web page of offers. Pushed 2026-12-22 in e5c94a5.
