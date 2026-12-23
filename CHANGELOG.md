@@ -12,6 +12,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-23 · PocoCash
 
+- Toggle: the knob shows when the switch is on in Light (`CS.Toggle`) (#30)
 - Account: notification settings, a new page with three switches (`account`, `notifications`) (#29)
 - The FAQ changes (#21–#27) are all taken back; Help, borrowing, paying and applying are as they were (#28)
 - Project rule: a status update gets a feedback page, never only a toast (#20)

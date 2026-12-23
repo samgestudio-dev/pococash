@@ -27,6 +27,15 @@ window.DM_CHANGES = {
     { id: 'global', name: { zh: '全局', en: 'Whole app' } },
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   items: [
+    { id: 30,
+      title: { zh: '开关打开时能看见圆钮', en: 'A switch that is on shows its knob' },
+      type: 'fix', areas: ['global'],
+      scope: ['shared/cs-ui/cs-ui.css'],
+      state: 'open',
+      why: { zh: '浅色模式下，开关打开时黑色圆钮压在黑底上看不见。通知设置是第一个用到它的页面。', en: 'In Light, a switch that is on had a black knob on a black track. Notifications is the first page to use it.' },
+      verify: [
+        { zh: 'Account → Notifications：浅色是黑底白钮，深色是 Lime 底黑钮', en: 'Account → Notifications: a white knob on black in Light, a black knob on Lime in Dark' }],
+      pages: ['notifications'], components: ['Toggle', 'ListRow'], scenarios: [], related: [29] },
     { id: 29,
       title: { zh: '我的页加通知设置', en: 'Account has notification settings' },
       type: 'feature', areas: ['account'],

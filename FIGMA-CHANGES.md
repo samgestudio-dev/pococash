@@ -50,6 +50,8 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **Toggle, On** (owner 2026-12-23, change #30): the knob is `backgroundPrimary` in both states (white on Ink in Light, black on Lime in Dark); it was black on Ink in Light.
+
 - **New page: Notifications** (owner 2026-12-23, change #29), from a new row on Account (icon bell, under "Where we send your loan"; value "Off" when the phone blocks notifications). Nav bar, three `List row` with toggle: Payment reminders, Loan updates, Offers and news. Off on the phone: a `Notice` (bell, "Notifications are off on your phone.", "Turn on") above, the rows disabled.
 
 - **First opening** (owner 2026-12-23, change #19): splash → Permissions (no back arrow) → Log in (no back arrow) → code → a new user: applying step 1 · a returning user: Home. Figma still has Permissions after the code.
