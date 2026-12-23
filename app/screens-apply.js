@@ -264,7 +264,7 @@
   APP.screens['kyc-selfie'] = function Selfie(p) {
     return h(FaceCheck, { state: { live: 'take', uploading: 'checking' }[p.params.state] || p.params.state, tries: selfieTries, onPass: function () { stepDone(3, 'Selfie added', function () { APP.go('kyc-contact'); }); } });
   };
-  /* Changing the withdrawal account (owner, 2026-12-22): "Is this account correct?" → the same guide and face camera as step 3, without the step bar → saved.
+  /* Changing the withdrawal account (owner, 2026-12-22): "Is this account correct?" → the same guide and face camera as step 3, without the step bar → saved (method-done).
      params: method (the new account) · fix (after a failed transfer: the loan is sent again). Nothing is saved until the check passes. */
   var methodTries = { n: 0 };
   APP.screens['method-selfie-guide'] = function MethodSelfieGuide(p) {

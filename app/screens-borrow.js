@@ -184,12 +184,19 @@
     APP.set(function (s) { return { order: Object.assign({}, s.order, { method: m }) }; });
     try { var k = JSON.parse(sessionStorage.getItem(KEEP) || 'null') || {}; k.method = m; sessionStorage.setItem(KEEP, JSON.stringify(k)); } catch (e) {}
   };
-  /* the face check passed: the account is saved and the page that opened Withdrawal method is back (method-selfie, screens-apply.js) */
+  /* the face check passed: the account is saved and its feedback page takes the place of the form, the guide and the camera (method-selfie, screens-apply.js) */
   APP.keepMethod = function (m, fix) {
     // MOCK(F3, F4): F3 saves the account; opened with fix (the transfer failed), production also sends the loan again with F4
     APP.saveMethod(m); if (fix) resend(m);
     APP.set(function (s) { var i = s.stack.map(function (e) { return e.name; }).lastIndexOf('borrow-method'); return { stack: s.stack.slice(0, Math.max(0, i)), sheet: null }; });
-    APP.toast(fix ? 'Withdrawal method updated. We’re sending your money again.' : 'Withdrawal method saved.');
+    APP.go('method-done', { method: m, fix: fix });
+  };
+  /* A changed account's feedback page (owner, 2026-12-23): the new account, and after a failed transfer what is being sent again. Done goes back to the page that opened the form */
+  APP.screens['method-done'] = function MethodDone(p) {
+    var fix = p.params.fix, to = ['Send to', payTo(p.params.method || APP.S.order.method).short];
+    return h(CS.Page, { top: h(CS.NavBar, { title: 'Where we send your loan', onBack: false }), bottom: h(CS.BottomBar, { buttons: [{ label: 'Done', onClick: APP.back }] }) },
+      h('div', { className: 'cs-center' }, h(CS.Result, { art: 'caught-up', title: 'Your account is changed',
+        body: fix ? 'We’re sending your money again, usually within 2\u00a0hours.' : 'We’ll send your next loan here.', rows: fix && D.pending ? [['Amount', P2(D.pending.amount)], to] : [to] })));
   };
   APP.screens['borrow-method'] = function Method(p) {
     /* opens on the account saved so far (APP.S.order.method, or the loan's after a failed transfer) */

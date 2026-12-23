@@ -19,8 +19,8 @@
       'What Home and Loan details show when a loan request is declined after review is not designed yet (Loan details’ handoff: “a declined loan is not designed here”).'),
     tracker: dev('借款详情：状态卡（徽标、金额、"Applied <date>" 或 "To <account>"）、进度条、Details（First payment、Loan term "180 days · 3 payments"、Loan date、Send to）、"While you wait" 横幅；只有放款失败时有底部按钮、没有横幅。MOCK(G2)：数据来自 D.pending 和演示保存的订单。',
       'Loan details: the status card (badge, amount, "Applied <date>" or "To <account>"), the tracker, Details (First payment, Loan term "180 days · 3 payments", Loan date, Send to) and the "While you wait" banner; only a failed transfer has the bottom button and no banner. MOCK(G2): the data comes from D.pending and the order the demo kept.'),
-    resend: dev('保存后（负责人 2026-11-20）：提示 "Withdrawal method updated. We’re sending your money again."，这笔借款变成“重新放款中”：首页顶部 "Being sent to you"、"Sending to <新账户>"，借款详情显示重新放款的进度。MOCK(F3/F4)：正式 App 先 F3 保存账户再 F4 重发，然后重读 G2。',
-      'After Save (owner 2026-11-20): the toast "Withdrawal method updated. We’re sending your money again." and the loan becomes “sending again”: Home’s top says "Being sent to you" and "Sending to <new account>", Loan details the sending-again tracker. MOCK(F3/F4): the real app saves the account with F3, retries with F4, then re-reads G2.'),
+    resend: dev('保存后（负责人 2026-11-20、2026-12-23）：成功页写明新账户、金额和正在重新放款；这笔借款变成“重新放款中”：首页顶部 "Being sent to you"、"Sending to <新账户>"，借款详情显示重新放款的进度。MOCK(F3/F4)：正式 App 先 F3 保存账户再 F4 重发，然后重读 G2。',
+      'After Save (owner 2026-11-20, 2026-12-23): the feedback page shows the new account, the amount and that the money is on its way again; the loan becomes “sending again”: Home’s top says "Being sent to you" and "Sending to <new account>", Loan details the sending-again tracker. MOCK(F3/F4): the real app saves the account with F3, retries with F4, then re-reads G2.'),
     noEmpty: { exception: 'empty', why: t('这条路径上没有列表：借款页、验证码和提交页都是固定内容，还款计划至少有 4 行。', 'Nothing on this path is a list: Borrow, the code sheets and Submitting are fixed content, and a schedule always has at least 4 rows.') }
   };
 
@@ -125,7 +125,8 @@
         { id: 'check', page: 'borrow-method', state: 'Confirm account', cost: { inputs: 0 }, action: t('填好新账户，点 "Save"', 'Fill in the new account, tap "Save"') },
         { id: 'guide', page: 'method-selfie-guide', cost: { inputs: 0 }, action: t('确认账户正确', 'Confirm the account is right') },
         { id: 'checking', page: 'method-selfie', state: 'Checking', cost: { inputs: 1, wait: true }, action: t('打开相机，拍照，点 "Next"', 'Open the camera, take the photo, tap "Next"') },
-        { id: 'back', page: 'borrow', state: 'Default', cost: { inputs: 1 }, action: auto('活体识别通过，新账户保存', 'the face check passes and the new account is saved') },
+        { id: 'changed', page: 'method-done', state: 'Changed', cost: { inputs: 0 }, action: auto('活体识别通过', 'the face check passes') },
+        { id: 'back', page: 'borrow', state: 'Default', cost: { inputs: 1 }, action: tap('Done') },
         { id: 'later', page: 'borrow', state: 'Account not supported', from: 'sheet', cost: { inputs: 0 }, action: tap('Not now') },
         { id: 'account', page: 'account', state: 'Account not supported', from: 'borrow', cost: { inputs: 0 }, action: t('返回，点底部 "Account" 标签', 'Go back, tap the "Account" tab'),
           notes: [dev('收款账户那一行变成红字 “Choose a new account”。', 'The account row turns red: “Choose a new account”.')] }] },
@@ -151,8 +152,10 @@
         { id: 'wallet-checking', page: 'method-selfie', state: 'Checking', cost: { inputs: 0, wait: true }, action: tap('Next') },
         { id: 'wallet-failed', page: 'method-selfie', state: 'Failed', cost: { inputs: 1 }, exception: 'fail', action: auto('活体识别没通过', 'the face check fails'),
           notes: [dev('椭圆框变红，快门重新拍；账户还没有保存。', 'The oval turns red and the shutter takes a new photo; the account is not saved yet.')] },
-        { id: 'saved-wallet', page: 'borrow', state: 'Default', from: 'wallet-checking', cost: { inputs: 0 }, action: auto('活体识别通过', 'the face check passes'),
-          notes: [dev('返回借款页并提示 "Withdrawal method saved."；"Send money to" 显示新账户。MOCK(F3)：演示只把账户存进订单。', 'Back on Borrow with the toast "Withdrawal method saved."; "Send money to" shows the new account. MOCK(F3): the demo only keeps it in the order.')] },
+        { id: 'changed-wallet', page: 'method-done', state: 'Changed', from: 'wallet-checking', cost: { inputs: 0 }, action: auto('活体识别通过', 'the face check passes'),
+          notes: [dev('成功页（负责人 2026-12-23，不再只用 toast）："Your account is changed" 和打码的新账户。MOCK(F3)：演示只把账户存进订单。', 'A feedback page (owner 2026-12-23, no longer only a toast): "Your account is changed" with the new account, masked. MOCK(F3): the demo only keeps it in the order.')] },
+        { id: 'saved-wallet', page: 'borrow', state: 'Default', cost: { inputs: 0 }, action: tap('Done'),
+          notes: [dev('回到借款页，"Send money to" 显示新账户。', 'Back on Borrow; "Send money to" shows the new account.')] },
         { id: 'banks', page: 'banks', from: 'method', cost: { inputs: 1 }, action: t('点 "Online bank"，再点 "Bank name"', 'Tap "Online bank", then "Bank name"'),
           notes: [dev('全高弹窗，"Search bank name" 不分大小写搜全部 43 家银行，按 A–Z 分组；搜不到时显示 "No matching banks found"（这个空状态不在 pages.js 的状态里）。头 12 行随弹窗升起画出，其余升到顶后再画。',
             'A full-height sheet; "Search bank name" searches all 43 banks, ignoring case, under A–Z letters; no match shows "No matching banks found" (that empty state is not a state in pages.js). The first 12 rows draw while the sheet rises, the rest once it is up.')] },
@@ -163,7 +166,8 @@
         { id: 'bank-take', page: 'method-selfie', state: 'Take', cost: { inputs: 0 }, action: tap('Open camera') },
         { id: 'bank-review', page: 'method-selfie', state: 'Review', cost: { inputs: 0 }, action: t('点快门（"Take photo"）', 'Tap the shutter ("Take photo")') },
         { id: 'bank-checking', page: 'method-selfie', state: 'Checking', cost: { inputs: 0, wait: true }, action: tap('Next') },
-        { id: 'saved-bank', page: 'borrow', state: 'Default', cost: { inputs: 0 }, action: auto('活体识别通过', 'the face check passes') },
+        { id: 'changed-bank', page: 'method-done', state: 'Changed', cost: { inputs: 0 }, action: auto('活体识别通过', 'the face check passes') },
+        { id: 'saved-bank', page: 'borrow', state: 'Default', cost: { inputs: 0 }, action: tap('Done') },
         { id: 'bank-tab', page: 'borrow-method', state: 'Bank', from: 'method', cost: { inputs: 2 }, action: tap('Online bank') },
         { id: 'bank-errors', page: 'borrow-method', state: 'Errors', from: 'bank-tab', exception: 'fail', cost: { inputs: 2 }, action: tap('Save', '（没选银行、没填账号）', ' (no bank, no number)') },
         { id: 'nobank', page: 'banks', state: 'No results', from: 'banks', exception: 'empty', cost: { inputs: 1 }, action: t('搜一个列表里没有的银行', 'Search for a bank that isn’t listed') }] },
@@ -216,7 +220,8 @@
         { id: 'home-take', page: 'method-selfie', state: 'Take', cost: { inputs: 0 }, action: tap('Open camera') },
         { id: 'home-review', page: 'method-selfie', state: 'Review', cost: { inputs: 0 }, action: t('点快门（"Take photo"）', 'Tap the shutter ("Take photo")') },
         { id: 'home-checking', page: 'method-selfie', state: 'Checking', cost: { inputs: 0, wait: true }, action: tap('Next') },
-        { id: 'home-sending', page: 'home', state: 'Sending again', cost: { inputs: 0, wait: true }, action: auto('活体识别通过', 'the face check passes'), notes: [NBorrow.resend] },
+        { id: 'home-changed', page: 'method-done', state: 'Sending again', cost: { inputs: 0 }, action: auto('活体识别通过', 'the face check passes') },
+        { id: 'home-sending', page: 'home', state: 'Sending again', cost: { inputs: 0, wait: true }, action: tap('Done'), notes: [NBorrow.resend] },
         { id: 'loan-sending', page: 'loan', state: 'Sending again', cost: { inputs: 0, wait: true }, action: t('点金额下面那一行', 'Tap the line under the amount'),
           notes: [dev('重新放款："Sending your money again" · "To <account> · usually within 2 hours"，Submitted · Reviewed · Sending again；状态卡写 "To <新账户>"。', 'Sending again: "Sending your money again" · "To <account> · usually within 2 hours", Submitted · Reviewed · Sending again; the status card reads "To <new account>".')] },
         { id: 'loan-failed', page: 'loan', state: 'Transfer failed', from: 'home', exception: 'fail', cost: { inputs: 0 }, action: t('从消息里点 "View loan"', 'Tap "View loan" in the message'),
@@ -228,5 +233,6 @@
         { id: 'loan-take', page: 'method-selfie', state: 'Take', cost: { inputs: 0 }, action: tap('Open camera') },
         { id: 'loan-review', page: 'method-selfie', state: 'Review', cost: { inputs: 0 }, action: t('点快门（"Take photo"）', 'Tap the shutter ("Take photo")') },
         { id: 'loan-checking', page: 'method-selfie', state: 'Checking', cost: { inputs: 0, wait: true }, action: tap('Next') },
-        { id: 'loan-again', page: 'loan', state: 'Sending again', cost: { inputs: 0, wait: true }, action: auto('活体识别通过', 'the face check passes'), notes: [NBorrow.resend] }] }
+        { id: 'loan-changed', page: 'method-done', state: 'Sending again', cost: { inputs: 0 }, action: auto('活体识别通过', 'the face check passes') },
+        { id: 'loan-again', page: 'loan', state: 'Sending again', cost: { inputs: 0, wait: true }, action: tap('Done'), notes: [NBorrow.resend] }] }
   );

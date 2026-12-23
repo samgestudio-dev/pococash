@@ -82,6 +82,9 @@ window.DM_PAGES = (function () {
         { name: '确认照片', en: 'Review', params: { state: 'review' } },
         { name: '检查中', en: 'Checking', params: { state: 'checking' } },
         { name: '失败', en: 'Failed', params: { state: 'failed' } }] },
+      { id: 'method-done', name: '更改账户 · 已完成', en: 'Change account · done', page: 'method-done', states: [
+        { name: '已更改', en: 'Changed', params: { method: { kind: 'wallet', name: 'Maya', no: '9171234567' } } },
+        { name: '重新放款', en: 'Sending again', q: 'loan=failed', params: { method: { kind: 'wallet', name: 'Maya', no: '9171234567' }, fix: true } }] },
       { id: 'banks', name: '选择银行', en: 'Choose your bank', kind: 'sheet', js: sheet('banks'), states: [
         { name: '全部', en: 'All banks' },
         { name: '搜不到', en: 'No results', js: sheet('banks') + ';' + then(type('.cs-sheet input', 'zzz')) }] }] },
@@ -718,7 +721,7 @@ window.DM_PAGES = (function () {
     'borrow-method': {
       purpose: 'Choose where the loan is sent: an e-wallet or a bank account.',
       entry: ['Borrow → "Send money to" (the account is first added in step 5 of applying: kyc-account)', 'Account → "Where we send your loan" (after a failed transfer: fix)', 'Loan details (failed) or the Home failed card → "Change withdrawal method" (fix)'],
-      exits: ['Save (valid) → "Is this account correct?" sheet → "Confirm" → selfie guide → face check passes → the page it was opened from, toast "Withdrawal method saved." — fix: "Withdrawal method updated. We’re sending your money again." and the loan becomes "sending again" to the new account: Home\'s card shows badge "Sending again" and "Method changed · sending to <account>", Loan details the Sending-again tracker (owner 2026-11-20)', '"Edit", the close button or a drag down → the form, as it was', 'Back arrow without saving', 'Bank name → Choose your bank sheet'],
+      exits: ['Save (valid) → "Is this account correct?" sheet → "Confirm" → selfie guide → face check passes → Your account is changed (method-done) → Done → the page it was opened from — fix: the loan becomes "sending again" to the new account: Home\'s card shows badge "Sending again" and "Method changed · sending to <account>", Loan details the Sending-again tracker (owner 2026-11-20)', '"Edit", the close button or a drag down → the form, as it was', 'Back arrow without saving', 'Bank name → Choose your bank sheet'],
       rules: [
         '"Where should we send your money?" · "Your loan will be sent to this account."; segmented E-wallet | Online bank (switching clears the errors).',
         'E-wallet: Maya, GCash, Coins.ph ("Supports loans of ₱50,000 and up"), GrabPay, ShopeePay, Omnipay with radios; GCash and its number start selected. Field "Account number" (owner, 2026-12-22: the same label as for a bank, no +63), filled in with the person\'s own mobile number; takes 9… (10 digits) or 09… (11 digits); helper "Use the mobile number linked to your <wallet> account."',
@@ -730,7 +733,7 @@ window.DM_PAGES = (function () {
       edge: ['F3 field errors show on the fields.', 'F4 fails: stay, keep the account, toast with Retry.', 'Double tap on Confirm: one selfie guide opens.', 'Leaving before the check passes: nothing is saved.', 'Long bank names wrap at 360 px.'],
       a11y: ['The segmented control is a tab list; wallets are a radio group.'],
       boundary: ['Mock: WALLETS / BANKS lists; Save writes APP.S.order.method (kept in sessionStorage for the demo, MOCK F3); APP._bank global.', 'Production-ready: Segmented (MaskTrack), ListRow, TextField.'],
-      accept: ['Switching tabs clears errors.', 'A bad number, no bank, or a short account number each show their error; Save does not leave.', 'A valid Save opens the sheet with the same name and number; Edit keeps what was typed; Confirm opens the selfie guide; a passed check goes back with the right toast (normal / fix).', 'Fix: back on Home the failed card is replaced by the sending-again card with the new account.', 'Every state matches Dev Mode; Light and Dark match.'],
+      accept: ['Switching tabs clears errors.', 'A bad number, no bank, or a short account number each show their error; Save does not leave.', 'A valid Save opens the sheet with the same name and number; Edit keeps what was typed; Confirm opens the selfie guide; a passed check opens Your account is changed (normal / fix).', 'Fix: back on Home the failed card is replaced by the sending-again card with the new account.', 'Every state matches Dev Mode; Light and Dark match.'],
       questions: ['One saved account or a list (API.md Q7)? Does Save change the default or only this loan?', 'Coins.ph says "loans of ₱50,000 and up", above the ₱40,000 maximum. Hide it?'] },
     'method-selfie-guide': {
       purpose: 'Changing the withdrawal account: why a selfie is needed, before the camera opens.',
@@ -746,18 +749,29 @@ window.DM_PAGES = (function () {
       boundary: ['Production-ready.'],
       accept: ['Confirm opens this page once, also on a double tap.', 'Back keeps the typed account and nothing is saved.', 'Light and Dark match.'],
       questions: [] },
+    'method-done': {
+      purpose: 'Confirms where the money goes from now on.',
+      entry: ['Changing the account: the face check passes (method-selfie)'],
+      exits: ['"Done" → the page Withdrawal method was opened from: Borrow, Account, Home or Loan details'],
+      rules: ['Owner, 2026-12-23: a page, not a toast. No back arrow. "Your account is changed", the new account masked (Send to).',
+        'Changed: "We’ll send your next loan here."', 'After a failed transfer (fix): "We’re sending your money again, usually within 2 hours." and the Amount.'],
+      states: [['Changed', '?page=method-done'], ['Sending again', TUNE + 'loan=failed + params {fix: true}']],
+      data: ['The account F3 returns; after a failed transfer the amount and ETA F4 returns.'],
+      edge: ['A back gesture does what Done does: the form, the guide and the camera are gone.'],
+      boundary: ['Production-ready: Result.'],
+      accept: ['Shows the account just saved.', 'Done lands where the change was started, which shows the new account.'] },
     'method-selfie': {
       purpose: 'The face check that lets a new withdrawal account be saved.',
       entry: ['Selfie guide → "Open camera"'],
-      exits: ['Check passes → the page Withdrawal method was opened from, with the toast', 'Back arrow → Selfie guide'],
+      exits: ['Check passes → Your account is changed (method-done)', 'Back arrow → Selfie guide'],
       rules: ['The same camera as kyc-selfie: Take, Review (Take again / Next), Checking, Failed (red oval, the shutter takes a new photo).',
-        'Passed: the account is saved, toast "Withdrawal method saved."; after a failed transfer the loan is sent again, toast "Withdrawal method updated. We’re sending your money again."'],
+        'Passed: the account is saved, and after a failed transfer the loan is sent again; then method-done.'],
       states: [['Take', '?page=method-selfie'], ['Review', 'params {state: "review"}'], ['Checking', 'params {state: "checking"}'], ['Failed', 'params {state: "failed"}, or ' + TUNE + 'selfie=fail (the first check fails)']],
       data: ['F5 POST /withdrawal/accounts/face (image + liveness) → pass | fail and a token; F3 needs the token; then F4 after a failed transfer.'],
       edge: ['Back during Checking: drop the result, nothing is saved.', 'F3 fails after a pass: back to Withdrawal method with the error (to design).'],
       a11y: ['As kyc-selfie.'],
       boundary: ['Mock: no real camera; the result comes from Tune → Selfie check after 1.5 s.', 'The server must refuse F3 without a passed check.'],
-      accept: ['Failed saves nothing.', 'Passed goes back to Borrow (or Home / Loan details after a failed transfer) with the right toast and the new account.'],
+      accept: ['Failed saves nothing.', 'Passed opens Your account is changed with the new account.'],
       questions: ['How many failed tries before the change is stopped?'] },
     banks: {
       purpose: 'Search and pick a bank.',

@@ -27,6 +27,17 @@ window.DM_CHANGES = {
     { id: 'global', name: { zh: '全局', en: 'Whole app' } },
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   items: [
+    { id: 14,
+      title: { zh: '更改收款账户：完成后有成功页', en: 'Changing where the loan goes ends on a feedback page' },
+      type: 'improvement', areas: ['borrow', 'account'],
+      scope: ['app/screens-borrow.js', 'app/screens-apply.js', 'devmode/data/pages.js', 'devmode/data/scenarios.js', 'devmode/data/scenarios.parts/c-borrow.js', 'devmode/data/scenarios.parts/g-account.js', 'API.md'],
+      state: 'open',
+      why: { zh: '负责人要求状态更新不能只有一个 toast。换收款账户关系到钱去哪里，要让人看清新账户。', en: 'The owner: a status update needs more than a toast. This one decides where the money goes, so people should see the new account.' },
+      verify: [
+        { zh: '从 Account 或下单页换账户，活体识别通过后：成功页显示新账户，点 Done 回到原来的页面，那里也是新账户', en: 'Change the account from Account or Borrow: after the face check the page shows the new account, and Done goes back to where it started, showing it too' },
+        { zh: '放款失败后换账户：成功页还显示金额，并说明正在重新放款；点 Done 回首页或借款详情，状态是重新放款中', en: 'After a failed transfer: the page also shows the amount and says the money is being sent again; Done goes back to Home or Loan details, now sending again' },
+        { zh: '不再弹 toast', en: 'No toast any more' }],
+      pages: ['method-done', 'method-selfie', 'borrow-method'], components: ['Result'], scenarios: ['borrow-change-method', 'transfer-failed', 'payout-not-supported', 'change-payout'], related: [12] },
     { id: 13,
       title: { zh: '还款成功页：加明细', en: 'Payment received: the details in a block' },
       type: 'improvement', areas: ['pay'],
