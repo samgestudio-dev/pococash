@@ -31,7 +31,7 @@ window.DM_CHANGES = {
       title: { zh: '下单页删掉 First payment amount', en: 'Borrow: no "First payment amount"' },
       type: 'removal', areas: ['borrow'],
       scope: ['CLAUDE.md', 'app/screens-borrow.js', 'devmode/data/pages.js', 'devmode/data/scenarios.js', 'devmode/data/scenarios.parts/c-borrow.js', 'shared/cs-ui/loan.js', 'shared/gallery.js'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-23', commits: ['3551738', '7edb19f'],
       why: { zh: '负责人 2026-12-23：把下单页 First payment amount 删掉。每期金额在 View payment schedule 里看。', en: 'The owner, 2026-12-23: remove First payment amount from the Borrow page. What each payment costs is in View payment schedule.' },
       verify: [
         { zh: '首页 → Borrow：Order details 只有 Loan term、First payment（日期）和 View payment schedule，换期数也一样', en: 'Home → Borrow: Order details holds only Loan term, First payment (its date) and View payment schedule, on every term' },
