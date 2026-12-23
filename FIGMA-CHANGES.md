@@ -50,6 +50,8 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **Borrow order details** (owner 2026-12-23, change #36): the total line ("First payment amount") is gone; Loan term, First payment, then the "View payment schedule" link.
+
 - **Loan status card** (34:263, owner 2026-12-23, change #34): "Pay now" is the small Pill button (36), not the large one (48); the card is 4 lower (179), the empty card too. Pushed 2026-12-23 in 89d843a.
 
 - **Basic information** (owner 2026-12-23, change #33): the "Contact" title above Email is gone (Reapply too). Pushed 2026-12-23 in 86c6ece.

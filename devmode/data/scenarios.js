@@ -453,8 +453,8 @@ window.DM_SCENARIOS = (function () {
   /* ================= Borrowing (c-borrow) ================= */
   /* notes used on more than one borrowing step */
   var NBorrow = {
-    order: dev('借款页：深色顶部（金额、滑杆每档 ₱100、期数 "3 payments" / "6 payments" / "8 payments"）不动，白色面板升上来。每个期数的 Order details 都是同样几行：Loan term 180 days、First payment（日期），底部 "First payment amount" 是借款后下一期要还的金额；下面一个固定高度的 PromoTicker 轮播两句（负责人 2026-11-21、2026-12-23）。',
-      'Borrow: the dark top (amount, a slider in ₱100 steps, the term chips "3 payments" / "6 payments" / "8 payments") stays put and the white sheet rises over it. Every term shows the same Order details: Loan term 180 days, First payment (its date), and "First payment amount" at the foot (the next payment due after borrowing); under them one fixed-height PromoTicker takes turns with two lines (owner 2026-11-21, 2026-12-23).'),
+    order: dev('借款页：深色顶部（金额、滑杆每档 ₱100、期数 "3 payments" / "6 payments" / "8 payments"）不动，白色面板升上来。每个期数的 Order details 都是同样几行：Loan term 180 days、First payment（日期），再下面是 "View payment schedule"，每期金额在里面看；下面一个固定高度的 PromoTicker 轮播两句（负责人 2026-11-21、2026-12-23）。',
+      'Borrow: the dark top (amount, a slider in ₱100 steps, the term chips "3 payments" / "6 payments" / "8 payments") stays put and the white sheet rises over it. Every term shows the same Order details: Loan term 180 days and First payment (its date), then "View payment schedule", where the amount of each payment is; under them one fixed-height PromoTicker takes turns with two lines (owner 2026-11-21, 2026-12-23).'),
     quote: dev('MOCK(D1)：订单的几行由 D1 报价算出，松开滑杆或换期数时重新报价；"Get" 永远不能用过期的报价（QUOTE_EXPIRED → 重新报价）。',
       'MOCK(D1): the order rows come from a D1 quote, re-quoted when the slider is released or the term changes; "Get" never uses a stale quote (QUOTE_EXPIRED → re-quote).'),
     otp: dev('演示：任意 6 位都通过；Tune → Verification code 可以让第一次输错（格子变红，"Incorrect code. Please try again."，再输入就清掉）。"Resend code in 0:59" 倒数到 0 后变成 "Resend code"。',
@@ -569,8 +569,8 @@ window.DM_SCENARIOS = (function () {
         { exception: 'declined', why: t('这里只换收款账户，不提交借款。', 'Only the account changes here; no loan is sent.') }],
       steps: [
         { id: 'borrow', page: 'borrow', state: 'Account not supported', exception: 'fail', cost: { inputs: 0 },
-          notes: [dev('红色提示和 “Choose where we send your money” 在白卡的收款那一段，要往下滚才看到。演示：Tune → Withdrawal account → 不再支持；正式 App 看 F2 的 supported。', 'The red notice and “Choose where we send your money” sit in the sheet’s “Send money to” part, below the fold. Demo: Tune → Withdrawal account → no longer supported; the real app reads F2 supported.'),
-            pain(2, '第一屏看不到账户有问题：订单详情在最上面，用户点 “Get” 才被弹窗拦下。', 'Nothing on the first screen says the account has a problem: Order details comes first, so people only find out when “Get” is stopped by the sheet.')] },
+          notes: [dev('红色提示和 “Choose where we send your money” 在白卡的收款那一段：390×844 首屏能看到红色提示，下面那行要往下滚；更小的手机两个都要滚。演示：Tune → Withdrawal account → 不再支持；正式 App 看 F2 的 supported。', 'The red notice and “Choose where we send your money” sit in the sheet’s “Send money to” part: at 390×844 the notice shows at once and the row takes a scroll; smaller phones scroll for both. Demo: Tune → Withdrawal account → no longer supported; the real app reads F2 supported.'),
+            pain(2, '小屏手机的第一屏看不到账户有问题：订单详情在最上面，用户点 “Get” 才被弹窗拦下。', 'On small phones nothing on the first screen says the account has a problem: Order details comes first, so people only find out when “Get” is stopped by the sheet.')] },
         { id: 'sheet', page: 'payout', cost: { inputs: 0 }, action: tap('Get ₱10,000') },
         { id: 'method', page: 'borrow-method', state: 'Form', cost: { inputs: 2 }, action: tap('Change account') },
         { id: 'check', page: 'borrow-method', state: 'Confirm account', cost: { inputs: 0 }, action: t('填好新账户，点 "Save"', 'Fill in the new account, tap "Save"') },
