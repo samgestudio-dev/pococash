@@ -104,8 +104,9 @@ tokens/              figma-vars.json (source) → tokens.css / tokens.json (gene
 assets/fonts/        Geist and Geist Mono
 vendor/              React, React DOM, Motion, GSAP (no CDN)
 devmode/             what Dev Mode reads: data/pages.js (pages, states, HANDOFF), data/status.js, data/index.js (generated),
-                     data/iterations.js, data/figma-links.js
+                     data/iterations.js (the baseline), data/changes.js (every change since, like GitHub pull requests), data/figma-links.js
 tools/               dev-server.py, phone-server.command, build-tokens.py, devmode-index.py (regenerates devmode/data/index.js),
+                     changes.mjs (checks data/changes.js, marks it merged at a push),
                      devmode-mcp-data.mjs (Dev Mode data for the hosted MCP server), list-mocks.py (every @handoff header and MOCK marker)
 reviews/             dated audits (e.g. audit-as-perf-eng.md)
 .github/workflows/   devmode-live.yml: publishes devmode/data as JSON to the branch devmode-mcp on every push to main

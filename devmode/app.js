@@ -17,6 +17,7 @@ window.DM_APP = {
   textClass: 'cs-t-', srcVar: '--cs-src',      /* text-style classes and the icon variable the inspector reads */
   zmax: 1,                                     /* no zoom: PocoCash fills the phone at 1:1 (owner) */
   skill: null, exComp: 'PaymentRow',
-  draft: true,                                 /* not final: changes are not recorded as iterations yet (owner) */
+  draft: true,                                 /* not final (owner) */
+  changes: true,                               /* devmode/data/changes.js: changes recorded like GitHub pull requests instead of iterations (owner, 2026-12-23) */
   scenarios: true                              /* the platform loads devmode/data/scenarios.js (Scenarios and Insights tabs) only when this is set */
 };

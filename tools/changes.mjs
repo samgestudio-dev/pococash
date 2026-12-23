@@ -1,0 +1,75 @@
+#!/usr/bin/env node
+/* Dev Mode's change record (devmode/data/changes.js), kept by the rules of GitHub pull requests.
+     node tools/changes.mjs           check it: ids, labels, required texts, links to pages / components / scenarios; an entry already merged on
+                                      origin/main was not edited; every unpushed commit names an entry that exists (exit 1 on an error)
+     node tools/changes.mjs merge     at a push: every open entry becomes merged, with today's date and the commits whose message has "Change: #n" */
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), FILE = path.join(ROOT, 'devmode/data/changes.js');
+const git = (...a) => { try { return execFileSync('git', a, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return ''; } };
+const run = (...codes) => {
+  const ctx = { window: {}, document: { querySelector: () => null, currentScript: null }, console, URLSearchParams };
+  for (const c of codes) vm.runInNewContext(c, ctx, { timeout: 3000 });
+  return ctx.window;
+};
+const data = f => fs.readFileSync(path.join(ROOT, 'devmode/data', f + '.js'), 'utf8');
+
+/* the unpushed commits, oldest first: { hash, subject, changes: [n] } */
+function commits() {
+  return git('log', '--reverse', '--format=%h%x1f%s%x1f%b%x1e', 'origin/main..HEAD').split('\x1e').map(s => s.trim()).filter(Boolean).map(s => {
+    const [hash, subject, body = ''] = s.split('\x1f');
+    return { hash, subject, changes: [...body.matchAll(/^Change: *(.+)$/gm)].flatMap(m => [...m[1].matchAll(/#(\d+)/g)].map(x => +x[1])) };
+  });
+}
+function check() {
+  const C = run(data('changes')).DM_CHANGES, W = run(data('pages'), data('index'), data('scenarios')), err = [], hint = [];
+  const pages = W.DM_PAGES.byId, comps = W.DM_INDEX.components, scs = new Set(W.DM_SCENARIOS.scenarios.map(s => s.id));
+  const ids = C.items.map(i => i.id), both = v => v && v.zh && v.en;
+  C.items.forEach((it, k) => {
+    const at = `#${it.id}`, miss = it.state === 'merged' ? hint : err;   /* a page may go away after its entry was merged */
+    if (!Number.isInteger(it.id) || ids.indexOf(it.id) !== k) err.push(`${at}: id must be a number of its own`);
+    if (k && ids[k - 1] <= it.id) err.push(`${at}: newest (highest number) first`);
+    if (!both(it.title) || !both(it.why)) err.push(`${at}: title and why need zh and en`);
+    if (!(it.verify || []).length || !it.verify.every(both)) err.push(`${at}: say how to check it (verify, zh and en)`);
+    if (!C.types.some(t => t.id === it.type)) err.push(`${at}: unknown type "${it.type}"`);
+    if (!(it.areas || []).length) err.push(`${at}: needs an area`);
+    for (const a of it.areas || []) if (!C.areas.some(x => x.id === a)) err.push(`${at}: unknown area "${a}"`);
+    if (!['open', 'merged'].includes(it.state)) err.push(`${at}: state is open or merged`);
+    if (it.state === 'merged' && !(it.merged && (it.commits || []).length)) err.push(`${at}: merged needs its date and commits (run: node tools/changes.mjs merge)`);
+    for (const p of it.pages || []) if (!pages[p]) miss.push(`${at}: no page "${p}"`);
+    for (const c of it.components || []) if (!comps[c]) miss.push(`${at}: no component "${c}"`);
+    for (const s of it.scenarios || []) if (!scs.has(s)) miss.push(`${at}: no scenario "${s}"`);
+    for (const r of it.related || []) if (!ids.includes(r) || r >= it.id) err.push(`${at}: related #${r} is not an earlier entry`);
+  });
+  const was = git('show', 'origin/main:devmode/data/changes.js');
+  if (was) for (const old of run(was).DM_CHANGES.items) if (old.state === 'merged') {
+    const now = C.items.find(i => i.id === old.id);
+    if (JSON.stringify(now) !== JSON.stringify(old)) err.push(`#${old.id}: already merged, so it can't change; add a new entry with related: [${old.id}]`);
+  }
+  for (const c of commits()) for (const n of c.changes) if (!ids.includes(n)) err.push(`commit ${c.hash}: Change: #${n} doesn't exist`);
+  return { C, err, hint };
+}
+function merge(C) {
+  const cs = commits(), open = C.items.filter(i => i.state === 'open'), day = new Date().toLocaleDateString('sv-SE');
+  let s = fs.readFileSync(FILE, 'utf8');
+  for (const it of open) {
+    const own = cs.filter(c => c.changes.includes(it.id)).map(c => c.hash);
+    if (!own.length) throw new Error(`#${it.id} is open but no unpushed commit says "Change: #${it.id}"`);
+    const at = s.indexOf(`{ id: ${it.id},`), k = s.indexOf("state: 'open',", at), next = s.indexOf('{ id: ', at + 5);
+    if (at < 0 || k < 0 || (next > 0 && k > next)) throw new Error(`#${it.id}: can't find its "state: 'open'," line`);
+    s = s.slice(0, k) + `state: 'merged', merged: '${day}', commits: [${own.map(h => `'${h}'`).join(', ')}],` + s.slice(k + "state: 'open',".length);
+    console.log(`#${it.id} merged · ${own.join(', ')}`);
+  }
+  fs.writeFileSync(FILE, s);
+  if (!open.length) console.log('Nothing open.');
+}
+
+const r = check();
+for (const h of r.hint) console.log('hint  ' + h);
+if (r.err.length) { for (const e of r.err) console.error('ERROR ' + e); process.exit(1); }
+if (process.argv[2] === 'merge') merge(r.C);
+else console.log(`Changes: ${r.C.items.length} (${r.C.items.filter(i => i.state === 'open').length} open), every reference fine.`);

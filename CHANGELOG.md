@@ -12,6 +12,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-23 · PocoCash
 
+- Dev Mode: Changes takes the place of Iterations (`devmode/data/changes.js`). One entry per change, numbered, with a type and an area; Open until it is pushed, then Merged. A page's or component's Changes tab lists the entries that touched it.
 - **Breaking**: messages are off, not built yet (`inbox`, `message`; `APP.hasMessages()`, Tune → Messages). `account`: Contact us is a row in the sheet, logged out too; `CS.AccountHead` lost `shortcuts`.
 - `home`, not approved: the offers page follows CredFlux's embedding note V0.1 (API.md, "The offers page"). `CS.WebEmbed` now gives the page our colours (`diversion:hello` → `diversion:theme`, sent again when Light / Dark changes; `look` maps their names to our tokens), opens only links under the page's own `/go/`, and loads the page only once it listens. A page that takes our colours loses the grey ground. New bridge call T2 `browser.open`. The demo shows a sample page in the real one's layout and our text sizes (`shared/embed-sample.html`).
 - Fixed: Home's sheet can be dragged and scrolled from the offers page's cards (`CS.WebEmbed`: a clear layer over the iframe; taps go in as `diversion:tap`, new, our proposal to CredFlux).

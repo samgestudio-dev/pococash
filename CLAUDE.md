@@ -16,9 +16,20 @@ the Cloudflare Worker in `samgestudio-dev/devmode-platform` (`worker/`) serves `
 ## The design is a draft (owner, 2026-11-18)
 
 Figma is not final and the demo will change a lot. Keep everything easy to change. PocoCash is a new package, so `devmode/data/iterations.js` holds
-**one entry, the baseline** (everything up to 2026-12-23; owner). **Later changes are recorded by feature, like GitHub pull requests, never by push or
-version number** (owner, 2026-12-23; the Dev Mode view for it is being designed, until then nothing is recorded). statuses are all `draft`, there are no snapshots or `devmode-*` tags. When the
-owner says the design is final, start iterations the PeraSure way (its skill `perasure-iteration-log`).
+**one entry, the baseline** (everything up to 2026-12-23; owner). Statuses are all `draft`, there are no snapshots or `devmode-*` tags. Never add an
+iteration or a version number here, also when the design is final: later changes go into the change record below.
+
+## The change record: the rules of GitHub pull requests (owner, 2026-12-23)
+
+Dev Mode → Changes (改动) reads `devmode/data/changes.js` (fields and rules in its header). The owner never deals with numbers: Claude keeps it.
+- **One entry = one change with one purpose**, its title says what changed. A request with several purposes (a feedback list, "smaller text" + "the sheet
+  can't be dragged") = several entries. Never group by push or by day. One type (feature, improvement, fix, removal, docs), one or more areas.
+- **Open** = done and committed, not pushed. The owner asks for more on the same thing before the push → same entry, updated. **Merged** = pushed: never
+  edited again; a later change to it is a new entry with `related: [n]`.
+- Add or update the entry in the same commit as the change: why, how to check, pages, components (and scenarios, figma, api when they apply). The commit
+  message ends with a line `Change: #n` (more than one: `Change: #4 #5`), above Co-Authored-By.
+- `node tools/changes.mjs` checks it: run it before every commit. At a push: `node tools/changes.mjs merge` turns every open entry into merged with its
+  commits; commit that ("Changes: mark #n merged"), then push both together. Never rebase or amend after `merge`: the commit ids would be wrong.
 
 ## Figma first, then the demo, then push (owner, 2026-11-18)
 
@@ -27,7 +38,7 @@ changed, what the demo needs). Two separate steps follow, each only when the own
 - **"Sync the demo" (同步到本地 demo)**: bring the local demo up to date from the "To do in the demo" list (not by comparing the whole
   canvas), check it on the local server, and move the entries to "Demo changes already made". Then commit (not push).
 - **"Push" = push to GitHub**: commit and push what is ready in one go, then move the entries to "Done" with the commit.
-The Dev Mode iteration stays at the one baseline entry.
+The change record's open entries become merged in the same push (`node tools/changes.mjs merge`, above).
 - **Commit after every finished task** (owner, 2026-11-19: "每次做完commit，本地接口可以看到实时的更新"): once a change is done and
   checked, commit it locally (never HANDOFF.md; no push unless asked) and bump the `?v=` stamp in app/index.html and shared/stage.html when
   JS / CSS changed. Keep the local server running (`tools/phone-server.command`, port 8787: it serves the working folder and reloads the
@@ -81,9 +92,9 @@ shared/gallery.js       every component's states · shared/stage.html draws one 
 tokens/                 tokens.css / tokens.json from Figma variables (tools/build-tokens.py); Light + Dark ([data-theme])
 assets/fonts/           Nunito Sans for text and numbers (owner 2026-11-21) — variable, ₱ and ñ included, OFL
 vendor/                 react@18.3.1, react-dom@18.3.1, motion@14.4.0, gsap@3.15.0 (only the theme switch's sun ↔ moon) — no CDN, no build step
-devmode/                what Dev Mode reads: app.js (the adapter), data/pages.js, index.js (made by tools/devmode-index.py), iterations.js,
+devmode/                what Dev Mode reads: app.js (the adapter), data/pages.js, index.js (made by tools/devmode-index.py), iterations.js, changes.js,
                         status.js, figma-links.js, inspector.js (a copy of the platform's, for local tools)
-tools/                  build-tokens.py, devmode-index.py, devmode-mcp-data.mjs, dev-server.py (local server for a phone on the same
+tools/                  build-tokens.py, devmode-index.py, devmode-mcp-data.mjs, changes.mjs (checks the change record, marks it merged), dev-server.py (local server for a phone on the same
                         Wi-Fi: `python3 tools/dev-server.py`, serves /cashsaya/…, reloads the page when a file changes;
                         phone-server.command: one click — port always 8787, restarts the server if it stops, warns when the
                         Mac's address changes; iPhone by cable: http://<Mac name>.local:8787/cashsaya/app/ — the server listens on IPv6 too, so this
@@ -161,7 +172,7 @@ session or a new one, unless the owner asks.
 ## Checking before you push
 
 Open the app at a phone size (390×844, touch) with no console errors, tap through the flow you changed in Light and Dark, and run
-`python3 tools/devmode-index.py`. Dev Mode reads `main` directly; the "Dev Mode live" workflow publishes `devmode/data` as JSON to the branch
+`python3 tools/devmode-index.py` and `node tools/changes.mjs`. Dev Mode reads `main` directly; the "Dev Mode live" workflow publishes `devmode/data` as JSON to the branch
 `devmode-mcp` for the hosted MCP server.
 
 ## Decided with the owner = settled, in Figma AND the demo (owner, 2026-11-19)
