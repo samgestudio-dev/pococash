@@ -17,7 +17,7 @@
   /* Legal: the operator's small print at a page's foot · text — a block line box, so the box is exactly its lines (3 × 20 = 60, not 66) */
   CS.Legal = function Legal(p) { return h('div', { className: 'cs-pad' }, h(T, { t: 'paragraph-xsmall', style: { display: 'block', color: 'var(--content-tertiary)' } }, p.text)); };
 
-  /* OrderDetails (Figma Borrow · order · Order details): rows [[key, value]…] · total · onSchedule · note (the blue strip) · title (default
+  /* OrderDetails (Figma Borrow · order · Order details): rows [[key, value]…] (a value or the total left out: a skeleton bar while it loads) · total · onSchedule · note (the blue strip) · title (default
      'Order details'; null / false = no header) · plain (the loan estimate 58:3467: Total 12 under the rows, the link 24 under it, the note
      as plain small text 24 under that — no strip) */
   /* Figma "Order details + note" (136:86): the section (header → details: scale500 12) and the note under it (scale600 16) */
@@ -25,9 +25,9 @@
     var plain = !!p.plain;
     return h('div', { className: CS.cx('cs-stack', plain ? 'cs-gap-800' : 'cs-gap-600') },
       h(CS.Section, { title: p.title === undefined ? 'Order details' : p.title, gap: 500 },
-        h(CS.KVs, null, (p.rows || []).map(function (r, i) { return h(CS.KV, { key: i, k: r[0], v: r[1], type: r[2] }); })),
+        h(CS.KVs, null, (p.rows || []).map(function (r, i) { return r[1] == null ? h(CS.SkKV, { key: i, k: r[0], type: r[2] }) : h(CS.KV, { key: i, k: r[0], v: r[1], type: r[2] }); })),
         h('div', { className: CS.cx('cs-stack', plain ? 'cs-gap-800' : 'cs-gap-500'), style: plain ? null : { paddingTop: 'var(--space-300)' } },
-          h(CS.KV, { k: p.totalLabel || 'Total payment', v: p.total, type: 'total' }),
+          p.total == null ? h(CS.SkKV, { k: p.totalLabel || 'Total payment', type: 'total', w: 'var(--space-2400)' }) : h(CS.KV, { k: p.totalLabel || 'Total payment', v: p.total, type: 'total' }),
           p.onSchedule ? h('button', { type: 'button', className: 'cs-t-label-small', style: { alignSelf: 'flex-start', textDecoration: 'underline', textUnderlineOffset: '3px' }, onClick: p.onSchedule }, p.scheduleLabel || 'View payment schedule') : null)),
       p.note ? h('div', { className: 'cs-pad' }, plain ? h(T, { t: 'paragraph-xsmall', style: { display: 'block', color: 'var(--content-tertiary)' } }, p.note) : h(CS.FooterStrip, { text: p.note })) : null);
   };

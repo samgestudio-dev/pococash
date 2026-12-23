@@ -108,8 +108,9 @@
       pill = p.action !== undefined ? (p.action ? [p.action, p.actionVariant || (d.pill || [])[1] || 'primary'] : null) : d.pill;
     var act = function (e) { e.stopPropagation(); p.onAction && p.onAction(); };
     /* none (owner, 2026-12-22): no payment to make — the same place and height as a payment, so Home never jumps */
-    if (state === 'none') return h('div', { className: CS.cx('cs-card', 'cs-card--none', p.className) }, h(CS.Icon, { name: 'calendar', size: 24 }),
-      h(T, { t: 'label-medium' }, p.title || 'No payments due'), h(T, { t: 'paragraph-small', className: 'cs-card__body' }, p.body || 'Your next payment will show here.'));
+    if (state === 'none') return h('div', { className: CS.cx('cs-card', 'cs-card--none', p.className) },
+      h('div', { className: 'cs-card__nonetext' }, h(T, { t: 'heading-xsmall' }, p.title || 'No payments due'), h(T, { t: 'paragraph-small', className: 'cs-card__body' }, p.body || 'Your next payment will show here.')),
+      h(CS.Art, { name: 'nothing-to-repay', className: 'cs-card__noneart' }));   /* the same scene as the empty Pay tab (owner, 2026-12-23: the plain icon card was too bare) */
     if (state === 'active' || state === 'overdue') {
       return h(tag(p), Object.assign({ className: CS.cx('cs-card', 'cs-card--due', p.className) }, press(p)),
         h('div', { className: 'cs-card__top' }, h(T, { t: 'label-medium' }, p.title || d.title), badge ? h(CS.Badge, { label: badge[0] || badge, tone: badge[1] || 'neutral' }) : null),
@@ -258,6 +259,7 @@
   };
   /* Banner (68:1320): src (image) · alt · onClick — without src it shows the 656×240 placeholder */
   CS.Banner = function Banner(p) {
+    if (p.loading) return h('div', { className: CS.cx('cs-banner', p.className), 'aria-hidden': true }, h(CS.Sk, { w: '100%', h: '100%', r: 400 }));
     return h(tag(p), Object.assign({ className: CS.cx('cs-banner', p.className) }, press(p)),
       p.src ? h('img', { src: p.src, alt: p.alt || '', style: { width: '100%', height: '100%', objectFit: 'cover' } }) : h(T, { t: 'label-xsmall' }, 'Banner image · 656×240 @2x'));
   };
@@ -506,21 +508,25 @@
     return h('div', { className: CS.cx('cs-brandhead', p.className) },
       p.icon === false ? null : h(CS.BrandLogo, { kind: 'app-icon', h: 'var(--space-1600)', alt: '', className: 'cs-brandhead__icon' }), h(T, { t: 'heading-medium' }, p.name), p.sub ? h(T, { t: 'paragraph-small', className: 'cs-brandhead__sub' }, p.sub) : null);
   };
-  /* CopyRow (63:5753): a number to copy · label · value (mono) · onCopy */
+  /* CopyRow (63:5753): a labelled value · label · value · onCopy (a copy button; the value is a number, in Mono) — without it, plain words (an address wraps) */
   CS.CopyRow = function CopyRow(p) {
     return h('div', { className: CS.cx('cs-copyrow', p.className) },
-      h('span', { className: 'cs-copyrow__text' }, h(T, { t: 'label-xsmall', className: 'cs-copyrow__label' }, p.label), h(T, { t: 'mono-label-medium' }, p.value)),
-      h(CS.CircleButton, { icon: 'copy', label: 'Copy ' + p.label, onClick: p.onCopy }));
+      h('span', { className: 'cs-copyrow__text' }, h(T, { t: 'label-xsmall', className: 'cs-copyrow__label' }, p.label), h(T, { t: p.onCopy ? 'mono-label-medium' : 'paragraph-medium' }, p.value)),
+      p.onCopy ? h(CS.CircleButton, { icon: 'copy', label: 'Copy ' + p.label, onClick: p.onCopy }) : null);
   };
-  /* CopyRows (63:5753 · Registration numbers): CopyRows in one outlined box, a line between · rows [{ label, value, onCopy }] */
+  /* CopyRows (63:5753 · Registration numbers): CopyRows in one outlined box, a line between · rows [{ label, value, onCopy }] · plain (no box: the rows on the page, SEC registration) */
   CS.CopyRows = function CopyRows(p) {
     var out = []; (p.rows || []).forEach(function (r, i) { if (i) out.push(h('div', { key: 'd' + i, className: 'cs-copyrows__line' })); out.push(h(CS.CopyRow, Object.assign({ key: i }, r))); });
-    return h('div', { className: CS.cx('cs-copyrows', p.className) }, out);
+    return h('div', { className: CS.cx('cs-copyrows', p.plain && 'cs-copyrows--plain', p.className) }, out);
   };
   /* ImageSlot: where a picture from the business goes (BIR seal 63:5803 · Certificate: a grey box, the 160 picture centred) · label · ratio (w/h) · icon (optional)
-     src: the real picture (label becomes its alt text): the whole width on white in Light and Dark, so a seal and its QR keep their own colours */
+     src: the real picture (label becomes its alt text): the whole width on white in Light and Dark, so a seal and its QR keep their own colours; a skeleton block in its place until it is there (loading: keep it) */
   CS.ImageSlot = function ImageSlot(p) {
-    if (p.src) return h('div', { className: CS.cx('cs-imgslot', 'cs-imgslot--photo', p.className) }, h('img', { className: 'cs-imgslot__img', src: p.src, alt: p.label || '', style: { aspectRatio: String(p.ratio || 1) } }));
+    var ref = R.useRef(null), got = R.useState(false), here = got[0] && !p.loading;
+    R.useLayoutEffect(function () { got[1](!!(ref.current && ref.current.complete && ref.current.naturalWidth)); }, [p.src]);
+    if (p.src) return h('div', { className: CS.cx('cs-imgslot', 'cs-imgslot--photo', !here && 'is-loading', p.className) },
+      h('img', { ref: ref, className: 'cs-imgslot__img', src: p.src, alt: p.label || '', style: { aspectRatio: String(p.ratio || 1) }, onLoad: function () { got[1](true); }, onError: function () { got[1](true); } }),
+      here ? null : h(CS.Sk, { w: '100%', h: '100%', r: 400, className: 'cs-imgslot__wait' }));
     return h('div', { className: CS.cx('cs-imgslot', p.className) }, h('div', { className: 'cs-imgslot__pic', style: { aspectRatio: String(p.ratio || 1) } },
       p.icon ? h(CS.Icon, { name: p.icon, size: 24 }) : null, h(T, { t: 'label-xsmall' }, p.label)));
   };

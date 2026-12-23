@@ -32,7 +32,7 @@
   function block(f) { return f.closest('.cs-field, .cs-search, .cs-otp, .cs-amount') || f; }
   function scroller(f, el) { for (var n = f.parentElement; n && n !== el; n = n.parentElement) if (/(auto|scroll)/.test(getComputedStyle(n).overflowY)) return n; return null; }
   /* the tallest of its fields, not the one in use: the bottom bar must not come and go from field to field */
-  function tallest(sc) { return Math.max.apply(null, [].filter.call(sc.querySelectorAll('input, textarea'), isText).map(function (x) { return block(x).offsetHeight; })); }
+  function tallest(sc) { return Math.max.apply(null, [].filter.call(sc.querySelectorAll('input, textarea'), isText).map(function (x) { return block(x).offsetHeight - (x.tagName === 'TEXTAREA' ? x.offsetHeight - (parseFloat(getComputedStyle(x).minHeight) || 0) : 0); })); }   /* a text area counts at its smallest: the bar must not go while it grows */
   function rem() { return parseFloat(getComputedStyle(html).fontSize) || 16; }
 
   /* Layout is read here only: when the keyboard, the cursor or the page changes, never while something moves */
@@ -78,13 +78,13 @@
     an.onfinish = function () { if (el.csKb === an) el.csKb = null; };
   }
   /* the field with its label and helper, 16 clear of the content's edges; only as far as needed. The chat stays at its last message */
-  function reveal(f, el, opened) {
+  function reveal(f, el, opened) {   /* also when the text area grew */
     var sc = scroller(f, el);
     if (f.closest('.cs-composer')) { var th = opened && el.querySelector('.cs-scroll'); if (th) th.scrollTop = th.scrollHeight; return; }
     if (!sc) return;
     var r = block(f).getBoundingClientRect(), box = sc.getBoundingClientRect(), gap = Math.min(rem(), Math.max(0, (box.height - r.height) / 2)), d = 0;
     if (r.bottom + gap > box.bottom) d = r.bottom + gap - box.bottom;
-    if (r.top - d - gap < box.top) d = r.top - gap - box.top;
+    if (r.top - d - gap < box.top) d = f.tagName === 'TEXTAREA' && f.selectionEnd === f.value.length ? f.getBoundingClientRect().bottom + gap / 2 - box.bottom : r.top - gap - box.top;   /* a long text: its last line, where the person types */
     if (Math.abs(d) >= 1) sc.scrollTo({ top: sc.scrollTop + d, behavior: CS.reduce ? 'auto' : 'smooth' });
   }
 

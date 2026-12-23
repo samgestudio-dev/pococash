@@ -82,7 +82,7 @@
   /* credit: the approved limit, what is on loan, what is left. No temporary credit (owner, 2026-12-22): TEMP is 0 */
   // MOCK(C1): min, max and step come from C1, and so does what is available
   D.LIMIT = 40000; D.TEMP = 0;
-  D.MIN = 500; D.STEP = 500;
+  D.MIN = 500; D.STEP = 100;   /* owner 2026-12-23: loans go up in steps of ₱100 (₱12,200, never ₱12,222) */
   // MOCK(I2): what each finished applying step adds (owner, 2026-12-22: ₱500, from ₱0); the server sends the amounts
   D.STEP_ADD = 500;
   /* the web page under Home when an application isn't approved (owner, 2026-12-22): a list of other loan offers */

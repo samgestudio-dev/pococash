@@ -54,8 +54,8 @@ Generated 2026-11-19 from `shared/gallery.js` and the doc comments; 115 componen
 | `CS.Tabs` | Tabs with one underline; labels wrap to two lines at most. | `Segmented · Tabs` (Forms) | `26:161` |
 | `CS.Segmented` | Segmented control (2 or 3 options); the pill slides and can be dragged. | `Segmented · Tabs` (Forms) | `26:193` |
 | `CS.Sheet` | Bottom sheet: Handle row, header, body, bottom bar, drag to close; sizes auto / tall / full. | `Sheet · Handle row` (Bars and sheets) | `331:24553` |
-| `CS.Toast` | A message dropping in from the top. | `Toast · Toasts` (Bars and sheets) | `30:214` |
-| `CS.Toasts` | The toast stack; a new toast covers the one before. | `Toast · Toasts` (Bars and sheets) | `30:214` |
+| `CS.Toast` | A message dropping in from the top. **Not to ship: the native app draws toasts** (API.md → Native bridge, T1); this is the look to copy. | `Toast · Toasts` (Bars and sheets) | `30:214` |
+| `CS.Toasts` | The toast stack; a new toast covers the one before. Demo only, as above. | `Toast · Toasts` (Bars and sheets) | `30:214` |
 | `CS.Tooltip` | Tooltip with an arrow, dark or light. | `Tooltip` (Bars and sheets) | `86:309` |
 | `CS.FloatingPill` | Large pill floating bottom-right, with the one shadow. | `FloatingPill` (Bars and sheets) | `175:13766` |
 | `CS.PageGradient` | The faint top gradient of tab pages. | — | `94:307` |
@@ -67,7 +67,7 @@ Generated 2026-11-19 from `shared/gallery.js` and the doc comments; 115 componen
 |---|---|---|---|
 | `CS.TextField` | Text field with label, helper / error and every state as a prop. | `TextField` (Forms) | `18:70` |
 | `CS.SelectField` | A field that opens a list. | `SelectField` (Forms) | `57:229` |
-| `CS.TextArea` | Multi-line field with a counter. | `TextArea` (Forms) | `57:340` |
+| `CS.TextArea` | Multi-line field with a counter: 96 high, then as tall as its text, up to 500 characters. | `TextArea` (Forms) | `57:340` |
 | `CS.SearchField` | Search field with an optional action icon at the right. | `SearchField` (Forms) | `18:96` |
 | `CS.OTP` | Six code cells with a hidden input for the keyboard. | `OTP` (Forms) | `18:77` |
 | `CS.AmountField` | An amount with its range and an edit pencil. | `AmountField` (Forms) | `34:329` |
@@ -94,7 +94,7 @@ follows the keyboard frame by frame. Keep the rules: what stays, what scrolls, 1
 | `CS.AccountHead` | The Account tab's brand top: the masked number (never a name) → Manage account, and the Messages / Contact us shortcuts; loading and logged-out states. | `AccountHead` (Rows and cards) | — |
 | `CS.LinkSection` | Plain rows with an icon, a title above them or none, split from the next section by a grey band (Account: no cards). A row can carry a sub (negative tone), or no chevron (Log out). | `LinkSection` (Rows and cards) | — |
 | `CS.AccountFoot` | The end of Account: one row of social logos, then the company and the app version. | `AccountFoot` (Rows and cards) | — |
-| `CS.LoanStatusCard` | The one payment Home shows: amount, badge, due date, "Pay now". | `LoanStatusCard` (Rows and cards) | `34:263` |
+| `CS.LoanStatusCard` | The one payment Home shows: amount, badge, due date, "Pay now"; `none`: "No payments due" with a picture. | `LoanStatusCard` (Rows and cards) | `34:263` |
 | `CS.InfoCard` | Card with a title, text and an action (small pill or large button). | `InfoCard` (Rows and cards) | `68:479` |
 | `CS.PageDots` | Dots under paged content. | `Pager · PageDots` (Rows and cards) | `342:25445` |
 | `CS.Pager` | Paged content: the pages follow the finger and snap; Next scrolls. | `Pager · PageDots` (Rows and cards) | — |
@@ -132,8 +132,8 @@ follows the keyboard frame by frame. Keep the rules: what stays, what scrolls, 1
 | `CS.StepReward` | An applying step is done: the five-piece ring gains a piece and the amount grows. A tap skips it. | `StepReward` (Bars and sheets) | not in Figma yet |
 | `CS.Splash` | The opening screen. | `Splash · BrandHead` (Rows and cards) | `63:6274` |
 | `CS.BrandHead` | App name and version on About. | `Splash · BrandHead` (Rows and cards) | `63:5588` |
-| `CS.CopyRow` | A number to copy. | `CopyRow · ImageSlot · Feedback` (Rows and cards) | `63:5753` |
-| `CS.ImageSlot` | Slot for a picture from the business (BIR seal). | `CopyRow · ImageSlot · Feedback` (Rows and cards) | `63:5803` |
+| `CS.CopyRow` | A labelled value, with a copy button when it is a number to copy; `CS.CopyRows` lists them, boxed or `plain`. | `CopyRow · ImageSlot · Feedback` (Rows and cards) | `63:5753` |
+| `CS.ImageSlot` | Slot for a picture from the business (BIR seal); a skeleton until it has loaded. | `CopyRow · ImageSlot · Feedback` (Rows and cards) | `63:5803` |
 | `CS.Feedback` | "Was this article helpful?" Yes / No. | `CopyRow · ImageSlot · Feedback` (Rows and cards) | `61:5993` |
 
 ## skeleton.js · Loading placeholders (owner 2026-11-21)
@@ -182,7 +182,7 @@ Shown while a page's first read is out (`APP.useLoad`); Tune → Network → "St
 |---|---|---|---|
 | `CS.Section` | A titled block with the page margin. | `HomeSheet · Section · Legal` (Home) | — |
 | `CS.Legal` | The operator's small print at a page's foot. | `HomeSheet · Section · Legal` (Home) | — |
-| `CS.OrderDetails` | The Borrow order numbers, schedule link and note. | `OrderDetails · PaymentSchedule` (Rows and cards) | `136:86` |
+| `CS.OrderDetails` | The Borrow order numbers, schedule link and note; a row with no value is a skeleton bar. | `OrderDetails · PaymentSchedule` (Rows and cards) | `136:86` |
 | `CS.TimelineMarker` | Ring and line beside each payment in the schedule. | `TimelineMarker` (Rows and cards) | `278:645` |
 | `CS.PaymentSchedule` | The schedule sheet: every payment open, with its breakdown. | `OrderDetails · PaymentSchedule` (Rows and cards) | `45:2030` |
 

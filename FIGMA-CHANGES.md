@@ -50,6 +50,16 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **2026-12-23 · Twelve points from the owner's review.** Already in the demo. **Figma to change** (Light and Dark; every value a token):
+  - Home (161:618): the black top holds every borrowing state, one at a time; the card in the sheet is always the payment card and its title always "Your payments". Transfer failed: Type=Status, "TRANSFER FAILED" · "We couldn’t send your money" · "₱10,000 to GCash didn’t go through. Change your account and we’ll send it again." · button "Change account"; the red card goes. In review / being sent: the line under the amount gets a chevron-right 16.
+  - Loan status card, state None (34:263): as high as the payment card, fill `background/backgroundPromo`, no line, radius400, padding scale500 (left scale600), row, gap scale300: words left (Fill; Heading/XSmall + Paragraph/Small, scale300 between), the picture "nothing-to-repay" right, about 40 % wide.
+  - Pay · empty and logged out: the sheet's top at the same y as with payments (92), the empty state centred in the sheet.
+  - Enter amount: "Borrow ₱500 – ₱40,000, in steps of ₱100."; new error "Use steps of ₱100, like ₱12,200."
+  - Help article: Related articles, header to rows scale300, no gap between rows. SEC registration (63:5753): title and one line, a band, then one list (label over value, a line between, scale600): SEC Registration No. and Certificate of Authority No. with Copy, Company, Licensed under, Head office.
+  - Text area (57:340): 96 is its smallest height, it hugs its text; counter "0/500".
+  - Selfie guide: the ring in a frame that fills the free height, centred; the four tips under it, on the bottom bar.
+  - Skeletons: Borrow, Help topic, Loan history, BIR picture (new); Home (brought up to date); Pay's check is a square.
+
 - **2026-12-23 · Top right of Home, Pay and Account** (owner: no white circle, just the white icon; Contact us fixed on Home and Pay; the theme switch on Account animates). Already in the demo. **Figma to change** (Home header 161:618, Pay · Top title row, Account · Top, Light and Dark; every value a token):
   - The circle is gone: Icon 24 (scale800) in `content/contentOnBrandSurface`, in a 48 (scale1200) tap area; the icon's right edge on the page margin. The title row is 40 (scale1000) high on all three, 12 (scale500) under the top.
   - Home: the bell becomes the headset (Contact us), in every state. Pay: calendar, then the headset at the edge, 24 between the icons; calendar on = `background/backgroundBrand` (Lime). Account: moon in Light, sun in Dark.

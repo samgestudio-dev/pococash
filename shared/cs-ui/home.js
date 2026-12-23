@@ -15,7 +15,7 @@
     return h('div', { className: 'cs-hhead__bar' }, h(CS.AppName, { name: p.appName }),
       p.right || h(CS.CircleButton, { icon: 'headset', look: 'onbrand', label: 'Contact us', onClick: p.onContact }));
   }
-  /* HomeHeader (Home A, Figma Home header · dashboard 161:618): type: offer | status | welcome · label · amount · meta · metaIcon · title · body · cta (button label; primary) · onCta · onMeta · onContact
+  /* HomeHeader (Home A, Figma Home header · dashboard 161:618): type: offer | status | welcome · label · amount · meta · metaIcon · title · body · cta (button label; primary) · onCta · onMeta (the meta line opens something: a chevron after it) · onContact
      · steps ({ filled, of, note }: a steps bar with its line under the body — the application being checked; owner 2026-12-22) · appName · art (welcome: the hero picture) · loading (owner 2026-11-21: until B2 returns — the App bar real; the label, the amount, the line
      under it and the button area are skeleton blocks in the theme's own colours; one "Loading" region) */
   /* BrandHeader (Figma Pay · Top, owner 2026-11-21): the yellow top for a HomeStage — the title stays put (as Home's App bar: the sheet rises
@@ -36,9 +36,12 @@
     var cls = CS.cx('cs-hhead', 'cs-hhead--brand', p.className);
     if (p.loading) return h('header', { className: cls }, h(Bar, p),
       h(CS.Placeholders, { className: 'cs-hhead__content' },
-        h('div', { className: 'cs-hhead__amount' }, h(CS.SkText, { t: 'label-xsmall', w: '38%', dark: true }), h(CS.SkText, { t: 'mono-display-large', w: '62%', dark: true }),
+        /* the shape of what comes: a status (in review, not approved) has a title, two or three lines and maybe a steps bar, and a button only with cta, so the sheet doesn't move when it loads */
+        type === 'status' ? h('div', { className: 'cs-stack cs-gap-300', style: p.cta ? { paddingBottom: 'var(--space-100)' } : null }, h(CS.SkText, { t: 'label-xsmall', w: '30%', dark: true }), h(CS.SkText, { t: 'heading-small', w: '78%', dark: true }), h(CS.SkLines, { t: 'paragraph-medium', n: p.cta || p.steps ? 2 : 3, dark: true }),
+          p.steps ? h('div', { className: 'cs-hhead__steps' }, h(CS.Sk, { h: 'var(--space-100)', r: 'full', dark: true }), h(CS.SkText, { t: 'paragraph-xsmall', w: '45%', dark: true })) : null)
+          : h('div', { className: 'cs-hhead__amount' }, h(CS.SkText, { t: 'label-xsmall', w: '38%', dark: true }), h(CS.SkText, { t: 'mono-display-large', w: '62%', dark: true }),
           h(CS.SkText, { t: 'paragraph-small', w: '50%', dark: true })),
-        h(CS.Sk, { h: 'var(--space-1400)', r: 'full', dark: true })));   /* the button area: the Button's 56, a pill */
+        type === 'status' && !p.cta ? null : h(CS.Sk, { h: 'var(--space-1400)', r: 'full', dark: true })));   /* the button area: the Button's 56, a pill */
     return h('header', { className: cls },
       h(Bar, p),   /* every type has the App bar — Welcome too (Figma Home header · dashboard Type=Welcome: App bar wrap above the picture; owner, 2026-11-19) */
       type === 'welcome' ? h(CS.Art, { name: p.art || 'hero-borrow', className: 'cs-hhead__art' }) : null,
@@ -46,7 +49,7 @@
         type === 'offer' ? h('div', { className: 'cs-hhead__amount' },
           h(T, { t: 'label-xsmall', className: 'cs-hhead__label' }, p.label || 'Available to borrow'),
           h('div', { className: 'cs-hhead__row' }, h(T, { t: 'mono-display-large', num: true }, p.amount)),
-          p.meta ? h(p.onMeta ? 'button' : 'div', { type: p.onMeta ? 'button' : undefined, className: 'cs-hhead__meta', onClick: p.onMeta }, p.metaIcon !== false ? h(CS.Icon, { name: p.metaIcon || 'info' }) : null, h(T, { t: 'paragraph-small' }, p.meta)) : null)
+          p.meta ? h(p.onMeta ? 'button' : 'div', { type: p.onMeta ? 'button' : undefined, className: 'cs-hhead__meta', onClick: p.onMeta }, p.metaIcon !== false ? h(CS.Icon, { name: p.metaIcon || 'info' }) : null, h(T, { t: 'paragraph-small' }, p.meta), p.onMeta ? h(CS.Icon, { name: 'chevron-right' }) : null) : null)
           : h(R.Fragment, null,
             p.label && type === 'status' ? h(T, { t: 'label-xsmall', className: 'cs-hhead__label' }, p.label) : null,
             h(T, { t: type === 'welcome' ? 'heading-large' : 'heading-small', as: 'h1', className: 'cs-hhead__title' }, p.title),
@@ -68,7 +71,7 @@
      min / max labels under it, as on the estimate) · minLabel · maxLabel (the end labels' words; default the pesos, e.g. maxLabel
      "₱50,000 incl. ₱10,000 temporary credit") */
   CS.AmountSlider = function AmountSlider(p) {
-    var ref = R.useRef(null), min = p.min || 0, max = p.max || 1, step = p.step || 500;
+    var ref = R.useRef(null), min = p.min || 0, max = p.max || 1, step = p.step || 100;
     var share = Math.max(0, Math.min(1, (p.value - min) / (max - min || 1)));
     var latest = R.useRef(p); latest.current = p;                         /* the newest props, for a drag that started a few renders ago */
     var stop = R.useRef(null);                                             /* ends the drag in progress */
@@ -77,8 +80,8 @@
       if (stop.current) stop.current();
       var el = ref.current, r = el.getBoundingClientRect(), left = r.left, width = r.width || 1, id = e.pointerId, last = p.value;
       var at = function (ev) {
-        var q = latest.current, lo = q.min || 0, hi = q.max || 1, st = q.step || 500;
-        var v = lo + Math.round(Math.max(0, Math.min(1, (ev.clientX - left) / width)) * (hi - lo) / st) * st;
+        var q = latest.current, lo = q.min || 0, hi = q.max || 1, st = q.step || 100;
+        var v = Math.min(hi, lo + Math.round(Math.max(0, Math.min(1, (ev.clientX - left) / width)) * (hi - lo) / st) * st);
         if (v !== last) { last = v; q.onChange && q.onChange(v); }
       };
       var end = function () {

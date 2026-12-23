@@ -248,9 +248,10 @@
     ['eye', 'Look straight ahead', 'Hold the phone at eye level and keep still.'], ['user', 'Only you in the photo', 'Make sure no one else is in the frame.']];
   function selfieGuide(top, why, next, gapTop) {   /* shared with changing the withdrawal account */
     return h(CS.Page, { top: top, bottom: h(CS.BottomBar, { buttons: [{ label: 'Open camera', onClick: next }] }) },
-      h(CS.Stack, { gap: 700, style: { padding: 'var(--space-' + gapTop + ') 0 var(--space-800)' } },
+      /* owner 2026-12-23: the ring in the middle of the room that is left, the tips on the bottom bar; a short screen keeps the plain order and scrolls */
+      h(CS.Stack, { gap: 700, className: 'cs-fillrest', style: { padding: 'var(--space-' + gapTop + ') 0 var(--space-300)' } },
         pad(h(T, { t: 'paragraph-medium', style: { color: 'var(--content-secondary)' } }, why)),
-        h(CS.SelfieViewfinder, { size: 'small' }),
+        h(CS.SelfieViewfinder, { size: 'small', fill: true }),
         h('div', null, SELFIE_TIPS.map(function (x) { return h(CS.ListRow, { key: x[1], icon: x[0], title: x[1], sub: x[2], trailing: 'none' }); }))));
   }
   APP.screens['kyc-selfie-guide'] = function SelfieGuide() {

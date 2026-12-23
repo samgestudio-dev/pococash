@@ -60,9 +60,11 @@
     SCRIM_IN: { duration: 0.3, ease: 'linear' },               /* a sheet's scrim: alpha 0 → 100 % with the sheet opening (0.3 s) */
     SCRIM_OUT: { duration: 0.2, ease: 'linear' },              /* … and 100 % → 0 with it closing (0.2 s) — owner, 2026-11-18 */
     FADE: { duration: 0.16, ease: 'linear' },
-    /* SWAP (ms): Home ↔ Borrow in place (PageMorph in layout.js). The old content goes in OUT, linear; the new comes AT 48 ms — two or three
-       frames before the old is gone, so the screen is never empty — over IN (BACK on the way back), on EASE */
-    SWAP: { OUT: 80, AT: 48, IN: 200, BACK: 160 },
+    /* SWAP (ms): the three tabs and Home ↔ Borrow in place (PageMorph in layout.js). One slow-in, slow-out move for the white sheet (MOVE, on EASE);
+       the old content fades out over OUT and the new one in over IN from AT, both on FADE, so they cross while both are faint and the screen is
+       never empty. (Until 2026-12-23 the old content was cut in 80 ms and the sheet covered most of its way in the same 80 ms: a jump, then a
+       stop — owner: "明显顿感".) BACK, MOVE_BACK: the way back from Borrow */
+    SWAP: { MOVE: 340, MOVE_BACK: 300, OUT: 130, AT: 80, IN: 220, BACK: 180, EASE: [0.4, 0, 0.2, 1], FADE: [0.4, 0, 0.6, 1] },
     SLOW: Math.max(1, +(new URLSearchParams(location.search).get('slow')) || 1),   /* ?slow=10: the morphs 10× slower, for checking */
     RISE: { duration: 0.24, ease: EASE, step: 0.03 }, RISE_Y: 8,   /* step: each block after the one before (8 steps at most, CS.rise) */
     PRESS: { duration: 0.1, ease: EASE_PRESS }, PRESS_SCALE: 0.97, PRESS_SCALE_ICON: 0.9,

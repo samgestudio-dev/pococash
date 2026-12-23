@@ -47,7 +47,7 @@
         { id: 'rec', page: 'loan-record', state: 'Active', cost: { inputs: 0 }, action: t('点标着 "Active" 的那一笔（今天借的）', 'Tap the loan marked "Active" (taken today)'),
           notes: [NL.cancel24, dev('"Active · sent to GCash ••• 4057"；Details、Payment plan、Documents。', '"Active · sent to GCash ••• 4057"; Details, Payment plan, Documents.')] },
         { id: 'cancel', page: 'cancel-loan', cost: { inputs: 1 }, action: tap('Cancel my loan'),
-          notes: [dev('"Want to cancel this loan?"、三条须知、必选一个原因（MOCK(I1) cancelReasons）、"Tell us more (optional)" 最多 200 字。没选原因点确认：提示 "Pick a reason to continue."。', '"Want to cancel this loan?", three things to know, one reason required (MOCK(I1) cancelReasons), "Tell us more (optional)" up to 200 characters. Confirming without a reason: toast "Pick a reason to continue."'),
+          notes: [dev('"Want to cancel this loan?"、三条须知、必选一个原因（MOCK(I1) cancelReasons）、"Tell us more (optional)" 随内容变高，最多 500 字。没选原因点确认：提示 "Pick a reason to continue."。', '"Want to cancel this loan?", three things to know, one reason required (MOCK(I1) cancelReasons), "Tell us more (optional)" up to 500 characters. Confirming without a reason: toast "Pick a reason to continue."'),
             ask('"Your credit limit returns once we receive your payment." 还在说额度（PRODUCT.md "Still to look at"），改成什么？', '"Your credit limit returns once we receive your payment." still speaks of a credit line (PRODUCT.md "Still to look at"). What should it say?')] },
         { id: 'return', page: 'pay', state: 'Return a loan', cost: { inputs: 0 }, action: t('选一个原因，点 "Confirm cancellation"', 'Pick a reason, tap "Confirm cancellation"'),
           notes: [dev('默认用 GCash app 退还；"Change payment method" 可换成二维码或转账，仍是退还模式。演示问题：金额显示 ₱10,000，不是取消页的 ₱5,000。', 'Returns by GCash app by default; "Change payment method" can switch to QR or transfer, still in return mode. Demo bug: the amount shows ₱10,000, not the ₱5,000 on the cancel page.')] },
@@ -66,7 +66,7 @@
         { id: 'hist', page: 'history', state: 'In review', cost: { inputs: 0 }, action: tap('Loan history', '（收款账户下面）', ' (under the payout account)'), notes: [NL.list] },
         { id: 'loan', page: 'loan', state: 'In review', cost: { inputs: 0, wait: true }, action: t('点标着 "Under review" 的那一笔', 'Tap the loan marked "Under review"'),
           notes: [dev('审核中、放款中、放款失败的那一笔打开借款页的 Loan details（openLoan），不是借款记录详情。', 'A loan in review, being sent or failed opens Borrow’s Loan details (openLoan), not the loan record.')] },
-        { id: 'card', page: 'loan', state: 'In review', from: 'home', cost: { inputs: 0, wait: true }, action: t('点 "Your loan" 卡片', 'Tap the "Your loan" card') }] },
+        { id: 'card', page: 'loan', state: 'In review', from: 'home', cost: { inputs: 0, wait: true }, action: t('点金额下面那一行', 'Tap the line under the amount') }] },
 
     { id: 'history-empty', group: 'loans',
       title: t('还没借过款时的借款记录', 'Loan history before the first loan'),

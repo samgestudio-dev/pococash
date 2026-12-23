@@ -12,7 +12,7 @@ Paths and fields are suggestions; the backend team owns the final names. The des
 - `Idempotency-Key` header on every POST that moves money or creates a loan (E1, F4, G3, H3).
 - **The server does the maths.** `data.js` works out plans, fees and late fees on the phone (`D.plan`, `D.planFor`, `lateFee`); in production
   every amount, date and breakdown comes from the API and the app only shows it.
-- Product rules (PRODUCT.md): each loan is applied for on its own; up to 2 loans can be open at once; there is no credit line; copy says
+- Product rules (PRODUCT.md): each loan is applied for on its own; one loan at a time; there is no credit line; copy says
   "pay", never "repay". The code ids `repay` / `screens-repay.js` are only file names.
 - "When" below: **Open** = when the screen opens · **Action** = on a tap · **Poll** = repeated while waiting · **Cache** = at app start, kept.
 
@@ -49,7 +49,7 @@ and frozen (30 days) states are kept for now; temporary credit is gone (owner, 2
 
 | Id | Method + path | Accepts → returns (key fields) | Screens | When |
 |---|---|---|---|---|
-| C1 | `GET /offer` | `{ canBorrow, blockReason: loan_open\|frozen\|state \| null, blockedUntil, amount: { min: 50000, max, step: 50000, default: 1000000, chips: [500000, 1000000, 2000000] }, terms: [{ id, label: "3 payments", payments, days }] }` | home (header), borrow, amount sheet | Open (borrow); inside B2 for home |
+| C1 | `GET /offer` | `{ canBorrow, blockReason: loan_open\|frozen\|state \| null, blockedUntil, amount: { min: 50000, max, step: 10000, default: 1000000, chips: [500000, 1000000, 2000000] }, terms: [{ id, label: "3 payments", payments, days }] }` | home (header), borrow, amount sheet | Open (borrow); inside B2 for home |
 | C2 | `GET /offer/estimate` | `{ estimate: 1250000, range: { min, max }, sampleQuote (D1 shape) }` | kyc-estimate (only if P1 `features.loanEstimate` is on) | Open |
 
 `blockReason` covers the Home states "Amount borrowed ₱5,000 · Pay off this loan to borrow again." (`loan_open`: in review, being sent or being
@@ -88,7 +88,7 @@ Flow: verify sheet → A1 (purpose borrow) → code sheet → E1. The "submittin
 |---|---|---|---|---|
 | G1 | `GET /loans?cursor=` | `[{ id, amount, state: review\|disbursing\|failed\|active\|overdue\|paid\|cancelled\|declined, appliedAt, closedAt }]`, newest first | history (grouped by month on the phone) | Open, paged |
 | G2 | `GET /loans/{id}` | `{ id, state, amount, total, termDays, loanDate, closedAt, withdrawal: { name, numberMasked }, tracker: { title, sub, tone, steps: [..], done }, payments: [{ n, final, date, amount, paid }], overdue: { dueNow, lateFee, daysLate, since } \| null, cancel: { allowed, until } }` | loan (in review / sending / failed), loan-record (active, overdue, paid, cancelled, declined), message ("View loan") | Open |
-| G3 | `POST /loans/{id}/cancel` | `{ reasonCode, note (≤200) }` → `{ returnAmount, payBy (24 h after the money arrived) }` then the app opens H3 with `purpose: return` | cancel-loan → pay (return) → loan-cancelled | Action |
+| G3 | `POST /loans/{id}/cancel` | `{ reasonCode, note (≤500) }` → `{ returnAmount, payBy (24 h after the money arrived) }` then the app opens H3 with `purpose: return` | cancel-loan → pay (return) → loan-cancelled | Action |
 | G4 | `GET /loans/{id}/documents/{agreement\|disclosure}` | The signed documents of this loan (same shape as E2, or a PDF URL) | loan-record → legal | Open |
 
 ### H · Payment (paying a loan)
@@ -184,6 +184,24 @@ Not used now: ratings and reviews on Home are hidden (owner, 2026-12-22). Q1 `GE
 
 **Total: 58 endpoints** (plus the static places file).
 
+### T · Native bridge (the app around the web pages)
+
+The pages are web pages inside the native app. What is below is drawn or done by the native side; the page only asks for it.
+
+| Id | Call | Accepts → returns | Used by | When |
+|---|---|---|---|---|
+| T1 | `toast.show` | `{ id, message, icon (default circle-check), action: { label }\|null, durationMs: 2600 }` → nothing; when the action is tapped the app calls back `toast.action { id }` | every page and sheet (`APP.toast`) | Action |
+
+**Toasts are native** (owner, 2026-12-23; [decision 0016](docs/decisions/0016-toasts-are-native.md)). The demo draws them in the page only because it has no app around it.
+
+- **Where:** at the top, 8 under the status bar (the safe area), 16 from both sides (12 on phones 340 wide and under), above everything: pages, sheets and their dark cover, the keyboard. The same place as the demo.
+- **Look:** `CS.Toast` (Figma 30:214): at least 56 high, radius 20, padding 8 / 16, gap 12, `backgroundInverseSecondary` with `contentInversePrimary`, the icon left, the message in Paragraph/Medium, the action underlined in Label/Small at the right; Light and Dark follow the app's theme.
+- **Motion:** drops in from above on the `TOAST` spring (210 / 20), leaves by fading (DESIGN.md → Motion). Reduced motion: a fade.
+- **Time:** 2.6 s unless `durationMs` says otherwise. A new toast covers the one before; they never stack or queue.
+- **It outlives the page:** a toast sent just before a page closes stays up over the next page.
+- **Accessibility:** announced by the screen reader without moving the focus.
+- In the page: keep one function, `APP.toast(message, { icon, action, onAction, ms })`, and send T1 from it. Don't ship `CS.Toasts` / `CS.Toast`. Outside the app (a browser), the page's own toast may stay as the fallback.
+
 ---
 
 ## 2. Screen by screen
@@ -225,7 +243,7 @@ static, with some server data or one call; "No" = nothing from the server.
 | `method-selfie-guide` Change account · selfie guide | No | — | — | Static |
 | `method-selfie` Change account · face check | Yes | — | F5 selfie + liveness, then F3 (and F4) | Camera |
 | `schedule` Payment schedule (sheet) | Yes | D1 payments: date, principal, interest, service fee, prices before discount, early-settle note | — (reuses the quote) | — |
-| `amount` Enter amount (sheet) | Partly | C1 min / max / chips | — (Borrow then calls D1) | Range check, chips, Max |
+| `amount` Enter amount (sheet) | Partly | C1 min / max / step / chips | — (Borrow then calls D1) | Range and step check, chips, Max |
 | `verify` Verify it's you (sheet) | Yes | Masked phone (B1) | A1 purpose borrow; "SMS failed" state = `SEND_FAILED` | "Use a different number" → phone-old |
 | `code` Enter code (sheet) | Yes | `resendIn` | E1 with the code; A1 Resend | 6 boxes, countdown |
 | `banks` Choose your bank (sheet) | Yes | F1 banks + logos | — | Search filter, letter headers, first 12 rows then the rest |
@@ -246,7 +264,7 @@ static, with some server data or one call; "No" = nothing from the server.
 |---|---|---|---|---|
 | `history` Loan history | Yes | G1 list with statuses | — | Month groups, status words (`D.STATUS`) |
 | `loan-record` (title = loan date) | Yes | G2: amount, status line, total, term, account, plan with paid marks, overdue amount, cancel window; G4 documents | — (Pay → Pay tab, Cancel → cancel-loan) | — |
-| `cancel-loan` Cancel my loan | Yes | Amount to return and deadline (G2 / G3), reasons (I1) | G3 cancel, then H3 purpose return | Reason required, note ≤200 |
+| `cancel-loan` Cancel my loan | Yes | Amount to return and deadline (G2 / G3), reasons (I1) | G3 cancel, then H3 purpose return | Reason required, note ≤500 |
 | `loan-cancelled` Your loan is cancelled | Partly | Amount received (H4) | — | Static |
 
 ### Applying (KYC)
@@ -286,7 +304,7 @@ static, with some server data or one call; "No" = nothing from the server.
 | `bir` BIR registration | Yes | M2: company name, RSN (`birSealNo`), its picture (`birSealImageUrl`), BIR URL (the link in the picture's QR code); the TIN isn't shown | — | Open browser |
 | `legal` (title = document) | Yes | M1, or E2 / G4 for a loan's own documents | — | — |
 | `manage` Manage account | Partly | Masked phone (B1) | — | Links |
-| `delete-account` Delete my account | Partly | Reasons (I1) | O1 check (Continue) | Reason pick, note ≤200 |
+| `delete-account` Delete my account | Partly | Reasons (I1) | O1 check (Continue) | Reason pick, note ≤500 |
 | `cant-delete` Unable to delete account (sheet) | Yes | O1 reason | — | — |
 | `delete-confirm` Delete your account? (sheet) | No | — | — (next step sends A1 purpose delete_account) | Static copy |
 | `delete-verify` Verify it's you (sheet) | Yes | `resendIn` | A1 on open, O2 with the code | 6 boxes |
@@ -317,7 +335,7 @@ Typed into the demo today, but likely to change without an app release. Suggeste
 | Late payment rule: no fee for 3 days, a fee each day from day 4 | FAQ, loan-record, payment-detail notices | P1 `rules.graceDays`, copy from the server |
 | Withdrawal account no longer supported (`payout=unsupported`) | `D.payoutUnsupported`, Borrow notice + `payout` sheet | F2 default account `supported: false` (or C1) |
 | Loan model: 180 days, every 15 days, 3 / 6 / 8 payments + final; term chips "3 / 6 / 8 payments" | `TERM_DAYS`, `EVERY`, `D.TERMS`, submitting / loan / estimate copy | C1 `terms` + D1 (see Part 4) |
-| Amount rules: min ₱500, step ₱500, default ₱10,000, chips ₱5,000 / ₱10,000 / ₱20,000, one loan at a time | `MIN`, `STEP`, `defaultAmount`, amount sheet, `MAX_LOANS` | C1 |
+| Amount rules: min ₱500, step ₱100 (₱12,200 yes, ₱12,222 no; owner, 2026-12-23), the server checks it too and rounds max down to a step, default ₱10,000, chips ₱5,000 / ₱10,000 / ₱20,000, one loan at a time | `MIN`, `STEP`, `defaultAmount`, amount sheet, `MAX_LOANS` | C1 |
 | Temporary credit ₱10,000 until Nov 20; base amount ₱40,000 | `TEMP`, `TEMP_END`, `LIMIT` | C1 `tempCredit` |
 | Dates in state copy: reapply Dec 12, expired Nov 10; frozen for 30 days (`FREEZE_DAYS`) | home header | B1 |
 | Timing promises: "within 2 hours", "8 AM – 8 PM", cancel within 24 hours, 15:00 payment hold, QR expiry, OTP resend 0:59, lock 10:00 after 5 tries | borrow, loan, cancel-loan, pay, otp | Server values (G2, H3, A1, P1) |

@@ -176,7 +176,7 @@ back to an older Figma frame. A Figma comparison or layout review checks this li
 - Home / Borrow brand top: at rest a pull down on the top moves the top's Art and Content with the sheet, then springs back; the App bar
   stays; a drag up on the top does nothing. A pull on the white sheet moves only the sheet, as before (2026-11-20).
 - Home ↔ Borrow (owner 2026-12-22): never a page turn. The brand top, the white sheet and the amount stay (only the differing digits change);
-  the rest fades out and in fast with no empty frame, and the sheet moves to its place in the page's own time; back is the same
+  the rest fades out and in fast with no empty frame, and the sheet moves to its place, slow in and slow out (`MT.SWAP.MOVE`, 2026-12-23: the old quick cut felt like a jolt); back is the same
   (`APP.screens.borrow.morph`, `CS.Pages`, `CS.MT.SWAP`).
 - Home ↔ Pay (owner 2026-12-22): the same — the brand top, the logo and the white sheet stay, the sheet moves to its place, the rest fades
   (`CS.TabViews`, `MT.SWAP`). Account changes the same way since it has the same top (2026-12-23). Pay's skeleton keeps the overdue summary's place, so the sheet moves once. A picked
@@ -194,10 +194,10 @@ back to an older Figma frame. A Figma comparison or layout review checks this li
   `CS.AccountFoot` (three social logos in one row, then the company and version). FAQs and "How to borrow more" are inside Help, scam tips
   on Pay; the documents, SEC and BIR only on the About page. After a failed transfer the payout row says "Transfer failed. Change account" and opens
   with `fix`, so the loan is sent again.
-- Home's loan card and the "Your loan" arrow open the Pay tab's list; "Pay now" opens Choose how to pay, then the method's pay page (2026-11-20).
+- Home's payment card and the "Your payments" arrow open the Pay tab's list; "Pay now" opens Choose how to pay, then the method's pay page (2026-11-20).
 - Loan history (history, a loan's record, cancel → return → cancelled) may not ship: kept, parked on its own Figma page, off in the demo
   unless Tune → Loan history is on (`APP.hasHistory()`); with it off nothing links to it (2026-11-20).
-- A failed transfer whose method is changed becomes "Sending again · Method changed · sending to <new account>" on Home (2026-11-20).
+- A failed transfer whose method is changed becomes "Being sent to you · Sending to <new account>" in Home's top (2026-11-20; in the top since 2026-12-23).
 - Inbox: the Unread / Read tabs stay still; only the list bounces (2026-11-20).
 - Borrow order details (owner 2026-11-21): the same rows for every term — Loan term (180 days), First payment, Final payment · date, and
   "Loan amount" (the amount applied for, not the total paid back) at the foot; no Daily fee, no "Every 15 days". Under them, one fixed-height
@@ -206,6 +206,13 @@ back to an older Figma frame. A Figma comparison or layout review checks this li
   ("No payments due" when empty). Not shown logged out, before the application is sent, while it is in review (its progress steps sit in the brand top, under the text) or when a first application isn't approved. A "Questions about …" notice (button Chat) is always
   first in the sheet, above the payments (owner 2026-12-23); after the payments, For you: only the banner. Not approved: an embedded web page of other offers comes last (`CS.WebEmbed`). Hidden: ratings and reviews, the Partner card (LoadCash). A loan open or on
   its way: the top shows its amount and Borrow is off (a faint white pill on the brand top). Frozen: "Borrowing paused for · 30 days".
+- Home's base rule (owner 2026-12-23): **the black top only says borrowing things, one state at a time** (can borrow, in review, being sent, transfer failed, amount borrowed, frozen); **the card in the white sheet is always the payment
+  card** ("Your payments": overdue, next payment, or "No payments due" with the deck-chair picture). A failed transfer takes Borrow's place: "We couldn’t send your money" + "Change account". In review / being sent: the line under the amount opens Loan details.
+- Amounts go up in steps of ₱100 (owner 2026-12-23, `D.STEP`): slider, Max and typing; ₱12,222 shows an error and Confirm is off.
+- Pay's sheet rests in the same place in every state with nothing overdue (92), empty and logged out too; the empty state sits in the middle of the sheet (owner 2026-12-23).
+- Toasts (owner 2026-12-23): in the app the native side draws them, triggered through the bridge, same place as here (API.md T1, docs/decisions/0016). Pages only ever call `APP.toast`.
+- Selfie guide (owner 2026-12-23): the ring in the middle of the free room, the tips on the bottom bar; a short screen keeps the plain order and scrolls.
+- "Tell us more" boxes grow with their text from 96 up, 500 characters at most (`CS.TextArea`, owner 2026-12-23).
 - One loan at a time, no temporary credit (owner 2026-12-22, `MAX_LOANS`, `TEMP` in data.js; docs/decisions/0015).
 - Applying (owner 2026-12-22): five steps; no work or income; two trusted contacts on one page, one grey block each with the fields typed right in it (`CS.ContactFields`, option B; no sheet or card to open: too many taps), typed or chosen "From contacts" (the system picker:
   never ask for the contacts permission or read the whole list); the withdrawal account is

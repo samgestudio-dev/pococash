@@ -22,16 +22,21 @@
     if (u === 'expired') return Object.assign(base, { type: 'status', label: 'Limit expired', title: 'Credit limit expired', body: 'Your limit ended on Nov 10, 2026. Reapply to keep borrowing. It takes about 5 minutes.', cta: 'Reapply now', onCta: function () { APP.go('kyc-reapply'); } });
     /* frozen for 30 days (owner, 2026-12-22; it was "Limit paused"): the days left where the amount is, and Borrow off in its usual place */
     if (u === 'hold') return Object.assign(base, { type: 'offer', label: 'Borrowing paused for', amount: D.FREEZE_DAYS + ' days', meta: 'You can borrow again on ' + D.date(D.add(D.today, D.FREEZE_DAYS)) + '.', metaIcon: false, cta: 'Borrow', ctaDisabled: true });
-    /* a loan is open (owner, 2026-12-22: one at a time): the top says how much was borrowed instead of how much can be, and Borrow is off */
-    if (!D.canBorrow) return Object.assign(base, { type: 'offer', label: pend ? { review: 'Loan in review', sending: 'Being sent to you', failed: 'Not sent yet' }[pend.state] : 'Amount borrowed', amount: P(pend ? pend.amount : L.principal),
-      meta: pend ? 'You can borrow again once this loan is paid off.' : 'Pay off this loan to borrow again.', metaIcon: false, cta: 'Borrow', ctaDisabled: true });
+    /* everything about borrowing is said here and nowhere else, one state at a time (owner, 2026-12-23): the transfer that failed takes Borrow's place … */
+    if (pend && pend.state === 'failed') return Object.assign(base, { type: 'status', label: 'Transfer failed', title: 'We couldn’t send your money', body: P(pend.amount) + ' to ' + pend.method.split(' ')[0] + ' didn’t go through. Change your account and we’ll send it again.',
+      cta: 'Change account', onCta: function () { APP.go('borrow-method', { fix: true }); } });
+    /* … a loan in review or on its way says so, and its line opens Loan details … */
+    if (pend) return Object.assign(base, { type: 'offer', label: pend.state === 'review' ? 'Loan in review' : 'Being sent to you', amount: P(pend.amount), meta: pend.state === 'review' ? 'We’ll update you within 2 hours' : 'Sending to ' + pend.method, metaIcon: false,
+      onMeta: function () { APP.go('loan', { id: 'pending' }); }, cta: 'Borrow', ctaDisabled: true });
+    /* … and a loan being paid says how much was borrowed, with Borrow off (owner, 2026-12-22: one at a time) */
+    if (!D.canBorrow) return Object.assign(base, { type: 'offer', label: 'Amount borrowed', amount: P(L.principal), meta: 'Pay off this loan to borrow again.', metaIcon: false, cta: 'Borrow', ctaDisabled: true });
     return Object.assign(base, { type: 'offer', label: 'Available to borrow', amount: P(D.credit.available), meta: P(D.LIMIT) + ' limit', metaIcon: false, cta: 'Borrow', onCta: function () { APP.go('borrow'); } });
   }
 
   /* "Pay now" on Home (owner 2026-11-20): Choose how to pay for what the card shows (the overdue amount, or the next payment); a method opens its pay page */
   APP.payNow = function () { var L = D.loan; if (!L) return; var od = APP.payments().filter(function (x) { return x.overdue; }), x = od[0] || APP.payments()[0];
     APP.open('pay-methods', { amount: L.overdue ? L.dueNow : x.amount, n: 1, due: +x.row.date }); };
-  /* the payments card: the next payment, the loan on its way, or "No payments due", always in the same place */
+  /* the payments card: the overdue or next payment, or "No payments due", always in the same place */
   function LoanCard(p) {
     var L = D.loan, pend = D.pending;
     if (L) return h(CS.LoanStatusCard, { state: L.overdue ? 'overdue' : 'active', title: L.overdue ? 'Overdue amount' : 'Next payment', amount: P2(L.dueNow),   /* overdue: with the late fee; either way less any coupon (H1) */
@@ -39,11 +44,8 @@
       dueDate: D.date(L.next.date), action: 'Pay now',
       /* owner 2026-11-20: the card opens the Pay tab's list; "Pay now" opens Choose how to pay for the amount shown, then that method's pay page */
       onClick: function () { APP.tab('repay'); }, onAction: function () { APP.payNow(); } });
-    if (pend && pend.state === 'failed') return h(CS.InfoCard, { tone: 'negative', title: 'We couldn’t send your money', body: 'The transfer to GCash didn’t go through. Change your withdrawal method and we’ll send it again.', action: 'Change method', actionSize: 'large', onAction: function () { APP.go('borrow-method', { fix: true }); } });
-    /* sending again (owner 2026-11-20: after "Change method" the card says the method was changed and the money is on its way again) */
-    if (pend) return h(CS.LoanStatusCard, { state: 'review', badge: pend.state === 'sending' ? ['Sending again', 'accent'] : ['In review', 'accent'], amount: P2(pend.amount),
-      meta: pend.state === 'sending' ? 'Method changed · sending to ' + pend.method : 'We’ll update you within 2 hours', onClick: function () { APP.go('loan', { id: 'pending' }); } });
-    return h(CS.LoanStatusCard, { state: 'none' });
+    /* nothing to pay yet: a loan in review, on its way or not sent is told in the top, never here */
+    return h(CS.LoanStatusCard, { state: 'none', body: pend ? 'Your first payment will show here once you get your money.' : null });
   }
 
   /* the bits of home under the dark top */
@@ -54,38 +56,37 @@
   }
   /* For you: the banner. The partner offers (CS.PartnerCard) and the ratings (CS.RatingSummary, CS.ReviewPost) are off Home (owner, 2026-12-22);
      the components stay in the library */
-  function ForYou() { return h(CS.Section, { title: 'For you', gap: 500 }, h(CS.Banner)); }
+  function ForYou(p) { return h(CS.Section, { title: 'For you', gap: 500 }, h(CS.Banner, { loading: p.loading })); }
   /* not approved: a web page of other loan offers, last on the page (owner, 2026-12-22) */
   function Offers() {
     // MOCK(sample): the grey box marks the place in the demo until the page allows our address; the real app leaves placeholder out, so nothing shows
     return h('div', { className: 'cs-pad' }, h(CS.WebEmbed, { src: D.OFFERS_URL, title: 'Other loan offers', placeholder: 'Web page · ' + new URL(D.OFFERS_URL).host }));
   }
-  /* "Your payments" ("Your loan" while one is being reviewed or sent); the arrow opens the Pay tab's list or the loan (owner 2026-11-20) */
+  /* "Your payments": only the payment card in one of its states, always with the same title (owner, 2026-12-23); the arrow opens the Pay tab's list */
   function Payments(p) {
-    var on = /approved|expired|hold/.test(p.user), pend = on && D.pending, L = on && D.loan;
-    return h(CS.Section, { title: pend ? 'Your loan' : 'Your payments', action: 'arrow-right', onAction: function () { pend ? APP.go('loan', { id: 'pending' }) : APP.tab('repay'); } },
-      L || pend ? h(LoanCard) : h(CS.LoanStatusCard, { state: 'none' }));
+    return h(CS.Section, { title: 'Your payments', action: 'arrow-right', onAction: function () { APP.tab('repay'); } },
+      p.loading ? h(CS.SkLoanCard, { state: 'due' }) : /approved|expired|hold/.test(p.user) ? h(LoanCard) : h(CS.LoanStatusCard, { state: 'none' }));
   }
 
   /* Home A (dashboard) — every state in Figma 125:8301 */
   function HomeA(p) {
     // MOCK(delay): the top's numbers and the loan card are a skeleton until B2 returns (logged out: nothing to load)
-    var s = p.s, ready = APP.useLoad('home') || s.user === 'guest';
+    var s = p.s, ready = APP.useLoad('home') || /guest|new/.test(s.user);
     var hd = headerFor(s), u = s.user;
     /* a "Questions about …" notice (Chat) is always first in the sheet (owner, 2026-12-23), then the payments, then the rest */
-    var pay = h(Payments, { key: 'y', user: u }), legalNote = h(CS.Legal, { key: 'l', text: D.legal }), forYou = h(ForYou, { key: 'f' }), sheet;
+    var pay = h(Payments, { key: 'y', user: u, loading: !ready }), legalNote = h(CS.Legal, { key: 'l', text: D.legal }), forYou = h(ForYou, { key: 'f', loading: !ready }), sheet;
     var ask = function (text) { return h('div', { key: 'n', className: 'cs-pad' }, h(CS.Notice, { text: text, action: 'Chat', onAction: function () { APP.go('chat'); } })); };
     if (u === 'guest' || u === 'new') sheet = [h(Why, { key: 'w' }), legalNote];   /* guest, new, review and declined: no payments card (owner, 2026-12-22) */
     else if (u === 'review') sheet = [ask('Questions about your application? Chat with our team, 8 AM – 8 PM.'), forYou, legalNote];
     else if (u === 'declined') sheet = [ask('Questions about this decision? Chat with our team.'), forYou, h(Offers, { key: 'o' }), legalNote];
     else if (u === 'hold') sheet = [ask('Questions about the pause? Chat with our team.'), pay, forYou, legalNote];
     else sheet = [pay, forYou, legalNote]; /* no Pay / History row (owner, 2026-11-18) */
-    /* loading (owner 2026-11-21): the App bar real; the top's label, amount, line and button area, and a loan card under a section title, as
-       skeleton blocks; the legal note real. New, in review and declined have no loan card, and their sheet is static words: it is there at once (declined: without the web page of offers); frozen: the notice is real, over the loan card's skeleton */
+    /* loading (owner 2026-11-21, brought up to date 2026-12-23): the same blocks as the page in the same places. Real: the App bar, the "Questions about …"
+       notice, the section titles, the legal note. Skeleton: the top (its shape follows the state: a status has no button), the payment card, the banner.
+       Declined: without the web page of offers, which shows when it is ready. New: only fixed words, so nothing to wait for */
     if (!ready) return h(CS.Page, { bg: 'brand', className: 'cs-home', still: true, scrollStyle: { overflow: 'hidden' } },
-      h(CS.HomeStage, { header: h(CS.HomeHeader, { appName: hd.appName, onContact: hd.onContact, loading: true }), foot: h(CS.Legal, { text: D.legal }) },
-        /new|review|declined/.test(u) ? h('div', { className: 'cs-stack cs-gap-800' }, u === 'declined' ? sheet.slice(0, 2) : sheet.slice(0, -1))
-          : h('div', { className: 'cs-stack cs-gap-800', 'aria-hidden': true }, u === 'hold' ? sheet[0] : null, h(CS.SkSection, null, h(CS.SkLoanCard, { state: 'due' })))   /* the header holds the page's one "Loading" region */));
+      h(CS.HomeStage, { header: h(CS.HomeHeader, Object.assign({}, hd, { loading: true })), foot: h(CS.Legal, { text: D.legal }) },
+        h('div', { className: 'cs-stack cs-gap-800' }, u === 'declined' ? sheet.slice(0, 2) : sheet.slice(0, -1))));   /* the header holds the page's one "Loading" region */
     /* the top stays put; the sheet rises over it (CS.HomeStage) — the legal note sits at the sheet's bottom when the content is short */
     var legal = sheet.pop();
     return h(CS.Page, { bg: 'brand', className: 'cs-home', still: true, scrollStyle: { overflow: 'hidden' } },   /* the brand top (owner 2026-11-21) */
@@ -140,16 +141,16 @@
         h(T, { t: 'paragraph-xsmall', style: { color: 'var(--content-tertiary)' } }, sec ? 'Resend code in 0:' + String(sec).padStart(2, '0') : h('button', { type: 'button', className: 'cs-t-label-small', style: { color: 'var(--content-primary)' }, onClick: function () { left[1](59); APP.toast('We sent a new code.'); } }, 'Resend code'))) };
   });
   APP.sheets.amount = APP.sheet(function (p) {
-    var max = p.params.max || D.credit.available, a = R.useState(String(APP.S.order.amount)), val = a[0], n = +val.replace(/\D/g, '') || 0;
+    var max = p.params.max || Math.floor(D.credit.available / D.STEP) * D.STEP, a = R.useState(String(APP.S.order.amount)), val = a[0], n = +val.replace(/\D/g, '') || 0;
     // MOCK(C1): min, max and the chips come from C1 amount
-    var bad = n < D.MIN || n > max, chips = [5000, 10000, 20000].filter(function (x) { return x <= max; });
+    var range = n < D.MIN || n > max, odd = !range && n % D.STEP !== 0, bad = range || odd, chips = [5000, 10000, 20000].filter(function (x) { return x <= max; });
     var err = bad && val !== '';
     /* Figma's Amount field (318:28732): the amount in Mono/DisplayMedium with no box, typed into straight (AmountField's typed mode) */
     return { header: { title: 'Enter amount' }, footer: { buttons: [{ label: 'Confirm', disabled: bad, onClick: function () { APP.set({ order: Object.assign({}, APP.S.order, { amount: n }) }); APP.close(); } }] },
       body: h(CS.Stack, { gap: 600, style: { padding: 'var(--space-300) var(--cs-page-x) var(--space-600)' } },
         h(CS.AmountField, { label: 'How much do you need?', value: val ? P(n) : '', placeholder: '₱0', autoFocus: true, error: err,
           onChange: function (x) { a[1](x.replace(/\D/g, '').replace(/^0+/, '').slice(0, 7)); },
-          range: err ? 'Enter an amount from ' + P(D.MIN) + ' to ' + P(max) + '.' : 'Borrow ' + P(D.MIN) + ' – ' + P(max) }),
+          range: err && odd ? 'Use steps of ' + P(D.STEP) + ', like ' + P(Math.floor(n / D.STEP) * D.STEP) + '.' : err ? 'Enter an amount from ' + P(D.MIN) + ' to ' + P(max) + '.' : 'Borrow ' + P(D.MIN) + ' – ' + P(max) + ', in steps of ' + P(D.STEP) + '.' }),
         h('div', { className: 'cs-chips' }, chips.map(function (x) { return h(CS.Chip, { key: x, label: P(x), on: n === x, onClick: function () { a[1](String(x)); } }); }),
           h(CS.Chip, { label: 'Max', on: n === max, onClick: function () { a[1](String(max)); } }))) };
   });

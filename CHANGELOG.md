@@ -12,6 +12,16 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-23 · PocoCash
 
+- **Breaking** · Toasts are native in the app: the page only calls the bridge (`toast.show`, new T1 in API.md; decision 0016). `CS.Toast` / `CS.Toasts` are the look and place to copy, not code to ship; pages keep calling `APP.toast`.
+- **Breaking** · `home`: the black top says every borrowing state, one at a time; the card in the sheet is always the payment card, titled "Your payments". A failed transfer is a status top ("We couldn’t send your money", "Change account") instead of a red card; in review / being sent, the line under the amount opens `loan` (`CS.HomeHeader` `onMeta`: a chevron after it).
+- **Breaking** · `borrow`, `amount`: amounts go up in steps of ₱100 (`CSD.STEP`, C1 `step: 10000` centavos; it was ₱500). A typed amount off the step shows an error and Confirm is off. `CS.AmountSlider` steps by 100 unless told otherwise and never passes its max.
+- `home`: "No payments due" (`CS.LoanStatusCard` state `none`) has a picture and a pale lime ground, as high as the payment card; `body` changes its line.
+- Tabs and Home ↔ Borrow: a softer change (`CS.MT.SWAP`: `MOVE`, `MOVE_BACK`, `EASE`, `FADE` new, the others longer): the sheet moves slow in, slow out over 0.34 s and the two contents cross while both are faint.
+- `repay`: with nothing to pay or logged out the sheet rests where it does with payments (it was 16 higher, and jumped when the skeleton went), and the empty state sits in the middle of the sheet.
+- Skeletons: new on `borrow`, `help-topic`, `history`, `bir` (the picture); `home` brought up to date (section titles, banner, each state's own top); `CS.SkPaymentRow` has a square check. `CS.HomeHeader` `loading` follows `type`, `steps`, `cta`; `CS.Banner` and `CS.ImageSlot` take `loading`; `CS.OrderDetails` draws a bar for a row with no value.
+- `sec`: one list, each label over its value (`CS.CopyRows` `plain`, new; `CS.CopyRow` without `onCopy` is plain words). `faq`: the related articles sit together under their title.
+- `delete-account`, `cancel-loan`: "Tell us more" grows with its text and takes 500 characters (`CS.TextArea`; it was 200).
+- `kyc-selfie-guide`, `method-selfie-guide`: the ring is in the middle of the free room and the tips sit on the bottom bar (`CS.SelfieViewfinder` `fill`, `.cs-fillrest`); short screens as before.
 - Every page and sheet with a field: the phone's keyboard no longer covers the field or the bottom bar (`shared/cs-ui/keyboard.js`, new; `CS.MT.KEYBOARD`; viewport `interactive-widget=resizes-content`). Fields take the cursor without
   scrolling the page (`CS.TextField`, `CS.SearchField`, `CS.AmountField`). Native apps use the system's own (README of cs-ui).
 - Every page: the browser's bars above and below the page have the colour of the page's top and foot (`CS.tintTop`, `.cs-edge`, new; `CS.Shell`, `CS.Page`, `CS.Sheet` call it), they were always white; they follow every page, sheet and theme change. In a native app: draw the page's ground under the status bar, with light icons on the black tops and dark icons on the light pages.

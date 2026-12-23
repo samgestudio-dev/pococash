@@ -76,7 +76,7 @@
        out: the new one dissolves over it and only the digits that differ change (when either has no amount, or the lengths differ, it fades).
      · The rest of the old content fades out (MT.SWAP.OUT) and the new page fades in over it, starting just before the old is gone, so the
        screen is never empty.
-     · The two sheets move together in the page's own time (MT.PAGE / PAGE_BACK), from where the old one is to where the new one rests: it
+     · The two sheets move together (MT.SWAP.MOVE / MOVE_BACK, slow in and slow out), from where the old one is to where the new one rests: it
        arrives with the content. (A spring took twice as long for these 32 px: late at first, then a crawl.)
      · The new page's blocks don't rise (cs-ui.css, [data-morph]): they ride the sheet; a lift against it looked like two moves.
      Back (and Home) is the same the other way. Interrupting it carries on from what is on screen: sheet and opacities are read before the old
@@ -102,21 +102,21 @@
     if (leaving) leaving.style.visibility = 'hidden';
     var play = function (el, frames, o) { o.duration *= n; o.delay = (o.delay || 0) * n; var a = el.animate(frames, o); morphing.push(a); return a; };
     if (move) {
-      var pg = back ? MT.PAGE_BACK : MT.PAGE, D = pg.duration * 1000;
+      var D = back ? SW.MOVE_BACK : SW.MOVE, soft = CS.bezier(SW.FADE);
       [H, B].forEach(function (s) {
-        s.sheet.csMorph = play(s.sheet, [{ transform: 'translateY(' + from + 'px)' }, { transform: 'translateY(' + to + 'px)' }], { duration: D, easing: CS.bezier(pg.ease), fill: back && s === B ? 'forwards' : 'none' });
+        s.sheet.csMorph = play(s.sheet, [{ transform: 'translateY(' + from + 'px)' }, { transform: 'translateY(' + to + 'px)' }], { duration: D, easing: CS.bezier(SW.EASE), fill: back && s === B ? 'forwards' : 'none' });
       });
       parts.forEach(function (x) {
-        if (half) play(x.el, [{ opacity: x.o }, { opacity: 1 }], { duration: SW.OUT });                       /* back before Borrow was in: Home's content returns from where it was */
-        else play(x.el, [{ opacity: x.o }, { opacity: 0, offset: SW.OUT / D }, { opacity: 0 }], { duration: D, fill: back ? 'forwards' : 'none' });   /* out, and out until the move is over */
+        if (half) play(x.el, [{ opacity: x.o }, { opacity: 1 }], { duration: SW.OUT, easing: soft });                       /* back before Borrow was in: Home's content returns from where it was */
+        else play(x.el, [{ opacity: x.o, easing: soft }, { opacity: 0, offset: SW.OUT / D }, { opacity: 0 }], { duration: D, fill: back ? 'forwards' : 'none' });   /* out, and out until the move is over */
       });
     }
     if (tab && !move) play(under, [{ opacity: seen }, { opacity: 0 }], { duration: MT.FADE.duration * 1000, fill: 'forwards' });   /* nothing to carry over: the plain crossfade */
     /* the blocks of the new view are there already: they ride the sheet (blocks that come later, after a skeleton, still rise) */
     if (tab && move) [].forEach.call(wrap.querySelectorAll('.cs-rise, .cs-amtsum--rise > *'), function (el) { el.style.animation = 'none'; });
     var f = tab && !move ? play(wrap, [{ opacity: 0 }, { opacity: 1 }], { duration: MT.FADE.duration * 1000, fill: 'backwards' })
-      : back ? play(wrap, [{ opacity: shown }, { opacity: 0 }], { duration: SW.BACK * (half ? shown : 1), delay: move && !half ? SW.AT : 0, easing: CS.bezier(MT.EASE), fill: 'both' })
-      : play(wrap, [{ opacity: 0 }, { opacity: 1 }], { duration: SW.IN, delay: move ? SW.AT : 0, easing: CS.bezier(MT.EASE), fill: 'backwards' });
+      : back ? play(wrap, [{ opacity: shown }, { opacity: 0 }], { duration: SW.BACK * (half ? shown : 1), delay: move && !half ? SW.AT : 0, easing: CS.bezier(SW.FADE), fill: 'both' })
+      : play(wrap, [{ opacity: 0 }, { opacity: 1 }], { duration: SW.IN, delay: move ? SW.AT : 0, easing: CS.bezier(SW.FADE), fill: 'backwards' });
     /* while it fades in, only Back takes taps: a double tap on "Borrow" must not land on a term chip */
     wrap.classList.add('is-morphing');
     f.onfinish = f.oncancel = function () { wrap.classList.remove('is-morphing'); if (done) done(); };

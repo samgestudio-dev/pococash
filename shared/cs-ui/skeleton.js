@@ -32,10 +32,10 @@
     return h('span', { className: CS.cx('cs-sktext', 'cs-t-' + (p.t || 'paragraph-medium'), p.align === 'end' && 'cs-sktext--end', p.align === 'center' && 'cs-sktext--center', p.className), 'aria-hidden': true, style: p.style },
       h(CS.Sk, { w: p.w == null ? '60%' : p.w, h: CS.skBar(p.t || 'paragraph-medium'), dark: p.dark }));
   };
-  /* SkLines: a paragraph · t (text style) · n (lines, default 3) · widths (per line; default 100 %, …, 70 % for the last) */
+  /* SkLines: a paragraph · t (text style) · n (lines, default 3) · widths (per line; default 100 %, …, 70 % for the last) · dark */
   CS.SkLines = function SkLines(p) {
     var n = p.n || 3, out = [];
-    for (var i = 0; i < n; i++) out.push(h(CS.SkText, { key: i, t: p.t, w: (p.widths && p.widths[i]) || (i === n - 1 && n > 1 ? '70%' : '100%') }));
+    for (var i = 0; i < n; i++) out.push(h(CS.SkText, { key: i, t: p.t, w: (p.widths && p.widths[i]) || (i === n - 1 && n > 1 ? '70%' : '100%'), dark: p.dark }));
     return h('span', { className: CS.cx('cs-sklines', p.className), 'aria-hidden': true }, out);
   };
   /* SkCircle: an icon, logo, avatar or round badge · size (token var or px; default 24) */
@@ -50,9 +50,9 @@
   var W1 = ['62%', '55%', '66%', '58%', '60%'], W2 = ['40%', '36%', '44%', '38%', '42%'];   /* titles 55–65 %, second lines 35–45 %, varied row to row */
   function pick(a, i) { return a[(i || 0) % a.length]; }
 
-  /* SkPaymentRow (like PaymentRow 39:332, 72 high): the check as a 20 circle, title + sub, the amount as a 64 bar · i (row index: varies the widths) */
+  /* SkPaymentRow (like PaymentRow 39:332, 72 high): the check as a 20 square, title + sub, the amount as a 64 bar · i (row index: varies the widths) */
   CS.SkPaymentRow = function SkPaymentRow(p) {
-    return h('div', { className: 'cs-pay' }, h(CS.SkCircle, { size: S(700) }),
+    return h('div', { className: 'cs-pay' }, h(CS.Sk, { w: S(700), h: S(700), r: 100 }),
       h('span', { className: 'cs-pay__text' }, h(CS.SkText, { t: 'label-medium', w: pick(W1, p.i) }), h(CS.SkText, { t: 'paragraph-small', w: pick(W2, p.i) })),
       h(CS.SkText, { t: 'label-medium', w: S(1600) }));
   };

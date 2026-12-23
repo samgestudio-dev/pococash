@@ -46,10 +46,11 @@
   };
   /* TextArea (57:340): label · value · placeholder · max (counter) · onChange(value) */
   CS.TextArea = function TextArea(p) {
-    var max = p.max || 200, v = p.value || '';
+    var max = p.max || 500, v = p.value || '';
     return h('label', { className: CS.cx('cs-field', p.className) },
       p.label ? h(T, { t: 'label-medium', className: 'cs-field__label' }, p.label) : null,
-      h('textarea', { className: 'cs-field__area cs-t-paragraph-medium', value: v, placeholder: p.placeholder || 'Type your reason', maxLength: max, rows: 4, onChange: function (e) { p.onChange && p.onChange(e.target.value); } }),
+      /* grows with its text (owner 2026-12-23): the text is laid out once more in the same cell (::after), which sets the height; no measuring */
+      h('span', { className: 'cs-field__grow cs-t-paragraph-medium', 'data-text': v }, h('textarea', { className: 'cs-field__area cs-t-paragraph-medium', value: v, placeholder: p.placeholder || 'Type your reason', maxLength: max, rows: 1, onChange: function (e) { p.onChange && p.onChange(e.target.value); } })),
       h(T, { t: 'paragraph-xsmall', className: 'cs-field__count' }, v.length + '/' + max));
   };
   /* SearchField (18:96): value · placeholder · onChange(value) · autoFocus · action ({ icon, label, onClick, busy } — Figma "Show action": a 20 icon
@@ -117,10 +118,10 @@
         st === 'uploading' ? h('div', { className: 'cs-file__bar' }, h(CS.m.i, { animate: { width: Math.round((p.progress || 0) * 100) + '%' } })) : null),
       h(CS.m.button, Object.assign({ type: 'button', 'aria-label': st, onClick: p.onAction }, CS.press(true)), h(CS.Icon, { name: st === 'uploading' ? 'x' : st === 'failed' ? 'refresh-cw' : 'trash-2' })));
   };
-  /* SelfieViewfinder (57:374): state: live | uploading | failed · note (the line under the ring) · size: small (a 128 ring, no line: above the tips, step 3's guide) */
+  /* SelfieViewfinder (57:374): fill (the ring sits in the middle of the room that is left: step 3's guide) · state: live | uploading | failed · note (the line under the ring) · size: small (a 128 ring, no line: above the tips, step 3's guide) */
   CS.SelfieViewfinder = function SelfieViewfinder(p) {
     var st = p.state || 'live';
-    return h('div', { className: CS.cx('cs-selfie', 'is-' + st, p.size === 'small' && 'cs-selfie--small', p.className) },
+    return h('div', { className: CS.cx('cs-selfie', 'is-' + st, p.size === 'small' && 'cs-selfie--small', p.fill && 'cs-selfie--fill', p.className) },
       h(CS.m.div, { className: 'cs-selfie__ring', animate: st === 'uploading' && !CS.reduce ? { opacity: [1, 0.6, 1] } : { opacity: 1 }, transition: st === 'uploading' ? Object.assign({ repeat: Infinity }, CS.MT.PULSE) : MT.FADE }, h(CS.Icon, { name: 'scan-face' })),
       p.size === 'small' ? null : h(T, { t: 'label-small', as: 'small' }, p.note || (st === 'uploading' ? 'Uploading…' : st === 'failed' ? 'Failed. Try again in good light.' : 'Fit your face in the circle')));
   };

@@ -47,6 +47,9 @@
   APP.home = function () { CS.hideKeyboard(); APP.set({ tab: 'home', stack: [], sheet: null }); };
   APP.open = function (name, params) { CS.hideKeyboard(); APP.set({ sheet: { name: name, params: params || {} } }); };
   APP.close = function () { CS.hideKeyboard(); APP.set({ sheet: null }); };
+  /* Toasts are the app's, not the page's (owner, 2026-12-23; API.md, Native bridge): every page calls APP.toast and nothing else, so this is the one line to replace.
+     The demo has no app around it, so it draws them itself (CS.Toasts): the look and the place to copy. */
+  // MOCK(T1): in the app this calls the bridge, toast.show, and the native side draws it in the same place
   APP.toast = function (message, o) { var id = key('t'); APP.set(function (s) { return { toasts: s.toasts.concat([Object.assign({ id: id, message: message }, o)]) }; });
     setTimeout(function () { APP.set(function (s) { return { toasts: s.toasts.filter(function (t) { return t.id !== id; }) }; }); }, (o && o.ms) || 2600); };
   /* a Philippine mobile number as typed: 9 and 10 digits, or 09 and 11 digits (owner's field list 028) */
@@ -57,7 +60,7 @@
   /* something that takes a moment (a network call): Tune → Network slows it */
   // MOCK(delay): a fixed wait standing in for a network call; production awaits the real request (Tune → Network: slow triples it)
   /* Loan history (history, a loan's record, cancel my loan → return it → cancelled) may not ship (owner, 2026-11-20): kept, but off unless
-     Tune → Loan history is on. Off, nothing opens it: Home's loan card and "Your loan" go to the Pay tab, and Account has no "Loan history" row. */
+     Tune → Loan history is on. Off, nothing opens it: Home's payment card and "Your payments" go to the Pay tab, and Account has no "Loan history" row. */
   // MOCK(tune): whether loan history ships is a product decision (or P1 features.loanHistory), not a Tune switch
   APP.hasHistory = function () { return T.history === 'on'; };
   APP.wait = function (ms) { return new Promise(function (r) { setTimeout(r, (ms || 900) * (T.net === 'slow' ? 3 : 1)); }); };

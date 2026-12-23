@@ -310,7 +310,7 @@ caret) are named in cs-ui.css; the splash keeps its own set at the top of splash
 | Token | Value | Use |
 |---|---|---|
 | `PAGE` / `PAGE_BACK` | tween 0.28 s / 0.24 s, EASE | Every page change: the new page slides in from the right, the page below moves 25 % left; back is the reverse. A page that takes another's place (submitting → submitted, sending → code, pay → result) plays the same push |
-| `SWAP` (Home ↔ Borrow, Home ↔ Pay) | old out 0.08 s linear · new in at 0.048 s over 0.2 s (back 0.16 s) EASE · sheet `PAGE` / `PAGE_BACK` | No page turn: the brand top, the white sheet, its handle and the amount stay (only the digits that differ change); the rest fades out and in with no empty frame, while the one white sheet moves to its place. Blocks don't rise |
+| `SWAP` (Home ↔ Borrow, the three tabs) | sheet 0.34 s (back 0.3 s) `[0.4, 0, 0.2, 1]` · old out 0.13 s · new in at 0.08 s over 0.22 s (back 0.18 s), both `[0.4, 0, 0.6, 1]` | No page turn: the brand top, the white sheet, its handle and the amount stay (only the digits that differ change); the rest fades out and in with no empty frame, while the one white sheet moves to its place. Blocks don't rise |
 | `SHEET_IN` / `SHEET_OUT` | tween 0.3 s EASE / 0.2 s ease-out (0.4, 0, 1, 1) | Every pop-up sheet opens and closes in a fixed time, whatever its height |
 | `SHEET_BACK` | tween 0.25 s EASE | A sheet dragged a little settles back |
 | `SCRIM_IN` / `SCRIM_OUT` | opacity 0 → 100 % in 0.3 s, back in 0.2 s, linear | The scrim fades with its sheet, and while the sheet is dragged |
@@ -329,7 +329,7 @@ caret) are named in cs-ui.css; the splash keeps its own set at the top of splash
 | `PULSE` | 1.2 s, loops | The face check breathing |
 | `RISE` | 0.24 s EASE · 8 px · 0.03 s stagger | Blocks arriving on a page |
 | `PRESS` | 0.1 s · scale 0.97 (icons 0.9) | Anything pressable while held |
-| `TOAST` (spring) | stiff · stiffness 210 · damping 20 | Toasts dropping in from the top |
+| `TOAST` (spring) | stiff · stiffness 210 · damping 20 | Toasts dropping in from the top. In the app they are native, triggered through the bridge (API.md, T1) |
 
 **Drag to close**: a sheet closes when dragged past a quarter of its height or flicked faster than 800 px/s — from the handle or the
 header, or from the content when it is scrolled to its top. A list's own scroll never drags its sheet.

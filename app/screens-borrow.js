@@ -6,7 +6,7 @@
   'use strict';
   var R = window.React, CS = window.CS, h = CS.h, T = CS.Text, D = window.CSD, APP = window.APP;
   var P = D.peso, P2 = D.peso2;
-  function max() { return Math.max(D.MIN, D.credit.available); }
+  function max() { return Math.max(D.MIN, Math.floor(D.credit.available / D.STEP) * D.STEP); }   /* always a whole step, so the slider's end and Max can be ordered */
   /* the order's withdrawal method and term (APP.S.order.method / .term, set on the Borrow page and the withdrawal method page). A method is
      { kind: 'wallet' | 'bank', name, no } (no = the digits); with none chosen yet it is D.wallet. */
   function payTo(m) {
@@ -51,6 +51,8 @@
      318:28522. The dark top (back bar, amount, slider, terms) stays put and the sheet rises over it (CS.HomeStage); no tabs. Its sheets
      (screens-home.js): amount 318:28689, schedule 318:29103, verify 318:29705, code 318:30085; then submitting → submitted. */
   APP.screens.borrow = function Borrow(p) {
+    // MOCK(delay): the dates and amounts of the order and the account are a skeleton until D1 and F2 return (the top is real: Home has its numbers)
+    var ready = APP.useLoad('borrow');
     var o = p.s.order, term = o.term || 0, to = payTo(o.method);
     /* the amount while the slider is dragged lives here, so a drag re-draws only this page (not the whole app); it is written to the app
        (APP.S.order.amount, which the amount sheet reads) when the finger lifts. When the app's amount changes (the amount sheet), this
@@ -60,14 +62,14 @@
     // MOCK(D1): the order rows come from a D1 quote, re-quoted when the slider is released or the term changes
     var mx = max(), amount = Math.min(live.v, mx), pl = D.planFor(amount, term);
     /* the same rows for every term (owner, 2026-11-21: no Daily fee, no "Every 15 days"; the foot is the amount applied for, not the total paid back) */
-    var rows = [['Loan term', D.TERM_DAYS + ' days'], ['First payment', D.date(pl.first)], ['Final payment · ' + D.date(pl.last), P2(pl.final)]];
+    var rows = ready ? [['Loan term', D.TERM_DAYS + ' days'], ['First payment', D.date(pl.first)], ['Final payment · ' + D.date(pl.last), P2(pl.final)]] : [['Loan term'], ['First payment'], ['Final payment']];
     var set = function (x) { APP.set({ order: Object.assign({}, o, x) }); };
     /* the saved account no longer works (Figma 566:31069 / 566:31408) until a new one is chosen on Withdrawal method: no order — Get opens
        the sheet that says so again (566:31220 / 566:31553) */
     var bad = D.payoutUnsupported && !o.method;
     var confirm = function () { if (bad) { APP.open('payout'); return; } if (!o.agreed) { set({ nudge: true }); return; } APP.open('verify', { amount: amount, term: term }); };
     return h(CS.Page, { bg: 'brand', className: 'cs-home', still: true, scrollStyle: { overflow: 'hidden' },   /* the brand top (owner 2026-11-21) */
-      bottom: h(CS.BottomBar, { confirm: true, buttons: [{ label: 'Get ' + P(amount), onClick: confirm }] },
+      bottom: h(CS.BottomBar, { confirm: true, buttons: [{ label: 'Get ' + P(amount), disabled: !ready, onClick: confirm }] },
         h(CS.Consent, { on: o.agreed, onChange: function (v) { set({ agreed: v, nudge: false }); } },
           'I’ve read and agree to the ', h('a', { className: 'cs-link', onClick: function (e) { e.stopPropagation(); APP.go('legal', { doc: 'agreement' }); } }, 'Loan Agreement'), ' and the ',
           h('a', { className: 'cs-link', onClick: function (e) { e.stopPropagation(); APP.go('legal', { doc: 'disclosure' }); } }, 'Loan Disclosure Statement'), '.'),
@@ -78,14 +80,15 @@
           maxLabel: D.credit.temp ? P(mx) + ' incl. ' + P(D.credit.temp) + ' temporary credit' : null }),   /* Figma 318:28355: the temporary credit in the slider's right label */   /* no meta line under the terms: Figma's header is 324 */
         foot: h(CS.Rise, { i: 3 }, h(CS.Legal, { text: D.legal })) }, h('div', { className: 'cs-stack cs-gap-800' },
         /* the order details first, the promo box under them, then where the money goes (owner, 2026-12-23; "Send money to" used to be first) */
-        h(CS.Rise, { i: 0 }, h(CS.OrderDetails, { rows: rows, totalLabel: 'Loan amount', total: P2(amount), onSchedule: function () { APP.open('schedule', { amount: amount, term: term }); } })),
+        h(CS.Rise, { i: 0 }, h(CS.OrderDetails, { rows: rows, totalLabel: 'Loan amount', total: ready ? P2(amount) : null, onSchedule: function () { APP.open('schedule', { amount: amount, term: term }); } })),
         /* Figma Perks · Promo ticker 561:31374 (owner, 2026-11-21): the bigger next loan first, then the waiver, in one fixed-height box, for every term */
         h(CS.Rise, { i: 1 }, h(CS.PromoTicker, { items: [{ icon: 'hand-coins', text: 'Pay on time to borrow a bigger amount next time.' },
           { text: 'Settle early and we waive 100% of the final payment’s interest & fees.' }] })),
         h(CS.Band),
         h(CS.Rise, { i: 2 }, h(CS.Section, { title: 'Send money to', pad: false, gap: 800 },
-          bad ? h('div', { className: 'cs-pad' }, h(CS.Notice, { tone: 'negative', text: 'We can’t send money to your current account anymore. Choose a new one to get your loan.' })) : null,
-          bad ? h(CS.ListRow, { icon: 'wallet', title: 'Choose where we send your money', sub: 'Tap to choose an e-wallet or bank', onClick: function () { APP.go('borrow-method'); } })
+          !ready ? h(CS.SkListRow, { icon: 'wallet', sub: 'Tap to change where we send your money' }) : null,
+          ready && bad ? h('div', { className: 'cs-pad' }, h(CS.Notice, { tone: 'negative', text: 'We can’t send money to your current account anymore. Choose a new one to get your loan.' })) : null,
+          !ready ? null : bad ? h(CS.ListRow, { icon: 'wallet', title: 'Choose where we send your money', sub: 'Tap to choose an e-wallet or bank', onClick: function () { APP.go('borrow-method'); } })
             : h(CS.ListRow, { icon: o.method && o.method.kind === 'bank' ? 'landmark' : 'wallet', logo: CS.logoFor(to.name), title: to.long, sub: 'Tap to change where we send your money', onClick: function () { APP.go('borrow-method'); } }))))));
   };
   APP.screens.borrow.morph = true;   // Home → Borrow and back: the tops crossfade and the white sheet moves to its place, no page turn (CS.Pages, owner 2026-12-22)

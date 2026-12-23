@@ -38,6 +38,7 @@ window.DM_PAGES = (function () {
     { id: 'borrow', name: '借款', en: 'Borrow', pages: [
       { id: 'borrow', name: '下单页', en: 'Borrow · order', page: 'borrow', states: [
         { name: '默认', en: 'Default' },
+        { name: '加载中', en: 'Loading', q: 'net=hold' },
         { name: '未勾选协议', en: 'Agreement nudge', js: "APP.set({ order: Object.assign({}, APP.S.order, { nudge: true }) })" },
         { name: '深色', en: 'Dark', q: 'theme=dark' }] },
       { id: 'schedule', name: '还款计划', en: 'Payment schedule', kind: 'sheet', page: 'borrow', js: sheet('schedule', { amount: 10000 }), states: [
@@ -175,7 +176,8 @@ window.DM_PAGES = (function () {
         { name: '搜索', en: 'Search', params: { q: 'pay early' } },
         { name: '无结果', en: 'No results', params: { q: 'refund fee' } },
         { name: '加载中', en: 'Loading', q: 'net=hold' }] },
-      { id: 'help-topic', name: '主题', en: 'Topic', page: 'help-topic', params: { id: 'repay' } },
+      { id: 'help-topic', name: '主题', en: 'Topic', page: 'help-topic', params: { id: 'repay' }, states: [
+        { name: '默认', en: 'Default' }, { name: '加载中', en: 'Loading', q: 'net=hold' }] },
       { id: 'faq', name: '文章', en: 'Article', page: 'faq', params: { id: 'early' }, states: [
         { name: '默认', en: 'Default' }, { name: '加载中', en: 'Loading', q: 'net=hold' }] },
       { id: 'chat', name: '在线客服', en: 'Chat', page: 'chat', states: [
@@ -183,7 +185,8 @@ window.DM_PAGES = (function () {
     { id: 'settings', name: '设置', en: 'Settings', pages: [
       { id: 'about', name: '关于', en: 'About', page: 'about' },
       { id: 'sec', name: 'SEC 注册', en: 'SEC registration', page: 'sec' },
-      { id: 'bir', name: 'BIR 注册', en: 'BIR registration', page: 'bir' },
+      { id: 'bir', name: 'BIR 注册', en: 'BIR registration', page: 'bir', states: [
+        { name: '默认', en: 'Default' }, { name: '加载中', en: 'Loading', q: 'net=hold' }] },
       { id: 'legal', name: '法律文件', en: 'Legal document', page: 'legal', params: { doc: 'terms' }, states: [
         { name: '服务条款', en: 'Terms', params: { doc: 'terms' } }, { name: '隐私政策', en: 'Privacy', params: { doc: 'privacy' } },
         { name: '借款协议', en: 'Loan Agreement', params: { doc: 'agreement' } }, { name: '借款披露', en: 'Disclosure', params: { doc: 'disclosure' } },
@@ -219,7 +222,7 @@ window.DM_PAGES = (function () {
   var HANDOFF = {
     repay: {
       purpose: 'Shows every payment still due on the open loan(s) and lets the person pay one or more, oldest first.',
-      entry: ['Bottom nav → Pay', 'Home loan card (tap the card) or the "Your loan" arrow (owner 2026-11-20)', 'Inbox → View loan, while loan history is off', 'Notifications / inbox links (later)'],
+      entry: ['Bottom nav → Pay', 'Home payment card (tap the card) or the "Your payments" arrow', 'Inbox → View loan, while loan history is off', 'Notifications / inbox links (later)'],
       rules: [
         'On open: a skeleton until the list loads (scam notice and "Upcoming" real, 4 payment rows shaped like PaymentRow, "Pay" disabled, the total a bar; Tune → Network → Stuck loading keeps it); then overdue payments first (red label + red info card), then upcoming.',
         'Calendar (owner 2026-11-21, Figma Payment · calendar 616:33332 / 616:33679): the calendar icon (left of the headset), or a pull down past 72px on the resting sheet, swaps the top for the month calendar (‹ › months, Today; due days black, overdue red, today a ring, the chosen day white with a dot) and the sheet springs down under it with that day\'s payments (‹ › to the previous / next payment day; a row opens the payment detail). Back to the list: the icon (now lime) or a drag up on the sheet. The new content rises in while the sheet springs (no hard cut).',
@@ -560,7 +563,7 @@ window.DM_PAGES = (function () {
       entry: ['Home → Borrow (offered only with no loan open or on its way (owner, 2026-12-22: one at a time))'],
       exits: ['"Get ₱x" (agreement ticked) → Verify sheet', 'Pencil → Enter amount sheet', '"Payment schedule" → schedule sheet', '"Send money to" row → Withdrawal method', 'Loan Agreement / Loan Disclosure Statement links → Legal', 'Back arrow → Home'],
       rules: [
-        'The dark top stays put: back bar "Borrow", "Disbursement amount", the amount with a pencil, the slider (₱500 to max, step ₱500), the term chips, and the ends of the slider (₱500 and the max, ₱40,000).',
+        'The dark top stays put: back bar "Borrow", "Disbursement amount", the amount with a pencil, the slider (₱500 to max, step ₱100), the term chips, and the ends of the slider (₱500 and the max, ₱40,000).',
         'The sheet rises over it: Order details, the promo box, Send money to (wallet · masked number), the legal line (owner 2026-12-23). No tabs.',
         'Perks (owner 2026-11-21, every term): one box of fixed height (48, 2 lines, centred) where "Pay on time to borrow a bigger amount next time." shows first and "Settle early and we waive 100% of the final payment’s interest & fees." slides up after 3.5 s, looping; nothing below moves.',
         'Order details, the same rows on every term (owner 2026-11-21): Loan term 180 days, First payment, Final payment with its date, and "Loan amount" (the amount applied for, not the total paid back). No Daily fee, no "Every 15 days".',
@@ -604,7 +607,7 @@ window.DM_PAGES = (function () {
       edge: ['Empty field: no red, but Confirm disabled.', 'The keyboard must not cover Confirm.', 'Pasted "₱5,000": digits kept.'],
       boundary: ['Production-ready: TextField, Chip.'],
       accept: ['Opens with the current amount and the keyboard.', '100 and max + 1 show the error and disable Confirm.', 'Chips above the max are hidden; Max fills the max.', 'Confirm updates the Borrow page.'],
-      questions: ['Amounts off the ₱500 step (₱1,234) are accepted here while the slider steps by ₱500. Round, block, or allow?'] },
+      deviation: 'Amounts go up in steps of ₱100 (owner, 2026-12-23): ₱12,222 shows "Use steps of ₱100, like ₱12,200." and Confirm is off.' },
     verify: {
       purpose: 'Ask for a one-time code to confirm the loan.',
       entry: ['Borrow → "Get ₱x" with the agreement ticked'],
@@ -653,7 +656,7 @@ window.DM_PAGES = (function () {
       accept: ['Shows the amount and account just ordered.', 'Done lands on Home in review; the rating sheet follows only when P1 says so.'] },
     loan: {
       purpose: 'Details of a loan that is in review, being sent again, or whose transfer failed.',
-      entry: ['Home loan card (pending loan) and its "Your loan" arrow', 'Loan history → the pending loan (when on)', 'Account / inbox → View loan'],
+      entry: ['Home’s top while a loan is in review or being sent: the line under the amount (with a chevron)', 'Loan history → the pending loan (when on)', 'Account / inbox → View loan'],
       exits: ['Back arrow', 'Failed: "Change withdrawal method" → Withdrawal method (fix)', 'An active / overdue loan id opens its Loan record instead'],
       rules: [
         'Status card: badge In review / Sending / Not sent (red), the amount, and "Applied <date>" or "To <account>" (sending again: the account it is sent to — after a fix, the new one).',

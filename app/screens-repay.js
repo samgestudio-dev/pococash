@@ -110,7 +110,7 @@
           buttons: [{ label: 'Pay', disabled: !picked.length,   /* black again on the yellow page (owner 2026-11-21) */ onClick: function () { APP.open('pay-methods', { amount: total, n: picked.length, due: picked[0] && picked[0].row.date }); } }] },
         scam());
     }, [listKey, selKey]);
-    var emptyTop = R.useMemo(function () { return h('div', { key: 'none', style: { marginTop: 'calc(-1 * var(--space-600))' } }); }, []);   /* nothing overdue: no gap under "Pay" */
+    var emptyTop = R.useMemo(function () { return h('div', { key: 'none' }); }, []);   /* nothing overdue: an empty line, so the sheet rests in the same place in every state (92; owner, 2026-12-23: with nothing to pay it sat 16 higher) */
     function page(top, sheet, bottom, withCal) {
       var on = withCal && cal;
       var flip = function (v) { cs[1](v); };
@@ -128,7 +128,7 @@
           onPullDown: withCal && !cal ? function () { flip(true); } : on && fit === 'week' && !open ? function () { os[1](true); } : null,   /* small screens: a pull down opens the whole month */
           onPullUp: on ? function () { if (open) os[1](false); else flip(false); } : null,   /* calendar: a drag up folds the month back, then goes back to the list (owner) */
           header: h(CS.BrandHeader, { appName: 'PocoCash', title: 'Pay', action: action }, withCal ? h(CS.Morph, { k: mode, innerClass: 'cs-stack cs-gap-600', win: [0.22, 0.1, 0.45], rise: [-6, 0],
-              panes: { list: top || emptyTop, cal: calTop } }) : top ? h('div', { className: 'cs-stack cs-gap-600' }, top) : null) },
+              panes: { list: top || emptyTop, cal: calTop } }) : h('div', { className: 'cs-stack cs-gap-600' }, top || emptyTop)) },
           withCal ? h(CS.Morph, { k: mode, className: 'cs-pay-sheet', innerClass: 'cs-stack cs-gap-600', win: [0.3, 0.15, 0.6], rise: [-6, 8], panes: { list: sheet, cal: calSheet } })
             : h('div', { className: 'cs-pay-sheet cs-stack cs-gap-600' }, sheet)));
     }

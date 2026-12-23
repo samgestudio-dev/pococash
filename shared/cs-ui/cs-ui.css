@@ -200,7 +200,10 @@ img { display: block; }
 .cs-field.is-disabled .cs-field__label, .cs-field.is-disabled .cs-field__input { color: var(--content-state-disabled); }
 .cs-field--select .cs-field__box { padding: 0 var(--space-500) 0 var(--space-600); }
 .cs-field--select .cs-icon { width: var(--space-700); height: var(--space-700); color: var(--content-primary); }
-.cs-field__area { height: var(--space-2400); padding: var(--space-500) var(--space-600); border: 0; outline: 0; resize: none; border-radius: var(--radius-300);
+.cs-field__grow { display: grid; }   /* the text area is as tall as its text, 96 at least: ::after lays the same text out under it */
+.cs-field__grow::after { content: attr(data-text) ' '; visibility: hidden; white-space: pre-wrap; }
+.cs-field__grow::after, .cs-field__area { grid-area: 1 / 1; min-width: 0; min-height: var(--space-2400); padding: var(--space-500) var(--space-600); overflow-wrap: anywhere; }
+.cs-field__area { overflow: hidden; border: 0; outline: 0; resize: none; border-radius: var(--radius-300);
   background: var(--bg-secondary); color: var(--content-primary); }
 .cs-field__area::placeholder { color: var(--content-tertiary); }
 .cs-field__count { color: var(--content-tertiary); text-align: right; }
@@ -424,7 +427,9 @@ body { isolation: isolate; }
 /* the card's 1 px line is inside and counts in the layout, as Figma's strokes here (content 17 in, cards 2 taller: 183 / 142 / 122 …) */
 .cs-card { display: flex; flex-direction: column; gap: var(--space-500); padding: var(--space-600); border-radius: var(--radius-400); background: var(--bg-primary);
   border: var(--border-width-100) solid var(--border-opaque); text-align: left; width: 100%; }
-.cs-card--none { min-height: var(--cs-duecard-h); align-items: center; justify-content: center; gap: var(--space-300); text-align: center; background: var(--bg-secondary); border-color: transparent; }
+.cs-card--none { flex-direction: row; align-items: center; gap: var(--space-300); min-height: var(--cs-duecard-h); padding: var(--space-500) var(--space-500) var(--space-500) var(--space-600); background: var(--bg-promo); border-color: transparent; }   /* words left, the scene right, on pale lime (gray in Dark) */
+.cs-card__nonetext { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--space-300); }
+.cs-card__noneart { flex: 0 1 40%; min-width: 0; max-width: 9.75rem; height: auto; }   /* artwork, 156 */
 .cs-card__top { display: flex; align-items: center; gap: var(--space-300); }
 /* Partner card (569:31880): the partner's logo 24 high at its own width; the Dark artwork swaps in under [data-theme="dark"] */
 .cs-partner__logo { display: flex; height: var(--space-800); }
@@ -534,6 +539,9 @@ body { isolation: isolate; }
 .cs-selfie.is-failed .cs-selfie__ring { background: var(--bg-secondary); box-shadow: inset 0 0 0 var(--border-width-400) var(--content-negative); }
 .cs-selfie__ring .cs-icon { width: var(--space-1600); height: var(--space-1600); }
 .cs-selfie--small { min-height: 0; }
+.cs-selfie--fill { flex: 1 0 auto; }
+.cs-body:has(> .cs-fillrest) { min-height: 100%; }
+.cs-fillrest { flex: 1 1 auto; }   /* a page whose middle takes the room that is left and whose end sits on the bottom bar; a short screen scrolls as usual */
 .cs-selfie--small .cs-selfie__ring { width: var(--space-3200); height: var(--space-3200); }
 .cs-selfie--small .cs-selfie__ring .cs-icon { width: var(--space-1400); height: var(--space-1400); }
 .cs-selfie small { color: var(--content-secondary); }
@@ -637,6 +645,8 @@ body { isolation: isolate; }
 .cs-hhead__row { display: flex; align-items: center; gap: var(--space-500); }
 .cs-hhead__row > :first-child { flex: 1 1 auto; min-width: 0; }
 .cs-hhead__meta { display: flex; align-items: center; gap: var(--space-300); color: var(--content-inverse-secondary); }
+button.cs-hhead__meta { position: relative; align-self: flex-start; text-align: left; }
+button.cs-hhead__meta::after { content: ''; position: absolute; inset: calc(var(--space-500) * -1) 0; }   /* a 44 tap area round the 20 line */
 .cs-hhead__meta .cs-icon { width: var(--space-600); height: var(--space-600); }
 .cs-hhead__title { margin: 0; }
 .cs-hhead__body { margin: 0; color: var(--content-inverse-secondary); }
@@ -746,6 +756,9 @@ body { isolation: isolate; }
 .cs-page:not(:has(> .cs-bottombar, > .cs-bnav)) .cs-center { padding-bottom: calc(var(--space-800) + var(--cs-sysbars) + var(--cs-bottombar-h)); }
 /* a tab page (the bottom nav, 64, is outside its scroller): the same middle, so the rest of the 88 (48:2591 Pay · empty, 48:2497 logged out) */
 .cs-tabs-page .cs-page:not(:has(> .cs-bottombar)) .cs-center { padding-bottom: calc(var(--space-800) + var(--cs-sysbars) + var(--cs-bottombar-h) - var(--space-1600)); }
+/* inside a white sheet (Pay with nothing to pay, logged out): the middle of the sheet, not of the page */
+.cs-hstage__body > div:has(> .cs-pay-sheet > .cs-center) { flex: 1 0 auto; display: flex; flex-direction: column; }
+.cs-tabs-page .cs-page:not(:has(> .cs-bottombar)) .cs-pay-sheet > .cs-center { padding-bottom: var(--space-1200); }
 
 /* ListLabel · Steps · QRCard · Article · AccountHeader */
 .cs-listlabel { display: block; padding: var(--space-300) var(--cs-page-x) var(--space-100); color: var(--content-tertiary); text-transform: uppercase; }
@@ -803,12 +816,15 @@ body { isolation: isolate; }
 .cs-brandhead { display: flex; flex-direction: column; gap: var(--space-100); padding: 0 var(--cs-page-x); }   /* Figma About · App (63:5588), left-aligned; PocoCash adds the app icon above the name */
 .cs-brandhead__sub { color: var(--content-secondary); }
 .cs-copyrows { display: flex; flex-direction: column; gap: var(--space-600); padding: var(--space-600); border: var(--border-width-100) solid var(--border-opaque); border-radius: var(--radius-400); background: var(--bg-primary); }
+.cs-copyrows--plain { padding: 0; border: 0; border-radius: 0; background: none; }
 .cs-copyrows__line { height: var(--border-width-100); background: var(--border-opaque); flex: none; }
 .cs-copyrow { display: flex; align-items: center; gap: var(--space-500); }
 .cs-copyrow__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-100); }
 .cs-copyrow__label { color: var(--content-secondary); }
 .cs-imgslot { display: flex; justify-content: center; padding: var(--space-800); border-radius: var(--radius-400); background: var(--bg-secondary); }
 .cs-imgslot--photo { padding: var(--space-600); border: var(--border-width-100) solid var(--border-opaque); background: var(--cs-photo-ground); }
+.cs-imgslot.is-loading { position: relative; }
+.cs-imgslot__wait { position: absolute; inset: 0; }
 .cs-imgslot__img { display: block; width: 100%; height: auto; }
 .cs-imgslot__pic { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-300); width: 10rem; background: var(--bg-tertiary); color: var(--content-tertiary); }   /* the picture: artwork, a fixed 160 */
 /* Feedback (61:6017 "Helpful"): the question, then the pills under it, left-aligned — 12 between the lines, 12 between the pills; no line, no
