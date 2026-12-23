@@ -332,7 +332,7 @@
   };
   /* KV (30:264): k · v · type: default | total | positive | strike (old: the struck value before v) · num (v in the number font) */
   /* KV (KV row 30:264): k · v · old (a struck-through earlier value, before v) · type: total | positive | detail (272:5: the small, lighter
-     line of a breakdown — 14/20, key tertiary, value secondary) */
+     line of a breakdown — 14/20, key tertiary, value secondary) | long (an address: the label on top, the value under it, wrapping) */
   CS.KV = function KV(p) {
     var total = p.type === 'total', ts = total ? 'label-large' : p.type === 'detail' ? 'paragraph-small' : 'paragraph-medium';
     return h('div', { className: CS.cx('cs-kv', p.type && 'cs-kv--' + p.type, p.className) },

@@ -166,7 +166,7 @@
       h(CS.Stack, { gap: 800, style: { padding: 'var(--space-800) 0' } },
         h(CS.PageHead, { size: 'small', subSize: 'small', title: 'Registered lending company', sub: 'PocoCash is run by ' + D.COMPANY.name + ', a lending company registered with the Securities and Exchange Commission under Republic Act No. 9474.' }),
         pad(h(CS.CopyRows, { rows: [{ label: 'SEC Registration No.', value: D.COMPANY.sec, onCopy: copied('Registration number') }, { label: 'Certificate of Authority No.', value: D.COMPANY.ca, onCopy: copied('Certificate number') }] })),
-        h(CS.Section, { title: 'Company details', gap: 500 }, h(CS.KVs, null, h(CS.KV, { k: 'Company', v: D.COMPANY.name }), h(CS.KV, { k: 'Head office', v: '[Address]' }), h(CS.KV, { k: 'Product', v: 'PocoCash' }), h(CS.KV, { k: 'Licensed under', v: 'RA 9474' })))));
+        h(CS.Section, { title: 'Company details', gap: 500 }, h(CS.KVs, null, h(CS.KV, { k: 'Company', v: D.COMPANY.name }), h(CS.KV, { k: 'Product', v: 'PocoCash' }), h(CS.KV, { k: 'Licensed under', v: 'RA 9474' }), h(CS.KV, { type: 'long', k: 'Head office', v: D.COMPANY.address })))));
   };
   APP.screens.bir = function Bir(p) {
     return h(CS.Page, { top: h(CS.NavBar, { title: 'BIR registration', onBack: APP.back }), bottom: h(CS.BottomBar, { buttons: [{ label: 'Open BIR website', onClick: function () { APP.toast('This opens the BIR website in your browser.'); } }] }) },

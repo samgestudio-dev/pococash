@@ -136,6 +136,8 @@ img { display: block; }
 .cs-kv__v { flex: none; display: flex; align-items: baseline; justify-content: flex-end; color: var(--content-primary); text-align: right; }   /* flex: no inline line box, so a Detail row is its 20 line, not 21 */
 .cs-kv--total { color: var(--content-primary); }
 .cs-kv--positive .cs-kv__v { color: var(--content-positive); }
+.cs-kv--long { flex-direction: column; align-items: stretch; gap: var(--space-100); }   /* a long value (an address): label on top, the value under it over the whole width (owner 2026-12-23) */
+.cs-kv--long .cs-kv__v { flex: 0 1 auto; justify-content: flex-start; text-align: left; overflow-wrap: anywhere; }
 .cs-kv__old { color: var(--content-tertiary); text-decoration: line-through; margin-right: var(--space-300); }
 .cs-kvs { display: flex; flex-direction: column; gap: var(--space-500); }
 .cs-kv--detail { min-height: var(--space-700); color: var(--content-tertiary); }
