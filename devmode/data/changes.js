@@ -27,6 +27,16 @@ window.DM_CHANGES = {
     { id: 'global', name: { zh: '全局', en: 'Whole app' } },
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   items: [
+    { id: 11,
+      title: { zh: '下单页 Send money to 的标题离内容太远', en: 'Send money to sits closer to its account on the Borrow page' },
+      type: 'fix', areas: ['borrow'],
+      scope: ['app/screens-borrow.js'],
+      state: 'open',
+      why: { zh: '标题下的 24 间距和账户行自带的 12 内边距叠加，标题到内容有 40；Order details 是 16。', en: 'The 24 gap under the title added to the account row\u2019s own 12 padding: 40 from title to content, against 16 in Order details.' },
+      verify: [
+        { zh: '下单页上滑：Send money to 到账户行的距离和 Order details 标题到第一行一样', en: 'Swipe up on Borrow: Send money to is as far from its account as Order details is from its first row' },
+        { zh: '账户失效时：红色提示和标题也是这个距离', en: 'With an account that no longer works, the red notice keeps the same distance from the title' }],
+      pages: ['borrow'], components: ['Section'], scenarios: [], related: [] },
     { id: 10,
       title: { zh: '下单页明细：去掉最后一期，底部改成第一期要还的金额', en: 'Borrow order details: no final payment, the foot is what the first payment costs' },
       type: 'improvement', areas: ['borrow'],

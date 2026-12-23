@@ -86,7 +86,7 @@
         h(CS.Rise, { i: 1 }, h(CS.PromoTicker, { items: [{ icon: 'hand-coins', text: 'Pay on time to borrow a bigger amount next time.' },
           { text: 'Settle early and we waive 100% of the final payment’s interest & fees.' }] })),
         h(CS.Band),
-        h(CS.Rise, { i: 2 }, h(CS.Section, { title: 'Send money to', pad: false, gap: 800 },
+        h(CS.Rise, { i: 2 }, h(CS.Section, { title: 'Send money to', pad: false, gap: ready && bad ? 500 : 0 },   /* 12 under the title, like Order details: the row brings its own 12, the notice doesn't */
           !ready ? h(CS.SkListRow, { icon: 'wallet', sub: 'Tap to change where we send your money' }) : null,
           ready && bad ? h('div', { className: 'cs-pad' }, h(CS.Notice, { tone: 'negative', text: 'We can’t send money to your current account anymore. Choose a new one to get your loan.' })) : null,
           !ready ? null : bad ? h(CS.ListRow, { icon: 'wallet', title: 'Choose where we send your money', sub: 'Tap to choose an e-wallet or bank', onClick: function () { APP.go('borrow-method'); } })

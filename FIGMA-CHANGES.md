@@ -50,6 +50,9 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **2026-12-23 · Borrow · Send money to: the gap under the title** (owner: "send money to 里面间距是不是有问题"). Already in the demo. **Figma to change** (Borrow · order, Light and Dark): title → account row `scale0`
+  (the row has its own 12), title → notice and notice → row `scale500` (12).
+
 - **2026-12-23 · Borrow order details** (owner: "把final payment删掉，loan amount改成借款后下一期要还的金额"). Already in the demo. **Figma to change** (Borrow · order, every term, Light and Dark): delete the
   Final payment row; the foot "Loan amount" → "First payment amount" with the first payment (₱10,000, 3 payments: ₱3,680.00).
 
