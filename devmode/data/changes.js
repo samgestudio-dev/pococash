@@ -31,7 +31,7 @@ window.DM_CHANGES = {
       title: { zh: 'Scenarios 和现在的 App 对齐', en: 'Scenarios match the app as it is now' },
       type: 'docs', areas: ['global'],
       scope: ['CLAUDE.md', 'devmode/data/scenarios.js', 'devmode/data/scenarios.parts/*.js'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-23', commits: ['c1f4a38'],
       why: { zh: '负责人 2026-12-23：scenario 记得同步修改。把全部流程和说明重新核对一遍，改掉过时的几处。', en: 'The owner, 2026-12-23: keep the scenarios in step. Every flow and note was checked again and the outdated ones fixed.' },
       verify: [
         { zh: 'Dev Mode → Scenarios →「审批过期，重新申请」：提交后先到完成页，点 Done 才回首页', en: 'Dev Mode → Scenarios → “Approval expired: reapply”: after Submit comes the finished page, and Done goes Home' },
@@ -41,7 +41,7 @@ window.DM_CHANGES = {
       title: { zh: '首页还款卡：Pay now 按钮改矮', en: 'Home payment card: a lower Pay now button' },
       type: 'improvement', areas: ['home'],
       scope: ['shared/cs-ui/cards.js', 'shared/cs-ui/cs-ui.css', 'shared/cs-ui/skeleton.js'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-23', commits: ['89d843a', '33a7105'],
       why: { zh: '负责人 2026-12-23：主页还款卡片的 Pay now 高度太大。改用小号按钮（48 → 36），可点范围仍是 48 高。', en: 'The owner, 2026-12-23: the Pay now button on Home’s payment card is too tall. It is the small pill now (48 → 36); the tap area stays 48 high.' },
       verify: [
         { zh: '首页（还款中、逾期）：Pay now 高 36，点它打开 Choose how to pay，点卡片其他地方打开 Pay', en: 'Home (paying, overdue): Pay now is 36 high and opens Choose how to pay; the rest of the card opens Pay' },
@@ -51,7 +51,7 @@ window.DM_CHANGES = {
       title: { zh: '填资第一步删掉 Contact 小标题', en: 'Basic information: no "Contact" title' },
       type: 'removal', areas: ['apply'],
       scope: ['app/screens-apply.js'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-23', commits: ['86c6ece'],
       why: { zh: '负责人 2026-12-23：基本信息页删掉 Contact 标题。', en: 'The owner, 2026-12-23: remove the Contact title on Basic information.' },
       verify: [
         { zh: '首页（新用户）→ Get started：进度条下面直接是 Email 和 Marital status', en: 'Home (new user) → Get started: Email and Marital status come right under the step bar' },
@@ -61,7 +61,7 @@ window.DM_CHANGES = {
       title: { zh: '全 App 不再出现 credit limit 的说法', en: 'No more credit limit wording anywhere in the app' },
       type: 'improvement', areas: ['global'],
       scope: ['API.md', 'DESIGN.md', 'PRODUCT.md', 'app/data.js', 'app/screens-auth.js', 'app/screens-borrow.js', 'app/screens-home.js', 'app/screens-more.js', 'devmode/data/pages.js', 'devmode/data/scenarios.js', 'devmode/data/scenarios.parts/*.js', 'docs/decisions/0003-no-credit-line.md', 'docs/decisions/0012-loan-estimate-off-by-default.md', 'docs/qa/acceptance.md', 'shared/cs-ui/cards.js', 'shared/cs-ui/home.js', 'shared/gallery.js'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-23', commits: ['d787989'],
       why: { zh: '负责人 2026-12-23：整个 App 没有 credit limit 这个概念，所有相关文案都要替换。', en: 'The owner, 2026-12-23: the app has no such thing as a credit limit; replace all the copy about it.' },
       verify: [
         { zh: '首页（没有借款）：You can borrow up to ₱40,000 · Any amount from ₱500', en: 'Home (no loan): You can borrow up to ₱40,000 · Any amount from ₱500' },
@@ -72,7 +72,7 @@ window.DM_CHANGES = {
       title: { zh: '还款后不再有确认中和成功两页', en: 'Paying has no confirming and received pages' },
       type: 'removal', areas: ['pay'],
       scope: ['API.md', 'CLAUDE.md', 'app/screens-repay.js', 'devmode/data/pages.js', 'devmode/data/scenarios.js', 'devmode/data/scenarios.parts/e-repay.js', 'docs/qa/acceptance.md', 'shared/cs-ui/cs-ui.css', 'shared/cs-ui/layout.js'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-23', commits: ['8ff2066'],
       why: { zh: '负责人 2026-12-23：选完还款方式后，删掉确认中和成功这两页。去 App 付完回到还款列表；二维码和转账留在原页；只有失败还有一页。', en: 'The owner, 2026-12-23: after choosing how to pay, remove the confirming and the received page. Back from the e-wallet, the person is on the Pay list; QR and transfer stay on their page; only a failed payment still has one.' },
       verify: [
         { zh: '还款方式选 GCash app，点 Open GCash：回到还款列表', en: 'Choose GCash app, tap Open GCash: the Pay list' },
@@ -83,7 +83,7 @@ window.DM_CHANGES = {
       title: { zh: '开关打开时能看见圆钮', en: 'A switch that is on shows its knob' },
       type: 'fix', areas: ['global'],
       scope: ['shared/cs-ui/cs-ui.css'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-23', commits: ['70fd83e'],
       why: { zh: '浅色模式下，开关打开时黑色圆钮压在黑底上看不见。权限设置是第一个用到它的页面。', en: 'In Light, a switch that is on had a black knob on a black track. Permissions is the first page to use it.' },
       verify: [
         { zh: 'Account → Permissions：浅色是黑底白钮，深色是 Lime 底黑钮', en: 'Account → Permissions: a white knob on black in Light, a black knob on Lime in Dark' }],
@@ -92,7 +92,7 @@ window.DM_CHANGES = {
       title: { zh: '我的页加权限设置：通知和定位', en: 'Account has permission settings: notifications and location' },
       type: 'feature', areas: ['account'],
       scope: ['API.md', 'CLAUDE.md', 'app/app.js', 'app/screens-account.js', 'app/screens-more.js', 'devmode/data/pages.js', 'devmode/data/scenarios.js', 'devmode/data/scenarios.parts/g-account.js', 'shared/cs-ui/cards.js', 'shared/cs-ui/core.js', 'shared/cs-ui/cs-ui.css', 'shared/gallery.js'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-23', commits: ['8fbf292', '18a16cf'],
       why: { zh: '负责人 2026-12-23：Account 需要通知设置，还有定位。通知只有一个，不分还款、营销；两个都只看手机有没有开：没开就跳系统设置，开了就不能在 App 里关。', en: 'The owner, 2026-12-23: Account needs notification settings, and location. One switch for notifications, not split into payments and offers. Both only show what the phone allows: off opens the phone’s settings, on can’t be turned off in the app.' },
       verify: [
         { zh: 'Account → Permissions：Notifications 和 Location 两个开关都开着，点了不会关', en: 'Account → Permissions: the Notifications and Location switches are on and don’t turn off' },
@@ -103,7 +103,7 @@ window.DM_CHANGES = {
       title: { zh: 'FAQ 相关的改动全部回滚', en: 'The FAQ changes are all taken back' },
       type: 'removal', areas: ['help', 'borrow', 'pay', 'apply', 'account'],
       scope: ['API.md', 'CLAUDE.md', 'PRODUCT.md', 'app/data.js', 'app/screens-account.js', 'app/screens-apply.js', 'app/screens-borrow.js', 'app/screens-home.js', 'app/screens-more.js', 'app/screens-repay.js', 'devmode/data/pages.js', 'devmode/data/scenarios.js', 'devmode/data/scenarios.parts/b-applying.js', 'devmode/data/scenarios.parts/c-borrow.js', 'devmode/data/scenarios.parts/e-repay.js', 'devmode/data/scenarios.parts/f-loans.js', 'devmode/data/scenarios.parts/g-account.js', 'docs/decisions/0015-one-loan-at-a-time.md', 'docs/decisions/0017-second-loan-after-a-reassessment.md', 'docs/decisions/README.md', 'shared/cs-ui/apply.js', 'shared/gallery.js'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-23', commits: ['4f89f51'],
       why: { zh: '负责人 2026-12-23：FAQ 相关内容全部回滚。帮助中心的 FAQ 正文（#21）和按 FAQ 改的 6 条（#22–#27）都恢复到之前的样子。', en: 'The owner, 2026-12-23: take back everything about the FAQs. The FAQ texts in Help (#21) and the six changes made to match them (#22–#27) are back as they were.' },
       verify: [
         { zh: 'Help 是原来的文章', en: 'Help has its earlier articles' },
@@ -114,7 +114,7 @@ window.DM_CHANGES = {
       title: { zh: '没还清也可能再借一笔', en: 'A second loan can open before the first is paid off' },
       type: 'feature', areas: ['home', 'borrow'],
       scope: ['app/data.js', 'app/index.html', 'app/screens-home.js', 'app/screens-borrow.js', 'app/screens-repay.js', 'app/screens-account.js', 'app/screens-more.js', 'shared/gallery.js', 'devmode/data/pages.js', 'devmode/data/scenarios.js', 'devmode/data/scenarios.parts/c-borrow.js', 'devmode/data/scenarios.parts/e-repay.js', 'API.md', 'PRODUCT.md', 'CLAUDE.md', 'docs/decisions/'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-23', commits: ['c52bd16'],
       why: { zh: '负责人 2026-12-23：FAQ 和 App 不一致的地方，以 FAQ 为准。FAQ 说还款入账后会重新评估，没还清也可能再借。原来要还清才能再借。', en: 'The owner, 2026-12-23: where the FAQs and the app differ, the FAQs win. They say we reassess after a payment is posted, so another loan may be possible before the first is paid off. It needed to be paid off before.' },
       verify: [
         { zh: 'Tune → Loan → Paying：顶部写 We’ll check again after your next payment.，Borrow 不能点', en: 'Tune → Loan → Paying: the top says We’ll check again after your next payment. and Borrow is off' },
@@ -124,7 +124,7 @@ window.DM_CHANGES = {
       title: { zh: '放款失败：换账户后不再自动重发，按客服指引重试', en: 'A failed transfer isn’t sent again by itself: our team helps to retry' },
       type: 'improvement', areas: ['borrow', 'home', 'account'],
       scope: ['app/data.js', 'app/screens-home.js', 'app/screens-borrow.js', 'app/screens-account.js', 'shared/gallery.js', 'devmode/data/pages.js', 'devmode/data/scenarios.js', 'devmode/data/scenarios.parts/c-borrow.js', 'devmode/data/scenarios.parts/g-account.js', 'API.md', 'PRODUCT.md', 'CLAUDE.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-23', commits: ['55897c3'],
       why: { zh: '负责人 2026-12-23：FAQ 和 App 不一致的地方，以 FAQ 为准。FAQ 说放款失败后按客服的指引重试，要改账户就先改好；联系客服时要报借款编号。原来换完账户就自动重发。', en: 'The owner, 2026-12-23: where the FAQs and the app differ, the FAQs win. They say to follow support’s retry instructions, to change the account first if needed, and to have the loan reference ready. Changing the account used to send the money again by itself.' },
       verify: [
         { zh: 'Tune → Loan → Transfer failed：首页按钮 See what to do 进借款详情，里面有 Loan reference、Contact us、Change account', en: 'Tune → Loan → Transfer failed: See what to do on Home opens Loan details with the Loan reference, Contact us and Change account' },
@@ -134,7 +134,7 @@ window.DM_CHANGES = {
       title: { zh: '填资第 4 步改叫 Emergency contacts', en: 'Applying, step 4 is called Emergency contacts' },
       type: 'improvement', areas: ['apply'],
       scope: ['app/screens-apply.js', 'app/data.js', 'shared/cs-ui/apply.js', 'shared/gallery.js', 'devmode/data/pages.js', 'devmode/data/scenarios.parts/b-applying.js', 'API.md', 'PRODUCT.md', 'CLAUDE.md', 'devmode/data/scenarios.js'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-23', commits: ['8f10898'],
       why: { zh: '负责人 2026-12-23：FAQ 和 App 不一致的地方，以 FAQ 为准。FAQ 用 emergency contacts，App 写的是 Trusted contacts。', en: 'The owner, 2026-12-23: where the FAQs and the app differ, the FAQs win. They say emergency contacts, the app said Trusted contacts.' },
       verify: [
         { zh: '填资第 4 步的进度条写 Step 4 of 5 · Emergency contacts', en: 'Step 4 of applying: the step bar reads Step 4 of 5 · Emergency contacts' }],
@@ -143,7 +143,7 @@ window.DM_CHANGES = {
       title: { zh: '逾期费：去掉“前 3 天不收”的说法', en: 'Late fee: no more "first 3 days free"' },
       type: 'improvement', areas: ['pay'],
       scope: ['app/data.js', 'app/screens-more.js', 'devmode/data/scenarios.js', 'devmode/data/scenarios.parts/e-repay.js', 'devmode/data/scenarios.parts/f-loans.js', 'API.md', 'PRODUCT.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-23', commits: ['da0de02'],
       why: { zh: '负责人 2026-12-23：FAQ 和 App 不一致的地方，以 FAQ 为准。FAQ 说没在到期日足额还就可能收逾期费，金额看贷款方案和《贷款披露声明》，没有免费天数。', en: 'The owner, 2026-12-23: where the FAQs and the app differ, the FAQs win. They say a fee may be charged once a payment isn’t paid in full by its due date, by the loan offer and the Loan Disclosure Statement, with no free days.' },
       verify: [
         { zh: '借款合同第 3 条不再写 day 4', en: 'Loan Agreement, part 3, no longer says day 4' },
@@ -153,7 +153,7 @@ window.DM_CHANGES = {
       title: { zh: '审批通过后约 10 分钟到账（原来写 2 小时内）', en: 'Money arrives about 10 minutes after approval (it said within 2 hours)' },
       type: 'improvement', areas: ['borrow', 'account'],
       scope: ['app/screens-borrow.js', 'app/screens-account.js', 'shared/gallery.js', 'devmode/data/pages.js', 'devmode/data/scenarios.js', 'devmode/data/scenarios.parts/c-borrow.js', 'API.md', 'PRODUCT.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-23', commits: ['7072cce'],
       why: { zh: '负责人 2026-12-23：FAQ 和 App 不一致的地方，以 FAQ 为准。FAQ 说审批通过后约 10 分钟到账。审核本身仍写 2 小时内，FAQ 没有给审核时间。', en: 'The owner, 2026-12-23: where the FAQs and the app differ, the FAQs win. They say the money arrives about 10 minutes after approval. The review itself still says within 2 hours: the FAQs give no time for it.' },
       verify: [
         { zh: '借款提交成功页：先审核，通过后约 10 分钟到账', en: 'Loan request submitted: we review it first, then the money arrives in about 10 minutes' },
@@ -163,7 +163,7 @@ window.DM_CHANGES = {
       title: { zh: '还款方式改成 4 类：QR code、Bills payment、Bank transfer、Offline payment', en: 'Ways to pay are four: QR code, Bills payment, Bank transfer, Offline payment' },
       type: 'improvement', areas: ['pay'],
       scope: ['app/screens-repay.js', 'shared/gallery.js', 'devmode/data/pages.js', 'devmode/data/scenarios.js', 'devmode/data/scenarios.parts/e-repay.js', 'PRODUCT.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-23', commits: ['b1eaa87'],
       why: { zh: '负责人 2026-12-23：FAQ 和 App 不一致的地方，以 FAQ 为准。FAQ 把还款方式分成 4 类，App 有 5 类。Online transfer 并进 Bank transfer，每个渠道都还在。', en: 'The owner, 2026-12-23: where the FAQs and the app differ, the FAQs win. The FAQs name four kinds, the app had five. Online transfer is now part of Bank transfer; every channel is still there.' },
       verify: [
         { zh: 'Pay → Pay：左栏是 QR code、Bills payment、Bank transfer、Offline payment', en: 'Pay → Pay: the rail reads QR code, Bills payment, Bank transfer, Offline payment' },
@@ -173,7 +173,7 @@ window.DM_CHANGES = {
       title: { zh: '帮助中心换成正式 FAQ：5 个主题、23 个问题', en: 'Help: the official FAQs, 5 topics and 23 questions' },
       type: 'improvement', areas: ['help'],
       scope: ['app/data.js', 'app/screens-more.js', 'devmode/data/pages.js', 'devmode/data/scenarios.js', 'devmode/data/scenarios.parts/g-account.js', 'PRODUCT.md', 'API.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-23', commits: ['d9b4b58'],
       why: { zh: '负责人给了正式文案（028PocoCash-FAQs文案.docx），替换演示自己写的 12 篇。英文原文照搬，一字未改。', en: 'The owner supplied the official copy (028PocoCash-FAQs文案.docx); it replaces the demo’s own 12 articles, word for word.' },
       verify: [
         { zh: 'Account → Help：5 个主题，分别有 5、5、5、5、3 篇', en: 'Account → Help: 5 topics with 5, 5, 5, 5 and 3 articles' },
@@ -184,7 +184,7 @@ window.DM_CHANGES = {
       title: { zh: '项目规则：状态更新要有反馈页，不能只有 toast', en: 'Project rule: a status update gets a feedback page, never only a toast' },
       type: 'docs', areas: ['global'],
       scope: ['CLAUDE.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-23', commits: ['fd578f7'],
       why: { zh: '负责人 2026-12-23 定的规则，写进项目说明，以后的新流程都照这个做。', en: 'The owner’s rule (2026-12-23), written into the project guide so every new flow follows it.' },
       verify: [{ zh: 'CLAUDE.md 的已定清单里有这条，并写明哪些仍用 toast（退出登录、复制、重发验证码等）', en: 'The settled list in CLAUDE.md has it, with what still uses a toast (log out, copy, resend a code …)' }],
       pages: [], components: [], scenarios: [], related: [12, 13, 14, 15, 16, 17, 18] },
@@ -193,7 +193,7 @@ window.DM_CHANGES = {
       type: 'feature', areas: ['login'],
       scope: ['app/app.js', 'app/screens-auth.js', 'app/screens-more.js', 'devmode/data/pages.js', 'devmode/data/scenarios.js', 'devmode/data/scenarios.parts/a-new.js',
         'devmode/data/scenarios.parts/e-repay.js', 'API.md', 'CLAUDE.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-23', commits: ['4a7d8b7'],
       why: { zh: '负责人定的启动流程：第一次打开 App 先给权限说明，然后登录；登录后新用户直接开始填资，老用户进首页。', en: 'The owner’s start flow: the first time the app opens it explains the permissions, then logs in; a new user goes straight into applying, a returning user to Home.' },
       verify: [
         { zh: '打开 app/?open=first：启动页 → 权限页（没有返回箭头）→ 登录（没有返回箭头）→ 验证码 → 填资第 1 步；点返回到新用户首页', en: 'Open app/?open=first: splash → Permissions (no back arrow) → Log in (no back arrow) → code → step 1 of applying; Back goes to the new user’s Home' },
@@ -206,7 +206,7 @@ window.DM_CHANGES = {
       title: { zh: '填资拍证件：去掉两个多余的 toast', en: 'ID photos: two toasts that repeated the page are gone' },
       type: 'removal', areas: ['apply'],
       scope: ['app/screens-apply.js', 'devmode/data/pages.js', 'devmode/data/scenarios.js', 'devmode/data/scenarios.parts/b-applying.js'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-23', commits: ['326b171'],
       why: { zh: '照片填进框里、相机打开，页面本身就是反馈，不用再弹一句。', en: 'The photo in its tile and the open camera are the feedback; a toast said the same again.' },
       verify: [
         { zh: '填资第 2 步从相册选照片：照片框直接变成已上传，没有 toast', en: 'Step 2, Choose from gallery: the tile fills, with no toast' },
@@ -217,7 +217,7 @@ window.DM_CHANGES = {
       type: 'improvement', areas: ['apply'],
       scope: ['app/screens-apply.js', 'shared/cs-ui/reward.js', 'shared/cs-ui/core.js', 'shared/cs-ui/cs-ui.css', 'shared/gallery.js', 'devmode/data/pages.js', 'devmode/data/scenarios.js',
         'devmode/data/scenarios.parts/b-applying.js', 'DESIGN.md', 'CLAUDE.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-23', commits: ['c22bea2'],
       why: { zh: '负责人要求状态更新不能只有一个 toast。提交申请是最重要的一步，原来动画自己消失，只剩首页上一条 toast。', en: 'The owner: a status update needs more than a toast. Sending the application matters most, yet the ring left by itself and only a toast over Home said so.' },
       verify: [
         { zh: '填资第 5 步点 Submit application：圆环合拢、金额到 ₱2,500，然后金额变成绿色的勾，标题是 Your application is in', en: 'Step 5, Submit application: the ring closes at ₱2,500, then the amount turns into a lime check with "Your application is in"' },
@@ -229,7 +229,7 @@ window.DM_CHANGES = {
       title: { zh: '删除账号：完成后有成功页', en: 'Deleting the account ends on a feedback page' },
       type: 'improvement', areas: ['account'],
       scope: ['app/screens-more.js', 'devmode/data/pages.js', 'devmode/data/scenarios.js', 'devmode/data/scenarios.parts/g-account.js', 'API.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-23', commits: ['340bd81'],
       why: { zh: '负责人要求状态更新不能只有一个 toast。删除不可恢复，要明确告诉用户已经完成。', en: 'The owner: a status update needs more than a toast. Deleting can’t be undone, so people need to know it is done.' },
       verify: [{ zh: '删除账号，输完验证码：出现成功页；点 Close 回到未登录的首页', en: 'Delete the account: after the code a page confirms it, and Close goes to Home, logged out' }],
       pages: ['account-deleted', 'delete-account'], components: ['Result'], scenarios: ['delete-account'], related: [12] },
@@ -237,7 +237,7 @@ window.DM_CHANGES = {
       title: { zh: '换手机号：完成后有成功页', en: 'Changing the phone number ends on a feedback page' },
       type: 'improvement', areas: ['account', 'login'],
       scope: ['app/screens-apply.js', 'devmode/data/pages.js', 'devmode/data/scenarios.js', 'devmode/data/scenarios.parts/g-account.js', 'API.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-23', commits: ['ad1bbfb'],
       why: { zh: '负责人要求状态更新不能只有一个 toast。以后要用新号码登录，这句话不能一闪而过。', en: 'The owner: a status update needs more than a toast. People log in with the new number from now on, so that must not flash by.' },
       verify: [
         { zh: '从 Account 换号：输完验证码出现成功页，点 Done 回到 Manage account，显示新号码', en: 'From Account: after the code a page confirms it, and Done goes back to Manage account with the new number' },
@@ -247,7 +247,7 @@ window.DM_CHANGES = {
       title: { zh: '更改收款账户：完成后有成功页', en: 'Changing where the loan goes ends on a feedback page' },
       type: 'improvement', areas: ['borrow', 'account'],
       scope: ['app/screens-borrow.js', 'app/screens-apply.js', 'devmode/data/pages.js', 'devmode/data/scenarios.js', 'devmode/data/scenarios.parts/c-borrow.js', 'devmode/data/scenarios.parts/g-account.js', 'API.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-23', commits: ['4143985'],
       why: { zh: '负责人要求状态更新不能只有一个 toast。换收款账户关系到钱去哪里，要让人看清新账户。', en: 'The owner: a status update needs more than a toast. This one decides where the money goes, so people should see the new account.' },
       verify: [
         { zh: '从 Account 或下单页换账户，活体识别通过后：成功页显示新账户，点 Done 回到原来的页面，那里也是新账户', en: 'Change the account from Account or Borrow: after the face check the page shows the new account, and Done goes back to where it started, showing it too' },
@@ -258,7 +258,7 @@ window.DM_CHANGES = {
       title: { zh: '还款成功页：加明细', en: 'Payment received: the details in a block' },
       type: 'improvement', areas: ['pay'],
       scope: ['app/screens-repay.js', 'devmode/data/pages.js', 'devmode/data/scenarios.js', 'devmode/data/scenarios.parts/e-repay.js', 'API.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-23', commits: ['5cdb5dd'],
       why: { zh: '负责人要求状态更新要有反馈页，这一页还要让人核对明细。原来金额、期数、下一期全挤在一句话里。', en: 'The owner wants a feedback page people can check. The amount, the count and the next payment were all in one sentence.' },
       verify: [
         { zh: '还款成功：明细有金额、期数、付款方式、下一期还款', en: 'After a payment: the amount, how many payments, how it was paid and the next payment' },
@@ -270,7 +270,7 @@ window.DM_CHANGES = {
       type: 'improvement', areas: ['borrow'],
       scope: ['app/screens-borrow.js', 'app/screens-more.js', 'shared/cs-ui/cards.js', 'shared/cs-ui/cs-ui.css', 'shared/gallery.js', 'devmode/data/pages.js', 'devmode/data/scenarios.js', 'devmode/data/scenarios.parts/c-borrow.js',
         'devmode/data/scenarios.parts/g-account.js', 'API.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-23', commits: ['30f0810'],
       why: { zh: '负责人要求每个状态更新都有反馈页。原来只有一段文字，回首页后还会弹出评价弹窗。', en: 'The owner wants a feedback page for every status update. It was one sentence, and a rating sheet came up over Home afterwards.' },
       verify: [
         { zh: '借款提交后：标题、一句说明，明细有金额、收款账户、第一期还款', en: 'After a loan request: a title, one line, and the amount, the account and the first payment' },
@@ -281,7 +281,7 @@ window.DM_CHANGES = {
       title: { zh: '下单页 Send money to 的标题离内容太远', en: 'Send money to sits closer to its account on the Borrow page' },
       type: 'fix', areas: ['borrow'],
       scope: ['app/screens-borrow.js'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-23', commits: ['ee92342'],
       why: { zh: '标题下的 24 间距和账户行自带的 12 内边距叠加，标题到内容有 40；Order details 是 16。', en: 'The 24 gap under the title added to the account row\u2019s own 12 padding: 40 from title to content, against 16 in Order details.' },
       verify: [
         { zh: '下单页上滑：Send money to 到账户行的距离和 Order details 标题到第一行一样', en: 'Swipe up on Borrow: Send money to is as far from its account as Order details is from its first row' },
@@ -291,7 +291,7 @@ window.DM_CHANGES = {
       title: { zh: '下单页明细：去掉最后一期，底部改成第一期要还的金额', en: 'Borrow order details: no final payment, the foot is what the first payment costs' },
       type: 'improvement', areas: ['borrow'],
       scope: ['app/screens-borrow.js', 'shared/gallery.js', 'devmode/data/pages.js', 'devmode/data/scenarios.parts/c-borrow.js', 'CLAUDE.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-23', commits: ['d2e4498'],
       why: { zh: '负责人要求。借款金额在顶部和按钮上已经有了；用户更想知道借完下一期要还多少。', en: 'Asked by the owner. The loan amount is already in the top and on the button; what people need is how much the next payment after borrowing is.' },
       verify: [
         { zh: '下单页明细只有 Loan term、First payment 两行，底部是 First payment amount', en: 'Order details has two rows, Loan term and First payment, and First payment amount at the foot' },
@@ -301,7 +301,7 @@ window.DM_CHANGES = {
       title: { zh: '小屏日历展开后，标题旁补上收起箭头', en: 'The open month has its fold arrow on small phones' },
       type: 'fix', areas: ['pay'],
       scope: ['shared/cs-ui/assets/icons/chevron-up.svg'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-23', commits: ['db6a5f3'],
       why: { zh: '向上箭头的图标文件不存在，所以展开整月后标题旁是空的。', en: 'The chevron-up icon file was missing, so nothing showed beside the title once the month was open.' },
       verify: [{ zh: '320×568 打开 Pay 日历，点月份标题：箭头从向下变成向上，再点收起', en: 'Open the Pay calendar at 320×568 and tap the month title: the arrow turns from down to up; tap again to fold' }],
       pages: ['repay'], components: ['MonthCalendar'], scenarios: [], related: [] },
@@ -309,7 +309,7 @@ window.DM_CHANGES = {
       title: { zh: 'Pay 日历里“今天”的圆圈看不见', en: 'Today’s ring shows in the Pay calendar' },
       type: 'fix', areas: ['pay'],
       scope: ['shared/cs-ui/cs-ui.css'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-23', commits: ['8fe4e1e'],
       why: { zh: '亮色模式下，黑底上的圆圈也是黑色。', en: 'In Light the ring was black on the black top.' },
       verify: [{ zh: '亮色和暗色打开 Pay 日历：今天有一圈白色边', en: 'Open the Pay calendar in Light and Dark: today has a white ring' }],
       pages: ['repay'], components: ['CalendarDay', 'MonthCalendar'], scenarios: [], related: [] },
@@ -317,7 +317,7 @@ window.DM_CHANGES = {
       title: { zh: '小屏 Pay 日历的月份标题看不见', en: 'The month title of the Pay calendar shows on small phones' },
       type: 'fix', areas: ['pay'],
       scope: ['shared/cs-ui/cs-ui.css'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-23', commits: ['e9398d8'],
       why: { zh: '屏幕矮时日历用紧凑版，月份标题是黑底黑字。', en: 'On a short screen the calendar is the compact one, and its month title was black on black.' },
       verify: [
         { zh: '320×568 打开 Pay 日历：月份标题和旁边的箭头是白色，点一下能展开整月', en: 'Open the Pay calendar at 320×568: the month title and its arrow are white, and a tap opens the whole month' },
@@ -327,7 +327,7 @@ window.DM_CHANGES = {
       title: { zh: 'Pay 页白卡离 logo 太远', en: 'The white sheet on Pay sits closer to the logo' },
       type: 'fix', areas: ['pay'],
       scope: ['shared/cs-ui/home.js', 'shared/cs-ui/cs-ui.css', 'shared/gallery.js', 'app/screens-repay.js', 'CLAUDE.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-23', commits: ['682bd88'],
       why: { zh: '没有逾期时，黑色顶部还留着一行空位，白卡离 logo 有 44。', en: 'With nothing overdue the black top still kept an empty line, so the sheet was 44 below the logo.' },
       verify: [
         { zh: '没有逾期、没有还款、未登录、加载中：白卡都在 logo 下方 16，和 logo 上方的距离一样', en: 'Nothing overdue, nothing to pay, logged out, loading: the sheet is 16 under the logo, the same as above it' },
