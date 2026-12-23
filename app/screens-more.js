@@ -169,12 +169,12 @@
         h(CS.Section, { title: 'Company details', gap: 500 }, h(CS.KVs, null, h(CS.KV, { k: 'Company', v: D.COMPANY.name }), h(CS.KV, { k: 'Product', v: 'PocoCash' }), h(CS.KV, { k: 'Licensed under', v: 'RA 9474' }), h(CS.KV, { type: 'long', k: 'Head office', v: D.COMPANY.address })))));
   };
   APP.screens.bir = function Bir(p) {
-    return h(CS.Page, { top: h(CS.NavBar, { title: 'BIR registration', onBack: APP.back }), bottom: h(CS.BottomBar, { buttons: [{ label: 'Open BIR website', onClick: function () { APP.toast('This opens the BIR website in your browser.'); } }] }) },
-      /* owner 2026-12-23: the head, the picture, its link (the same picture alone, to zoom in on), the company; no TIN */
+    return h(CS.Page, { top: h(CS.NavBar, { title: 'BIR registration', onBack: APP.back }), bottom: h(CS.BottomBar, { buttons: [{ label: 'Open BIR website', onClick: function () { window.open(D.COMPANY.birUrl, '_blank', 'noopener'); } }] }) },
+      /* owner 2026-12-23: the head, the picture, its number under it, the company; no TIN. The button opens the link in the picture's QR code */
       h(CS.Stack, { gap: 800, style: { padding: 'var(--space-800) 0' } },
-        h(CS.PageHead, { size: 'small', subSize: 'small', title: 'BIR Registered', sub: 'Certificate of Registration · RSN\u00a0' + D.COMPANY.rsn }),
+        h(CS.PageHead, { size: 'small', subSize: 'small', title: 'BIR Registered' }),
         pad(h(CS.Stack, { gap: 500 }, h(CS.ImageSlot, { src: CS.asset(D.COMPANY.birImage), ratio: 1184 / 365, label: 'BIR registration of ' + D.COMPANY.name + ', RSN ' + D.COMPANY.rsn }),
-          h(CS.TextLink, { label: 'View full certificate', onClick: function () { window.open(CS.asset(D.COMPANY.birImage), '_blank', 'noopener'); } }))),
+          h(T, { t: 'paragraph-xsmall', style: { display: 'block', color: 'var(--content-secondary)', textAlign: 'center' } }, 'Certificate of Registration · RSN\u00a0' + D.COMPANY.rsn))),
         pad(h(CS.KVs, null, h(CS.KV, { k: 'Company', v: D.COMPANY.name })))));
   };
   APP.screens.legal = function Legal(p) {

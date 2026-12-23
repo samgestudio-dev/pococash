@@ -149,7 +149,8 @@
   // MOCK(M2): the legal entity comes from M2
   D.COMPANY = { name: 'Copperstone Lending Inc.', sec: '2021050012959-04', ca: '3454',
     address: 'Unit 1907, The Trade and Financial Tower, 7th Avenue corner 32nd Street, Bonifacio Global City, Taguig, Metro Manila 1635, Philippines',
-    rsn: '044RC20250000010797', birImage: 'brand/bir-registration.jpg' };   /* the BIR registration: its seal number and the picture (under shared/cs-ui/assets) */
+    rsn: '044RC20250000010797', birImage: 'brand/bir-registration.jpg',
+    birUrl: 'https://verify.bir.gov.ph/correspondence/4592d0b82dc447179188edf117a1360a' };   /* the BIR registration: its seal number, the picture (under shared/cs-ui/assets), the link in the picture's QR code */
 
   /* legal documents (Figma 63:5850): the page title follows the document */
   // MOCK(M1): legal texts and versions come from M1 (E2 / G4 for a loan's own documents)

@@ -188,7 +188,7 @@
             ask('BIR 页不再显示 TIN（负责人给的 BIR 资料里没有）。上线前请确认是否必须展示 TIN。（公司名、SEC 注册号、证书号、总部地址、RSN 和 BIR 图片都已是真的，负责人 2026-12-23。）',
               'BIR no longer shows a TIN (it isn’t in the BIR details from the owner). Does it have to be shown before launch? (The company name, SEC number, certificate number, head office, RSN and BIR picture are real: owner, 2026-12-23.)')] },
         { id: 'bir', page: 'bir', from: 'about', cost: { inputs: 0 }, action: tap('BIR registration'),
-          notes: [dev('BIR 图片是真的，"View full certificate" 单独打开这张图；"Open BIR website" 演示只弹提示。', 'The BIR picture is real and "View full certificate" opens it on its own; "Open BIR website" only shows a toast in the demo.')] },
+          notes: [dev('BIR 图片是真的；"Open BIR website" 在新标签页打开图上二维码里的 BIR 验证链接。', 'The BIR picture is real; "Open BIR website" opens the BIR verification link in the picture’s QR code, in a new tab.')] },
         { id: 'legal-slow', page: 'legal', state: 'Loading', from: 'about', exception: 'timeout', cost: { inputs: 0 }, action: tap('Terms of Service', '（网络慢）', ' (slow network)'),
           notes: [NC.skel, dev('文件加载中："Last updated" 一行和 3 节标题加正文是骨架，文件名在导航栏里是真的。', 'Document loading: the "Last updated" line and 3 sections of heading and lines are skeletons; the title in the nav bar is real.')] },
         { id: 'home', page: 'home', state: 'Credit ready · no loan', from: 'acc', cost: { inputs: 0 }, action: tab('Home') },

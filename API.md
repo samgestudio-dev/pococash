@@ -283,7 +283,7 @@ static, with some server data or one call; "No" = nothing from the server.
 | `chat` Chat with us | Yes | L5 thread, agent replies, hours | L6 send; L5 Poll | Composer, scrolling |
 | `about` About CashSaya | Partly | Company name, social links (M2) | — | Version from the build, links to legal / sec / bir |
 | `sec` SEC registration | Yes | M2: SEC no., Certificate of Authority no., company, head office, SEC check URL | — | Copy, open browser |
-| `bir` BIR registration | Yes | M2: company name, RSN (`birSealNo`), its picture (`birSealImageUrl`), BIR URL; the TIN isn't shown | — | Open browser |
+| `bir` BIR registration | Yes | M2: company name, RSN (`birSealNo`), its picture (`birSealImageUrl`), BIR URL (the link in the picture's QR code); the TIN isn't shown | — | Open browser |
 | `legal` (title = document) | Yes | M1, or E2 / G4 for a loan's own documents | — | — |
 | `manage` Manage account | Partly | Masked phone (B1) | — | Links |
 | `delete-account` Delete my account | Partly | Reasons (I1) | O1 check (Continue) | Reason pick, note ≤200 |

@@ -54,8 +54,8 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
   - Legal line on Home and Borrow: "PocoCash is operated by Copperstone Lending Inc. SEC Registration No. 2021050012959-04 · Certificate of Authority No. 3454. All interest and fees are shown before you confirm a loan."
   - Home, Why PocoCash: "SEC Reg. No. 2021050012959-04". SEC registration: both numbers and the company name. BIR registration: Registered name. About: "© 2026 Copperstone Lending Inc." Terms of Service, section 1.
   - SEC registration, Company details: Head office moves last, label on top (Paragraph/Medium, content/secondary), the address under it (Paragraph/Medium, content/primary, left, Fill, wraps), gap scale100 (4) — a new KV row type "Long" (30:264). Text: "Unit 1907, The Trade and Financial Tower, 7th Avenue corner 32nd Street, Bonifacio Global City, Taguig, Metro Manila 1635, Philippines".
-  - BIR registration (63:5803), Light and Dark, top to bottom, 24 apart (scale800): head like the SEC page's ("BIR Registered" · "Certificate of Registration · RSN 044RC20250000010797"); the real picture
-    (`shared/cs-ui/assets/brand/bir-registration.jpg`, 1184 × 365) at Fill on a white box (white in Dark too), padding scale600, radius400, hairline border/opaque; 12 under it (scale500) the link "View full certificate";
+  - BIR registration (63:5803), Light and Dark, top to bottom, 24 apart (scale800): head like the SEC page's, title only ("BIR Registered"); the real picture
+    (`shared/cs-ui/assets/brand/bir-registration.jpg`, 1184 × 365) at Fill on a white box (white in Dark too), padding scale600, radius400, hairline border/opaque; 12 under it (scale500), centred, "Certificate of Registration · RSN 044RC20250000010797" (Paragraph/XSmall, content/secondary);
     KV row Company · Copperstone Lending Inc. The TIN and seal number rows are gone.
 
 - **2026-12-23 · Borrow slider: a white dot in the knob** (owner: "下单页滑动条绿点加一个白色内圆"). Already in the demo. **Figma to change**: Home header · dark (317:674) and the Borrow frames, Light and Dark:
