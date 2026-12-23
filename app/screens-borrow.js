@@ -76,16 +76,16 @@
           onAmountEnd: function (v) { if (v !== APP.S.order.amount) APP.set(function (s) { return { order: Object.assign({}, s.order, { amount: v }) }; }); }, onEdit: function () { APP.open('amount', { max: mx }); }, terms: D.TERMS, term: term, onTerm: function (i) { set({ term: i }); }, label: 'Disbursement amount',
           maxLabel: D.credit.temp ? P(mx) + ' incl. ' + P(D.credit.temp) + ' temporary credit' : null }),   /* Figma 318:28355: the temporary credit in the slider's right label */   /* no meta line under the terms: Figma's header is 324 */
         foot: h(CS.Rise, { i: 3 }, h(CS.Legal, { text: D.legal })) }, h('div', { className: 'cs-stack cs-gap-800' },
-        h(CS.Rise, { i: 0 }, h(CS.Section, { title: 'Send money to', pad: false, gap: 800 },
-          bad ? h('div', { className: 'cs-pad' }, h(CS.Notice, { tone: 'negative', text: 'We can’t send money to your current account anymore. Choose a new one to get your loan.' })) : null,
-          bad ? h(CS.ListRow, { icon: 'wallet', title: 'Choose where we send your money', sub: 'Tap to choose an e-wallet or bank', onClick: function () { APP.go('borrow-method'); } })
-            : h(CS.ListRow, { icon: o.method && o.method.kind === 'bank' ? 'landmark' : 'wallet', logo: CS.logoFor(to.name), title: to.long, sub: 'Tap to change where we send your money', onClick: function () { APP.go('borrow-method'); } }))),
-        h(CS.Band),
-        /* Figma Perks · Promo ticker 561:31374 (owner, 2026-11-21): the bigger next loan first, then the waiver, in one fixed-height box above
-           the order details, for every term */
+        /* the order details first, the promo box under them, then where the money goes (owner, 2026-12-23; "Send money to" used to be first) */
+        h(CS.Rise, { i: 0 }, h(CS.OrderDetails, { rows: rows, totalLabel: 'Loan amount', total: P2(amount), onSchedule: function () { APP.open('schedule', { amount: amount, term: term }); } })),
+        /* Figma Perks · Promo ticker 561:31374 (owner, 2026-11-21): the bigger next loan first, then the waiver, in one fixed-height box, for every term */
         h(CS.Rise, { i: 1 }, h(CS.PromoTicker, { items: [{ icon: 'hand-coins', text: 'Pay on time to borrow a bigger amount next time.' },
           { text: 'Settle early and we waive 100% of the final payment’s interest & fees.' }] })),
-        h(CS.Rise, { i: 2 }, h(CS.OrderDetails, { rows: rows, totalLabel: 'Loan amount', total: P2(amount), onSchedule: function () { APP.open('schedule', { amount: amount, term: term }); } })))));
+        h(CS.Band),
+        h(CS.Rise, { i: 2 }, h(CS.Section, { title: 'Send money to', pad: false, gap: 800 },
+          bad ? h('div', { className: 'cs-pad' }, h(CS.Notice, { tone: 'negative', text: 'We can’t send money to your current account anymore. Choose a new one to get your loan.' })) : null,
+          bad ? h(CS.ListRow, { icon: 'wallet', title: 'Choose where we send your money', sub: 'Tap to choose an e-wallet or bank', onClick: function () { APP.go('borrow-method'); } })
+            : h(CS.ListRow, { icon: o.method && o.method.kind === 'bank' ? 'landmark' : 'wallet', logo: CS.logoFor(to.name), title: to.long, sub: 'Tap to change where we send your money', onClick: function () { APP.go('borrow-method'); } }))))));
   };
   APP.screens.borrow.morph = true;   // Home → Borrow and back: the tops crossfade and the white sheet moves to its place, no page turn (CS.Pages, owner 2026-12-22)
   /* Submitting (46:2132) → submitted (46:2188) — the Borrow page's ordering ends here */

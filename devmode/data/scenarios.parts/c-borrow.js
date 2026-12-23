@@ -1,8 +1,8 @@
   /* ================= Borrowing (c-borrow) ================= */
   /* notes used on more than one borrowing step */
   var NBorrow = {
-    order: dev('借款页：深色顶部（金额、滑杆每档 ₱500、期数 "3 payments" / "6 payments" / "8 payments"）不动，白色面板升上来。每个期数的 Order details 都是同样几行：Loan term 180 days、First payment、Final payment · 日期，底部 "Loan amount" 是申请的金额（不是总还款额）；上面一个固定高度的 PromoTicker 轮播两句（负责人 2026-11-21）。',
-      'Borrow: the dark top (amount, a slider in ₱500 steps, the term chips "3 payments" / "6 payments" / "8 payments") stays put and the white sheet rises over it. Every term shows the same Order details: Loan term 180 days, First payment, Final payment · date, and "Loan amount" at the foot (the amount applied for, not the total paid back); above them one fixed-height PromoTicker takes turns with two lines (owner 2026-11-21).'),
+    order: dev('借款页：深色顶部（金额、滑杆每档 ₱500、期数 "3 payments" / "6 payments" / "8 payments"）不动，白色面板升上来。每个期数的 Order details 都是同样几行：Loan term 180 days、First payment、Final payment · 日期，底部 "Loan amount" 是申请的金额（不是总还款额）；下面一个固定高度的 PromoTicker 轮播两句（负责人 2026-11-21）。',
+      'Borrow: the dark top (amount, a slider in ₱500 steps, the term chips "3 payments" / "6 payments" / "8 payments") stays put and the white sheet rises over it. Every term shows the same Order details: Loan term 180 days, First payment, Final payment · date, and "Loan amount" at the foot (the amount applied for, not the total paid back); under them one fixed-height PromoTicker takes turns with two lines (owner 2026-11-21).'),
     quote: dev('MOCK(D1)：订单的几行由 D1 报价算出，松开滑杆或换期数时重新报价；"Get" 永远不能用过期的报价（QUOTE_EXPIRED → 重新报价）。',
       'MOCK(D1): the order rows come from a D1 quote, re-quoted when the slider is released or the term changes; "Get" never uses a stale quote (QUOTE_EXPIRED → re-quote).'),
     otp: dev('演示：任意 6 位都通过；Tune → Verification code 可以让第一次输错（格子变红，"Incorrect code. Please try again."，再输入就清掉）。"Resend code in 0:59" 倒数到 0 后变成 "Resend code"。',

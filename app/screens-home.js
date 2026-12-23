@@ -72,20 +72,20 @@
     // MOCK(delay): the top's numbers and the loan card are a skeleton until B2 returns (logged out: nothing to load)
     var s = p.s, ready = APP.useLoad('home') || s.user === 'guest';
     var hd = headerFor(s), u = s.user;
-    /* the payments first, then the rest: a "Questions about …" notice comes right after them (owner, 2026-12-22; it used to be first) */
+    /* a "Questions about …" notice (Chat) is always first in the sheet (owner, 2026-12-23), then the payments, then the rest */
     var pay = h(Payments, { key: 'y', user: u }), legalNote = h(CS.Legal, { key: 'l', text: D.legal }), forYou = h(ForYou, { key: 'f' }), sheet;
     var ask = function (text) { return h('div', { key: 'n', className: 'cs-pad' }, h(CS.Notice, { text: text, action: 'Chat', onAction: function () { APP.go('chat'); } })); };
     if (u === 'guest' || u === 'new') sheet = [h(Why, { key: 'w' }), legalNote];   /* guest, new, review and declined: no payments card (owner, 2026-12-22) */
     else if (u === 'review') sheet = [ask('Questions about your application? Chat with our team, 8 AM – 8 PM.'), forYou, legalNote];
     else if (u === 'declined') sheet = [ask('Questions about this decision? Chat with our team.'), forYou, h(Offers, { key: 'o' }), legalNote];
-    else if (u === 'hold') sheet = [pay, ask('Questions about the pause? Chat with our team.'), forYou, legalNote];
+    else if (u === 'hold') sheet = [ask('Questions about the pause? Chat with our team.'), pay, forYou, legalNote];
     else sheet = [pay, forYou, legalNote]; /* no Pay / History row (owner, 2026-11-18) */
     /* loading (owner 2026-11-21): the App bar real; the top's label, amount, line and button area, and a loan card under a section title, as
-       skeleton blocks; the legal note real. New, in review and declined have no loan card, and their sheet is static words: it is there at once (declined: without the web page of offers) */
+       skeleton blocks; the legal note real. New, in review and declined have no loan card, and their sheet is static words: it is there at once (declined: without the web page of offers); frozen: the notice is real, over the loan card's skeleton */
     if (!ready) return h(CS.Page, { bg: 'brand', className: 'cs-home', still: true, scrollStyle: { overflow: 'hidden' } },
       h(CS.HomeStage, { header: h(CS.HomeHeader, { appName: hd.appName, onBell: hd.onBell, loading: true }), foot: h(CS.Legal, { text: D.legal }) },
         /new|review|declined/.test(u) ? h('div', { className: 'cs-stack cs-gap-800' }, u === 'declined' ? sheet.slice(0, 2) : sheet.slice(0, -1))
-          : h('div', { className: 'cs-stack cs-gap-800', 'aria-hidden': true }, h(CS.SkSection, null, h(CS.SkLoanCard, { state: 'due' })))   /* the header holds the page's one "Loading" region */));
+          : h('div', { className: 'cs-stack cs-gap-800', 'aria-hidden': true }, u === 'hold' ? sheet[0] : null, h(CS.SkSection, null, h(CS.SkLoanCard, { state: 'due' })))   /* the header holds the page's one "Loading" region */));
     /* the top stays put; the sheet rises over it (CS.HomeStage) — the legal note sits at the sheet's bottom when the content is short */
     var legal = sheet.pop();
     return h(CS.Page, { bg: 'brand', className: 'cs-home', still: true, scrollStyle: { overflow: 'hidden' } },   /* the brand top (owner 2026-11-21) */

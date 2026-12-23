@@ -50,6 +50,10 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **2026-12-23 · Order of the white sheets** (owner: "questions about… 默认放在白卡第一个。下单页 order details 放在白卡第一个，send money to 放下面"). Already in the demo. **Figma to change** (Light and Dark):
+  - Home, Frozen for 30 days (with and without a loan): the "Questions about the pause?" notice above "Your payments".
+  - Borrow · order (318:27852, Dark 318:30644, 6 payments 318:28025, 8 payments 318:28190, nudge 318:28522, account not supported 566:31069 / 566:31408): Order details → Promo ticker → band → "Send money to" (with its notice). Gaps stay scale800.
+
 - **2026-12-23 · Small phones: large text one step down** (owner: "适配一下小屏手机", picked "大字降一档"). Already in the demo. **Figma to change**:
   - Variables: Typography gets `font/size/22`. New collection **Type scale**, modes **Regular** (390 and wider) and **Compact** (under 390), aliases to `font/size/*` / `font/lineHeight/*`:
     `type/headingXXLarge` 40/48 → 36/44 · `headingXLarge` 36/44 → 32/40 · `headingLarge` 32/40 → 28/36 · `headingMedium` 28/36 → 24/32 · `headingSmall` 24/32 → 22/28 ·

@@ -560,7 +560,7 @@ window.DM_PAGES = (function () {
       exits: ['"Get ₱x" (agreement ticked) → Verify sheet', 'Pencil → Enter amount sheet', '"Payment schedule" → schedule sheet', '"Send money to" row → Withdrawal method', 'Loan Agreement / Loan Disclosure Statement links → Legal', 'Back arrow → Home'],
       rules: [
         'The dark top stays put: back bar "Borrow", "Disbursement amount", the amount with a pencil, the slider (₱500 to max, step ₱500), the term chips, and the ends of the slider (₱500 and the max, ₱40,000).',
-        'The sheet rises over it: Send money to (wallet · masked number), the promo box, Order details, the legal line. No tabs.',
+        'The sheet rises over it: Order details, the promo box, Send money to (wallet · masked number), the legal line (owner 2026-12-23). No tabs.',
         'Perks (owner 2026-11-21, every term): one box of fixed height (48, 2 lines, centred) where "Pay on time to borrow a bigger amount next time." shows first and "Settle early and we waive 100% of the final payment’s interest & fees." slides up after 3.5 s, looping; nothing below moves.',
         'Order details, the same rows on every term (owner 2026-11-21): Loan term 180 days, First payment, Final payment with its date, and "Loan amount" (the amount applied for, not the total paid back). No Daily fee, no "Every 15 days".',
         'Dragging updates the amount, rows and button live; the order amount is saved when the finger lifts. The amount never goes above the max.',

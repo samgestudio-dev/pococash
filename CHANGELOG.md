@@ -12,6 +12,8 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-23 · PocoCash
 
+- Home: the "Questions about …" notice (Chat) is always first in the sheet, above "Your payments" (`home`, frozen; in its loading state too). In review and not approved already were.
+- `borrow`: the sheet starts with Order details, then the promo box, then "Send money to" (it was the other way round).
 - Small phones: under 390 wide the text styles from 24 up are one step smaller (new tokens `--type-*`, `--font-size-22`; `tokens.json` → `type.*` with `regular` / `compact`). No page or component changes; from 390 up nothing changes. 340 wide and under: page margin 12 (`--cs-page-x`), tighter `CS.ContactFields`, `CS.ProfileCard`, `CS.NoticeStrip`.
 - `CS.NavBar`: the side slots are 48, not 64, so long titles have more room; `CS.AmountField`'s input is as high as its text style.
 - Opening the app (`app/` with no page, tab or sheet in the address) starts on the `splash`, then Home; it leaves after 4 s at the latest once loaded.
