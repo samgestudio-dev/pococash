@@ -86,8 +86,10 @@
   // MOCK(I2): what each finished applying step adds (owner, 2026-12-22: ₱500, from ₱0); the server sends the amounts
   D.STEP_ADD = 500;
   /* the web page under Home when an application isn't approved (owner, 2026-12-22): a list of other loan offers */
-  // MOCK(P1): the address comes from the server
-  D.OFFERS_URL = 'https://marketing.mexicash.com/p/68bb542d2e722674af59';
+  // MOCK(P1): the address comes from the server: one link per app and per environment, from CredFlux. This one is another app's and refuses ours
+  D.OFFERS_LIVE = T.offers === 'live';
+  // MOCK(tune): until CredFlux allows our address the demo shows a sample page that speaks the same messages (Tune → Offers page)
+  D.OFFERS_URL = D.OFFERS_LIVE ? 'https://marketing.mexicash.com/p/68bb542d2e722674af59' : '../shared/embed-sample.html';
   var onLoan = /review|sending|failed/.test(loanState) ? 10000 : D.loans.reduce(function (t, l) { return t + l.principal; }, 0);
   D.credit = { limit: D.LIMIT, temp: D.TEMP, total: D.LIMIT + D.TEMP, onLoan: onLoan };
   D.credit.available = Math.max(0, D.credit.total - onLoan);

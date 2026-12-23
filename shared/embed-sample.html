@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!-- @handoff demo-only — do not ship. Stands in for CredFlux's page of other loan offers (Home, not approved) until CredFlux allows our address.
+     It speaks the same messages as the real one (CredFlux's embedding note V0.1, 2026-12-23; API.md, "The offers page"): asks for colours
+     (diversion:hello), draws itself with diversion:theme or, after 0.3 s without an answer, with its own colours, then reports its height. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Sample offers</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Roboto, Arial, sans-serif; background: transparent; }
+main { display: grid; gap: 12px; }
+article { background: var(--cf-card, #fff); border-radius: var(--cf-radius, 8px); padding: 16px; }
+.head { display: flex; align-items: center; gap: 12px; }
+.logo { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 10px; background: #fff; box-shadow: 0 0 5px #0002; font: bold 20px Arial; color: #0546c8; }
+h2 { margin: 0; font-size: 18px; line-height: 1.15; color: var(--cf-text, #182235); }
+button { margin-left: auto; border: 0; border-radius: 99px; padding: 8px 14px; font: 700 14px/16px Roboto, Arial, sans-serif; background: var(--cf-btn, #d9e7ff); color: var(--cf-btn-text, #0e5def); cursor: pointer; }
+dl { display: flex; justify-content: space-between; margin: 16px 0 0; }
+dl div:last-child { text-align: right; }
+dt { font-size: 14px; color: var(--cf-text-2, #617589); }
+dd { margin: 4px 0 0; font-size: 20px; font-weight: 700; color: var(--cf-text, #1e293b); }
+</style></head><body><main hidden></main>
+<script>
+(function () {
+  var main = document.querySelector('main'), root = document.documentElement, NAMES = ['--cf-card', '--cf-text', '--cf-text-2', '--cf-btn', '--cf-btn-text', '--cf-radius'];
+  if (window.parent === window) return;
+  function post(m) { window.parent.postMessage(m, location.origin); }
+  var drawn = false, last = null;
+  function height() { var h = Math.ceil(main.getBoundingClientRect().height); if (h === last) return; post({ type: last === null ? 'diversion:ready' : 'diversion:resize', height: h }); last = h; }
+  function draw() {
+    if (drawn) return; drawn = true;
+    main.innerHTML = [['A', 'Sample offer A', '₱20,000', '180 days'], ['B', 'Sample offer B', '₱15,000', '120 days']].map(function (x, i) {
+      return '<article><div class="head"><span class="logo">' + x[0] + '</span><h2>' + x[1] + '</h2><button type="button" data-i="' + (i + 1) + '">Apply</button></div><dl><div><dt>Up to</dt><dd>' + x[2] + '</dd></div><div><dt>Term</dt><dd>' + x[3] + '</dd></div></dl></article>';
+    }).join('');
+    main.hidden = false; height(); new ResizeObserver(height).observe(main);
+  }
+  window.addEventListener('message', function (e) {
+    if (e.source !== window.parent || e.origin !== location.origin || !e.data || e.data.type !== 'diversion:theme') return;
+    var v = e.data.vars || {};
+    NAMES.forEach(function (n) { if (v[n]) root.style.setProperty(n, v[n]); else root.style.removeProperty(n); });   /* always the whole set: what is missing goes back to its own colour */
+    draw();
+  });
+  main.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) post({ type: 'diversion:product-click', url: location.origin + location.pathname + '/go/' + b.dataset.i }); });
+  post({ type: 'diversion:hello' }); setTimeout(draw, 300);
+})();
+</script></body></html>

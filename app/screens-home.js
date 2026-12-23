@@ -59,8 +59,10 @@
   function ForYou(p) { return h(CS.Section, { title: 'For you', gap: 500 }, h(CS.Banner, { loading: p.loading })); }
   /* not approved: a web page of other loan offers, last on the page (owner, 2026-12-22) */
   function Offers() {
-    // MOCK(sample): the grey box marks the place in the demo until the page allows our address; the real app leaves placeholder out, so nothing shows
-    return h('div', { className: 'cs-pad' }, h(CS.WebEmbed, { src: D.OFFERS_URL, title: 'Other loan offers', placeholder: 'Web page · ' + new URL(D.OFFERS_URL).host }));
+    // MOCK(sample): the grey box marks the place in the demo when the real page refuses our address; the real app leaves placeholder out, so nothing shows
+    // MOCK(T2): in the app onOpen calls the bridge, browser.open: the phone's own browser, once, the link unchanged
+    return h('div', { className: 'cs-pad' }, h(CS.WebEmbed, { src: D.OFFERS_URL, title: 'Other loan offers', placeholder: D.OFFERS_LIVE ? 'Web page · ' + new URL(D.OFFERS_URL).host : null,
+      onOpen: D.OFFERS_LIVE ? undefined : function () { APP.toast('Opens in your browser.'); } }));
   }
   /* "Your payments": only the payment card in one of its states, always with the same title (owner, 2026-12-23); the arrow opens the Pay tab's list */
   function Payments(p) {

@@ -192,6 +192,8 @@ The pages are web pages inside the native app. What is below is drawn or done by
 |---|---|---|---|---|
 | T1 | `toast.show` | `{ id, message, icon (default circle-check), action: { label }\|null, durationMs: 2600 }` → nothing; when the action is tapped the app calls back `toast.action { id }` | every page and sheet (`APP.toast`) | Action |
 
+| T2 | `browser.open` | `{ url }` → nothing; opens the phone's own browser, once, with the url unchanged (no preloading: opening it is what counts as the click) | home, not approved (a tap on an offer) | Action |
+
 **Toasts are native** (owner, 2026-12-23; [decision 0016](docs/decisions/0016-toasts-are-native.md)). The demo draws them in the page only because it has no app around it.
 
 - **Where:** at the top, 8 under the status bar (the safe area), 16 from both sides (12 on phones 340 wide and under), above everything: pages, sheets and their dark cover, the keyboard. The same place as the demo.
@@ -201,6 +203,34 @@ The pages are web pages inside the native app. What is below is drawn or done by
 - **It outlives the page:** a toast sent just before a page closes stays up over the next page.
 - **Accessibility:** announced by the screen reader without moving the focus.
 - In the page: keep one function, `APP.toast(message, { icon, action, onAction, ms })`, and send T1 from it. Don't ship `CS.Toasts` / `CS.Toast`. Outside the app (a browser), the page's own toast may stay as the fallback.
+
+### The offers page (CredFlux, an iframe on Home when not approved)
+
+From CredFlux's embedding note, **V0.1 draft, 2026-12-23**. `CS.WebEmbed` does all of this. The two colour messages are marked "to be developed" in the note, so their names can still change: go by CredFlux's own notice at integration.
+
+**To get from CredFlux first:** a link for PocoCash, one for test and one for production (`https://{their domain}/p/{page_id}`; another app's link can't be used), and our addresses allowed as the parent page. We give them every address the app's pages are served from; with iframes inside iframes, every layer.
+
+| Message (`postMessage`, an object) | Direction | Fields | What we do |
+|---|---|---|---|
+| `diversion:ready` | page → app | `height` (CSS px) | Open the frame to that height; 0: stay folded away. Comes again after a reload |
+| `diversion:resize` | page → app | `height` | New height; 0 folds it away |
+| `diversion:product-click` | page → app | `url` (https, valid 30 minutes) | Check it starts with the page's own address + `/go/`, then T2 |
+| `diversion:hello` *to be developed* | page → app | none | Answer at once with `diversion:theme` (after 300 ms it uses its own colours) |
+| `diversion:theme` *to be developed* | app → page | `vars` | Sent after hello and each time Light / Dark changes, always the whole set |
+
+| `vars` | Our token | Light | Dark |
+|---|---|---|---|
+| `--cf-card` | `backgroundSecondary` | #F5F5F5 | #272727 |
+| `--cf-text` | `contentPrimary` | #121212 | #F5F5F5 |
+| `--cf-text-2` | `contentSecondary` | #3E3E3E | #C5C5C5 |
+| `--cf-btn` / `--cf-btn-text` | `backgroundInversePrimary` / `contentInversePrimary` | #121212 / #F5F5F5 | #F5F5F5 / #121212 |
+| `--cf-radius` | `radius400` | 20px | 20px |
+
+- The link as it is: no parameters (`phone` or `user_id` gives a 400). Never send the page a phone number, a user id or a login token.
+- Listen first, then set the iframe's `src`. Fold away with height 0, never `display: none` or `loading="lazy"`. No message (offline, page switched off): stay folded, no timeout that opens it.
+- The WebView must allow third-party cookies or the list stays empty: Android `CookieManager.setAcceptThirdPartyCookies(webView, true)`; iOS to be checked on the oldest version we support.
+- Done when: the height is right and nothing is cut; no products, offline or switched off leaves no gap; a tap opens the browser once and the person can come back; an address that isn't allowed can't embed it; checked on real phones, the oldest Android and iOS we support.
+- The demo shows `shared/embed-sample.html`, which speaks the same messages, until our address is allowed (Tune → Offers page).
 
 ---
 
