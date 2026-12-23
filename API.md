@@ -308,7 +308,7 @@ Typed into the demo today, but likely to change without an app release. Suggeste
 
 | What | Where in the demo | Suggest |
 |---|---|---|
-| Legal entity: "[Company name], Inc.", SEC Reg. No., Certificate of Authority No., head office, TIN, BIR seal no. and image, "© 2026 …" | `D.legal`, sec, bir, about, home "Why CashSaya" | M2 |
+| Legal entity: Copperstone Lending Inc., SEC Registration No. 2021050012959-04, Certificate of Authority No. 3454 (`D.COMPANY`); head office, TIN, BIR seal no. and image, "© 2026 …" | `D.legal`, sec, bir, about, home "Why CashSaya" | M2 |
 | Support: hotline (02) 8000 0000, help@cashsaya.ph, WhatsApp, hours "8 AM – 8 PM", "Usually replies in a few minutes", agent name in chat | contact, account, faqs, home notices, chat | M2 / L5 |
 | Social links ("Follow us") | account (guest), about | M2 |
 | FAQ topics and articles (some still speak of a credit limit — see PRODUCT.md "Still to look at") | `D.help` | L1 / L2 (a CMS) |

@@ -145,10 +145,14 @@
   // MOCK(sample): only where the browser has no contact picker (APP.pickContact)
   D.sampleContacts = [{ name: 'Ana Reyes', number: '+63 917 555 0123' }, { name: 'Jose Cruz', number: '0908 555 0111' }];
 
+  /* the licensed company (owner, 2026-12-23): the only place these are written; every page reads them from here */
+  // MOCK(M2): the legal entity comes from M2
+  D.COMPANY = { name: 'Copperstone Lending Inc.', sec: '2021050012959-04', ca: '3454' };
+
   /* legal documents (Figma 63:5850): the page title follows the document */
   // MOCK(M1): legal texts and versions come from M1 (E2 / G4 for a loan's own documents)
   D.docs = {
-    terms: { title: 'Terms of Service', updated: 'Nov 1, 2026', sections: [['1. About these terms', 'These terms explain how you can use PocoCash, a lending service of [Company name], Inc. By creating an account you agree to them.'],
+    terms: { title: 'Terms of Service', updated: 'Nov 1, 2026', sections: [['1. About these terms', 'These terms explain how you can use PocoCash, a lending service of ' + D.COMPANY.name + ' By creating an account you agree to them.'],
       ['2. Your account', 'Keep your phone and security codes private. You are responsible for activity on your account.'], ['3. Loans', 'Each loan has its own agreement and disclosure statement. You see the full cost before you confirm.'],
       ['4. Contact', 'Questions? Reach us through Contact us in the app.']] },
     privacy: { title: 'Privacy & Data Collection Policy', updated: 'Nov 1, 2026', sections: [['1. What we collect', 'Your mobile number, the details in your application, your ID and selfie, and how you use the app.'],
@@ -161,5 +165,5 @@
 
   /* sample content (not the user's: the app never shows or asks the person's name — owner) */
   // MOCK(Q1): sample reviews; Q1 returns the real posts
-  D.legal = 'PocoCash is operated by [Company name], Inc. SEC Reg. No. [CS0000000000] · CA No. [0000]. All interest and fees are shown before you confirm a loan.';
+  D.legal = 'PocoCash is operated by ' + D.COMPANY.name + ' SEC Registration No. ' + D.COMPANY.sec + ' · Certificate of Authority No. ' + D.COMPANY.ca + '. All interest and fees are shown before you confirm a loan.';
 })();

@@ -158,20 +158,20 @@
         h(CS.Band), h(CS.Section, { title: 'Legal', pad: false, gap: 600 }, row('Terms of Service', 'terms'), row('Privacy & Data Collection Policy', 'privacy'), row('Loan Agreement', 'agreement')),
         h(CS.Band), h(CS.Section, { title: 'Registration', pad: false, gap: 600 }, row('SEC registration', null, 'sec'), row('BIR registration', null, 'bir')),
         /* Follow us moved to the Account page (owner, 2026-11-20) */
-        h(CS.Band), pad(h(T, { t: 'paragraph-xsmall', style: { color: 'var(--content-tertiary)' } }, '© 2026 [Company name], Inc.'))));
+        h(CS.Band), pad(h(T, { t: 'paragraph-xsmall', style: { color: 'var(--content-tertiary)' } }, '© 2026 ' + D.COMPANY.name))));
   };
   APP.screens.sec = function Sec(p) {
     function copied(what) { return function () { APP.toast(what + ' copied.'); }; }
     return h(CS.Page, { top: h(CS.NavBar, { title: 'SEC registration', onBack: APP.back }), bottom: h(CS.BottomBar, { buttons: [{ label: 'Check on the SEC website', onClick: function () { APP.toast('This opens the SEC website in your browser.'); } }] }) },
       h(CS.Stack, { gap: 800, style: { padding: 'var(--space-800) 0' } },
-        h(CS.PageHead, { size: 'small', subSize: 'small', title: 'Registered lending company', sub: 'PocoCash is run by [Company name], Inc., a lending company registered with the Securities and Exchange Commission under Republic Act No. 9474.' }),
-        pad(h(CS.CopyRows, { rows: [{ label: 'SEC Registration No.', value: 'CS0000000000', onCopy: copied('Registration number') }, { label: 'Certificate of Authority No.', value: '0000', onCopy: copied('Certificate number') }] })),
-        h(CS.Section, { title: 'Company details', gap: 500 }, h(CS.KVs, null, h(CS.KV, { k: 'Company', v: '[Company name], Inc.' }), h(CS.KV, { k: 'Head office', v: '[Address]' }), h(CS.KV, { k: 'Product', v: 'PocoCash' }), h(CS.KV, { k: 'Licensed under', v: 'RA 9474' })))));
+        h(CS.PageHead, { size: 'small', subSize: 'small', title: 'Registered lending company', sub: 'PocoCash is run by ' + D.COMPANY.name + ', a lending company registered with the Securities and Exchange Commission under Republic Act No. 9474.' }),
+        pad(h(CS.CopyRows, { rows: [{ label: 'SEC Registration No.', value: D.COMPANY.sec, onCopy: copied('Registration number') }, { label: 'Certificate of Authority No.', value: D.COMPANY.ca, onCopy: copied('Certificate number') }] })),
+        h(CS.Section, { title: 'Company details', gap: 500 }, h(CS.KVs, null, h(CS.KV, { k: 'Company', v: D.COMPANY.name }), h(CS.KV, { k: 'Head office', v: '[Address]' }), h(CS.KV, { k: 'Product', v: 'PocoCash' }), h(CS.KV, { k: 'Licensed under', v: 'RA 9474' })))));
   };
   APP.screens.bir = function Bir(p) {
     return h(CS.Page, { top: h(CS.NavBar, { title: 'BIR registration', onBack: APP.back }), bottom: h(CS.BottomBar, { buttons: [{ label: 'Open BIR website', onClick: function () { APP.toast('This opens the BIR website in your browser.'); } }] }) },
       h(CS.Stack, { pad: true, gap: 700, style: { padding: 'var(--space-600) var(--cs-page-x) var(--space-800)' } }, h(CS.ImageSlot, { label: 'BIR seal' }),
-        h(CS.KVs, null, h(CS.KV, { k: 'Registered name', v: '[Company name], Inc.' }), h(CS.KV, { k: 'TIN', v: '[000-000-000-000]' }), h(CS.KV, { k: 'Registration seal no.', v: '[0000000]' }))));
+        h(CS.KVs, null, h(CS.KV, { k: 'Registered name', v: D.COMPANY.name }), h(CS.KV, { k: 'TIN', v: '[000-000-000-000]' }), h(CS.KV, { k: 'Registration seal no.', v: '[0000000]' }))));
   };
   APP.screens.legal = function Legal(p) {
     // MOCK(delay): the document is a skeleton until M1 / E2 / G4 returns

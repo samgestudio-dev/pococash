@@ -50,6 +50,11 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **2026-12-23 · The licensed company** (owner: Copperstone Lending Inc. · SEC Registration No. 2021050012959-04 · Certificate of Authority No. 3454). Already in the demo. **Figma to change** (text only, Light and Dark):
+  - Legal line on Home and Borrow: "PocoCash is operated by Copperstone Lending Inc. SEC Registration No. 2021050012959-04 · Certificate of Authority No. 3454. All interest and fees are shown before you confirm a loan."
+  - Home, Why PocoCash: "SEC Reg. No. 2021050012959-04". SEC registration: both numbers and the company name. BIR registration: Registered name. About: "© 2026 Copperstone Lending Inc." Terms of Service, section 1.
+  - Still placeholders: head office address, TIN, BIR seal number and picture.
+
 - **2026-12-23 · Borrow slider: a white dot in the knob** (owner: "下单页滑动条绿点加一个白色内圆"). Already in the demo. **Figma to change**: Home header · dark (317:674) and the Borrow frames, Light and Dark:
   in the 24 knob a centred circle, scale500 (12), radiusFull, white in both modes (`color/white`; no semantic token is white in Light and Dark, so a new one is needed, e.g. `content/contentKnobDot`).
 

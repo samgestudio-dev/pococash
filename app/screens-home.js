@@ -49,7 +49,7 @@
   /* the bits of home under the dark top */
   function Why() {
     return h(CS.Section, { title: 'Why PocoCash', gap: '0', pad: false },
-      h('div', null, [['shield-check', 'Registered with the SEC', 'SEC Reg. No. [CS0000000000]'], ['lock', 'Your data stays private', 'Encrypted, and never sold'], ['receipt', 'Fees shown up front', 'You see the total before you confirm']]
+      h('div', null, [['shield-check', 'Registered with the SEC', 'SEC Reg. No. ' + D.COMPANY.sec], ['lock', 'Your data stays private', 'Encrypted, and never sold'], ['receipt', 'Fees shown up front', 'You see the total before you confirm']]
         .map(function (r) { return h(CS.ListRow, { key: r[1], icon: r[0], title: r[1], sub: r[2], trailing: 'none' }); })));
   }
   /* For you: the banner. The partner offers (CS.PartnerCard) and the ratings (CS.RatingSummary, CS.ReviewPost) are off Home (owner, 2026-12-22);
