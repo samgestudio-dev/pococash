@@ -10,7 +10,7 @@ the Cloudflare Worker in `samgestudio-dev/devmode-platform` (`worker/`) serves `
 - Opened and tested on real phones (iOS Safari, Android Chrome). No playground / picker page (owner).
 - The owner (Sam) is a designer; reply in plain language.
 - **Design system: `DESIGN.md`** (the Figma Foundations pages as text: tokens, type, spacing, components, motion, rules).
-- **Product rules: `PRODUCT.md`** — each loan applied for on its own (单笔单批), one at a time (owner, 2026-12-22), no credit line, "pay" never "repay". Read it
+- **Product rules: `PRODUCT.md`** — each loan applied for on its own (单笔单批), a second one only after a reassessment (owner, 2026-12-23), no credit line, "pay" never "repay". Read it
   before writing any copy or state.
 
 ## The design is a draft (owner, 2026-11-18)
@@ -223,7 +223,7 @@ back to an older Figma frame. A Figma comparison or layout review checks this li
 - Home (owner 2026-12-22): two fixed parts — borrowing on top, "Your payments" in the sheet, same place and height in every state
   ("No payments due" when empty). Not shown logged out, before the application is sent, while it is in review (its progress steps sit in the brand top, under the text) or when a first application isn't approved. A "Questions about …" notice (button Chat) is always
   first in the sheet, above the payments (owner 2026-12-23); after the payments, For you: only the banner. Not approved: an embedded web page of other offers comes last (`CS.WebEmbed`; CredFlux's page takes our tokens through `diversion:theme`, rules in API.md "The offers page"; the demo always shows `shared/embed-sample.html`, a sample in their layout: owner, 2026-12-23). Hidden: ratings and reviews, the Partner card (LoadCash). A loan open or on
-  its way: the top shows its amount and Borrow is off (a faint white pill on the brand top). Frozen: "Borrowing paused for · 30 days".
+  its way: the top shows its amount and Borrow is off until we may lend again (a faint white pill on the brand top). Frozen: "Borrowing paused for · 30 days".
 - Home's base rule (owner 2026-12-23): **the black top only says borrowing things, one state at a time** (can borrow, in review, being sent, transfer failed, amount borrowed, frozen); **the card in the white sheet is always the payment
   card** ("Your payments": overdue, next payment, or "No payments due" with the deck-chair picture). A failed transfer takes Borrow's place: "We couldn’t send your money" + "See what to do". In review / being sent: the line under the amount opens Loan details.
 - Amounts go up in steps of ₱100 (owner 2026-12-23, `D.STEP`): slider, Max and typing; ₱12,222 shows an error and Confirm is off.
@@ -234,7 +234,7 @@ back to an older Figma frame. A Figma comparison or layout review checks this li
   opening a link and reminders on a form; none where the page itself shows it (a photo in its tile, the open camera).
 - Selfie guide (owner 2026-12-23): the ring in the middle of the free room, the tips on the bottom bar; a short screen keeps the plain order and scrolls.
 - "Tell us more" boxes grow with their text from 96 up, 500 characters at most (`CS.TextArea`, owner 2026-12-23).
-- One loan at a time, no temporary credit (owner 2026-12-22, `MAX_LOANS`, `TEMP` in data.js; docs/decisions/0015).
+- A second loan only when a reassessment after a payment allows it, never while one is in review, being sent or failed (owner 2026-12-23, as the FAQs, `D.canBorrow`, Tune → Borrow again; docs/decisions/0017). No temporary credit (`TEMP`, 0015).
 - Applying (owner 2026-12-22): five steps; no work or income; two emergency contacts on one page, one grey block each with the fields typed right in it (`CS.ContactFields`, option B; no sheet or card to open: too many taps), typed or chosen "From contacts" (the system picker:
   never ask for the contacts permission or read the whole list); the withdrawal account is
   step 5 (`kyc-account`, the same form as `borrow-method`: `APP.useMethodForm`). Each finished step adds ₱500 from ₱0 (`D.STEP_ADD`) on a full ink screen: a five-piece ring

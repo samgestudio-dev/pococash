@@ -29,6 +29,8 @@ window.DM_PAGES = (function () {
       { id: 'home', name: '首页', en: 'Home', tab: 'home', states: [
         { name: '额度可用 · 未借款', en: 'Credit ready · no loan' },
         { name: '还款中', en: 'Paying', q: A },
+        { name: '还款中 · 可以再借', en: 'Paying · can borrow again', q: 'loan=active&again=yes' },
+        { name: '还款中 · 新借款审核中', en: 'Paying · new loan in review', q: 'loan=active&again=review' },
         { name: '逾期', en: 'Overdue', q: O },
         { name: '借款审核中', en: 'Loan in review', q: 'loan=review' },
         { name: '重新放款中', en: 'Sending again', q: 'loan=sending' },

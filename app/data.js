@@ -56,17 +56,20 @@
 
   // MOCK(tune): which loans are open comes from B2 / H1 / G1, not Tune → Loan
   var loanState = T.loan || 'none';
-  /* open loans being paid (共债, owner 2026-11-18: at most 2 in the demo). Each: [id, principal, taken how many days ago, overdue].
+  /* a second loan (owner, 2026-12-23, as the FAQs): after a payment is posted we reassess, and the person may borrow again with a loan still open */
+  // MOCK(tune, C1): canBorrow after a posted payment comes from C1
+  var again = loanState === 'active' && T.again !== 'no' && T.again || '';
+  var pendState = /review|sending|failed/.test(loanState) ? loanState : again === 'review' ? 'review' : '';
+  /* the open loan being paid. Each: [id, principal, taken how many days ago, overdue, payments already made].
      A loan taken 18 days ago has its first payment 3 days late; 10 days ago → due in 5 days; 3 days ago → due in 12 days. */
-  D.MAX_LOANS = 1;   /* one loan at a time (owner, 2026-12-22; it was 2) */
-  var OPEN = { active: [['current', 5000, 3, false]], today: [['current', 5000, 0, false]], overdue: [['current', 5000, 18, true]] }[loanState] || [];
+  var OPEN = { active: [again ? ['current', 5000, 18, false, 1] : ['current', 5000, 3, false]], today: [['current', 5000, 0, false]], overdue: [['current', 5000, 18, true]] }[loanState] || [];
   D.loans = OPEN.map(function (x) {
-    var start = D.add(TODAY, -x[2]), pl = D.plan(x[1], start), next = pl.rows[0], overdue = x[3];
+    var start = D.add(TODAY, -x[2]), pl = D.plan(x[1], start), paid = x[4] || 0, next = pl.rows[paid], overdue = x[3];
     // MOCK(H1): lateFee, daysLate, daysLeft and dueNow come from H1 / G2 (the server applies the late fee of the loan offer)
     var late = overdue ? Math.round(next.amount * 0.025 * 100) / 100 : 0;
     // MOCK(H1, tune "discount"): a coupon off the next payment and a waived late fee come from H1 (coupon, lateFeeWas); the server applies them
     var coupon = T.discount === 'coupon' || T.discount === 'waiver' ? 25 : 0, was = T.discount === 'waiver' && late ? late : 0; if (was) late = 0;
-    return { id: x[0], state: overdue ? 'overdue' : 'active', principal: x[1], plan: pl, start: start, next: next, paid: 0, overdue: overdue, lateFee: late, lateFeeWas: was, coupon: coupon,
+    return { id: x[0], state: overdue ? 'overdue' : 'active', principal: x[1], plan: pl, start: start, next: next, paid: paid, overdue: overdue, lateFee: late, lateFeeWas: was, coupon: coupon,
       canCancel: TODAY - start < 864e5,   /* MOCK(G2): a loan can be cancelled only within 24 hours of the order (owner 2026-11-21) */
       dueNow: next.amount + late - coupon, daysLate: overdue ? Math.round((TODAY - next.date) / 864e5) : 0, daysLeft: Math.round((next.date - TODAY) / 864e5), method: 'GCash · 0917 ••• 4057' };
   });
@@ -74,9 +77,9 @@
   /* the one payment Home shows (owner, 2026-11-18): the one due soonest; if any is overdue, the one most days late */
   D.loan = D.loans.slice().sort(function (a, b) { return D.anyOverdue ? b.daysLate - a.daysLate : a.next.date - b.next.date; })[0] || null;
   D.loanById = function (id) { return D.loans.filter(function (l) { return l.id === id; })[0] || null; };
-  /* can a new loan be ordered: only with none open and none on its way (owner, 2026-12-22) */
+  /* can a new loan be ordered: none on its way, and none open unless a reassessment allows it (owner, 2026-12-23) */
   // MOCK(C1): canBorrow / blockReason come from C1
-  D.canBorrow = D.loans.length < D.MAX_LOANS && !/review|sending|failed/.test(loanState);
+  D.canBorrow = !pendState && (!D.loans.length || again === 'yes');
   D.FREEZE_DAYS = 30;   /* a frozen account can borrow again after 30 days (owner, 2026-12-22) */
 
   /* credit: the approved limit, what is on loan, what is left. No temporary credit (owner, 2026-12-22): TEMP is 0 */
@@ -88,13 +91,13 @@
   /* the web page under Home when an application isn't approved (owner, 2026-12-22): a list of other loan offers */
   // MOCK(P1): the address comes from the server: one link per app and per environment, from CredFlux. The demo shows a sample page in their layout, with the same messages
   D.OFFERS_URL = '../shared/embed-sample.html';
-  var onLoan = /review|sending|failed/.test(loanState) ? 10000 : D.loans.reduce(function (t, l) { return t + l.principal; }, 0);
+  var onLoan = D.loans.reduce(function (t, l) { return t + l.principal; }, pendState ? 10000 : 0);
   D.credit = { limit: D.LIMIT, temp: D.TEMP, total: D.LIMIT + D.TEMP, onLoan: onLoan };
   D.credit.available = Math.max(0, D.credit.total - onLoan);
   D.credit.tempLeft = Math.max(0, D.credit.temp - onLoan);
 
   /* a loan just applied for (review / sending / failed): ₱10,000 to GCash; ref = the loan reference support asks for (G2) */
-  D.pending = /review|sending|failed/.test(loanState) ? { state: loanState, ref: 'PC-1112-004821', amount: 10000, plan: D.plan(10000), method: loanState === 'sending' ? 'Maya ••• 2201' : 'GCash · 0917 ••• 4057' } : null;
+  D.pending = pendState ? { state: pendState, ref: 'PC-1112-004821', amount: 10000, plan: D.plan(10000), method: loanState === 'sending' ? 'Maya ••• 2201' : 'GCash · 0917 ••• 4057' } : null;
 
   /* the order on the Borrow page: amount picked (default ₱10,000, never more than available) */
   D.defaultAmount = Math.min(10000, D.credit.available || 10000);
@@ -110,7 +113,7 @@
   D.history = (function () {
     var list = [];
     D.loans.slice().sort(function (a, b) { return b.start - a.start; }).forEach(function (l) { list.push({ id: l.id, state: l.state, amount: l.principal, date: l.start, plan: l.plan, method: l.method }); });
-    if (D.pending) list.push({ id: 'current', state: { review: 'review', sending: 'disbursing', failed: 'failed' }[D.pending.state], amount: D.pending.amount, date: TODAY, plan: D.pending.plan, method: D.pending.method });
+    if (D.pending) list.unshift({ id: D.loans.length ? 'pending' : 'current', state: { review: 'review', sending: 'disbursing', failed: 'failed' }[D.pending.state], amount: D.pending.amount, date: TODAY, plan: D.pending.plan, method: D.pending.method });
     function past(id, state, amount, date, extra) { var dd = new Date(date); list.push(Object.assign({ id: id, state: state, amount: amount, date: dd, plan: D.plan(amount, dd), method: 'GCash · 0917 ••• 4057' }, extra || {})); }
     past('oct25', 'declined', 5000, '2026-10-25T00:00:00');
     past('oct02', 'paid', 3000, '2026-10-02T00:00:00', { closed: new Date(2026, 9, 18) });

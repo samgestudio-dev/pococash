@@ -1,6 +1,6 @@
 # 0015 · One loan at a time
 
-- **Status:** accepted
+- **Status:** accepted; "one loan at a time" superseded by [0017](0017-second-loan-after-a-reassessment.md)
 - **Owner:** Sam
 - **Date:** 2026-12-22
 - **Source:** PRODUCT.md → "Each loan on its own, one at a time"; supersedes [0002](0002-more-than-one-loan-open.md)

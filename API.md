@@ -12,7 +12,7 @@ Paths and fields are suggestions; the backend team owns the final names. The des
 - `Idempotency-Key` header on every POST that moves money or creates a loan (E1, F4, G3, H3).
 - **The server does the maths.** `data.js` works out plans, fees and late fees on the phone (`D.plan`, `D.planFor`, `lateFee`); in production
   every amount, date and breakdown comes from the API and the app only shows it.
-- Product rules (PRODUCT.md): each loan is applied for on its own; one loan at a time; there is no credit line; copy says
+- Product rules (PRODUCT.md): each loan is applied for on its own; a second loan only when C1 allows it; there is no credit line; copy says
   "pay", never "repay". The code ids `repay` / `screens-repay.js` are only file names.
 - "When" below: **Open** = when the screen opens · **Action** = on a tap · **Poll** = repeated while waiting · **Cache** = at app start, kept.
 
@@ -38,7 +38,7 @@ For borrow, account deletion and phone change, the code goes with the action its
 | Id | Method + path | Accepts → returns (key fields) | Screens | When |
 |---|---|---|---|---|
 | B1 | `GET /me` | `{ phoneMasked: "0917 ••• 6789", userState: new\|review\|approved\|declined\|expired\|hold, application: { step: 3, of: 4, label } (review), declined: { reapplyAt }, expired: { expiredAt }, hold: { unlockBy }, counts: { activeLoans, unreadMessages } }`. Guest = no token. | account, manage, history, delete-account; drives every tab | Open of each tab, after login / borrow / pay |
-| B2 | `GET /home` | One call for Home on slow phones: `{ me (B1), offer (C1, short), nextPayment: { loanId, n, amount, dueDate, overdue, daysLate, lateFee, daysLeft } \| null, openLoan: { id, principal } \| null (one at a time), pendingLoan: { id, state: review\|sending\|failed, amount, toAccountMasked } \| null, banners (P2) }` | home | Open, pull-to-refresh, app back in front |
+| B2 | `GET /home` | One call for Home on slow phones: `{ me (B1), offer (C1, short), nextPayment: { loanId, n, amount, dueDate, overdue, daysLate, lateFee, daysLeft } \| null, openLoan: { id, principal } \| null, pendingLoan (can come with an open loan): { id, state: review\|sending\|failed, amount, toAccountMasked } \| null, banners (P2) }` | home | Open, pull-to-refresh, app back in front |
 
 `nextPayment` follows PRODUCT.md: the payment due soonest across all open loans, or, if any is overdue, the one most days late. The server picks it.
 
@@ -52,8 +52,8 @@ and frozen (30 days) states are kept for now; temporary credit is gone (owner, 2
 | C1 | `GET /offer` | `{ canBorrow, blockReason: loan_open\|frozen\|state \| null, blockedUntil, amount: { min: 50000, max, step: 10000, default: 1000000, chips: [500000, 1000000, 2000000] }, terms: [{ id, label: "3 payments", payments, days }] }` | home (header), borrow, amount sheet | Open (borrow); inside B2 for home |
 | C2 | `GET /offer/estimate` | `{ estimate: 1250000, range: { min, max }, sampleQuote (D1 shape) }` | kyc-estimate (only if P1 `features.loanEstimate` is on) | Open |
 
-`blockReason` covers the Home states "Amount borrowed ₱5,000 · Pay off this loan to borrow again." (`loan_open`: in review, being sent or being
-paid, overdue or not) and "Borrowing paused for 30 days" (`frozen`, with `blockedUntil`). One loan at a time (owner, 2026-12-22).
+`blockReason` covers the Home states "Amount borrowed ₱5,000 · We’ll check again after your next payment." (`loan_open`: in review, being sent or being
+paid, overdue or not) and "Borrowing paused for 30 days" (`frozen`, with `blockedUntil`). The server reassesses after each posted payment; `canBorrow` can turn true with a loan still open, never with one in review or being sent (owner, 2026-12-23, as the FAQs).
 
 ### D · Loan quote and schedule
 
@@ -374,7 +374,7 @@ Typed into the demo today, but likely to change without an app release. Suggeste
 | Late payment rule: a fee may be charged once a payment isn't paid in full by its due date; no free days (owner, 2026-12-23) | loan-record, payment-detail notices | H1, by the loan offer; copy from the server |
 | Withdrawal account no longer supported (`payout=unsupported`) | `D.payoutUnsupported`, Borrow notice + `payout` sheet | F2 default account `supported: false` (or C1) |
 | Loan model: 180 days, every 15 days, 3 / 6 / 8 payments + final; term chips "3 / 6 / 8 payments" | `TERM_DAYS`, `EVERY`, `D.TERMS`, submitting / loan / estimate copy | C1 `terms` + D1 (see Part 4) |
-| Amount rules: min ₱500, step ₱100 (₱12,200 yes, ₱12,222 no; owner, 2026-12-23), the server checks it too and rounds max down to a step, default ₱10,000, chips ₱5,000 / ₱10,000 / ₱20,000, one loan at a time | `MIN`, `STEP`, `defaultAmount`, amount sheet, `MAX_LOANS` | C1 |
+| Amount rules: min ₱500, step ₱100 (₱12,200 yes, ₱12,222 no; owner, 2026-12-23), the server checks it too and rounds max down to a step, default ₱10,000, chips ₱5,000 / ₱10,000 / ₱20,000, a second loan only after a reassessment | `MIN`, `STEP`, `defaultAmount`, amount sheet, `canBorrow` | C1 |
 | Temporary credit ₱10,000 until Nov 20; base amount ₱40,000 | `TEMP`, `TEMP_END`, `LIMIT` | C1 `tempCredit` |
 | Dates in state copy: reapply Dec 12, expired Nov 10; frozen for 30 days (`FREEZE_DAYS`) | home header | B1 |
 | Timing promises: review "within 2 hours", money "about 10 minutes" after approval, "8 AM – 8 PM", cancel within 24 hours, 15:00 payment hold, QR expiry, OTP resend 0:59, lock 10:00 after 5 tries | borrow, loan, cancel-loan, pay, otp | Server values (G2, H3, A1, P1) |

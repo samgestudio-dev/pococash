@@ -12,7 +12,7 @@
   function payments() {
     // MOCK(H1): payments, late fees and due dates come from H1 (every open loan); nothing is computed here
     var L = D.loan; if (!L) return [];
-    return L.plan.rows.map(function (r, i) {
+    return L.plan.rows.slice(L.paid).map(function (r, i) {
       var late = i === 0 && L.overdue, days = Math.round((r.date - D.today) / 864e5);
       return { id: r.n, row: r, overdue: late, amount: r.amount + (late ? L.lateFee : 0) - (i === 0 ? L.coupon || 0 : 0), coupon: i === 0 ? L.coupon || 0 : 0,
         title: D.short(r.date) + (r.final ? ' · Final payment' : ''),   /* no "Payment x of 4" (owner 2026-11-21) */

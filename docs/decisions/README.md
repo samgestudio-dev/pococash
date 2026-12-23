@@ -22,8 +22,9 @@ them. If a record and PRODUCT.md / DESIGN.md disagree, ask the owner; don't pick
 | [0012](0012-loan-estimate-off-by-default.md) | "Your loan estimate" is off by default | 2026-11-19 | accepted |
 | [0013](0013-design-is-a-draft-no-iterations.md) | The design is a draft: no iterations yet | 2026-11-18 | accepted until final |
 | [0014](0014-every-loan-is-91-days.md) | Every loan is 91 days, no term choice | — | **open conflict** with the Borrow term chips |
-| [0015](0015-one-loan-at-a-time.md) | One loan at a time; Home in two fixed parts | 2026-12-22 | accepted |
+| [0015](0015-one-loan-at-a-time.md) | One loan at a time; Home in two fixed parts | 2026-12-22 | accepted; one at a time superseded by 0017 |
 | [0016](0016-toasts-are-native.md) | Toasts are drawn by the native app, through the bridge | 2026-12-23 | accepted |
+| [0017](0017-second-loan-after-a-reassessment.md) | A second loan only after a reassessment | 2026-12-23 | accepted |
 
 Dates marked 2026-11-18 for 0005, 0006 and 0008 are when the rule was first written down (first prototype); the owner did not date them.
 

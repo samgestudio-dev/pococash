@@ -10,7 +10,7 @@
   /* the inbox: two sample messages, built from the numbers (Tune → Inbox: unread | read | empty) */
   function messages() {
     // MOCK(K1): sample messages built on the phone; K1 / K2 return them, written by the server (Tune → Inbox picks unread | read | empty)
-    var mode = (window.CS_TUNE || {}).inbox || 'unread', L = D.loan, nx = L ? L.plan.rows[L.overdue ? 1 : 0] : null;
+    var mode = (window.CS_TUNE || {}).inbox || 'unread', L = D.loan, nx = L ? L.plan.rows[L.paid + (L.overdue ? 1 : 0)] : null;
     var amt = L ? L.principal : 5000, first = (L ? L.plan : D.plan(amt)).rows[0], wallet = D.wallet.name + ' ••• ' + D.wallet.number.slice(-4);
     if (mode === 'empty') return [];
     var list = [

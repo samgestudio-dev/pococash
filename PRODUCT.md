@@ -3,14 +3,15 @@
 What CashSaya is and how its loans work. Figma (CashSaya Core) and the demo follow these rules; when a screen disagrees with them, the
 screen is wrong. Owner: Sam.
 
-## Each loan on its own (单笔单批), one at a time
+## Each loan on its own (单笔单批)
 
 - **Each loan is applied for and approved on its own.** A person borrows one amount, it is reviewed and sent, and that is the loan.
-- **One loan at a time** (owner, 2026-12-22; was up to 2 open, 2026-11-18): while a loan is in review, being sent or being paid (overdue or
-  not), the person can't borrow. Home shows the amount borrowed with Borrow off: "Pay off this loan to borrow again."
+- **A second loan only after a reassessment** (owner, 2026-12-23, as the FAQs; it was one at a time): each time a payment is posted we reassess, and the person may borrow
+  again with a loan still open. Never while a loan is in review, being sent or its transfer failed. Until then Home shows the amount borrowed with Borrow off: "We’ll check again after your next
+  payment." (overdue: "Pay what’s overdue first."). Never promise that it will be allowed.
 - **Frozen for 30 days** (owner, 2026-12-22; replaces "limit paused"): "Borrowing paused for 30 days", Borrow off; paying works as usual.
 - **The black top is only about borrowing, one state at a time; the white sheet's card is only about paying** (owner, 2026-12-23). Top: how much can be borrowed, a loan in review, on its way, a transfer that failed
-  ("We couldn’t send your money", "Change account" in Borrow's place), the amount borrowed, frozen. Card: always "Your payments", with the overdue or next payment, or "No payments due". Never the same thing in both.
+  ("We couldn’t send your money", "See what to do" in Borrow's place), the amount borrowed, frozen. Card: always "Your payments", with the overdue or next payment, or "No payments due". Never the same thing in both.
 - **Loans go up in steps of ₱100** (owner, 2026-12-23): ₱12,200 can be borrowed, ₱12,222 can't. The slider, Max and the typed amount all follow it.
 - **Home is two fixed parts** (owner, 2026-12-22): borrowing on top, "Your payments" below, always in the same place. With nothing to pay
   the card says "No payments due". "Your payments" does not show when logged out, before the application is sent, while it is in review or when a first
@@ -55,7 +56,6 @@ The owner's FAQs (Help) are shown word for word. These lines say something else 
 
 | FAQ | Says | The app / the rules |
 |---|---|---|
-| Can I apply for another loan before my current loan is fully repaid? | Yes, once a payment is posted and we reassess | One loan at a time: "Pay off this loan to borrow again." |
 | What amount must I pay on each due date? | The small last amount is only an illustration, never billed; the last payable installment is due on day 180 | A small final payment on day 180 is owed (3 × ₱3,680 + ₱160); payments every 15 days |
 | What are the requirements to use PocoCash? | A steady source of income | Applying no longer asks about work or income |
 | Can I change my registered mobile number … | Account recovery; ID replacement | Neither exists in the app |

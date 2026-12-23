@@ -12,6 +12,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-23 · PocoCash
 
+- A second loan can open before the first is paid off, once a payment is posted and we reassess, as in the FAQs (#27)
 - A failed transfer isn't sent again by itself: Loan details shows the loan reference, Contact us and Change account, as in the FAQs (#26)
 - Applying, step 4: "Emergency contacts", as in the FAQs (was Trusted contacts) (#25)
 - Late fee: no more "first 3 days free", as in the FAQs (#24)

@@ -28,8 +28,8 @@
     /* … a loan in review or on its way says so, and its line opens Loan details … */
     if (pend) return Object.assign(base, { type: 'offer', label: pend.state === 'review' ? 'Loan in review' : 'Being sent to you', amount: P(pend.amount), meta: pend.state === 'review' ? 'We’ll update you within 2 hours' : 'Sending to ' + pend.method, metaIcon: false,
       onMeta: function () { APP.go('loan', { id: 'pending' }); }, cta: 'Borrow', ctaDisabled: true });
-    /* … and a loan being paid says how much was borrowed, with Borrow off (owner, 2026-12-22: one at a time) */
-    if (!D.canBorrow) return Object.assign(base, { type: 'offer', label: 'Amount borrowed', amount: P(L.principal), meta: 'Pay off this loan to borrow again.', metaIcon: false, cta: 'Borrow', ctaDisabled: true });
+    /* … and a loan being paid says how much was borrowed, with Borrow off until we reassess after a payment (owner, 2026-12-23, as the FAQs) */
+    if (!D.canBorrow) return Object.assign(base, { type: 'offer', label: 'Amount borrowed', amount: P(L.principal), meta: L.overdue ? 'Pay what’s overdue first.' : 'We’ll check again after your next payment.', metaIcon: false, cta: 'Borrow', ctaDisabled: true });
     return Object.assign(base, { type: 'offer', label: 'Available to borrow', amount: P(D.credit.available), meta: P(D.LIMIT) + ' limit', metaIcon: false, cta: 'Borrow', onCta: function () { APP.go('borrow'); } });
   }
 

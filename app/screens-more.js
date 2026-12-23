@@ -15,7 +15,7 @@
 
   /* ——— Loans ——— */
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  function openLoan(x) { if (x.id === 'current' && /review|disbursing|failed/.test(x.state) && D.pending) APP.go('loan', { id: 'pending' }); else APP.go('loan-record', { id: x.id }); }
+  function openLoan(x) { if (/current|pending/.test(x.id) && /review|disbursing|failed/.test(x.state) && D.pending) APP.go('loan', { id: 'pending' }); else APP.go('loan-record', { id: x.id }); }
   APP.screens.history = function History(p) {
     // MOCK(delay): the months and loans are a skeleton until G1 returns
     var ready = APP.useLoad('history');
@@ -62,7 +62,7 @@
         pad(h(CS.AmountField, { label: st === 'declined' ? 'Requested amount' : 'Loan amount', amount: P(x.amount), range: line, edit: false })),
         h(CS.Band), h(CS.Section, { title: 'Details', gap: 500 }, h(CS.KVs, null, details)),
         /cancelled|declined/.test(st) ? null : [h(CS.Band, { key: 'b' }), h(CS.Section, { key: 's', title: 'Payment plan', gap: 500 }, h(CS.KVs, null, pl.rows.map(function (r) {
-          return h(CS.KV, { key: r.n, k: D.date(r.date) + (r.final ? ' · final' : ''), v: P2(r.amount) + (paid ? ' · Paid' : '') }); })))],
+          return h(CS.KV, { key: r.n, k: D.date(r.date) + (r.final ? ' · final' : ''), v: P2(r.amount) + (paid || (L && r.n <= L.paid) ? ' · Paid' : '') }); })))],
         st === 'declined' ? null : [h(CS.Band, { key: 'b2' }), h(R.Fragment, { key: 'd' }, docs)],
         foot ? [h(CS.Band, { key: 'b3' }), h(CS.Stack, { key: 'f', pad: true, gap: 300 }, foot)] : null));
   };

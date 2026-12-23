@@ -50,6 +50,8 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **Home, loan being paid** (owner 2026-12-23, change #27): the line under the amount says "We’ll check again after your next payment." (overdue: "Pay what’s overdue first."). Two new states: can borrow again (the offer on top, the next payment in the card) and a new loan in review beside the open one.
+
 - **Transfer failed** (owner 2026-12-23, change #26): Home's button is "See what to do" and opens Loan details, which has a Loan reference row, Contact us and Change account; Your account is changed (after a failed transfer) says to contact us.
 
 - **Applying, step 4** (owner 2026-12-23, change #25): the step bar reads "Emergency contacts" (was Trusted contacts).

@@ -27,6 +27,16 @@ window.DM_CHANGES = {
     { id: 'global', name: { zh: '全局', en: 'Whole app' } },
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   items: [
+    { id: 27,
+      title: { zh: '没还清也可能再借一笔', en: 'A second loan can open before the first is paid off' },
+      type: 'feature', areas: ['home', 'borrow'],
+      scope: ['app/data.js', 'app/index.html', 'app/screens-home.js', 'app/screens-borrow.js', 'app/screens-repay.js', 'app/screens-account.js', 'app/screens-more.js', 'shared/gallery.js', 'devmode/data/pages.js', 'devmode/data/scenarios.js', 'devmode/data/scenarios.parts/c-borrow.js', 'devmode/data/scenarios.parts/e-repay.js', 'API.md', 'PRODUCT.md', 'CLAUDE.md', 'docs/decisions/'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-23：FAQ 和 App 不一致的地方，以 FAQ 为准。FAQ 说还款入账后会重新评估，没还清也可能再借。原来要还清才能再借。', en: 'The owner, 2026-12-23: where the FAQs and the app differ, the FAQs win. They say we reassess after a payment is posted, so another loan may be possible before the first is paid off. It needed to be paid off before.' },
+      verify: [
+        { zh: 'Tune → Loan → Paying：顶部写 We’ll check again after your next payment.，Borrow 不能点', en: 'Tune → Loan → Paying: the top says We’ll check again after your next payment. and Borrow is off' },
+        { zh: '再选 Tune → Borrow again → Can borrow again：顶部可借 ₱35,000，下面仍是下一期还款；下单后顶部变成审核中，还款卡不变', en: 'Then Tune → Borrow again → Can borrow again: the top offers ₱35,000 with the next payment below; after ordering, the top says in review and the payment card stays' }],
+      pages: ['home', 'borrow', 'repay'], components: ['HomeHeader', 'LoanStatusCard'], scenarios: ['borrow-again', 'cannot-borrow-yet'], api: { zh: 'C1 canBorrow 由服务器在还款入账后重新评估；B2 可以同时返回 openLoan 和 pendingLoan。', en: 'C1 canBorrow is reassessed by the server after a payment is posted; B2 can return openLoan and pendingLoan together.' }, related: [21] },
     { id: 26,
       title: { zh: '放款失败：换账户后不再自动重发，按客服指引重试', en: 'A failed transfer isn’t sent again by itself: our team helps to retry' },
       type: 'improvement', areas: ['borrow', 'home', 'account'],

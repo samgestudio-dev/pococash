@@ -102,7 +102,7 @@
       na: [NR.noApprove],
       steps: [
         { id: 'home', page: 'home', state: 'Overdue', cost: { inputs: 0 },
-          notes: [dev('顶部 "Amount borrowed ₱5,000" · "Pay off this loan to borrow again."，"Borrow" 不能点；"Your payments" 卡片是逾期金额（含滞纳金）和 "Pay now"。到期日没有足额还就可能收滞纳金，金额按贷款方案（PRODUCT.md）。', 'The top says "Amount borrowed ₱5,000" · "Pay off this loan to borrow again." with "Borrow" off; the "Your payments" card shows the overdue amount with the fee and "Pay now". A late fee may be charged once a payment isn’t paid in full by its due date, by the loan offer (PRODUCT.md).'), NR.oneCard] },
+          notes: [dev('顶部 "Amount borrowed ₱5,000" · "Pay what’s overdue first."，"Borrow" 不能点；"Your payments" 卡片是逾期金额（含滞纳金）和 "Pay now"。到期日没有足额还就可能收滞纳金，金额按贷款方案（PRODUCT.md）。', 'The top says "Amount borrowed ₱5,000" · "Pay what’s overdue first." with "Borrow" off; the "Your payments" card shows the overdue amount with the fee and "Pay now". A late fee may be charged once a payment isn’t paid in full by its due date, by the loan offer (PRODUCT.md).'), NR.oneCard] },
         { id: 'methods', page: 'pay-methods', state: 'All available', cost: { inputs: 1 }, action: tap('Pay now', '（"Your payments" 卡片上）', ' (on the "Your payments" card)'), notes: [NR.cardTo] },
         { id: 'app', page: 'pay', state: 'App', cost: { inputs: 0 }, action: t('在 "Pay in app" 下点 "GCash app"', 'Tap "GCash app" under "Pay in app"') },
         { id: 'wait', page: 'pay-result', state: 'Confirming', cost: { inputs: 0, wait: true }, action: tap('Open GCash', '，付款后回来', ', pay, come back') },
