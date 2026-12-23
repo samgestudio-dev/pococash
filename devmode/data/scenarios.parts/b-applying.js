@@ -207,7 +207,7 @@
         { id: 'review', page: 'home', state: 'Application in review', cost: { inputs: 0, wait: true }, action: tap('Done'),
           notes: [APPLY.submit, dev('审核中的首页：状态 “In review · Application in progress”，进度条和 “Checking your details” 在黑色顶部的文字下面；白色窗口里是 “Questions about your application?” 提示和 "Chat"，然后 For you。审核中不显示 “Your payments”（负责人 2026-12-22）。',
             'Home in review: “In review · Application in progress”; the progress steps and “Checking your details” sit in the black top under the text; the sheet has the “Questions about your application?” notice with "Chat", then For you. No “Your payments” while in review (owner, 2026-12-22).'),
-            ask('提交后的提示说 “within 2 hours”，审核中的首页说 “a few minutes”，以哪个为准？', 'The toast after submitting says “within 2 hours”; Home in review says “a few minutes”. Which is right?')] },
+            ask('提交后的完成页说 “within 2 hours”，审核中的首页说 “a few minutes”，以哪个为准？', 'The page after submitting says “within 2 hours”; Home in review says “a few minutes”. Which is right?')] },
         { id: 'chat', page: 'chat', from: 'review', cost: { inputs: 1 }, action: tap('Chat', '（“Questions about your application?” 提示里）', ' (in the “Questions about your application?” notice)') },
         { id: 'splash', page: 'splash', from: 'review', cost: { inputs: 0 }, action: t('关掉 App，过一会儿再打开', 'Close the app and open it again later'), notes: [NEW.splash] },
         { id: 'loading', page: 'home', state: 'Loading', cost: { inputs: 0, wait: true }, action: auto('启动页之后读账户状态', 'the account state is read after the splash'), notes: [NEW.skeleton] },

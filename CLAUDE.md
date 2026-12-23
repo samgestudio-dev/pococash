@@ -28,6 +28,8 @@ Dev Mode → Changes (改动) reads `devmode/data/changes.js` (fields and rules 
   edited again; a later change to it is a new entry with `related: [n]`.
 - Add or update the entry in the same commit as the change: why, how to check, pages, components (and scenarios, figma, api when they apply). The commit
   message ends with a line `Change: #n`, above Co-Authored-By. One commit = one change; two purposes = two commits.
+- **Scenarios change with the app** (owner, 2026-12-23): a change to a flow, a page or its copy also updates every scenario step and note that mentions it (`devmode/data/scenarios.parts/`,
+  then `node tools/build-scenarios.mjs`), in the same commit. The tool only checks that references exist, so grep the old wording too.
 - **Stay strictly inside the request** (owner, 2026-12-23): change only what was asked. Write the entry first, with its `scope` (the files it may touch), then edit. Anything else you notice (a bug, a
   cleanup, old wording) is reported, not fixed; no refactoring, renaming or reformatting on the way. A scope grows only when the owner asks for more, never to make the check pass.
 - **Not by the rules = no merge** (owner, 2026-12-23): a commit with no `Change: #n`, with two of them, or with a file outside the scope stops `tools/changes.mjs`, and `merge` with it.

@@ -223,7 +223,7 @@
         { id: 'home-sending', page: 'home', state: 'Sending again', cost: { inputs: 0, wait: true }, action: tap('Done'), notes: [NBorrow.resend] },
         { id: 'loan-sending', page: 'loan', state: 'Sending again', cost: { inputs: 0, wait: true }, action: t('点金额下面那一行', 'Tap the line under the amount'),
           notes: [dev('重新放款："Sending your money again" · "To <account> · usually within 2 hours"，Submitted · Reviewed · Sending again；状态卡写 "To <新账户>"。', 'Sending again: "Sending your money again" · "To <account> · usually within 2 hours", Submitted · Reviewed · Sending again; the status card reads "To <new account>".')] },
-        { id: 'loan-failed', page: 'loan', state: 'Transfer failed', from: 'home', exception: 'fail', cost: { inputs: 0 }, action: t('从消息里点 "View loan"', 'Tap "View loan" in the message'),
+        { id: 'loan-failed', page: 'loan', state: 'Transfer failed', from: 'home', exception: 'fail', cost: { inputs: 0 }, action: t('从消息里点 "View loan"（消息功能还没做，要打开 Tune → Messages）', 'Tap "View loan" in the message (messages aren’t built yet: Tune → Messages: On)'),
           notes: [NBorrow.tracker, dev('失败时：徽标 "Not sent"（红），"We couldn’t send your money" · "Change your withdrawal method to try again"，没有 "While you wait"，底部只有 "Change withdrawal method"。', 'Failed: the badge "Not sent" (red), "We couldn’t send your money" · "Change your withdrawal method to try again", no "While you wait", and only "Change withdrawal method" at the bottom.')] },
         { id: 'method2', page: 'borrow-method', state: 'Form', cost: { inputs: 2 }, action: tap('Change withdrawal method') },
         { id: 'banks', page: 'banks', cost: { inputs: 1 }, action: t('点 "Online bank"，再点 "Bank name"', 'Tap "Online bank", then "Bank name"') },

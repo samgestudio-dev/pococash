@@ -27,6 +27,16 @@ window.DM_CHANGES = {
     { id: 'global', name: { zh: '全局', en: 'Whole app' } },
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   items: [
+    { id: 35,
+      title: { zh: 'Scenarios 和现在的 App 对齐', en: 'Scenarios match the app as it is now' },
+      type: 'docs', areas: ['global'],
+      scope: ['CLAUDE.md', 'devmode/data/scenarios.js', 'devmode/data/scenarios.parts/*.js'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-23：scenario 记得同步修改。把全部流程和说明重新核对一遍，改掉过时的几处。', en: 'The owner, 2026-12-23: keep the scenarios in step. Every flow and note was checked again and the outdated ones fixed.' },
+      verify: [
+        { zh: 'Dev Mode → Scenarios →「审批过期，重新申请」：提交后先到完成页，点 Done 才回首页', en: 'Dev Mode → Scenarios → “Approval expired: reapply”: after Submit comes the finished page, and Done goes Home' },
+        { zh: '「退出登录」的说明列出 Permissions 和 Contact us；还款页说明写黑色顶部', en: '“Log out” lists Permissions and Contact us; the Pay tab’s note says the top is black' }],
+      pages: ['step-reward', 'account', 'repay'], components: [], scenarios: ['limit-expired', 'pc-wait-for-review', 'account-log-out', 'pay-next', 'transfer-failed'], related: [17, 29] },
     { id: 34,
       title: { zh: '首页还款卡：Pay now 按钮改矮', en: 'Home payment card: a lower Pay now button' },
       type: 'improvement', areas: ['home'],

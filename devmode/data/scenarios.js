@@ -25,7 +25,7 @@
    The first step of a scenario is its entry (no action). Two steps with the same `from` are a fork.
    Steps only reference pages and states that exist in pages.js: a new state goes into pages.js first.
    Actions use the control's own label from the app code (app/screens-*.js, shared/cs-ui). Notes: `dev` = handoff rules, MOCK markers and
-   where the demo differs from the real app; `question` = a decision still open (PRODUCT.md "Still to look at"); `pain` = where the user
+   where the demo differs from the real app; `question` = a decision still open; `pain` = where the user
    struggles; `opportunity` = a chance to do better.
    Only what cannot be computed is written. Steps, sheets (a state `kind`, else a page `kind`, of 'sheet') and page heat come from the
    data; the path, its length and its sheets are never typed in. Only `cost`, `exception` / `na` and the notes are written.
@@ -401,7 +401,7 @@ window.DM_SCENARIOS = (function () {
         { id: 'review', page: 'home', state: 'Application in review', cost: { inputs: 0, wait: true }, action: tap('Done'),
           notes: [APPLY.submit, dev('审核中的首页：状态 “In review · Application in progress”，进度条和 “Checking your details” 在黑色顶部的文字下面；白色窗口里是 “Questions about your application?” 提示和 "Chat"，然后 For you。审核中不显示 “Your payments”（负责人 2026-12-22）。',
             'Home in review: “In review · Application in progress”; the progress steps and “Checking your details” sit in the black top under the text; the sheet has the “Questions about your application?” notice with "Chat", then For you. No “Your payments” while in review (owner, 2026-12-22).'),
-            ask('提交后的提示说 “within 2 hours”，审核中的首页说 “a few minutes”，以哪个为准？', 'The toast after submitting says “within 2 hours”; Home in review says “a few minutes”. Which is right?')] },
+            ask('提交后的完成页说 “within 2 hours”，审核中的首页说 “a few minutes”，以哪个为准？', 'The page after submitting says “within 2 hours”; Home in review says “a few minutes”. Which is right?')] },
         { id: 'chat', page: 'chat', from: 'review', cost: { inputs: 1 }, action: tap('Chat', '（“Questions about your application?” 提示里）', ' (in the “Questions about your application?” notice)') },
         { id: 'splash', page: 'splash', from: 'review', cost: { inputs: 0 }, action: t('关掉 App，过一会儿再打开', 'Close the app and open it again later'), notes: [NEW.splash] },
         { id: 'loading', page: 'home', state: 'Loading', cost: { inputs: 0, wait: true }, action: auto('启动页之后读账户状态', 'the account state is read after the splash'), notes: [NEW.skeleton] },
@@ -675,7 +675,7 @@ window.DM_SCENARIOS = (function () {
         { id: 'home-sending', page: 'home', state: 'Sending again', cost: { inputs: 0, wait: true }, action: tap('Done'), notes: [NBorrow.resend] },
         { id: 'loan-sending', page: 'loan', state: 'Sending again', cost: { inputs: 0, wait: true }, action: t('点金额下面那一行', 'Tap the line under the amount'),
           notes: [dev('重新放款："Sending your money again" · "To <account> · usually within 2 hours"，Submitted · Reviewed · Sending again；状态卡写 "To <新账户>"。', 'Sending again: "Sending your money again" · "To <account> · usually within 2 hours", Submitted · Reviewed · Sending again; the status card reads "To <new account>".')] },
-        { id: 'loan-failed', page: 'loan', state: 'Transfer failed', from: 'home', exception: 'fail', cost: { inputs: 0 }, action: t('从消息里点 "View loan"', 'Tap "View loan" in the message'),
+        { id: 'loan-failed', page: 'loan', state: 'Transfer failed', from: 'home', exception: 'fail', cost: { inputs: 0 }, action: t('从消息里点 "View loan"（消息功能还没做，要打开 Tune → Messages）', 'Tap "View loan" in the message (messages aren’t built yet: Tune → Messages: On)'),
           notes: [NBorrow.tracker, dev('失败时：徽标 "Not sent"（红），"We couldn’t send your money" · "Change your withdrawal method to try again"，没有 "While you wait"，底部只有 "Change withdrawal method"。', 'Failed: the badge "Not sent" (red), "We couldn’t send your money" · "Change your withdrawal method to try again", no "While you wait", and only "Change withdrawal method" at the bottom.')] },
         { id: 'method2', page: 'borrow-method', state: 'Form', cost: { inputs: 2 }, action: tap('Change withdrawal method') },
         { id: 'banks', page: 'banks', cost: { inputs: 1 }, action: t('点 "Online bank"，再点 "Bank name"', 'Tap "Online bank", then "Bank name"') },
@@ -734,7 +734,8 @@ window.DM_SCENARIOS = (function () {
           notes: [pain(1, '基本信息保留了，证件却要重新选类型、重新拍正反面。', 'The basic information is kept, but the ID has to be picked and photographed again, front and back.')] },
         { id: 'contact', page: 'kyc-contact', state: 'Empty', cost: { inputs: 4 }, action: t('拍证件、核对信息、自拍（每一步见「申请借款」）', 'Add the ID, check the details, take the selfie (each step in the application scenarios)') },
         { id: 'account', page: 'kyc-account', state: 'Empty', cost: { inputs: 1 }, action: t('填好两位联系人，点 "Next"', 'Fill in both contacts, tap "Next"') },
-        { id: 'review', page: 'home', state: 'Application in review', cost: { inputs: 0, wait: true }, action: tap('Submit application', '（账户已填好）', ' (with the account filled in)') },
+        { id: 'submitted', page: 'step-reward', state: 'Submitted', cost: { inputs: 0 }, action: tap('Submit application', '（账户已填好）', ' (with the account filled in)') },
+        { id: 'review', page: 'home', state: 'Application in review', cost: { inputs: 0, wait: true }, action: tap('Done') },
         { id: 'pay', page: 'pay-methods', from: 'home', cost: { inputs: 1 }, action: tap('Pay now', '（"Your payments" 卡片上）', ' (on the "Your payments" card)'), notes: [NDecl.payNow] },
         { id: 'list', page: 'repay', state: 'Paying', from: 'home', cost: { inputs: 0 }, action: t('点 "Your payments" 卡片', 'Tap the "Your payments" card'), notes: [NDecl.card] }] },
 
@@ -764,8 +765,8 @@ window.DM_SCENARIOS = (function () {
       'Home shows one payment only: the one due soonest; if one is overdue, that one; with nothing to pay, "No payments due" (owner, 2026-12-22).'),
     cardTo: dev('首页的 "Your payments" 卡片和标题旁的 → 箭头打开还款页列表；"Pay now" 直接打开 Choose how to pay，金额是卡片上那一期，算 1 期（APP.payNow，负责人 2026-11-20）。',
       'Home’s "Your payments" card and its arrow open the Pay tab’s list; "Pay now" opens Choose how to pay for the amount the card shows, as 1 payment (APP.payNow, owner 2026-11-20).'),
-    payTop: dev('还款页（负责人 2026-11-21 / 11-23）：纯黄色顶部，标题行和首页 App bar 一样（PocoCash、日历、Contact us 在最右，都是白色图标不带圆圈，不写 "Pay"；负责人 2026-12-23）；有逾期时顶部是逾期汇总；防骗提示条一行，始终在底部栏上方；底部栏一行：左边 "Total · n selected" 和金额，右边 "Pay"。',
-      'Pay tab (owner 2026-11-21 / 11-23): a solid yellow top with Home’s App bar row (PocoCash, the calendar, Contact us at the edge, plain white icons with no circle; no "Pay"; owner 2026-12-23), the overdue summary on it when something is overdue; the one-line scam strip always above the bottom bar; the bottom bar one row: "Total · n selected" and the amount left, "Pay" right.'),
+    payTop: dev('还款页（负责人 2026-11-21 / 11-23）：纯黑色顶部，标题行和首页 App bar 一样（PocoCash、日历、Contact us 在最右，都是白色图标不带圆圈，不写 "Pay"；负责人 2026-12-23）；有逾期时顶部是逾期汇总；防骗提示条一行，始终在底部栏上方；底部栏一行：左边 "Total · n selected" 和金额，右边 "Pay"。',
+      'Pay tab (owner 2026-11-21 / 11-23): a solid black top with Home’s App bar row (PocoCash, the calendar, Contact us at the edge, plain white icons with no circle; no "Pay"; owner 2026-12-23), the overdue summary on it when something is overdue; the one-line scam strip always above the bottom bar; the bottom bar one row: "Total · n selected" and the amount left, "Pay" right.'),
     order: dev('按顺序付：勾一期会把它之前的都勾上，取消一期会把它之后的都取消，不能跳过某一期。默认勾选所有逾期的；没有逾期就勾下一期。合计永远等于勾选的金额之和。',
       'Pay in order: ticking a payment ticks every earlier one, unticking one unticks every later one; no payment can be skipped. By default every overdue payment is ticked; with none overdue, the next one. The total always equals the ticked rows.'),
     methods: dev('Choose how to pay：全高 sheet，左边分类、右边方式，顶部搜索；点分类滚到那一组，滚动列表时分类跟着变（scroll spy）。点一个方式就关掉 sheet，打开对应的付款页（app · qr · bill · transfer）。MOCK(H2)：分类和方式来自 H2。',
@@ -1100,7 +1101,7 @@ window.DM_SCENARIOS = (function () {
       steps: [
         { id: 'acc', page: 'account', state: 'Logged in', cost: { inputs: 0 } },
         { id: 'sheet', page: 'logout', cost: { inputs: 0 }, action: tap('Log out', '（页面最下面单独一段的那一行）', ' (the lone row at the end of the page)'),
-          notes: [dev('我的页只放常用功能，看一次就够的信息页不单独占一行（负责人 2026-12-23）：Where we send your loan、Help、About PocoCash，隔一条 band 是 Log out（没有箭头），再隔一条 band 是一排社媒标志、公司名和版本号。', 'Account holds only the functions people come back for; a page read once gets no row (owner, 2026-12-23): Where we send your loan, Help, About PocoCash, a band, Log out (no chevron), a band, then one row of social logos with the company and version.')] },
+          notes: [dev('我的页只放常用功能，看一次就够的信息页不单独占一行（负责人 2026-12-23）：Where we send your loan、Permissions、Contact us、Help、About PocoCash，隔一条 band 是 Log out（没有箭头），再隔一条 band 是一排社媒标志、公司名和版本号。', 'Account holds only the functions people come back for; a page read once gets no row (owner, 2026-12-23): Where we send your loan, Permissions, Contact us, Help, About PocoCash, a band, Log out (no chevron), a band, then one row of social logos with the company and version.')] },
         { id: 'out', page: 'account', state: 'Logged out', cost: { inputs: 0 },
           action: tap('Log out', '（留在我的页，提示 “You’re logged out.”）', ' (stays on Account, with “You’re logged out.”)'),
           notes: [dev('正式 App 调 A4 结束会话；演示只把用户换成未登录（Tune 里的借款状态不变）。', 'The real app sends A4 and ends the session; the demo only switches the user to logged out (the loan state in Tune stays).')] },

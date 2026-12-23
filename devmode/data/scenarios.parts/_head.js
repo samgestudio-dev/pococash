@@ -25,7 +25,7 @@
    The first step of a scenario is its entry (no action). Two steps with the same `from` are a fork.
    Steps only reference pages and states that exist in pages.js: a new state goes into pages.js first.
    Actions use the control's own label from the app code (app/screens-*.js, shared/cs-ui). Notes: `dev` = handoff rules, MOCK markers and
-   where the demo differs from the real app; `question` = a decision still open (PRODUCT.md "Still to look at"); `pain` = where the user
+   where the demo differs from the real app; `question` = a decision still open; `pain` = where the user
    struggles; `opportunity` = a chance to do better.
    Only what cannot be computed is written. Steps, sheets (a state `kind`, else a page `kind`, of 'sheet') and page heat come from the
    data; the path, its length and its sheets are never typed in. Only `cost`, `exception` / `na` and the notes are written.
