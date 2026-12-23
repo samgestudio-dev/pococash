@@ -283,7 +283,7 @@ static, with some server data or one call; "No" = nothing from the server.
 | `chat` Chat with us | Yes | L5 thread, agent replies, hours | L6 send; L5 Poll | Composer, scrolling |
 | `about` About CashSaya | Partly | Company name, social links (M2) | — | Version from the build, links to legal / sec / bir |
 | `sec` SEC registration | Yes | M2: SEC no., Certificate of Authority no., company, head office, SEC check URL | — | Copy, open browser |
-| `bir` BIR registration | Yes | M2: registered name, TIN, seal no., seal image, BIR URL | — | Open browser |
+| `bir` BIR registration | Yes | M2: company name, RSN (`birSealNo`), its picture (`birSealImageUrl`), BIR URL; the TIN isn't shown | — | Open browser |
 | `legal` (title = document) | Yes | M1, or E2 / G4 for a loan's own documents | — | — |
 | `manage` Manage account | Partly | Masked phone (B1) | — | Links |
 | `delete-account` Delete my account | Partly | Reasons (I1) | O1 check (Continue) | Reason pick, note ≤200 |
@@ -308,7 +308,7 @@ Typed into the demo today, but likely to change without an app release. Suggeste
 
 | What | Where in the demo | Suggest |
 |---|---|---|
-| Legal entity: Copperstone Lending Inc., SEC Registration No. 2021050012959-04, Certificate of Authority No. 3454, head office in Taguig (`D.COMPANY`); TIN, BIR seal no. and image, "© 2026 …" | `D.legal`, sec, bir, about, home "Why CashSaya" | M2 |
+| Legal entity: Copperstone Lending Inc., SEC Registration No. 2021050012959-04, Certificate of Authority No. 3454, head office in Taguig, BIR RSN 044RC20250000010797 and its picture (`D.COMPANY`); "© 2026 …" | `D.legal`, sec, bir, about, home "Why CashSaya" | M2 |
 | Support: hotline (02) 8000 0000, help@cashsaya.ph, WhatsApp, hours "8 AM – 8 PM", "Usually replies in a few minutes", agent name in chat | contact, account, faqs, home notices, chat | M2 / L5 |
 | Social links ("Follow us") | account (guest), about | M2 |
 | FAQ topics and articles (some still speak of a credit limit — see PRODUCT.md "Still to look at") | `D.help` | L1 / L2 (a CMS) |

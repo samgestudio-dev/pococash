@@ -170,8 +170,12 @@
   };
   APP.screens.bir = function Bir(p) {
     return h(CS.Page, { top: h(CS.NavBar, { title: 'BIR registration', onBack: APP.back }), bottom: h(CS.BottomBar, { buttons: [{ label: 'Open BIR website', onClick: function () { APP.toast('This opens the BIR website in your browser.'); } }] }) },
-      h(CS.Stack, { pad: true, gap: 700, style: { padding: 'var(--space-600) var(--cs-page-x) var(--space-800)' } }, h(CS.ImageSlot, { label: 'BIR seal' }),
-        h(CS.KVs, null, h(CS.KV, { k: 'Registered name', v: D.COMPANY.name }), h(CS.KV, { k: 'TIN', v: '[000-000-000-000]' }), h(CS.KV, { k: 'Registration seal no.', v: '[0000000]' }))));
+      /* owner 2026-12-23: the head, the picture, its link (the same picture alone, to zoom in on), the company; no TIN */
+      h(CS.Stack, { gap: 800, style: { padding: 'var(--space-800) 0' } },
+        h(CS.PageHead, { size: 'small', subSize: 'small', title: 'BIR Registered', sub: 'Certificate of Registration · RSN\u00a0' + D.COMPANY.rsn }),
+        pad(h(CS.Stack, { gap: 500 }, h(CS.ImageSlot, { src: CS.asset(D.COMPANY.birImage), ratio: 1184 / 365, label: 'BIR registration of ' + D.COMPANY.name + ', RSN ' + D.COMPANY.rsn }),
+          h(CS.TextLink, { label: 'View full certificate', onClick: function () { window.open(CS.asset(D.COMPANY.birImage), '_blank', 'noopener'); } }))),
+        pad(h(CS.KVs, null, h(CS.KV, { k: 'Company', v: D.COMPANY.name })))));
   };
   APP.screens.legal = function Legal(p) {
     // MOCK(delay): the document is a skeleton until M1 / E2 / G4 returns

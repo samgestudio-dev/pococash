@@ -9,6 +9,7 @@
   --cs-status: 2rem;                            /* the Android status bar the design draws (Status bar, 32) */
   --cs-tap: 2.75rem;                            /* smallest tap target */
   --cs-brand-surface-ghost: var(--color-whiteAlpha10);   /* a faint white fill for buttons on the Ink brand top (owner 2026-12-18) */
+  --cs-photo-ground: var(--color-white);        /* under a real document picture (the BIR registration): white in Light and Dark */
   --cs-knob-dot: var(--color-white);            /* the dot in the Borrow slider's knob: white in Light and Dark (owner 2026-12-23) */
   /* motion (--cs-ease*, --cs-dur-*, --cs-cross-*, --cs-rise-*, --cs-rows-*) comes from CS.MT: core.js sets it on <html>. Never type a time or a curve here */
   --cs-sysbars: calc(var(--cs-status) + var(--space-800));   /* status bar 32 + gesture bar 24: drawn in Figma's 800 frame, not on the demo's screen (.cs-center) */
@@ -782,6 +783,8 @@ img { display: block; }
 .cs-copyrow__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-100); }
 .cs-copyrow__label { color: var(--content-secondary); }
 .cs-imgslot { display: flex; justify-content: center; padding: var(--space-800); border-radius: var(--radius-400); background: var(--bg-secondary); }
+.cs-imgslot--photo { padding: var(--space-600); border: var(--border-width-100) solid var(--border-opaque); background: var(--cs-photo-ground); }
+.cs-imgslot__img { display: block; width: 100%; height: auto; }
 .cs-imgslot__pic { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-300); width: 10rem; background: var(--bg-tertiary); color: var(--content-tertiary); }   /* the picture: artwork, a fixed 160 */
 /* Feedback (61:6017 "Helpful"): the question, then the pills under it, left-aligned — 12 between the lines, 12 between the pills; no line, no
    padding (the page places it, 24 under the article) */

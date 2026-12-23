@@ -123,7 +123,7 @@ tools/                  build-tokens.py, devmode-index.py, devmode-mcp-data.mjs,
   `layout` / `layoutId` / Motion drag. Respect reduced motion (MotionConfig + the CSS block).
 - **One set of numbers**: every amount and date comes from `app/data.js` (`CSD`), never typed into a screen. Every loan is 180 days (owner,
   2026-11-21): 3, 6 or 8 payments every 15 days and a small final payment on day 180 (₱10,000, 3 payments → 3 × ₱3,680 + ₱160 = ₱11,200).
-- **The licensed company** (owner, 2026-12-23): Copperstone Lending Inc. · SEC Registration No. 2021050012959-04 · Certificate of Authority No. 3454 · head office Unit 1907, The Trade and Financial Tower, 7th Avenue corner 32nd Street, Bonifacio Global City, Taguig, Metro Manila 1635, Philippines — `CSD.COMPANY`, never typed into a screen.
+- **The licensed company** (owner, 2026-12-23): Copperstone Lending Inc. · SEC Registration No. 2021050012959-04 · Certificate of Authority No. 3454 · head office Unit 1907, The Trade and Financial Tower, 7th Avenue corner 32nd Street, Bonifacio Global City, Taguig, Metro Manila 1635, Philippines · BIR RSN 044RC20250000010797 (no TIN shown) — `CSD.COMPANY`, never typed into a screen.
 - **Never the person's name** in the app (owner): the Account header shows the masked number.
 - **Tune** (`shared/cs-ui/tune.js`, settings in `app/index.html`): every state that can't be reached by tapping (account, loan, temporary
   credit, theme, code / ID / selfie outcomes, payment result, inbox, network). Any Tune key also works in the address (`?loan=overdue`).

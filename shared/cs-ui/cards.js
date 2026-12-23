@@ -510,8 +510,10 @@
     var out = []; (p.rows || []).forEach(function (r, i) { if (i) out.push(h('div', { key: 'd' + i, className: 'cs-copyrows__line' })); out.push(h(CS.CopyRow, Object.assign({ key: i }, r))); });
     return h('div', { className: CS.cx('cs-copyrows', p.className) }, out);
   };
-  /* ImageSlot: where a picture from the business goes (BIR seal 63:5803 · Certificate: a grey box, the 160 picture centred) · label · ratio (w/h) · icon (optional) */
+  /* ImageSlot: where a picture from the business goes (BIR seal 63:5803 · Certificate: a grey box, the 160 picture centred) · label · ratio (w/h) · icon (optional)
+     src: the real picture (label becomes its alt text): the whole width on white in Light and Dark, so a seal and its QR keep their own colours */
   CS.ImageSlot = function ImageSlot(p) {
+    if (p.src) return h('div', { className: CS.cx('cs-imgslot', 'cs-imgslot--photo', p.className) }, h('img', { className: 'cs-imgslot__img', src: p.src, alt: p.label || '', style: { aspectRatio: String(p.ratio || 1) } }));
     return h('div', { className: CS.cx('cs-imgslot', p.className) }, h('div', { className: 'cs-imgslot__pic', style: { aspectRatio: String(p.ratio || 1) } },
       p.icon ? h(CS.Icon, { name: p.icon, size: 24 }) : null, h(T, { t: 'label-xsmall' }, p.label)));
   };
