@@ -27,6 +27,16 @@ window.DM_CHANGES = {
     { id: 'global', name: { zh: '全局', en: 'Whole app' } },
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   items: [
+    { id: 24,
+      title: { zh: '逾期费：去掉“前 3 天不收”的说法', en: 'Late fee: no more "first 3 days free"' },
+      type: 'improvement', areas: ['pay'],
+      scope: ['app/data.js', 'app/screens-more.js', 'devmode/data/scenarios.js', 'devmode/data/scenarios.parts/e-repay.js', 'devmode/data/scenarios.parts/f-loans.js', 'API.md', 'PRODUCT.md'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-23：FAQ 和 App 不一致的地方，以 FAQ 为准。FAQ 说没在到期日足额还就可能收逾期费，金额看贷款方案和《贷款披露声明》，没有免费天数。', en: 'The owner, 2026-12-23: where the FAQs and the app differ, the FAQs win. They say a fee may be charged once a payment isn’t paid in full by its due date, by the loan offer and the Loan Disclosure Statement, with no free days.' },
+      verify: [
+        { zh: '借款合同第 3 条不再写 day 4', en: 'Loan Agreement, part 3, no longer says day 4' },
+        { zh: 'Tune → Loan → Overdue 加 Loan history → On，打开逾期的那笔：底部没有 day 4', en: 'Tune → Loan → Overdue with Loan history → On, open the overdue loan: the foot no longer says day 4' }],
+      pages: ['legal', 'loan-record'], components: [], scenarios: [], api: { zh: 'P1 rules.graceDays 去掉；逾期费由服务器按贷款方案算（H1）。', en: 'P1 rules.graceDays is gone; the server works out the late fee from the loan offer (H1).' }, related: [21] },
     { id: 23,
       title: { zh: '审批通过后约 10 分钟到账（原来写 2 小时内）', en: 'Money arrives about 10 minutes after approval (it said within 2 hours)' },
       type: 'improvement', areas: ['borrow', 'account'],

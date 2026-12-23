@@ -30,7 +30,7 @@ screen is wrong. Owner: Sam.
 
 - 180 days (owner, 2026-11-21; was 91): 3, 6 or 8 payments every 15 days, then a small final payment on day 180 (₱10,000, 3 payments → 3 × ₱3,680 + ₱160 = ₱11,200).
 - The daily fee and the total are shown before the person confirms. Settling early waives the final payment's interest and fees.
-- Late payment: no late fee for the first 3 days; from day 4 a late fee is added each day.
+- Late payment (owner, 2026-12-23, as the FAQs; it was free for 3 days): a late fee may be charged once a payment isn't paid in full by its due date. How much depends on the loan offer and is in the Loan Disclosure Statement.
 
 ## Words
 
@@ -56,7 +56,6 @@ The owner's FAQs (Help) are shown word for word. These lines say something else 
 |---|---|---|
 | Can I apply for another loan before my current loan is fully repaid? | Yes, once a payment is posted and we reassess | One loan at a time: "Pay off this loan to borrow again." |
 | What amount must I pay on each due date? | The small last amount is only an illustration, never billed; the last payable installment is due on day 180 | A small final payment on day 180 is owed (3 × ₱3,680 + ₱160); payments every 15 days |
-| What happens if I pay after the due date? | A penalty may be charged | No late fee for the first 3 days, from day 4 one each day |
 | What should I do if I entered the wrong payout details? · What happens if my disbursement fails? | Changing the saved account doesn't move a payout; follow support's retry instructions | After a failed transfer, "Change account" sends the money again by itself |
 | What are the requirements to use PocoCash? | A steady source of income | Applying no longer asks about work or income |
 | How do I complete my application? | Emergency contacts | "Trusted contacts" |

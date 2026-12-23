@@ -173,7 +173,7 @@ The unread count is in B1 (the Messages row on Account, when on). The message no
 
 | Id | Method + path | Accepts → returns (key fields) | Screens | When |
 |---|---|---|---|---|
-| P1 | `GET /config` *public* | `{ minVersion, latestVersion, forceUpdate, storeUrl, maintenance: { on, message }, offersUrl (the web page under Home when not approved), features: { loanEstimate, messages }, rating: { askAfterBorrow, storeUrl }, otp: { resendSeconds, channels }, placesVersion, listsVersion, channelsVersion, rules: { maxLoans, graceDays: 3, cancelHours: 24 } }` | splash (and every app start), system-missing ("Update CashSaya") | Cache, refresh on app start |
+| P1 | `GET /config` *public* | `{ minVersion, latestVersion, forceUpdate, storeUrl, maintenance: { on, message }, offersUrl (the web page under Home when not approved), features: { loanEstimate, messages }, rating: { askAfterBorrow, storeUrl }, otp: { resendSeconds, channels }, placesVersion, listsVersion, channelsVersion, rules: { maxLoans, cancelHours: 24 } }` | splash (and every app start), system-missing ("Update CashSaya") | Cache, refresh on app start |
 | P2 | `GET /banners?placement=home\|loan-waiting\|declined` *public* | `[{ id, imageUrl (656×240 @2x), alt, link }]` | home ("For you"), loan ("While you wait") | Open (inside B2 for home) |
 | P3 | `POST /feedback/app-rating` | `{ answer: like\|dislike, source: after_borrow }` | rating, rating-good, rating-bad sheets | Action. Optional |
 | P4 | `GET /partner-offers?placement=home` | Not used now: the partner card on Home is hidden (owner, 2026-12-22) | — | — |
@@ -371,7 +371,7 @@ Typed into the demo today, but likely to change without an app release. Suggeste
 | FAQ topics and articles (the owner's official FAQs; where they differ from the app: PRODUCT.md) | `D.help` | L1 / L2 (a CMS) |
 | Terms, Privacy, Loan Agreement, Disclosure Statement, "Last updated" | `D.docs` | M1, E2, G4 with versions (consents store the version) |
 | Fees: total = principal × 1.12, final payment 1.6 %, payment split (33 % principal, 3 % interest, rest service fee), "price before discount" +25 %, late fee 2.5 % | `data.js` (`RATE`, `FINAL`, `was`, `lateFee`) | Server only (D1, H1). Never on the phone |
-| Late payment rule: no fee for 3 days, a fee each day from day 4 | loan-record, payment-detail notices | P1 `rules.graceDays`, copy from the server |
+| Late payment rule: a fee may be charged once a payment isn't paid in full by its due date; no free days (owner, 2026-12-23) | loan-record, payment-detail notices | H1, by the loan offer; copy from the server |
 | Withdrawal account no longer supported (`payout=unsupported`) | `D.payoutUnsupported`, Borrow notice + `payout` sheet | F2 default account `supported: false` (or C1) |
 | Loan model: 180 days, every 15 days, 3 / 6 / 8 payments + final; term chips "3 / 6 / 8 payments" | `TERM_DAYS`, `EVERY`, `D.TERMS`, submitting / loan / estimate copy | C1 `terms` + D1 (see Part 4) |
 | Amount rules: min ₱500, step ₱100 (₱12,200 yes, ₱12,222 no; owner, 2026-12-23), the server checks it too and rounds max down to a step, default ₱10,000, chips ₱5,000 / ₱10,000 / ₱20,000, one loan at a time | `MIN`, `STEP`, `defaultAmount`, amount sheet, `MAX_LOANS` | C1 |

@@ -864,7 +864,7 @@ window.DM_SCENARIOS = (function () {
       na: [NR.noApprove],
       steps: [
         { id: 'home', page: 'home', state: 'Overdue', cost: { inputs: 0 },
-          notes: [dev('顶部 "Amount borrowed ₱5,000" · "Pay off this loan to borrow again."，"Borrow" 不能点；"Your payments" 卡片是逾期金额（含滞纳金）和 "Pay now"。前 3 天没有滞纳金，第 4 天起每天加（PRODUCT.md）。', 'The top says "Amount borrowed ₱5,000" · "Pay off this loan to borrow again." with "Borrow" off; the "Your payments" card shows the overdue amount with the fee and "Pay now". No late fee for 3 days, then one each day from day 4 (PRODUCT.md).'), NR.oneCard] },
+          notes: [dev('顶部 "Amount borrowed ₱5,000" · "Pay off this loan to borrow again."，"Borrow" 不能点；"Your payments" 卡片是逾期金额（含滞纳金）和 "Pay now"。到期日没有足额还就可能收滞纳金，金额按贷款方案（PRODUCT.md）。', 'The top says "Amount borrowed ₱5,000" · "Pay off this loan to borrow again." with "Borrow" off; the "Your payments" card shows the overdue amount with the fee and "Pay now". A late fee may be charged once a payment isn’t paid in full by its due date, by the loan offer (PRODUCT.md).'), NR.oneCard] },
         { id: 'methods', page: 'pay-methods', state: 'All available', cost: { inputs: 1 }, action: tap('Pay now', '（"Your payments" 卡片上）', ' (on the "Your payments" card)'), notes: [NR.cardTo] },
         { id: 'app', page: 'pay', state: 'App', cost: { inputs: 0 }, action: t('在 "Pay in app" 下点 "GCash app"', 'Tap "GCash app" under "Pay in app"') },
         { id: 'wait', page: 'pay-result', state: 'Confirming', cost: { inputs: 0, wait: true }, action: tap('Open GCash', '，付款后回来', ', pay, come back') },
@@ -977,7 +977,7 @@ window.DM_SCENARIOS = (function () {
         { id: 'acc', page: 'account', state: 'Logged in', cost: { inputs: 0 }, action: tab('Account') },
         { id: 'hist', page: 'history', state: 'With loans', cost: { inputs: 0 }, action: tap('Loan history', '（收款账户下面）', ' (under the payout account)'), notes: [NL.list, NL.ships] },
         { id: 'od', page: 'loan-record', state: 'Overdue', cost: { inputs: 0 }, action: t('点标着 "Overdue" 的那一笔', 'Tap the loan marked "Overdue"'),
-          notes: [dev('金额下写 "Overdue since <日期> · late fee added"；底部 "Pay ₱1,886.00 now" 和 "A late fee is added from day 4. Borrowing is paused until this is paid."。', 'Under the amount: "Overdue since <date> · late fee added"; at the foot "Pay ₱1,886.00 now" and "A late fee is added from day 4. Borrowing is paused until this is paid."')] },
+          notes: [dev('金额下写 "Overdue since <日期> · late fee added"；底部 "Pay ₱1,886.00 now" 和 "Pay the full amount now to avoid more charges. Borrowing is paused until this is paid."。', 'Under the amount: "Overdue since <date> · late fee added"; at the foot "Pay ₱1,886.00 now" and "Pay the full amount now to avoid more charges. Borrowing is paused until this is paid."')] },
         { id: 'pay', page: 'repay', state: 'Overdue', cost: { inputs: 0 }, action: tap('Pay ₱1,886.00 now'),
           notes: [dev('打开还款页列表（逾期的已勾上），不是 Choose how to pay。', 'Opens the Pay tab’s list (overdue ticked), not Choose how to pay.')] },
         { id: 'load', page: 'loan-record', state: 'Loading', from: 'hist', cost: { inputs: 0, wait: true }, exception: 'timeout', action: t('点一笔借款（G2 还没返回）', 'Tap a loan (G2 not back yet)'),

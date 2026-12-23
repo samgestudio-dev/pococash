@@ -62,7 +62,7 @@
   var OPEN = { active: [['current', 5000, 3, false]], today: [['current', 5000, 0, false]], overdue: [['current', 5000, 18, true]] }[loanState] || [];
   D.loans = OPEN.map(function (x) {
     var start = D.add(TODAY, -x[2]), pl = D.plan(x[1], start), next = pl.rows[0], overdue = x[3];
-    // MOCK(H1): lateFee, daysLate, daysLeft and dueNow come from H1 / G2 (the server applies the grace days and the daily fee)
+    // MOCK(H1): lateFee, daysLate, daysLeft and dueNow come from H1 / G2 (the server applies the late fee of the loan offer)
     var late = overdue ? Math.round(next.amount * 0.025 * 100) / 100 : 0;
     // MOCK(H1, tune "discount"): a coupon off the next payment and a waived late fee come from H1 (coupon, lateFeeWas); the server applies them
     var coupon = T.discount === 'coupon' || T.discount === 'waiver' ? 25 : 0, was = T.discount === 'waiver' && late ? late : 0; if (was) late = 0;
@@ -220,7 +220,7 @@
     privacy: { title: 'Privacy & Data Collection Policy', updated: 'Nov 1, 2026', sections: [['1. What we collect', 'Your mobile number, the details in your application, your ID and selfie, and how you use the app.'],
       ['2. Why', 'To check who you are, decide on your loans, send your money and remind you of payments.'], ['3. Your choices', 'You can ask for a copy of your data or delete your account at any time.']] },
     agreement: { title: 'Loan Agreement', updated: 'Nov 1, 2026', sections: [['1. The loan', 'The amount, fees, payment dates and total are shown on the order page and in your loan’s details.'],
-      ['2. Paying', 'You agree to pay each payment on its due date. Paying early is always allowed.'], ['3. Late payment', 'A late fee is added from day 4 after a missed due date.']] },
+      ['2. Paying', 'You agree to pay each payment on its due date. Paying early is always allowed.'], ['3. Late payment', 'A late fee may be charged if a payment isn’t paid in full by its due date. How much it is depends on your loan offer and is in your Loan Disclosure Statement.']] },
     disclosure: { title: 'Loan Disclosure Statement', updated: 'Nov 1, 2026', sections: [['Cost of the loan', 'Daily fee, total interest and fees, and the total you pay back are listed for every loan before you confirm.'],
       ['Under the Truth in Lending Act', 'This statement is provided under Republic Act No. 3765.']] }
   };
