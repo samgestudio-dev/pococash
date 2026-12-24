@@ -36,7 +36,7 @@ window.DM_CHANGES = {
       title: { zh: 'Dev Mode 自己跟着 App 更新：推送后重新生成清单，缺的说明不补就不能合并', en: 'Dev Mode follows the app by itself: its lists are made on every push, and missing descriptions stop the merge' },
       type: 'feature', areas: ['devmode'],
       scope: ['.github/workflows/devmode-live.yml', 'tools/devmode-live.mjs', 'tools/devmode-index.py', 'tools/devmode-mcp-data.mjs', 'tools/strings.mjs', 'tools/build-scenarios.mjs', 'tools/changes.mjs', 'devmode/upkeep.js', 'devmode/app.js', 'devmode/data/pages.js', 'devmode/data/scenarios.parts/_head.js', 'devmode/data/scenarios.parts/_tail.js', 'devmode/data/scenarios.js', 'devmode/data/strings.js', 'devmode/texts/README.md', 'CLAUDE.md', 'README.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-24', commits: ['6e7325b'],
       why: { zh: '负责人 2026-12-24：不同 demo 会一直迭代，Dev Mode 里的内容和功能要自动跟着更新，而不是每次由他来说。以前组件清单、文案清单、场景要有人跑工具，新页面要有人写进 pages.js，漏了也没人知道。现在每次推送后 GitHub 上的任务自己从代码重新生成这些；程序猜不出来的（新页面叫什么、有哪些状态、属于哪个场景），改 demo 的 AI 不补就不能合并。', en: 'The owner, 2026-12-24: the demos change all the time, and Dev Mode’s contents and functions have to follow by themselves instead of him asking every time. Until now somebody had to run a tool for the component index, the text list and the scenarios, and to write a new page into pages.js, and nobody noticed what was forgotten. Now the workflow on GitHub makes them from the code on every push, and what no program can guess (what a new page is called, its states, its scenario) has to be written by the AI that changes the demo, or it can’t be merged.' },
       verify: [
         { zh: 'node tools/devmode-live.mjs --check：现在没有缺的；在 app/ 里加一个 APP.screens.test 再跑，它会说 pages.js 里没有这一页，node tools/changes.mjs 也不通过', en: 'node tools/devmode-live.mjs --check: nothing is missing now; add an APP.screens.test in app/ and run it again: it says pages.js doesn’t have that page, and node tools/changes.mjs fails too' },
@@ -47,7 +47,7 @@ window.DM_CHANGES = {
       title: { zh: '文案更新有自己的编号和记录：App 的工具按固定格式检查、收回', en: 'Text updates have their own numbers and records: the app’s tools check them and take them back' },
       type: 'feature', areas: ['devmode'],
       scope: ['tools/strings.mjs', 'tools/changes.mjs', 'devmode/texts/README.md', 'devmode/data/strings.js', 'CLAUDE.md', 'README.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-24', commits: ['b4e99f6'],
       why: { zh: '负责人 2026-12-24：通过的文案写进 GitHub 有两种方式，网站自动写，或者他复制给 AI 提交，两种都只有他能做；自动写入要有严格的修改文档和回退说明，主要给 AI 看；每次文案更新有自己的编号（T1、T2…），开发的 AI 用 MCP 按编号读取后直接改代码。这里是 App 这一边：每次更新是一个固定格式的 commit，带一份永远不改的记录 devmode/texts/T5.json；changes.mjs 检查它只改了记录里写的文案；strings.mjs 能按记录收回（Dev Mode 用不了的时候）。', en: 'The owner, 2026-12-24: approved texts get to GitHub in two ways, written by the site or committed by an AI he copies them to, and only he can do either; the automatic way needs strict documentation of the change and of taking it back, written mostly for AIs; every text update has a number of its own (T1, T2 …) that the developers’ AI reads through the MCP to change their code. This is the app’s side: every update is one commit in a fixed form with a record that is never changed, devmode/texts/T5.json; changes.mjs checks that it changes only the texts its record names; strings.mjs takes one back by its record (when Dev Mode can’t be used).' },
       verify: [
         { zh: 'node tools/strings.mjs check 和 node tools/changes.mjs 都没有报错', en: 'node tools/strings.mjs check and node tools/changes.mjs report nothing' },
@@ -58,7 +58,7 @@ window.DM_CHANGES = {
       title: { zh: '改动记录：标出后来又收回的改动', en: 'Change record: mark the changes that were taken back again' },
       type: 'improvement', areas: ['devmode'],
       scope: ['tools/changes.mjs', 'CLAUDE.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-24', commits: ['d2a15e1'],
       why: { zh: '负责人 2026-12-24：请 3 个 agent 以使用者角度审查 Dev Mode，改进易用性。开发角色发现：#28 把 FAQ 相关的 #21 到 #27 全部收回了，但它们看起来和其他已推送的改动一样，开发或 AI 会照着做出 App 里没有的东西。', en: 'The owner, 2026-12-24: three agents try Dev Mode as its users and it is improved with what they find. The developer found that #28 took back the FAQ changes #21 to #27, yet they looked like any other pushed change, so a developer or an AI would build what the app doesn’t have.' },
       verify: [
         { zh: 'Dev Mode → 改动：#21 到 #27 写着「已被 #28 收回」；打开其中一条，顶部有说明和去 #28 的链接', en: 'Dev Mode → Changes: #21 to #27 say “Taken back by #28”; opening one shows a note on top with a link to #28' },
@@ -68,7 +68,7 @@ window.DM_CHANGES = {
       title: { zh: 'Dev Mode 的代码索引：页面源码完整，组件和样式条件不再漏掉', en: 'Dev Mode’s code index: whole page sources, no missing components or style conditions' },
       type: 'fix', areas: ['devmode'],
       scope: ['tools/devmode-index.py'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-24', commits: ['2e0bbba', '70650c4'],
       why: { zh: '负责人 2026-12-24：请 3 个 agent 以使用者角度审查 Dev Mode，改进易用性。开发角色发现：80 个页面里 70 个的源码只截到一半，55 个页面的组件清单是空的（首页的顶部组件显示“还没有页面在用”）；组件的样式丢了 @media 条件，AI 会把只给小屏的尺寸当成所有手机的尺寸。同时补上：组件用到的、写在旁边的小函数和对照表（比如借款卡每个状态的标签），以及一直没进索引的填资圆环（StepReward）。', en: 'The owner, 2026-12-24: three agents try Dev Mode as its users and it is improved with what they find. The developer found that for 70 of 80 pages the source stopped halfway, 55 pages had no components at all (the top of Home was “not on a page yet”), and that a component’s styles had lost their @media conditions, so an AI tool took a size for small phones as the size for all. Also added: the functions and tables that stand beside a component and are used by it (the badge of each loan state), and the ring between the applying steps (StepReward), which had never been indexed.' },
       verify: [
         { zh: 'python3 tools/devmode-index.py 的最后一行没有“ends too early”的提醒', en: 'python3 tools/devmode-index.py ends without a warning “ends too early”' },
@@ -79,7 +79,7 @@ window.DM_CHANGES = {
       title: { zh: 'AI 工作说明：网站改成每人用自己的账号登录', en: 'Agent guide: everybody signs in to the site with their own account' },
       type: 'docs', areas: ['devmode'],
       scope: ['CLAUDE.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-24', commits: ['73fc90f'],
       why: { zh: '负责人 2026-12-23：samge.studio 不再共用一个密码，每人有自己的账号、角色和能打开的项目。说明里还写着「和 PeraSure 同一个密码」，改成现在的规则。', en: 'The owner, 2026-12-23: samge.studio no longer has one shared password; everybody has an account of their own, with a role and the projects it opens. The guide still said "the same password as PeraSure"; it now says how it is.' },
       verify: [
         { zh: 'CLAUDE.md 开头写的是「每人用自己的账号登录」，不再提共用密码', en: 'The top of CLAUDE.md says everybody signs in with their own account; no shared password any more' }],
@@ -88,7 +88,7 @@ window.DM_CHANGES = {
       title: { zh: 'Dev Mode 自己的改动不再混在项目的改动里', en: 'Dev Mode’s own changes no longer mix with the app’s' },
       type: 'improvement', areas: ['devmode'],
       scope: ['CLAUDE.md', 'tools/changes.mjs'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-24', commits: ['c60dff9'],
       why: { zh: '负责人 2026-12-23：Dev Mode 的迭代不要和项目的混在一起，在 Dev Mode 设置里单独放「版本更新」，只有他说「版本更新」时才总结这一版更新了什么。位置是 devmode 的条目只留在记录文件里（编号和范围检查照旧），「改动」页和 MCP 都不再显示。', en: 'The owner, 2026-12-23: Dev Mode’s own iterations must not mix with the project’s; they get a place of their own in Dev Mode’s settings, Version updates, summed up only when he says so. An entry with the area devmode stays in this file only (its number and its scope check as before); Changes and the MCP no longer show it.' },
       verify: [
         { zh: 'Dev Mode → 改动：没有 #1 到 #4、#38 到 #40，「位置」里也没有 Dev Mode', en: 'Dev Mode → Changes: no #1 to #4 and no #38 to #40, and no Dev Mode among the areas' },
@@ -98,7 +98,7 @@ window.DM_CHANGES = {
       title: { zh: '场景和文案也发布给 AI 工具（MCP）', en: 'The scenarios and the texts reach the AI tools (MCP) too' },
       type: 'improvement', areas: ['devmode'],
       scope: ['tools/devmode-mcp-data.mjs'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-24', commits: ['0f0c174'],
       why: { zh: '负责人 2026-12-23：检查 MCP 有没有没覆盖的功能。场景和文案只有 Dev Mode 网页读得到，开发的 AI 工具读不到；现在和页面、改动一起发布，每样单独一个文件，用到才读。', en: 'The owner, 2026-12-23: check what the MCP doesn’t cover. Only the Dev Mode pages could read the scenarios and the texts, not the developers’ AI tools; they are now published with the pages and the changes, each in a file of its own that is read only when needed.' },
       verify: [
         { zh: '推送后分支 devmode-mcp 里有 data.json、scenarios.json、strings.json', en: 'After a push the branch devmode-mcp holds data.json, scenarios.json and strings.json' },
@@ -108,7 +108,7 @@ window.DM_CHANGES = {
       title: { zh: '给 Dev Mode 的文案审核准备数据', en: 'The texts, with where each one shows, for Dev Mode → Strings' },
       type: 'feature', areas: ['devmode'],
       scope: ['CLAUDE.md', 'README.md', 'devmode/app.js', 'devmode/data/strings.js', 'devmode/data/strings.meta.json', 'shared/strings/i18n.js', 'tools/strings.mjs'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-24', commits: ['71c736e', '576ec50'],
       why: { zh: '负责人 2026-12-23：文案可以导出、审核、修改，列表能定位到对应页面并高亮。工具打开 App 的每个页面和状态，记下每条文案出现在哪里、哪条 Taglish 在 360 宽会被截断，写成 Dev Mode 读的数据；每页只算最上面一层的文字（盖在下面的页面不算），按屏幕上从上到下的顺序。审核结果也由它写回 App。', en: 'The owner, 2026-12-23: the texts can be exported, reviewed and changed, and a row in the list opens its page with the text marked. The tool opens every page and state of the app, notes where each text shows and which Taglish one is cut off at 360 wide, and writes what Dev Mode reads. A page counts only the texts of its top layer (not the page a sheet covers), in the order they stand on the screen. It also writes the reviewed texts back into the app.' },
       verify: [
         { zh: 'Dev Mode → Strings：每条都有英文、Taglish、类型和出现的页面', en: 'Dev Mode → Strings: every row has the English, the Taglish, its kind and the pages it shows on' },
@@ -118,7 +118,7 @@ window.DM_CHANGES = {
       title: { zh: 'App 支持 Taglish，第一次打开先选语言', en: 'The app in Taglish, with a language choice on the first opening' },
       type: 'feature', areas: ['global', 'login', 'account'],
       scope: ['API.md', 'CLAUDE.md', 'PRODUCT.md', 'README.md', 'app/app.js', 'app/data.js', 'app/screens-*.js', 'devmode/data/pages.js', 'devmode/data/scenarios.js', 'devmode/data/scenarios.parts/a-new.js', 'devmode/data/scenarios.parts/g-account.js', 'docs/decisions/0017-languages.md', 'docs/decisions/README.md', 'shared/strings/', 'shared/cs-ui/apply.js', 'shared/cs-ui/cards.js', 'shared/cs-ui/core.js', 'shared/cs-ui/form.js', 'shared/cs-ui/home.js', 'shared/cs-ui/layout.js', 'shared/cs-ui/loan.js', 'shared/cs-ui/reward.js', 'shared/cs-ui/skeleton.js', 'shared/cs-ui/splash.js'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-24', commits: ['3315a97', '43f8873'],
       why: { zh: '负责人 2026-12-23：增加 Taglish 语言切换，放在设置里，第一次打开 App 时让用户选；所有文本做成 string。文案现在都在 shared/strings，一条一个编号；Taglish 是 Claude 写的初稿，上线前要由菲律宾同事审过，协议类文件等法务给译文，先显示英文。', en: 'The owner, 2026-12-23: add Taglish, switched in the settings and chosen when the app first opens, with every text made a string. The texts are in shared/strings now, one id each. The Taglish is Claude’s first draft: a colleague in the Philippines has to check it before launch, and the legal documents stay English until Legal gives their translation.' },
       verify: [
         { zh: 'Tune → Opening the app → Always the first time，再打开 App：启动页 → 选语言 → 权限 → 登录；点 Taglish，页面马上变', en: 'Tune → Opening the app → Always the first time, then open the app: splash → language → Permissions → Log in; tapping Taglish changes the page at once' },
