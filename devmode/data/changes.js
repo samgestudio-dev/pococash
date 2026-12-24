@@ -32,6 +32,17 @@ window.DM_CHANGES = {
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   undone: { 28: [21, 22, 23, 24, 25, 26, 27] },
   items: [
+    { id: 45,
+      title: { zh: 'Dev Mode 自己跟着 App 更新：推送后重新生成清单，缺的说明不补就不能合并', en: 'Dev Mode follows the app by itself: its lists are made on every push, and missing descriptions stop the merge' },
+      type: 'feature', areas: ['devmode'],
+      scope: ['.github/workflows/devmode-live.yml', 'tools/devmode-live.mjs', 'tools/devmode-index.py', 'tools/devmode-mcp-data.mjs', 'tools/strings.mjs', 'tools/build-scenarios.mjs', 'tools/changes.mjs', 'devmode/upkeep.js', 'devmode/app.js', 'devmode/data/pages.js', 'devmode/data/scenarios.parts/_head.js', 'devmode/data/scenarios.parts/_tail.js', 'devmode/data/scenarios.js', 'devmode/data/strings.js', 'devmode/texts/README.md', 'CLAUDE.md', 'README.md'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-24：不同 demo 会一直迭代，Dev Mode 里的内容和功能要自动跟着更新，而不是每次由他来说。以前组件清单、文案清单、场景要有人跑工具，新页面要有人写进 pages.js，漏了也没人知道。现在每次推送后 GitHub 上的任务自己从代码重新生成这些；程序猜不出来的（新页面叫什么、有哪些状态、属于哪个场景），改 demo 的 AI 不补就不能合并。', en: 'The owner, 2026-12-24: the demos change all the time, and Dev Mode’s contents and functions have to follow by themselves instead of him asking every time. Until now somebody had to run a tool for the component index, the text list and the scenarios, and to write a new page into pages.js, and nobody noticed what was forgotten. Now the workflow on GitHub makes them from the code on every push, and what no program can guess (what a new page is called, its states, its scenario) has to be written by the AI that changes the demo, or it can’t be merged.' },
+      verify: [
+        { zh: 'node tools/devmode-live.mjs --check：现在没有缺的；在 app/ 里加一个 APP.screens.test 再跑，它会说 pages.js 里没有这一页，node tools/changes.mjs 也不通过', en: 'node tools/devmode-live.mjs --check: nothing is missing now; add an APP.screens.test in app/ and run it again: it says pages.js doesn’t have that page, and node tools/changes.mjs fails too' },
+        { zh: '推送后 GitHub → Actions → Dev Mode live 是绿的，分支 devmode-mcp 上有 made.json；Dev Mode → 改动 顶部写着内容跟到了最新的推送', en: 'After a push GitHub → Actions → Dev Mode live is green and the branch devmode-mcp has made.json; Dev Mode → Changes says on top that its lists come from the newest push' },
+        { zh: '审批通过的文案写进仓库后，场景里引用的旧说法自动换成新的；只有文案更新的推送不会被这个检查拦住', en: 'Once approved texts are in the repo, scenarios that quoted the old words say the new ones by themselves; a push with nothing but a text update isn’t stopped by this check' }],
+      pages: [], components: [], scenarios: [], related: [38, 42, 43, 44] },
     { id: 44,
       title: { zh: '文案更新有自己的编号和记录：App 的工具按固定格式检查、收回', en: 'Text updates have their own numbers and records: the app’s tools check them and take them back' },
       type: 'feature', areas: ['devmode'],

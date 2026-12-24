@@ -31,7 +31,11 @@ Dev Mode → Changes (改动) reads `devmode/data/changes.js` (fields and rules 
 - Add or update the entry in the same commit as the change: why, how to check, pages, components (and scenarios, figma, api when they apply). The commit
   message ends with a line `Change: #n`, above Co-Authored-By. One commit = one change; two purposes = two commits.
 - **Scenarios change with the app** (owner, 2026-12-23): a change to a flow, a page or its copy also updates every scenario step and note that mentions it (`devmode/data/scenarios.parts/`,
-  then `node tools/build-scenarios.mjs`), in the same commit. The tool only checks that references exist, so grep the old wording too.
+  then `node tools/build-scenarios.mjs`), in the same commit. The check finds steps on what is gone and quotes the app no longer says; what else a note tells about the old way, grep yourself.
+- **Dev Mode keeps up by itself** (owner, 2026-12-24: the demo changes all the time, and he must not have to say so there). After every push the workflow *Dev Mode live* (`tools/devmode-live.mjs`) makes the code
+  index, the scenarios and the list of texts from the code, and Dev Mode and its MCP show them. What no program can know belongs into the change that causes it: a page, sheet or state added, renamed or deleted, a new
+  Tune setting (`devmode/data/pages.js`), its scenario, the kind of a new text. `node tools/devmode-live.mjs --check` lists what is missing, and `tools/changes.mjs` stops on it. What is none on purpose is said once:
+  `NOT_PAGES`, `NOT_STATES` in `pages.js`, `unreachable` and `notWords` in `scenarios.parts/_tail.js`. These files go with any change: they need no place in a scope.
 - **Stay strictly inside the request** (owner, 2026-12-23): change only what was asked. Write the entry first, with its `scope` (the files it may touch), then edit. Anything else you notice (a bug, a
   cleanup, old wording) is reported, not fixed; no refactoring, renaming or reformatting on the way. A scope grows only when the owner asks for more, never to make the check pass.
 - **Dev Mode's own changes stay apart** (owner, 2026-12-23): an entry about Dev Mode itself has the area `devmode` and no other. It keeps its number and scope check in `changes.js`, but Dev Mode →
@@ -108,8 +112,9 @@ tokens/                 tokens.css / tokens.json from Figma variables (tools/bui
 assets/fonts/           Nunito Sans for text and numbers (owner 2026-11-21) — variable, ₱ and ñ included, OFL
 vendor/                 react@18.3.1, react-dom@18.3.1, motion@14.4.0, gsap@3.15.0 (only the theme switch's sun ↔ moon) — no CDN, no build step
 devmode/                what Dev Mode reads: app.js (the adapter), data/pages.js, index.js (made by tools/devmode-index.py), iterations.js, changes.js,
-                        status.js, figma-links.js, inspector.js (a copy of the platform's, for local tools)
-tools/                  build-tokens.py, devmode-index.py, devmode-mcp-data.mjs, changes.mjs (checks the change record, marks it merged), dev-server.py (local server for a phone on the same
+                        status.js, figma-links.js, inspector.js and upkeep.js (copies of the platform's: never change them here)
+tools/                  build-tokens.py, devmode-index.py, devmode-live.mjs (what Dev Mode still misses: --check; what the workflow makes on a push), devmode-mcp-data.mjs (both the same in every app's repo),
+                        changes.mjs (checks the change record, marks it merged), dev-server.py (local server for a phone on the same
                         Wi-Fi: `python3 tools/dev-server.py`, serves /cashsaya/…, reloads the page when a file changes;
                         phone-server.command: one click — port always 8787, restarts the server if it stops, warns when the
                         Mac's address changes; iPhone by cable: http://<Mac name>.local:8787/cashsaya/app/ — the server listens on IPv6 too, so this
@@ -174,8 +179,8 @@ tools/                  build-tokens.py, devmode-index.py, devmode-mcp-data.mjs,
 - **Every text is a string** (owner, 2026-12-23): never type a text a person reads into a page or component. Add it to `shared/strings/en.js` **and** `tl.js` (Taglish: Tagalog with the
   English words people use for money), then `tx('area.id')`; a whole sentence with {variables}, never joined pieces; a number with `tx.n` (`_one` / `_other`); tables built once go in `tx.each`.
   Changing an English text = check its Taglish in the same commit. Legal documents stay English until Legal translates them. Not strings: dates, amounts, names of banks, e-wallets, IDs.
-  A new or changed text also needs its kind (and a note when it can be misread) in `devmode/data/strings.meta.json`, then `node tools/strings.mjs build` (needs Chrome, 2 minutes; `--fast` when no page changed): Dev Mode →
-  Strings reads `devmode/data/strings.js`. **Reviewed texts** (owner, 2026-12-24) get into the app as text updates T1, T2 … (`devmode/texts/README.md`): the site writes them, or Sam's AI with
+  A new or changed text also needs its kind (and a note when it can be misread) in `devmode/data/strings.meta.json`, then `node tools/strings.mjs build --fast`: Dev Mode →
+  Strings reads `devmode/data/strings.js` (where each text shows is looked up after the push, in Chrome: `build` without `--fast` does it here). **Reviewed texts** (owner, 2026-12-24) get into the app as text updates T1, T2 … (`devmode/texts/README.md`): the site writes them, or Sam's AI with
   the MCP's `get_text_commit`; only on his order. An exported file (owner: "同步文案"): `node tools/strings.mjs apply <file>`, a normal change with an entry; a text to delete is listed with where the code uses it: show the owner the pages first.
 - **@handoff / MOCK markers** (for the developers who port the app): every JS / CSS file in `app/` and `shared/` starts with one header
   line, right before its first comment — `/* @handoff reference — … */`, `/* @handoff reference (behaviour) · mock (data) — data from API <ids> */`
@@ -194,8 +199,8 @@ session or a new one, unless the owner asks.
 ## Checking before you push
 
 Open the app at a phone size (390×844, touch) with no console errors, tap through the flow you changed in Light and Dark, and run
-`python3 tools/devmode-index.py` and `node tools/changes.mjs`. Dev Mode reads `main` directly; the "Dev Mode live" workflow publishes `devmode/data` as JSON to the branch
-`devmode-mcp` for the hosted MCP server.
+`python3 tools/devmode-index.py` and `node tools/changes.mjs`. Dev Mode reads `main` directly, and what the "Dev Mode live" workflow makes of a push (on the branch `devmode-mcp`) a minute or two
+later: GitHub → Actions shows whether it went through.
 
 ## Decided with the owner = settled, in Figma AND the demo (owner, 2026-11-19)
 

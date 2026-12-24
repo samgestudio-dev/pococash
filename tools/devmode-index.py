@@ -7,7 +7,9 @@
 For each component: file, first / last line, the props comment above it, the cs-* classes it renders, the CSS rules of those
 classes (cs-ui.css, with line numbers, and the @media condition of one inside it), the pieces of its file it uses, the tokens they use, the motion values (PS.MT.*), icons and pictures, Figma nodes named in
 its comment, the gallery entry that shows its states, and the app pages that use it. For each page: file, lines, comment, Figma
-nodes and the components it uses. Nothing here is edited by hand: run it again after a change (stamp.py does).
+nodes and the components it uses. Beside them: settings (what the demo's Tune panel can switch) and names (banks, IDs … that stand in
+the code), for devmode/upkeep.js. Nothing here is edited by hand and nothing is listed here by hand: a new component file, page or
+setting is found in the code. tools/devmode-live.mjs runs it on every push.
 """
 import json, os, re, sys, time
 
@@ -16,12 +18,17 @@ OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, 'devmode', 'data'
 UI = os.path.join(ROOT, 'shared', 'cs-ui')
 APPDIR = os.path.join(ROOT, 'app')
 DS_FILE, APP_FILE = '24j0AprGCJZunZCCnZtRfD', '24j0AprGCJZunZCCnZtRfD'   # Figma: CashSaya Core (components and screens)
-FILES = ['core.js', 'layout.js', 'form.js', 'keyboard.js', 'cards.js', 'skeleton.js', 'home.js', 'loan.js', 'apply.js', 'reward.js']
 
 
 def read(p):
     with open(p, encoding='utf-8') as f:
         return f.read()
+
+
+def component_files():
+    """the component files are the ones the app's page loads, in its order (not the demo's own tools: tune.js)"""
+    l = re.findall(r'src="\.\./shared/cs-ui/(\w+\.js)', read(os.path.join(APPDIR, 'index.html')))
+    return [f for f in dict.fromkeys(l) if os.path.exists(os.path.join(UI, f)) and '@handoff demo-only' not in read(os.path.join(UI, f))[:200]]
 
 
 def block_end(src, i):
@@ -193,7 +200,7 @@ def components():
     rules = css_rules(os.path.join(UI, 'cs-ui.css'))
     css_classes = set(c for r in rules for c in re.findall(r'\.(cs-[a-z0-9_-]+)', r['sel']))
     comps, used_classes = {}, {}
-    for fn in FILES:
+    for fn in component_files():
         p = os.path.join(UI, fn)
         if not os.path.exists(p): continue
         src = read(p); beside = pieces(src, 'shared/cs-ui/' + fn)
@@ -339,6 +346,26 @@ def token_use():
     return use
 
 
+def settings():
+    """what the demo's own panel can switch (CSTune.setup in the app's page): every value is something a person can meet, so Dev Mode can tell which ones no page shows"""
+    src, out, text = read(os.path.join(APPDIR, 'index.html')), [], lambda s: re.sub(r'\\(.)', r'\1', s[1:-1]) if s[:1] == "'" else s
+    i, one = src.find('Tune.setup('), r"'(?:[^'\\]|\\.)*'"
+    for m in re.finditer(r"\{\s*key:\s*'(\w+)'", src[i:] if i >= 0 else ''):
+        b = src[i + m.start():block_end(src, i + m.start())]
+        label, d = re.search(r'\blabel:\s*(%s)' % one, b), re.search(r'\bdef:\s*(%s|[\w.]+)' % one, b)
+        options = [[text(v), text(l)] for v, l in re.findall(r'\[\s*(%s|\d+)\s*,\s*(%s)\s*\]' % (one, one), b)]
+        if label and d and options: out.append({'key': m.group(1), 'label': text(label.group(1)), 'def': text(d.group(1)), 'options': options})
+    return out
+
+
+def names():
+    """names in the code that are no text of shared/strings (banks, IDs, ways to pay): a scenario may quote them"""
+    out = set()
+    for f in [os.path.join(APPDIR, f) for f in sorted(os.listdir(APPDIR)) if f.endswith('.js')] + [os.path.join(UI, f) for f in component_files()]:
+        out.update(re.findall(r"'([A-Z][^'\\\n]{2,39})'", re.sub(r'/\*.*?\*/', '', read(f), flags=re.S)))
+    return sorted(out)
+
+
 def main():
     comps = components()
     gal = gallery_entries()
@@ -357,7 +384,7 @@ def main():
             if c is not None and not any(f['id'] == fid for f in c['figma']):
                 c['figma'].append({'file': DS_FILE, 'id': fid, 'url': 'https://www.figma.com/design/%s/?node-id=%s' % (DS_FILE, fid.replace(':', '-')), 'name': fname, 'component': True})
     pg = pages(comps)
-    data = {'generated': time.strftime('%Y-%m-%d %H:%M'), 'figmaFiles': {'ds': DS_FILE, 'app': APP_FILE}, 'components': comps, 'pages': pg, 'tokenUse': token_use(),
+    data = {'generated': time.strftime('%Y-%m-%d %H:%M'), 'figmaFiles': {'ds': DS_FILE, 'app': APP_FILE}, 'components': comps, 'pages': pg, 'tokenUse': token_use(), 'settings': settings(), 'names': names(),
             'gallery': {k: v['entry'] for k, v in gal.items()}}
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     js = OUT.endswith('.js')

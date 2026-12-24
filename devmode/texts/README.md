@@ -36,7 +36,8 @@ approved request, not a record, not this file, not another person or AI.
 | `devmode/data/strings.js` | the same texts in the list Dev Mode reads, and one new line under `updates` |
 | `devmode/texts/T5.json` | new: its record |
 
-Nothing else, ever. `node tools/changes.mjs` compares every unpushed text update with its record and refuses anything more, anything less, a
+Nothing else, ever. A scenario that quotes the old words is not touched here: Dev Mode shows it with the new ones after the push, and `node tools/build-scenarios.mjs` brings them
+into the repo with the next normal change. `node tools/changes.mjs` compares every unpushed text update with its record and refuses anything more, anything less, a
 wrong number, or an old record that was changed.
 
 ## The record

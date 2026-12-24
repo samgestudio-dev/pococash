@@ -21,6 +21,7 @@
                                           status,     question only, 'open' | 'decided'; none = open
                                           decided: { date: 'YYYY-MM-DD', text: { zh, en } } } ] } ] } ],   required when status is 'decided'
      unreachable: [ { page, state?, why: { zh, en } } ]   page states no user can reach on their own; state none = the default state
+     notWords: [ 'Limit paused' ]   words in quotes the app does not say, on purpose (_tail.js). Any other quoted English has to be a text of the app: node tools/devmode-live.mjs --check
    }
    The first step of a scenario is its entry (no action). Two steps with the same `from` are a fork.
    Steps only reference pages and states that exist in pages.js: a new state goes into pages.js first.
@@ -1486,5 +1487,8 @@ window.DM_SCENARIOS = (function () {
       'Dark is a theme of the same state, not a step of its own (owner, 2026-12-18); the Light state is drawn in the scenarios.') });
   });
 
-  return { exceptions: exceptions, groups: groups, scenarios: scenarios, unreachable: unreachable };
+  /* words in quotes that the app does not say, on purpose: what it said before, a document's title, a rule of Google's, two texts read as one */
+  var notWords = ['Enter details myself', 'Limit paused', 'Confirming', 'Use photo', 'The offers page', 'Do you like the app?', 'City, Province', 'Pay with GCash app'];
+
+  return { exceptions: exceptions, groups: groups, scenarios: scenarios, unreachable: unreachable, notWords: notWords };
 })();

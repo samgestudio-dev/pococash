@@ -2,7 +2,8 @@
    q: Tune / URL settings for the app (added to BASE) · page: a screen opened by ?page= · tab: home | repay | account
    params: the page's params (?params=) · js: run in the app once it has started (opens a sheet, a state) · states: other states of the page.
    The component list, file, lines and Figma nodes of each page come from devmode/data/index.js (tools/devmode-index.py).
-   Figma is not final (owner): add a page here when it is built, but no iteration is recorded for changes yet. */
+   Figma is not final (owner): add a page here when it is built, but no iteration is recorded for changes yet.
+   A page, a sheet or a setting of the app that is missing here stops the merge (node tools/devmode-live.mjs --check). What is none on purpose is said in notPages and notStates. */
 window.DM_PAGES = (function () {
   var BASE = 'tune=0&fast=1&user=approved&loan=none&theme=light&otp=ok&kyc=pass&selfie=pass&inbox=unread&net=normal&pay=ok&history=off&messages=off&lang=en';
   var A = 'user=approved&loan=active', O = 'user=approved&loan=overdue';
@@ -828,5 +829,9 @@ window.DM_PAGES = (function () {
     if (v && (!root || root === top)) q.set('v', v[1]);
     return (root || top) + 'app/index.html?' + q.toString();
   }
-  return { BASE: BASE, TAB_PARAM: 'tab', sections: SECTIONS, byId: BY, url: url, js: function (p, st) { return (st && st.js) || p.js || ''; } };
+  /* pages of the code that are no page of their own: kyc-reapply is kyc-info with last time's answers, its state "Reapply" */
+  var NOT_PAGES = ['kyc-reapply'];
+  /* settings of the app no state here needs: the way into something that is a page here (the "ID in use" sheet, a first opening …), and the demo's own tools. A value at a time, so a new one is noticed */
+  var NOT_STATES = ['kyc=inuse', 'kyc=failed', 'selfie=fail', 'estimate=on', 'open=first', 'open=later', 'who=new', 'who=returning', 'net=slow', 'theme=system', 'lang=pseudo', 'keyboard=on', 'spring'];
+  return { BASE: BASE, TAB_PARAM: 'tab', notPages: NOT_PAGES, notStates: NOT_STATES, sections: SECTIONS, byId: BY, url: url, js: function (p, st) { return (st && st.js) || p.js || ''; } };
 })();

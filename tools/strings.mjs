@@ -2,7 +2,8 @@
 //   node tools/strings.mjs check          every id the code uses exists, nothing unused, {variables} the same in each language, devmode/data/strings.js up to date
 //   node tools/strings.mjs build          check, open every page and state of devmode/data/pages.js in Chrome (invisible marks: ?strings=1), note where each text shows,
 //                                         which Taglish text is cut off at 360, and which text on screen is no string at all; write devmode/data/strings.js
-//   node tools/strings.mjs build --fast   the same without opening the pages: keeps the places it knows
+//   node tools/strings.mjs build --fast   the same without opening the pages: keeps the places it knows. Enough before a commit: after the push the workflow opens the pages (tools/devmode-live.mjs)
+//   … build --live                        for that workflow: a problem is said and does not stop it, a text without a kind gets a guessed one (Dev Mode says so)
 //   node tools/strings.mjs apply <file>   write the reviewed texts of a Dev Mode → Strings JSON export into en.js / tl.js (deletions are only listed: the code uses the id)
 //   node tools/strings.mjs undo T5        take the text update T5 back by its record, as a new update; only when Dev Mode can't be used (devmode/texts/README.md)
 // Kinds and notes for the translator: devmode/data/strings.meta.json.
@@ -12,10 +13,12 @@ const LANGS = [{ id: 'en', name: 'English' }, { id: 'tl', name: 'Taglish' }];
 /* what a variable looks like on screen: an example for the person who reviews the texts */
 const VARS = { n: '3', amount: '₱1,234.00', min: '₱2,000', max: '₱40,000', step: '₱100', total: '₱11,200.00', date: 'Nov 27, 2026', day: 'Friday', month: 'November', time: '0:58', account: 'GCash ••• 4057', app: 'GCash', wallet: 'GCash', way: 'Viber', number: '(02) 8000 0000', phone: '+63 ••• ••• 6789', payments: '3 payments', of: '5', value: '₱10,000',
   company: 'Copperstone Lending Inc.', sec: '2021050012959-04', ca: '3454', version: '1.0.0', terms: 'Terms of Service', privacy: 'Privacy & Data Collection Policy', agreement: 'Loan Agreement', disclosure: 'Disclosure Statement' };
-const read = f => fs.readFileSync(ROOT + f, 'utf8');
+const LIVE = process.argv.includes('--live'), read = f => fs.readFileSync(ROOT + f, 'utf8');
 const table = l => { let t = {}; vm.runInNewContext(read(DIR + l + '.js'), { window: { CS_I18N: { add: (_, x) => { t = JSON.parse(JSON.stringify(x)); } } } }); return t; };
 const vars = s => (String(s).match(/\{\w+\}/g) || []).sort().join(' ');
 const T = Object.fromEntries(LANGS.map(l => [l.id, table(l.id)])), meta = JSON.parse(read(META));
+/* what a text nobody described yet most likely is, from the code around it */
+const guess = at => { const l = at.map(x => { const [f, n] = x.split(':'); return read(f).split('\n')[n - 1]; }).join('\n'); return /APP\.toast\(/.test(l) ? 'toast' : /aria-label|'aria/.test(l) ? 'a11y' : /placeholder:/.test(l) ? 'placeholder' : /buttons:|onClick:[^}]*label:|CS\.Button/.test(l) ? 'button' : /title:/.test(l) ? 'title' : 'text'; };
 const CODE = [...fs.readdirSync(ROOT + 'app').filter(f => f.endsWith('.js')).map(f => 'app/' + f), ...fs.readdirSync(ROOT + 'shared/cs-ui').filter(f => f.endsWith('.js')).map(f => 'shared/cs-ui/' + f)];
 
 /* the text updates so far, oldest first: their records (devmode/texts/README.md) */
@@ -45,14 +48,15 @@ function owner(at) {
   for (let i = lines.length; i--;) { const m = /APP\.(screens|tabs|sheets)(?:\.([\w]+)|\['([\w-]+)'\])\s*=/.exec(lines[i]); if (m) return m[2] || m[3]; if (/^  (function|var) /.test(lines[i]) && i < lines.length - 1) return null; }
   return null;
 }
-function pages() { const w = { DM_ROOT: '/' }; vm.runInNewContext(read('devmode/data/pages.js'), { window: w, document: { querySelector: () => null }, URLSearchParams }); return w.DM_PAGES; }
+/* pages.js with the pages only the code knows yet (devmode/upkeep.js), so a text on a new page has its place too */
+function pages() { const w = { DM_ROOT: '/', DM: {} }, c = { window: w, document: { querySelector: () => null }, URLSearchParams }; for (const f of ['devmode/data/pages.js', 'devmode/data/index.js', 'devmode/upkeep.js']) vm.runInNewContext(read(f), c); return w.DM.UP.fill(w.DM_PAGES, w.DM_INDEX); }
 
 /* ---- Chrome, over its own debugging protocol: no packages ---- */
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2' };
 function serve() { return new Promise(ok => { const s = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(path.join(ROOT)) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); r.end(fs.readFileSync(f)); }); s.listen(0, '127.0.0.1', () => ok(s)); }); }
 async function chrome() {
   const bin = [process.env.CHROME, '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium'].find(f => f && fs.existsSync(f)); if (!bin) throw new Error('Chrome not found: set CHROME=<path>');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'strings-')), p = spawn(bin, ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + dir, '--no-first-run', '--no-default-browser-check', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'strings-')), p = spawn(bin, ['--headless=new', ...(process.env.CI ? ['--no-sandbox'] : []), '--remote-debugging-port=0', '--user-data-dir=' + dir, '--no-first-run', '--no-default-browser-check', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   const url = await new Promise((ok, no) => { let b = ''; p.stderr.on('data', d => { b += d; const m = /ws:\/\/\S+/.exec(b); if (m) ok(m[0]); }); p.on('exit', () => no(new Error('Chrome stopped: ' + b.slice(-300)))); });
   const ws = new WebSocket(url); await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = no; });
   let n = 0; const wait = {}; ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id && wait[m.id]) { const w = wait[m.id]; delete wait[m.id]; m.error ? w[1](new Error(m.error.message)) : w[0](m.result); } };
@@ -84,7 +88,7 @@ function extras(P) {
   return x;
 }
 async function crawl(P, X) {
-  const jobs = []; P.sections.forEach(s => s.pages.forEach(p => (p.states || [null]).forEach((st, i) => jobs.push({ p, st, i }))));
+  const jobs = []; P.sections.forEach(s => s.pages.forEach(p => (p.states || [null]).forEach((st, i) => { if (!p.gone && !(st && st.gone)) jobs.push({ p, st, i }); })));
   for (const k in X) jobs.push({ p: P.byId[X[k].page], st: X[k], i: k });
   /* the component stage for what no page shows: only the components, only in English */
   const ix = read('devmode/data/index.js'), comps = JSON.parse(ix.slice(ix.indexOf('=') + 1).trim().replace(/;\s*$/, '')).components, stage = new Set();
@@ -130,8 +134,8 @@ function old() { try { const w = {}; vm.runInNewContext(read(OUT), { window: w }
 function write(src, at, cut, P, X) {
   const byCode = {}; Object.values(P.byId).forEach(p => { byCode[p.page && p.kind !== 'sheet' ? p.page : p.code] = byCode[p.page && p.kind !== 'sheet' ? p.page : p.code] || p.id; byCode[p.id] = p.id; });
   const rows = Object.keys(T.en).map(id => {
-    const o = { id, kind: meta[id].kind, en: T.en[id] }; LANGS.slice(1).forEach(l => { if (T[l.id][id] != null) o[l.id] = T[l.id][id]; });
-    if (meta[id].note) o.note = meta[id].note; o.src = src[id]; o.at = (at[id] || []).slice(0, 200);
+    const m = meta[id] || { kind: guess(src[id] || []) }, o = { id, kind: m.kind, en: T.en[id] }; if (!meta[id]) o.guess = true; LANGS.slice(1).forEach(l => { if (T[l.id][id] != null) o[l.id] = T[l.id][id]; });
+    if (m.note) o.note = m.note; o.src = src[id] || []; o.at = (at[id] || []).slice(0, 200);
     const twin = /_one$/.test(id) ? id.replace(/_one$/, '_other') : /_other$/.test(id) ? id.replace(/_other$/, '_one') : null;
     if (!o.at.length && twin && at[twin]) { o.at = at[twin].slice(0, 200); o.as = twin; }   /* the other number of the same text is the one on screen */
     if (!o.at.length) { const w = [...new Set((src[id] || []).map(owner).map(x => byCode[x]).filter(Boolean))]; if (w.length) o.near = w; }   /* never seen on a page by itself (a toast, an error): the page its code belongs to */
@@ -171,7 +175,7 @@ if (cmd === 'undo') {
   fs.writeFileSync(msg, `Texts ${next}: ${title}\n\n${ids.map(id => id + '\n' + texts.filter(x => x.id === id).map(x => `  ${x.lang}: ${q(x.before)} → ${q(x.after)}\n`).join('')).join('')}\nWritten by ${me}, with tools/strings.mjs.\nRecord: ${file}. How to check it and how to take it back (never git revert): ${rules}\n\nText-Update: ${next}\nTakes-Back: ${name}\n`);
   console.log(`\n${name} is taken back as ${next}: ${ids.length} text(s).` + (left.length ? '\nLeft as they are:\n' + left.map(x => '  ' + x.id + ': ' + x.why).join('\n') : '') + `\n\nCommit exactly these files with the message made for it, then check:\n  git add ${LANGS.map(l => DIR + l.id + '.js').join(' ')} ${OUT} ${file}\n  git commit -F "${msg}"\n  node tools/strings.mjs check && node tools/changes.mjs`); process.exit(0);
 }
-if (problems.length) { console.log(problems.join('\n') + '\n' + problems.length + ' problem(s)'); process.exit(1); }
+if (problems.length) { console.log(problems.join('\n') + '\n' + problems.length + ' problem(s)'); if (!LIVE) process.exit(1); }
 const P = pages(), was = old();
 if (cmd === 'build') {
   let at = {}, cut = {}; const X = extras(P);
@@ -181,5 +185,5 @@ if (cmd === 'build') {
   console.log(rows.length + ' strings · ' + (rows.length - no.length) + ' found on a page · ' + no.length + ' only after an action' + (Object.keys(cut).length ? ' · cut off in Taglish: ' + Object.keys(cut).join(', ') : ''));
 } else {
   const stale = JSON.stringify(was.updates || null) !== JSON.stringify(UPDATES.map(entryOf)) || was.strings.length !== Object.keys(T.en).length || was.strings.some(s => LANGS.some(l => (T[l.id][s.id] ?? undefined) !== s[l.id]));
-  console.log(stale ? OUT + ' is out of date: node tools/strings.mjs build' : Object.keys(T.en).length + ' strings OK'); process.exit(stale ? 1 : 0);
+  console.log(stale ? OUT + ' is out of date: node tools/strings.mjs build --fast' : Object.keys(T.en).length + ' strings OK'); process.exit(stale ? 1 : 0);
 }

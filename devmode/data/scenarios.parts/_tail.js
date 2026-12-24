@@ -5,5 +5,8 @@
       'Dark is a theme of the same state, not a step of its own (owner, 2026-12-18); the Light state is drawn in the scenarios.') });
   });
 
-  return { exceptions: exceptions, groups: groups, scenarios: scenarios, unreachable: unreachable };
+  /* words in quotes that the app does not say, on purpose: what it said before, a document's title, a rule of Google's, two texts read as one */
+  var notWords = ['Enter details myself', 'Limit paused', 'Confirming', 'Use photo', 'The offers page', 'Do you like the app?', 'City, Province', 'Pay with GCash app'];
+
+  return { exceptions: exceptions, groups: groups, scenarios: scenarios, unreachable: unreachable, notWords: notWords };
 })();

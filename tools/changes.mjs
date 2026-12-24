@@ -3,7 +3,8 @@
      node tools/changes.mjs           check it: ids, labels, required texts, links to pages / components / scenarios; an entry already merged on
                                       origin/main was not edited; every unpushed commit names one entry that exists, and touches only files inside
                                       that entry's scope (exit 1 on an error). A text update (T5, devmode/texts/README.md) has no entry: its commit
-                                      may only change what its record says, and a record is never changed
+                                      may only change what its record says, and a record is never changed. And Dev Mode misses nothing that only
+                                      whoever made the change can write: a new page, a new setting, a scenario on something gone (tools/devmode-live.mjs)
      node tools/changes.mjs merge     at a push: every open entry becomes merged, with today's date and the commits whose message has "Change: #n".
                                       Refused while the check has an error: no entry, no scope or a file outside it = no merge (owner, 2026-12-23) */
 import fs from 'node:fs';
@@ -11,6 +12,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { missing } from './devmode-live.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), FILE = path.join(ROOT, 'devmode/data/changes.js');
 const git = (...a) => { try { return execFileSync('git', a, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return ''; } };
@@ -21,10 +23,12 @@ const run = (...codes) => {
 };
 const data = f => fs.readFileSync(path.join(ROOT, 'devmode/data', f + '.js'), 'utf8');
 
-/* files that go with any change, so they need no scope: the record itself, the changelog, what the tools generate, the ?v= stamps' pages */
-const ALWAYS = ['devmode/data/changes.js', 'devmode/data/index.js', 'CHANGELOG.md', 'FIGMA-CHANGES.md', 'app/index.html', 'shared/stage.html'];
+/* files that go with any change, so they need no scope: the record itself, the changelog, what the tools generate, the ?v= stamps' pages, and Dev Mode's own description of the app (pages, scenarios,
+   kinds of texts), which has to follow every change (owner, 2026-12-24) */
+const ALWAYS = ['devmode/data/changes.js', 'devmode/data/index.js', 'CHANGELOG.md', 'FIGMA-CHANGES.md', 'app/index.html', 'shared/stage.html',
+  'devmode/data/pages.js', 'devmode/data/scenarios.js', 'devmode/data/strings.js', 'devmode/data/strings.meta.json', 'devmode/data/scenarios.parts/'];
 /* a scope line: a file, a folder ending in / or a name with * (devmode/data/scenarios.parts/*.js) */
-const inScope = (file, list) => ALWAYS.includes(file) || list.some(p => p.endsWith('/') ? file.startsWith(p) : new RegExp('^' + p.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^/]*') + '$').test(file));
+const inScope = (file, list) => [...ALWAYS, ...list].some(p => p.endsWith('/') ? file.startsWith(p) : new RegExp('^' + p.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^/]*') + '$').test(file));
 const TOO_WIDE = /^(\*+\/?|\.\/?|\/|app\/|shared\/|shared\/cs-ui\/|devmode\/)$/;   /* a whole part of the repo is no limit */
 
 /* the unpushed commits, oldest first: { hash, subject, changes: [n], updates: ['T5'], files, added: the new ones of them } */
@@ -96,6 +100,8 @@ function check() {
       if (n > 1 && out.length) err.push(`${at}: outside the scope of #${n}: ${out.join(', ')}`);
     }
   }
+  /* a text update alone has nothing to write down: what it leaves behind (a scenario that quotes the old words) comes right by itself after the push, and with the next change here */
+  const cs = commits(); if (!(cs.length && cs.every(c => c.updates.length) && !git('status', '--porcelain').trim())) for (const s of missing()) err.push(`Dev Mode: ${s}`);
   return { C, err, hint };
 }
 function merge(C) {

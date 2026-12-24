@@ -21,6 +21,7 @@
                                           status,     question only, 'open' | 'decided'; none = open
                                           decided: { date: 'YYYY-MM-DD', text: { zh, en } } } ] } ] } ],   required when status is 'decided'
      unreachable: [ { page, state?, why: { zh, en } } ]   page states no user can reach on their own; state none = the default state
+     notWords: [ 'Limit paused' ]   words in quotes the app does not say, on purpose (_tail.js). Any other quoted English has to be a text of the app: node tools/devmode-live.mjs --check
    }
    The first step of a scenario is its entry (no action). Two steps with the same `from` are a fork.
    Steps only reference pages and states that exist in pages.js: a new state goes into pages.js first.

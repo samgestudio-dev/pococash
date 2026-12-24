@@ -112,13 +112,15 @@ tokens/              figma-vars.json (source) → tokens.css / tokens.json (gene
 assets/fonts/        Geist and Geist Mono
 vendor/              React, React DOM, Motion, GSAP (no CDN)
 devmode/             what Dev Mode reads: data/pages.js (pages, states, HANDOFF), data/status.js, data/index.js (generated),
-                     data/iterations.js (the baseline), data/changes.js (every change since, like GitHub pull requests), data/figma-links.js
+                     data/iterations.js (the baseline), data/changes.js (every change since, like GitHub pull requests), data/figma-links.js;
+                     upkeep.js (a copy of the platform's: holds these against the code)
 tools/               dev-server.py, phone-server.command, build-tokens.py, devmode-index.py (regenerates devmode/data/index.js),
                      changes.mjs (checks data/changes.js and that every commit stays inside its change's scope: not by the rules =
                      no merge; marks it merged at a push),
+                     devmode-live.mjs (Dev Mode's lists made from the code on every push; --check: what somebody still has to write down),
                      devmode-mcp-data.mjs (Dev Mode data for the hosted MCP server), list-mocks.py (every @handoff header and MOCK marker)
 reviews/             dated audits (e.g. audit-as-perf-eng.md)
-.github/workflows/   devmode-live.yml: publishes devmode/data as JSON to the branch devmode-mcp on every push to main
+.github/workflows/   devmode-live.yml: on every push to main makes what Dev Mode shows of the code and publishes it on the branch devmode-mcp
 index.html           redirects /cashsaya/ to app/
 ```
 
@@ -137,6 +139,6 @@ Hosted Dev Mode and the scripts depend on these paths: don't move or rename file
 
 - Make UI changes in the component first (`shared/cs-ui` + its states in `shared/gallery.js`), never patch a component from a page.
 - A new page: `app/screens-*.js`, add it to `devmode/data/pages.js` with its states (and a `HANDOFF` entry), then run
-  `python3 tools/devmode-index.py`.
+  `python3 tools/devmode-index.py`. `node tools/devmode-live.mjs --check` says what Dev Mode still misses.
 - Before pushing: open the app at 390 × 844 with no console errors, tap through the changed flow in Light and Dark, run
   `python3 tools/devmode-index.py`. Hosted Dev Mode reads `main` directly.
