@@ -39,7 +39,9 @@ python3 tools/dev-server.py           # serves the repo at http://<this computer
 
 Every text is a string with an id: `shared/strings/en.js` (English, the source) and `tl.js` (Taglish), read by `shared/strings/i18n.js` (`tx('pay.total')`, `tx.n('common.days', n)`).
 Port the two tables as string resources; `_one` / `_other` are plural forms, `{name}` a variable. The kinds and notes for translators are in `devmode/data/strings.meta.json`.
-The texts are reviewed in Dev Mode → Strings; `tools/strings.mjs` makes its data and writes the reviewed texts back.
+The texts are reviewed in Dev Mode → Strings; `tools/strings.mjs` makes its data. What was approved there gets into the app as a **text update with a number, T1, T2 …**: one commit and one record each
+([devmode/texts/README.md](devmode/texts/README.md)). To build one in your own code, give your AI its number: `get_text_update` on Dev Mode's MCP server has the exact old and new words
+(`update: "T5"`, or `since: "T3"` for everything after T3).
 
 ## Read in this order
 

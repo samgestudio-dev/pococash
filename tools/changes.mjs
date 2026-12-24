@@ -2,7 +2,8 @@
 /* Dev Mode's change record (devmode/data/changes.js), kept by the rules of GitHub pull requests.
      node tools/changes.mjs           check it: ids, labels, required texts, links to pages / components / scenarios; an entry already merged on
                                       origin/main was not edited; every unpushed commit names one entry that exists, and touches only files inside
-                                      that entry's scope (exit 1 on an error)
+                                      that entry's scope (exit 1 on an error). A text update (T5, devmode/texts/README.md) has no entry: its commit
+                                      may only change what its record says, and a record is never changed
      node tools/changes.mjs merge     at a push: every open entry becomes merged, with today's date and the commits whose message has "Change: #n".
                                       Refused while the check has an error: no entry, no scope or a file outside it = no merge (owner, 2026-12-23) */
 import fs from 'node:fs';
@@ -26,12 +27,30 @@ const ALWAYS = ['devmode/data/changes.js', 'devmode/data/index.js', 'CHANGELOG.m
 const inScope = (file, list) => ALWAYS.includes(file) || list.some(p => p.endsWith('/') ? file.startsWith(p) : new RegExp('^' + p.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^/]*') + '$').test(file));
 const TOO_WIDE = /^(\*+\/?|\.\/?|\/|app\/|shared\/|shared\/cs-ui\/|devmode\/)$/;   /* a whole part of the repo is no limit */
 
-/* the unpushed commits, oldest first: { hash, subject, changes: [n], files } */
+/* the unpushed commits, oldest first: { hash, subject, changes: [n], updates: ['T5'], files, added: the new ones of them } */
 function commits() {
   return git('log', '--reverse', '--no-merges', '--format=%h%x1f%s%x1f%b%x1e', 'origin/main..HEAD').split('\x1e').map(s => s.trim()).filter(Boolean).map(s => {
     const [hash, subject, body = ''] = s.split('\x1f');
-    return { hash, subject, files: git('show', '--name-only', '--no-renames', '--format=', hash).split('\n').filter(Boolean), changes: [...body.matchAll(/^Change: *(.+)$/gm)].flatMap(m => [...m[1].matchAll(/#(\d+)/g)].map(x => +x[1])) };
+    const named = f => git('show', '--name-only', '--no-renames', ...f, '--format=', hash).split('\n').filter(Boolean);
+    return { hash, subject, files: named([]), added: named(['--diff-filter=A']), updates: [...body.matchAll(/^Text-Update: *(.*)$/gm)].map(m => m[1].trim()), changes: [...body.matchAll(/^Change: *(.+)$/gm)].flatMap(m => [...m[1].matchAll(/#(\d+)/g)].map(x => +x[1])) };
   });
+}
+/* a text update, the one kind of commit without an entry (owner, 2026-12-24): Dev Mode makes it ready, so everything in it has to be what its record says → what is wrong with it */
+const TABLES = { en: 'shared/strings/en.js', tl: 'shared/strings/tl.js' }, LIST = 'devmode/data/strings.js', RECORDS = 'devmode/texts/';
+function textUpdate(c) {
+  const T = c.updates[0], rec = `${RECORDS}${T}.json`, err = [], at = (f, before) => git('show', `${c.hash}${before ? '^' : ''}:${f}`); if (c.updates.length > 1 || !/^T[1-9]\d*$/.test(T)) return ['needs exactly one line "Text-Update: T<number>"'];
+  if (c.changes.length) err.push('has a "Change: #n" line: an update has no entry');
+  const more = c.files.filter(f => ![...Object.values(TABLES), LIST, rec].includes(f)); if (more.length) err.push(`touches ${more.join(', ')}: it may only change the texts, their list and add its record`);
+  if (!c.added.includes(rec)) return [...err, `doesn't add its record ${rec}`];
+  let r; try { r = JSON.parse(at(rec)); } catch { return [...err, `${rec} can't be read`]; }
+  if (r.update !== T || (+T.slice(1) > 1 && !at(`${RECORDS}T${+T.slice(1) - 1}.json`, true))) err.push(`${rec} is not the next number`);
+  const table = (l, before) => { let t = {}; vm.runInNewContext(at(TABLES[l], before), { window: { CS_I18N: { add: (_, x) => { t = { ...x }; } } } }, { timeout: 3000 }); return t; }, code = (l, before) => at(TABLES[l], before).split('\n').filter(x => !/^ {2}"/.test(x)).join('\n');
+  const did = Object.keys(TABLES).flatMap(l => { const a = table(l, true), b = table(l); if (code(l, true) !== code(l)) err.push(`changes more than texts in ${TABLES[l]}`); return [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(id => a[id] !== b[id]).map(id => JSON.stringify([l, id, a[id] ?? null, b[id] ?? null])); }), said = (r.texts || []).map(x => JSON.stringify([x.lang, x.id, x.before ?? null, x.after ?? null]));
+  const off = [...did.filter(x => !said.includes(x)), ...said.filter(x => !did.includes(x))]; if (off.length || !did.length) err.push(`its texts are not the ones in its record: ${[...new Set(off.map(x => JSON.parse(x)[1]))].join(', ') || 'it changes none'}`);
+  /* the list: its new line, the same texts as the tables, everything else as before */
+  const S = before => run(at(LIST, before)).DM_STRINGS, was = S(true), now = S(), bare = d => JSON.stringify({ ...d, updates: 0, strings: d.strings.map(({ en, tl, cut, ...rest }) => rest) }), en = table('en'), tl = table('tl');
+  if (now.updates.length !== +T.slice(1) || now.updates.at(-1).n !== +T.slice(1) || JSON.stringify(now.updates.slice(0, -1)) !== JSON.stringify(was.updates) || bare(was) !== bare(now) || now.strings.some(s => s.en !== en[s.id] || s.tl !== tl[s.id])) err.push(`${LIST} is not what the update makes of it`);
+  return err;
 }
 function check() {
   const C = run(data('changes')).DM_CHANGES, W = run(data('pages'), data('index'), data('scenarios')), err = [], hint = [];
@@ -65,7 +84,9 @@ function check() {
     if (JSON.stringify(now) !== JSON.stringify(old)) err.push(`#${old.id}: already merged, so it can't change; add a new entry with related: [${old.id}]`);
   }
   for (const c of commits()) {
-    const at = `commit ${c.hash} "${c.subject}"`;
+    const at = `commit ${c.hash} "${c.subject}"`, recs = c.files.filter(f => f.startsWith(RECORDS) && f.endsWith('.json'));
+    if (c.updates.length) { for (const e of textUpdate(c)) err.push(`${at}: ${e}`); continue; }
+    if (recs.length) err.push(`${at}: ${recs.join(', ')}: a record comes with its own text update and is never changed`);
     if (!c.changes.length) { if (c.files.some(f => f !== 'devmode/data/changes.js')) err.push(`${at}: no "Change: #n" line`); continue; }   /* only marking the record needs none */
     if (c.changes.length > 1) err.push(`${at}: names ${c.changes.map(n => '#' + n).join(' ')}; one commit = one change, split it`);
     for (const n of c.changes) {

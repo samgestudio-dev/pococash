@@ -4,9 +4,10 @@
 //                                         which Taglish text is cut off at 360, and which text on screen is no string at all; write devmode/data/strings.js
 //   node tools/strings.mjs build --fast   the same without opening the pages: keeps the places it knows
 //   node tools/strings.mjs apply <file>   write the reviewed texts of a Dev Mode → Strings JSON export into en.js / tl.js (deletions are only listed: the code uses the id)
+//   node tools/strings.mjs undo T5        take the text update T5 back by its record, as a new update; only when Dev Mode can't be used (devmode/texts/README.md)
 // Kinds and notes for the translator: devmode/data/strings.meta.json.
-import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path'; import vm from 'node:vm'; import { spawn } from 'node:child_process'; import os from 'node:os'; import { fileURLToPath } from 'node:url';
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..') + '/', OUT = 'devmode/data/strings.js', META = 'devmode/data/strings.meta.json', DIR = 'shared/strings/';
+import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path'; import vm from 'node:vm'; import { spawn, execFileSync } from 'node:child_process'; import os from 'node:os'; import { fileURLToPath } from 'node:url';
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..') + '/', OUT = 'devmode/data/strings.js', META = 'devmode/data/strings.meta.json', DIR = 'shared/strings/', TEXTS = 'devmode/texts/';
 const LANGS = [{ id: 'en', name: 'English' }, { id: 'tl', name: 'Taglish' }];
 /* what a variable looks like on screen: an example for the person who reviews the texts */
 const VARS = { n: '3', amount: '₱1,234.00', min: '₱2,000', max: '₱40,000', step: '₱100', total: '₱11,200.00', date: 'Nov 27, 2026', day: 'Friday', month: 'November', time: '0:58', account: 'GCash ••• 4057', app: 'GCash', wallet: 'GCash', way: 'Viber', number: '(02) 8000 0000', phone: '+63 ••• ••• 6789', payments: '3 payments', of: '5', value: '₱10,000',
@@ -16,6 +17,11 @@ const table = l => { let t = {}; vm.runInNewContext(read(DIR + l + '.js'), { win
 const vars = s => (String(s).match(/\{\w+\}/g) || []).sort().join(' ');
 const T = Object.fromEntries(LANGS.map(l => [l.id, table(l.id)])), meta = JSON.parse(read(META));
 const CODE = [...fs.readdirSync(ROOT + 'app').filter(f => f.endsWith('.js')).map(f => 'app/' + f), ...fs.readdirSync(ROOT + 'shared/cs-ui').filter(f => f.endsWith('.js')).map(f => 'shared/cs-ui/' + f)];
+
+/* the text updates so far, oldest first: their records (devmode/texts/README.md) */
+const UPDATES = (fs.existsSync(ROOT + TEXTS) ? fs.readdirSync(ROOT + TEXTS) : []).filter(f => /^T\d+\.json$/.test(f)).sort((a, b) => parseInt(a.slice(1)) - parseInt(b.slice(1))).map(f => JSON.parse(read(TEXTS + f)));
+/* the line of one in devmode/data/strings.js. Dev Mode writes the same line (platform repo, worker/update.mjs): the two stay the same */
+const entryOf = r => ({ n: +r.update.slice(1), req: r.request, title: r.title, at: r.written.at.slice(0, 10), texts: new Set(r.texts.map(x => x.id)).size, ...(r.takesBack && { back: +r.takesBack.slice(1) }) });
 
 function sources() {
   const src = {}, bad = [];
@@ -30,6 +36,7 @@ function check(src) {
   for (const id in T.en) { if (!src[id]) bad.push('en.js ' + id + ' is not used by the code'); if (!meta[id]) bad.push(META + ' has no ' + id); if (!T.en[id].trim()) bad.push('en.js ' + id + ' is empty'); }
   for (const id in meta) if (!T.en[id]) bad.push(META + ' ' + id + ' is not in en.js');
   for (const l of LANGS.slice(1)) for (const id in T[l.id]) { if (!T.en[id]) bad.push(l.id + '.js ' + id + ' is not in en.js'); else if (vars(T.en[id]) !== vars(T[l.id][id])) bad.push(l.id + '.js ' + id + ': the {variables} differ from the English'); }
+  UPDATES.forEach((r, i) => { if (r.update !== 'T' + (i + 1)) bad.push(TEXTS + ': the updates are numbered T1, T2 … without a gap, T' + (i + 1) + ' is not where it belongs'); });
   return bad;
 }
 /* the page a line of code belongs to: the last APP.screens / tabs / sheets before it */
@@ -129,13 +136,13 @@ function write(src, at, cut, P, X) {
     if (!o.at.length && twin && at[twin]) { o.at = at[twin].slice(0, 200); o.as = twin; }   /* the other number of the same text is the one on screen */
     if (!o.at.length) { const w = [...new Set((src[id] || []).map(owner).map(x => byCode[x]).filter(Boolean))]; if (w.length) o.near = w; }   /* never seen on a page by itself (a toast, an error): the page its code belongs to */
     if (cut[id]) o.cut = cut[id]; return o; });
-  fs.writeFileSync(ROOT + OUT, '/* Made by tools/strings.mjs (build): do not edit. Every text of the app for Dev Mode → Strings.\n   kind · en, tl: the texts in the app · note: for the translator · vars: an example of each {variable} · src: the code · at: [page, state (x…: one of extra), 2 = on the screen, 1 = further down or read aloud, its place on the page from the top] in devmode/data/pages.js, or [c:Component, state] ·\n   as: at is where the same text with the other number shows · near: not seen on a page by itself, the page its code belongs to · cut: where the Taglish text is cut off at 360 wide */\n'
-    + 'window.DM_STRINGS = { langs: ' + JSON.stringify(LANGS) + ', files: ' + JSON.stringify(Object.fromEntries(LANGS.map(l => [l.id, DIR + l.id + '.js']))) + ', vars: ' + JSON.stringify(VARS) + ', extra: ' + JSON.stringify(X) + ', strings: [\n' + rows.map(r => JSON.stringify(r)).join(',\n') + '\n] };\n');
+  fs.writeFileSync(ROOT + OUT, '/* Made by tools/strings.mjs (build): do not edit. Every text of the app for Dev Mode → Strings.\n   kind · en, tl: the texts in the app · note: for the translator · vars: an example of each {variable} · src: the code · at: [page, state (x…: one of extra), 2 = on the screen, 1 = further down or read aloud, its place on the page from the top] in devmode/data/pages.js, or [c:Component, state] ·\n   as: at is where the same text with the other number shows · near: not seen on a page by itself, the page its code belongs to · cut: where the Taglish text is cut off at 360 wide\n   updates: the text updates in the app (devmode/texts): n: the 5 of T5 · req: its request in Dev Mode · title · at: the day · texts: how many · back: the number of the update it takes back */\n'
+    + 'window.DM_STRINGS = { langs: ' + JSON.stringify(LANGS) + ', files: ' + JSON.stringify(Object.fromEntries(LANGS.map(l => [l.id, DIR + l.id + '.js']))) + ', vars: ' + JSON.stringify(VARS) + ', extra: ' + JSON.stringify(X) + ', updates: [\n' + UPDATES.map(r => JSON.stringify(entryOf(r)) + '\n').join(',').replace(/\n,/g, ',\n') + '], strings: [\n' + rows.map(r => JSON.stringify(r)).join(',\n') + '\n] };\n');
   return rows;
 }
-/* one text in a table, on its own line: a reviewed text changes one line and nothing else */
+/* one text in a table, on its own line: a reviewed text changes one line and nothing else. text null: it goes again (only a translation) */
 function put(l, id, text) {
-  let s = read(DIR + l + '.js'); const line = '  ' + JSON.stringify(id) + ': ', val = JSON.stringify(text).replace(/\u00a0/g, '\\u00a0'), re = new RegExp('^' + line.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"(?:[^"\\\\]|\\\\.)*"', 'm');
+  let s = read(DIR + l + '.js'); if (text == null) return fs.writeFileSync(ROOT + DIR + l + '.js', s.replace(new RegExp('^  ' + JSON.stringify(id).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ': .*\\n', 'm'), '').replace(/,\n\}\);/, '\n});')); const line = '  ' + JSON.stringify(id) + ': ', val = JSON.stringify(text).replace(/\u00a0/g, '\\u00a0'), re = new RegExp('^' + line.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"(?:[^"\\\\]|\\\\.)*"', 'm');
   if (re.test(s)) s = s.replace(re, () => line + val);
   else { const ids = [...s.matchAll(/^ {2}"([^"]+)": .*$/gm)], ns = id.split('.')[0] + '.', same = ids.filter(m => m[1].startsWith(ns)), after = same.filter(m => m[1] < id).pop() || same[0] || ids[ids.length - 1], end = after.index + after[0].length; s = s.slice(0, end).replace(/,?$/, ',') + '\n' + line + val + (s[end - 1] === ',' ? ',' : '') + s.slice(end); }
   fs.writeFileSync(ROOT + DIR + l + '.js', s);
@@ -146,6 +153,24 @@ if (cmd === 'apply') {
   for (const r of d.reviews || []) { if (r.status === 'delete') { gone.push(r.id + (src[r.id] ? '  ← ' + src[r.id].join(', ') : '')); continue; } if (r.text == null || r.text === '' || !T.en[r.id] || T[r.lang]?.[r.id] === r.text) continue; if (vars(r.text) !== vars(T.en[r.id]) && r.lang !== 'en') { console.log('skipped, {variables} differ: ' + r.id); continue; } put(r.lang, r.id, r.text); n++; }
   console.log(n + ' texts written.' + (gone.length ? '\nTo delete (take them out of the code first):\n  ' + gone.join('\n  ') : '') + '\nNow run: node tools/strings.mjs build'); process.exit(0);
 }
+/* T5 back by its record, as the next update: its old texts wherever the app still has its new ones. Dev Mode does the same with a click; this is for when it can't be used */
+if (cmd === 'undo') {
+  const name = String(process.argv[3] || '').toUpperCase(), r = UPDATES.find(x => x.update === name), by = r && UPDATES.find(x => x.takesBack === name), stop = m => { console.log(m); process.exit(1); };
+  if (!r) stop('Say which: node tools/strings.mjs undo T<number>. ' + (UPDATES.length ? 'The newest is ' + UPDATES.at(-1).update + '.' : 'There is no text update yet.')); if (by) stop(name + ' has been taken back already: ' + by.update + '.');
+  const git = (...a) => execFileSync('git', a, { cwd: ROOT, encoding: 'utf8' }).trim(), me = git('config', 'user.name') || 'Dev Mode', at = new Date().toISOString(), next = 'T' + (UPDATES.length + 1), file = TEXTS + next + '.json', texts = [], left = [];
+  for (const id of new Set(r.texts.map(x => x.id))) {
+    const l = r.texts.filter(x => x.id === id), now = x => T[x.lang][id] ?? null, en = l.find(x => x.lang === 'en'), src = en ? en.before : T.en[id];
+    const why = T.en[id] == null ? 'The app does not have this text any more.' : l.every(x => now(x) === x.before) ? 'The app had this text already.' : l.some(x => now(x) !== x.after) ? 'It was changed again in a later update.' : l.some(x => x.before != null && vars(x.before) !== vars(src)) ? 'Its {variables} are not the app’s any more.' : null;
+    if (why) left.push({ id, why }); else l.forEach(x => texts.push({ id, lang: x.lang, before: x.after, after: x.before, by: me }));
+  }
+  if (!texts.length) stop('Nothing to take back: the app has none of the texts of ' + name + ' any more.\n' + left.map(x => '  ' + x.id + ': ' + x.why).join('\n'));
+  texts.forEach(x => put(x.lang, x.id, x.after)); const rules = TEXTS + 'README.md', title = 'Take back ' + name + ': ' + r.title, who = { by: me, at };
+  fs.writeFileSync(ROOT + file, JSON.stringify({ about: `Text update ${next} of PocoCash, made with tools/strings.mjs. This record is never edited, renamed or deleted. What such a commit may touch, how to check it and how to take it back: ${rules}`, format: 1, app: 'pococash', update: next, request: null, takesBack: name, title, asked: who, approved: who, written: { ...who, way: 'repo' }, texts, ...(left.length && { left }) }, null, 2) + '\n');
+  execFileSync(process.execPath, [fileURLToPath(import.meta.url), 'build', '--fast'], { cwd: ROOT, stdio: 'inherit' });
+  const q = s => (s == null ? '(none)' : JSON.stringify(s)), ids = [...new Set(texts.map(x => x.id))], msg = path.resolve(ROOT, git('rev-parse', '--git-path', 'TEXTS_MSG'));
+  fs.writeFileSync(msg, `Texts ${next}: ${title}\n\n${ids.map(id => id + '\n' + texts.filter(x => x.id === id).map(x => `  ${x.lang}: ${q(x.before)} → ${q(x.after)}\n`).join('')).join('')}\nWritten by ${me}, with tools/strings.mjs.\nRecord: ${file}. How to check it and how to take it back (never git revert): ${rules}\n\nText-Update: ${next}\nTakes-Back: ${name}\n`);
+  console.log(`\n${name} is taken back as ${next}: ${ids.length} text(s).` + (left.length ? '\nLeft as they are:\n' + left.map(x => '  ' + x.id + ': ' + x.why).join('\n') : '') + `\n\nCommit exactly these files with the message made for it, then check:\n  git add ${LANGS.map(l => DIR + l.id + '.js').join(' ')} ${OUT} ${file}\n  git commit -F "${msg}"\n  node tools/strings.mjs check && node tools/changes.mjs`); process.exit(0);
+}
 if (problems.length) { console.log(problems.join('\n') + '\n' + problems.length + ' problem(s)'); process.exit(1); }
 const P = pages(), was = old();
 if (cmd === 'build') {
@@ -155,6 +180,6 @@ if (cmd === 'build') {
   const rows = write(src, at, cut, P, X), no = rows.filter(r => !r.at.length);
   console.log(rows.length + ' strings · ' + (rows.length - no.length) + ' found on a page · ' + no.length + ' only after an action' + (Object.keys(cut).length ? ' · cut off in Taglish: ' + Object.keys(cut).join(', ') : ''));
 } else {
-  const stale = was.strings.length !== Object.keys(T.en).length || was.strings.some(s => LANGS.some(l => (T[l.id][s.id] ?? undefined) !== s[l.id]));
+  const stale = JSON.stringify(was.updates || null) !== JSON.stringify(UPDATES.map(entryOf)) || was.strings.length !== Object.keys(T.en).length || was.strings.some(s => LANGS.some(l => (T[l.id][s.id] ?? undefined) !== s[l.id]));
   console.log(stale ? OUT + ' is out of date: node tools/strings.mjs build' : Object.keys(T.en).length + ' strings OK'); process.exit(stale ? 1 : 0);
 }

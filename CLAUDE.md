@@ -37,6 +37,9 @@ Dev Mode → Changes (改动) reads `devmode/data/changes.js` (fields and rules 
 - **Dev Mode's own changes stay apart** (owner, 2026-12-23): an entry about Dev Mode itself has the area `devmode` and no other. It keeps its number and scope check in `changes.js`, but Dev Mode →
   Changes and the MCP don't show it. What is new in Dev Mode is in its account menu → Version updates (版本更新; `versions.js` in the platform repo): **write one only when the owner says
   「版本更新」**, never on your own, not at a push either. How: the platform's `AGENTS.md` → "Version updates".
+- **Text updates are the one exception** (owner, 2026-12-24): texts approved in Dev Mode → Strings come as commits of their own, `Texts T5: …`, with a number and a record (`devmode/texts/T5.json`)
+  and no entry here. Dev Mode makes them and only Sam starts them. Never write one by hand, never change a record, never `git revert` one: **`devmode/texts/README.md`** says how to put one in, check it and
+  take it back. They land on `main` by themselves: `git pull --rebase` before you start and before `merge`; a push refused after `merge` because of one: `git pull --no-rebase`, then push.
 - **Not by the rules = no merge** (owner, 2026-12-23): a commit with no `Change: #n`, with two of them, or with a file outside the scope stops `tools/changes.mjs`, and `merge` with it.
   Never go round it (no hand-written `merged`, no push without `merge`).
 - `node tools/changes.mjs` checks it: run it before every commit. At a push: `node tools/changes.mjs merge` turns every open entry into merged with its
@@ -172,7 +175,8 @@ tools/                  build-tokens.py, devmode-index.py, devmode-mcp-data.mjs,
   English words people use for money), then `tx('area.id')`; a whole sentence with {variables}, never joined pieces; a number with `tx.n` (`_one` / `_other`); tables built once go in `tx.each`.
   Changing an English text = check its Taglish in the same commit. Legal documents stay English until Legal translates them. Not strings: dates, amounts, names of banks, e-wallets, IDs.
   A new or changed text also needs its kind (and a note when it can be misread) in `devmode/data/strings.meta.json`, then `node tools/strings.mjs build` (needs Chrome, 2 minutes; `--fast` when no page changed): Dev Mode →
-  Strings reads `devmode/data/strings.js`. **Reviewed texts** (owner: "同步文案"): export JSON there, `node tools/strings.mjs apply <file>`; a text to delete is listed with where the code uses it: show the owner the pages first.
+  Strings reads `devmode/data/strings.js`. **Reviewed texts** (owner, 2026-12-24) get into the app as text updates T1, T2 … (`devmode/texts/README.md`): the site writes them, or Sam's AI with
+  the MCP's `get_text_commit`; only on his order. An exported file (owner: "同步文案"): `node tools/strings.mjs apply <file>`, a normal change with an entry; a text to delete is listed with where the code uses it: show the owner the pages first.
 - **@handoff / MOCK markers** (for the developers who port the app): every JS / CSS file in `app/` and `shared/` starts with one header
   line, right before its first comment — `/* @handoff reference — … */`, `/* @handoff reference (behaviour) · mock (data) — data from API <ids> */`
   (screen files), `/* @handoff mock — replaced by API <ids> */` or `/* @handoff demo-only — do not ship */`. A new file gets one. A new mock

@@ -10,6 +10,7 @@
      out. What is new in Dev Mode is in its own version updates (account menu), written only when the owner says 「版本更新」 (CLAUDE.md).
    · A change that takes earlier ones back: write it into `undone` below, { its id: [the ids it took back] }. They stay as merged and are never edited; Dev Mode and the MCP mark them, so nobody builds them.
    · One commit = one change: its message ends with a line "Change: #n". `node tools/changes.mjs merge` (at a push) turns open into merged: date + commits.
+   · Texts approved in Dev Mode → Strings have no entry here: each update is a commit of its own with its own number, T5 (devmode/texts/README.md).
    Newest first. Fields: id · title · type · areas · scope · state · merged · commits · why · verify [] · pages [ids of pages.js] · components [names] ·
    scenarios [ids] · figma [node ids] · api (what the backend / native side must do) · related [ids]. Texts are { zh, en }. */
 window.DM_CHANGES = {
@@ -31,6 +32,17 @@ window.DM_CHANGES = {
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   undone: { 28: [21, 22, 23, 24, 25, 26, 27] },
   items: [
+    { id: 44,
+      title: { zh: '文案更新有自己的编号和记录：App 的工具按固定格式检查、收回', en: 'Text updates have their own numbers and records: the app’s tools check them and take them back' },
+      type: 'feature', areas: ['devmode'],
+      scope: ['tools/strings.mjs', 'tools/changes.mjs', 'devmode/texts/README.md', 'devmode/data/strings.js', 'CLAUDE.md', 'README.md'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-24：通过的文案写进 GitHub 有两种方式，网站自动写，或者他复制给 AI 提交，两种都只有他能做；自动写入要有严格的修改文档和回退说明，主要给 AI 看；每次文案更新有自己的编号（T1、T2…），开发的 AI 用 MCP 按编号读取后直接改代码。这里是 App 这一边：每次更新是一个固定格式的 commit，带一份永远不改的记录 devmode/texts/T5.json；changes.mjs 检查它只改了记录里写的文案；strings.mjs 能按记录收回（Dev Mode 用不了的时候）。', en: 'The owner, 2026-12-24: approved texts get to GitHub in two ways, written by the site or committed by an AI he copies them to, and only he can do either; the automatic way needs strict documentation of the change and of taking it back, written mostly for AIs; every text update has a number of its own (T1, T2 …) that the developers’ AI reads through the MCP to change their code. This is the app’s side: every update is one commit in a fixed form with a record that is never changed, devmode/texts/T5.json; changes.mjs checks that it changes only the texts its record names; strings.mjs takes one back by its record (when Dev Mode can’t be used).' },
+      verify: [
+        { zh: 'node tools/strings.mjs check 和 node tools/changes.mjs 都没有报错', en: 'node tools/strings.mjs check and node tools/changes.mjs report nothing' },
+        { zh: '一个文案更新的 commit 多改了别的文件，或者改的文案和记录不一样，node tools/changes.mjs 会报错', en: 'A text update’s commit that touches another file, or texts its record doesn’t name, is an error in node tools/changes.mjs' },
+        { zh: 'node tools/strings.mjs undo T1（在副本里试）：文案换回原来的，多一份 T2 的记录', en: 'node tools/strings.mjs undo T1 (try it in a copy): the old texts are back and there is a record T2' }],
+      pages: [], components: [], scenarios: [], related: [38] },
     { id: 43,
       title: { zh: '改动记录：标出后来又收回的改动', en: 'Change record: mark the changes that were taken back again' },
       type: 'improvement', areas: ['devmode'],
