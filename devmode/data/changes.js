@@ -32,6 +32,17 @@ window.DM_CHANGES = {
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   undone: { 28: [21, 22, 23, 24, 25, 26, 27] },
   items: [
+    { id: 46,
+      title: { zh: '点完就变灰的按钮，不再闪出一大片椭圆阴影', en: 'A button that turns off when tapped no longer flashes a large oval over the screen' },
+      type: 'fix', areas: ['apply', 'global'],
+      scope: ['shared/cs-ui/cs-ui.css'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-25：填资点击下一步会有一个椭圆阴影闪一下，确认是否是 bug。是 bug：证件页点 Next 后按钮马上变成不可点，按压时盖在按钮上的颜色层失去了定位，从按钮大小铺成整个屏幕的椭圆，直到淡出。', en: 'The owner, 2026-12-25: tapping Next while applying flashes an oval shadow, is it a bug? It is: on the ID page Next turns off as soon as it is tapped, and the layer of colour that shows the press lost its place, growing from the size of the button to an oval as big as the screen until it faded out.' },
+      verify: [
+        { zh: '新用户 → 填资第 2 步，选证件、加两张照片，点 Next：只有按钮自己变暗再变灰，屏幕上没有椭圆', en: 'New user → step 2, choose an ID, add both photos, tap Next: only the button itself darkens and turns off, no oval on the screen' },
+        { zh: '第 5 步点 Submit application，验证码页点 Resend：同样没有', en: 'Submit application on step 5 and Resend on the code page: none there either' },
+        { zh: '其他按钮、列表行、图标的按压效果和以前一样，亮色和暗色都看', en: 'Every other button, row and icon looks the same when pressed, in Light and Dark' }],
+      pages: ['kyc-id', 'kyc-account', 'otp'], components: ['Button', 'PillButton'], scenarios: [], related: [] },
     { id: 45,
       title: { zh: 'Dev Mode 自己跟着 App 更新：推送后重新生成清单，缺的说明不补就不能合并', en: 'Dev Mode follows the app by itself: its lists are made on every push, and missing descriptions stop the merge' },
       type: 'feature', areas: ['devmode'],

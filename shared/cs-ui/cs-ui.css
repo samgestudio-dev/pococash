@@ -32,7 +32,7 @@ img { display: block; }
 /* ------------------------------------------------------------------ press (CS.press in core.js; owner 2026-12-23)
    While held, a layer of the element's own text colour lies over it, in its own shape, and fades out when let go: opacity only, nothing moves.
    --cs-press: how strong (MT.PRESS). --cs-press-inset: how far it reaches past an element that has no padding of its own. */
-:where([data-press]) { position: relative; }
+:where([data-press], [data-pressed]) { position: relative; }   /* pressed too: a button that turns off on its own tap loses data-press while its layer still fades, and the layer would fill the screen */
 [data-pressed]::after { content: ''; position: absolute; inset: var(--cs-press-inset, 0); border-radius: inherit; background: currentColor; opacity: var(--cs-press, var(--cs-press-layer)); pointer-events: none; }
 [data-pressed="off"]::after { opacity: 0; transition: opacity var(--cs-dur-press) var(--cs-ease-soft); }
 /* an icon with no shape of its own: a 40 circle round it */

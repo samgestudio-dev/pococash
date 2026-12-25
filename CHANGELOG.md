@@ -10,6 +10,10 @@ Each entry links to the commit. Page specs are in Dev Mode (https://samge.studio
 How to add an entry: one line under today's date, `area: what changed (pages · components)`, commit id at the end; mark **Breaking** when
 it applies; when a `ready` page changes, also set it to `changed` in `devmode/data/status.js`.
 
+## 2026-12-25 · PocoCash
+
+- A button that turns off when tapped keeps its press layer in its own shape; it flashed an oval as big as the screen (`kyc-id`, `kyc-account`, `otp` · `CS.press`) (#46)
+
 ## 2026-12-23 · PocoCash
 
 - The app in Taglish as well as English: a language choice on the first opening, Account → Language, every text a string in `shared/strings` (`language`, `app-language`) (#37)
