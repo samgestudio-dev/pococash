@@ -35,7 +35,7 @@ window.DM_CHANGES = {
     { id: 50,
       title: { zh: '下单后首页直接显示放款中，没有“借款审核中”', en: 'After ordering, Home says the money is on its way: no “Loan in review”' },
       type: 'removal', areas: ['home', 'borrow'],
-      scope: ['app/data.js', 'app/screens-home.js', 'app/screens-borrow.js', 'app/screens-more.js', 'app/screens-account.js', 'API.md', 'PRODUCT.md', 'CLAUDE.md', 'docs/decisions/0015-one-loan-at-a-time.md', 'docs/qa/acceptance.md'],
+      scope: ['app/data.js', 'app/screens-home.js', 'app/screens-borrow.js', 'app/screens-more.js', 'app/screens-account.js', 'shared/strings/en.js', 'shared/strings/tl.js', 'API.md', 'PRODUCT.md', 'CLAUDE.md', 'docs/decisions/0015-one-loan-at-a-time.md', 'docs/qa/acceptance.md'],
       state: 'open',
       why: { zh: '负责人 2026-12-25：首页放款审核中没有这个状态，直接显示放款中。首页那一行点进去是借款详情，所以详情也一起改成放款中，不再写 “Reviewing your application”。', en: 'The owner, 2026-12-25: Home has no “loan in review” state; show the money being sent right away. Home’s line opens Loan details, so that page says the same and no longer “Reviewing your application”.' },
       verify: [
