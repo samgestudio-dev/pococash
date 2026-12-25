@@ -36,7 +36,7 @@ window.DM_CHANGES = {
       title: { zh: '下单后首页直接显示放款中，没有“借款审核中”', en: 'After ordering, Home says the money is on its way: no “Loan in review”' },
       type: 'removal', areas: ['home', 'borrow'],
       scope: ['app/data.js', 'app/screens-home.js', 'app/screens-borrow.js', 'app/screens-more.js', 'app/screens-account.js', 'shared/strings/en.js', 'shared/strings/tl.js', 'API.md', 'PRODUCT.md', 'CLAUDE.md', 'docs/decisions/0015-one-loan-at-a-time.md', 'docs/qa/acceptance.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-25', commits: ['eaf514f', 'db9ed66', '616adf3'],
       why: { zh: '负责人 2026-12-25：首页放款审核中没有这个状态，直接显示放款中。首页那一行点进去是借款详情，所以详情也一起改成放款中，不再写 “Reviewing your application”。', en: 'The owner, 2026-12-25: Home has no “loan in review” state; show the money being sent right away. Home’s line opens Loan details, so that page says the same and no longer “Reviewing your application”.' },
       verify: [
         { zh: '借款 → 验证码 → 提交成功 → Done：首页顶部是 “Being sent to you”、借款金额、“Sending to <选的账户>”，Borrow 不能点', en: 'Borrow → code → request sent → Done: Home’s top says “Being sent to you”, the amount and “Sending to <the chosen account>”, with Borrow off' },
@@ -48,7 +48,7 @@ window.DM_CHANGES = {
       title: { zh: '借款估算不再是填资的一部分，只作为草稿存档', en: 'The loan estimate is no longer part of applying: an archived draft' },
       type: 'removal', areas: ['apply'],
       scope: ['app/screens-home.js', 'app/screens-auth.js', 'app/screens-apply.js', 'API.md', 'CLAUDE.md', 'docs/decisions/0012-loan-estimate-off-by-default.md', 'docs/decisions/README.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-25', commits: ['51e31d0', '2273ec2'],
       why: { zh: '负责人 2026-12-25：借款估算（?page=kyc-estimate）在填资里不展示，为草稿，仅存档。以前默认就不出现，但 Tune 里有开关、场景里画着、接口文档里也写着，开发会以为要做。', en: 'The owner, 2026-12-25: the loan estimate (?page=kyc-estimate) is not shown while applying; it is a draft, for the record only. It was off by default, but Tune had a switch, a scenario drew it and the API document listed it, so a developer would think it has to be built.' },
       verify: [
         { zh: '首页（新用户）→ Get started，或新用户登录：直接进 Basic information 第 1 步', en: 'Home (new user) → Get started, or a new user logging in: straight to Basic information, step 1' },
@@ -60,7 +60,7 @@ window.DM_CHANGES = {
       title: { zh: '还款计划删掉开头那句说明', en: 'Payment schedule: no intro line' },
       type: 'removal', areas: ['borrow'],
       scope: ['app/screens-home.js', 'shared/cs-ui/loan.js', 'shared/gallery.js', 'shared/strings/en.js', 'shared/strings/tl.js'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-25', commits: ['8a987f8', 'e5bad7c'],
       why: { zh: '负责人 2026-12-25：还款计划里的 Payment schedule，“3 payments every 15 days …”这一段话删掉。每期的日期和金额下面都有。', en: 'The owner, 2026-12-25: remove “3 payments every 15 days …” from Payment schedule. Every date and amount is in the list under it.' },
       verify: [
         { zh: '借款页 → View payment schedule：标题下面直接是蓝色的免息提示，再下面是每一期', en: 'Borrow → View payment schedule: right under the title is the blue waiver line, then every payment' },
@@ -70,7 +70,7 @@ window.DM_CHANGES = {
       title: { zh: '登录和更换手机号的验证码页：重发按钮移到收码方式下面靠右，倒计时写进按钮', en: 'Verification code (log in, change phone number): Resend sits under the ways to get the code, on the right, with the countdown in it' },
       type: 'improvement', areas: ['login', 'apply', 'account'],
       scope: ['app/screens-auth.js', 'app/screens-apply.js', 'shared/strings/en.js', 'shared/strings/tl.js'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-25', commits: ['ceecb51', 'bda6ba5', '3ae11b9'],
       why: { zh: '负责人 2026-12-25：填资输入验证码页，删掉 Use a different number；Resend 放在 Get the code another way 下方靠右；删掉 Didn’t get it 这句，把 Resend in xx 放进 Resend 按钮。随后又要求更换手机号的验证码页统一成一样。', en: 'The owner, 2026-12-25: on the code page before applying, remove Use a different number; put Resend under Get the code another way, on the right; remove the Didn’t get it line and put Resend in xx into the Resend button. Then: make the code page of Change phone number the same.' },
       verify: [
         { zh: '登录 → 填手机号 → Continue：验证码框下面直接是 Get the code another way 和四种方式，再下面靠右是灰色的 Resend in 0:59，每秒减一', en: 'Log in → type the number → Continue: right under the code boxes are Get the code another way and its four ways, then on the right a grey Resend in 0:59 that counts down' },
@@ -83,7 +83,7 @@ window.DM_CHANGES = {
       title: { zh: '点完就变灰的按钮，不再闪出一大片椭圆阴影', en: 'A button that turns off when tapped no longer flashes a large oval over the screen' },
       type: 'fix', areas: ['apply', 'global'],
       scope: ['shared/cs-ui/cs-ui.css'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-25', commits: ['4a6440d'],
       why: { zh: '负责人 2026-12-25：填资点击下一步会有一个椭圆阴影闪一下，确认是否是 bug。是 bug：证件页点 Next 后按钮马上变成不可点，按压时盖在按钮上的颜色层失去了定位，从按钮大小铺成整个屏幕的椭圆，直到淡出。', en: 'The owner, 2026-12-25: tapping Next while applying flashes an oval shadow, is it a bug? It is: on the ID page Next turns off as soon as it is tapped, and the layer of colour that shows the press lost its place, growing from the size of the button to an oval as big as the screen until it faded out.' },
       verify: [
         { zh: '新用户 → 填资第 2 步，选证件、加两张照片，点 Next：只有按钮自己变暗再变灰，屏幕上没有椭圆', en: 'New user → step 2, choose an ID, add both photos, tap Next: only the button itself darkens and turns off, no oval on the screen' },
