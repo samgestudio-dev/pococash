@@ -36,7 +36,7 @@ window.DM_CHANGES = {
       title: { zh: '检查组件用的 inspector.js 和平台保持一致', en: 'The copy of inspector.js is the platform’s again' },
       type: 'improvement', areas: ['devmode'],
       scope: ['devmode/inspector.js'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-25', commits: ['a96aa19'],
       why: { zh: 'devmode/inspector.js 是平台 js/inspector.js 的副本，两边必须一样。平台那份后来改了两处：颜色的 token 按它真正的值来认，不再靠名字猜，换了深色也会重新算；多了一个调字号的函数，给不能从地址里改字号的 App 用。这里只把副本换成新的，App 没有变化。', en: 'devmode/inspector.js is a copy of the platform’s js/inspector.js and the two have to be the same. The platform’s has changed since: a colour’s token is found by what it holds, not guessed from its name, and is worked out again in Dark; and there is a function that sets the text size for an app that can’t take it from its address. Only the copy is new here, the app hasn’t changed.' },
       verify: [
         { zh: '和平台仓库的 js/inspector.js 比较，两个文件完全一样', en: 'Compare it with js/inspector.js in the platform repo: the two files are the same' }],
