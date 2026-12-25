@@ -22,7 +22,6 @@ window.CS_I18N.add('en', {
   "common.days_one": "{n} day",
   "common.days_other": "{n} days",
   "common.details": "Details",
-  "common.didntGetResend": "Didn’t get it? Resend in {time}",
   "common.disbursementAmount": "Disbursement amount",
   "common.done": "Done",
   "common.dueDate": "Due date",

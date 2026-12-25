@@ -238,7 +238,6 @@
 "common.days_one": {"kind": "text"},
 "common.days_other": {"kind": "text"},
 "common.details": {"kind": "title"},
-"common.didntGetResend": {"kind": "text"},
 "common.disbursementAmount": {"kind": "label"},
 "common.done": {"kind": "button"},
 "common.dueDate": {"kind": "text"},

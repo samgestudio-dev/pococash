@@ -387,7 +387,10 @@
     function send() { if (!/^9\d{9}$/.test(v[0])) { e[1](tx('apply.enterYour10DigitMobile')); return; } if (v[0] === old) { e[1](tx('apply.thisYourPreviousNumberEnter')); return; } left[1](59); sent[1](true); }
     /* Resend counts down from 0:59 once the code is sent, and turns on at 0:00 */
     R.useEffect(function () { if (!sent[0]) return; var id = setInterval(function () { left[1](function (x) { return Math.max(0, x - 1); }); }, 1000); return function () { clearInterval(id); }; }, [sent[0]]);
-    function resend(by) { left[1](59); APP.toast(by ? tx('common.weSentNewCode2', { way: by }) : tx('common.weSentNewCode')); }
+    var ways = [tx('common.sms'), tx('common.call'), 'Viber', 'WhatsApp'];
+    function resend(by) { left[1](59); APP.toast(tx('common.weSentNewCode2', { way: by })); }
+    /* the same as the log in code (owner, 2026-12-25): no "Use a different number", so the back arrow goes from the code to the number first */
+    function back() { if (sent[0]) { sent[1](false); code[1](''); } else APP.back(); }
     // MOCK(sample): types a sample code by itself (?auto=0 stops it); production sends N3 and the user types the code
     R.useEffect(function () { if (!sent[0] || !AUTO) return; var i = 0, s = '427815', id = setInterval(function () { i++; code[1](s.slice(0, i)); if (i >= 6) clearInterval(id); }, 300); return function () { clearInterval(id); }; }, [sent[0]]);
     R.useEffect(function () {
@@ -401,16 +404,15 @@
       return function () { clearTimeout(t); };
     }, [code[0]]);
     var shown = '+63 ••• ••• ' + (v[0] || '9171231234').slice(-4);
-    return h(CS.Page, { top: h(CS.NavBar, { title: tx('common.changePhoneNumber'), onBack: APP.back }), bottom: sent[0] ? null : h(CS.BottomBar, { buttons: [{ label: tx('apply.sendCode'), onClick: send }] }) },
-      /* code (186:38): one Heading/Medium line, then the code, resend line, pills (12 apart) and "another way" (label → chips 8), 16 apart */
+    return h(CS.Page, { top: h(CS.NavBar, { title: tx('common.changePhoneNumber'), onBack: back }), bottom: sent[0] ? null : h(CS.BottomBar, { buttons: [{ label: tx('apply.sendCode'), onClick: send }] }) },
+      /* code (186:38): one Heading/Medium line, then the code, "another way" (label → chips 8) and Resend on the right, 16 apart */
       /* the number → the code fades in (FADE), at once so the code field can open the keyboard from the tap */
       h(CS.m.div, { key: sent[0] ? 'code' : 'number', initial: first.current ? false : { opacity: 0 }, animate: { opacity: 1, transition: CS.MT.FADE } }, sent[0] ? h(CS.Stack, { gap: 600, style: { padding: 'var(--space-600) 0 var(--space-800)' } },
           h(CS.PageHead, { title: tx('apply.enter6DigitCodeSent', { phone: shown }), size: 'medium' }),
           h(CS.Stack, { pad: true, gap: 600 }, h(CS.OTP, { value: code[0], onChange: code[1], autoFocus: !AUTO }),
-            h(T, { t: 'paragraph-xsmall', style: { color: 'var(--content-tertiary)' } }, tx('common.didntGetResend', { time: '0:' + String(sec).padStart(2, '0') })),
-            h('div', { style: { display: 'flex', gap: 'var(--space-500)' } }, h(CS.PillButton, { label: tx('common.resend'), disabled: sec > 0, onClick: function () { resend(); } }), h(CS.PillButton, { label: tx('common.useDifferentNumber'), onClick: function () { sent[1](false); code[1](''); } })),
             h(CS.Stack, { gap: 300 }, h(T, { t: 'label-medium', style: { color: 'var(--content-primary)' } }, tx('common.getCodeAnotherWay')),
-              h('div', { className: 'cs-chips' }, [tx('common.sms'), tx('common.call'), 'Viber', 'WhatsApp'].map(function (x, i) { return h(CS.Chip, { key: x, label: x, on: way[0] === i, onClick: function () { way[1](i); resend(x); } }); })))))
+              h('div', { className: 'cs-chips' }, ways.map(function (x, i) { return h(CS.Chip, { key: x, label: x, on: way[0] === i, onClick: function () { way[1](i); resend(x); } }); }))),
+            h(CS.PillButton, { label: sec > 0 ? tx('common.resendIn', { time: '0:' + String(sec).padStart(2, '0') }) : tx('common.resend'), disabled: sec > 0, style: { alignSelf: 'flex-end' }, onClick: function () { resend(ways[way[0]]); } })))
         : phoneBody(tx('apply.yourNewPhoneNumber'), tx('apply.wellSendVerificationCodeThis'), 600,
           pad(phoneField(tx('apply.newMobileNumber'), v[0], function (x) { v[1](x); e[1](null); }, e[0], { autoFocus: !AUTO })))));
   };

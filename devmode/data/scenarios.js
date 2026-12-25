@@ -1326,7 +1326,7 @@ window.DM_SCENARIOS = (function () {
         { id: 'updated', page: 'phone-done', cost: { inputs: 0 }, action: auto('验证码输完 0.5 秒后', 'half a second after the code') },
         { id: 'done', page: 'manage', state: 'Default', cost: { inputs: 0 }, action: tap('Done'),
           notes: [dev('N4 确认验证码并返回新的打码号码，Manage account 显示它。', 'N4 confirms the code and returns the new masked number, which Manage account shows.')] },
-        { id: 'other', page: 'phone-new', state: 'Enter', from: 'code', cost: { inputs: 1 }, action: tap('Use a different number') },
+        { id: 'other', page: 'phone-new', state: 'Enter', from: 'code', cost: { inputs: 1 }, action: t('号码填错了：点左上角返回箭头', 'Wrong number: tap the back arrow at the top') },
         { id: 'failed', page: 'phone-face', state: 'Failed', from: 'checking', exception: 'fail', cost: { inputs: 1 },
           action: t('核验没通过（Tune → Selfie check: Fails first）', 'The check fails (Tune → Selfie check: Fails first)'),
           notes: [dev('红色椭圆和提示 "We couldn’t confirm it’s you. Try again in good light, without glasses or a mask."，下面还是快门。', 'A red oval and "We couldn’t confirm it’s you. Try again in good light, without glasses or a mask.", with the shutter below.'), NC.faceFail,

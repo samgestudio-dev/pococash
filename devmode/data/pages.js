@@ -601,17 +601,17 @@ window.DM_PAGES = (function () {
     'phone-new': {
       purpose: 'Phone change, last step: enter the new number and confirm it with a code.',
       entry: ['Face check passes'],
-      exits: ['Correct code → Your number is updated (phone-done)', '"Use a different number" → back to entering the number', 'Back arrow'],
+      exits: ['Correct code → Your number is updated (phone-done)', 'Back arrow: from the code back to entering the number, from there back to the page before'],
       rules: [
         'Enter: "Your new phone number" · "We’ll send a verification code to this number."; +63 field; "Send code" checks the format and that it is not the previous number ("This is your previous number. Enter the new one.").',
-        'Code: "Enter the 6-digit code sent to your new number +63 ••• ••• 1234", six boxes, "Didn’t get it? Resend in 0:59", Resend (disabled) and "Use a different number"; no bottom bar.',
+        'Code: "Enter the 6-digit code sent to your new number +63 ••• ••• 1234", six boxes, the ways to get the code, then on the right the button "Resend in 0:59" (off until it says "Resend"), the same as the log in code (owner, 2026-12-25); no bottom bar.',
         '"Get the code another way": SMS · Call · Viber · WhatsApp; tapping one sends a new code that way (toast "We sent a new code by Viber.").',
         'The 6th digit confirms: the feedback page phone-done, and Manage account shows the new masked number.'],
       states: [['Enter', '?page=phone-new'], ['Same number', 'enter 917 123 6789, then Send code'], ['Code', TUNE + 'auto=0 + params {code: true}']],
       data: ['N3 POST /phone-change/{id}/new-number {newPhone, channel} → otpId, resendIn; SAME_AS_OLD, IN_USE · N4 POST …/confirm {otpId, code} → phoneMasked.'],
       edge: ['Wrong code (N4): red boxes and copy like the borrow code sheet (to design); lock after too many.', 'IN_USE: error on the number field (copy to write).', 'Resend counts down from resendIn and turns on at 0.', 'Double tap on Send code / the channel chips: one N3 each.'],
       boundary: ['Mock: the code types itself (427815) unless auto=0; any 6 digits pass; the countdown text never changes; the masked number always starts "0917".', 'Production-ready: PageHead, TextField, OTP, PillButton, Chip.'],
-      accept: ['Bad format and the previous number each show their error.', 'Send code switches to the code view with the masked new number.', 'A channel chip shows its toast.', '"Use a different number" returns to an empty code and the number field.', 'The 6th digit opens Your number is updated with the new number.', 'Light and Dark match.'],
+      accept: ['Bad format and the previous number each show their error.', 'Send code switches to the code view with the masked new number.', 'A channel chip shows its toast.', 'The back arrow on the code returns to the number field, with the number still in it.', 'The 6th digit opens Your number is updated with the new number.', 'Light and Dark match.'],
       questions: ['Copy for a wrong code, a locked code and IN_USE.', 'The feedback page and Manage account show the first 4 and the last 4 digits of the new number.'] },
     'account-deleted': {
       purpose: 'Confirms the account is gone.',

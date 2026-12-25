@@ -23,7 +23,6 @@ window.CS_I18N.add('tl', {
   "common.days_one": "{n} day",
   "common.days_other": "{n} days",
   "common.details": "Details",
-  "common.didntGetResend": "Hindi natanggap? I-resend in {time}",
   "common.disbursementAmount": "Matatanggap mo",
   "common.done": "Tapos na",
   "common.dueDate": "Due date",
