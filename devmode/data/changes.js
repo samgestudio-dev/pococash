@@ -32,6 +32,18 @@ window.DM_CHANGES = {
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   undone: { 28: [21, 22, 23, 24, 25, 26, 27] },
   items: [
+    { id: 50,
+      title: { zh: '下单后首页直接显示放款中，没有“借款审核中”', en: 'After ordering, Home says the money is on its way: no “Loan in review”' },
+      type: 'removal', areas: ['home', 'borrow'],
+      scope: ['app/data.js', 'app/screens-home.js', 'app/screens-borrow.js', 'app/screens-more.js', 'app/screens-account.js', 'API.md', 'PRODUCT.md', 'CLAUDE.md', 'docs/decisions/0015-one-loan-at-a-time.md', 'docs/qa/acceptance.md'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-25：首页放款审核中没有这个状态，直接显示放款中。首页那一行点进去是借款详情，所以详情也一起改成放款中，不再写 “Reviewing your application”。', en: 'The owner, 2026-12-25: Home has no “loan in review” state; show the money being sent right away. Home’s line opens Loan details, so that page says the same and no longer “Reviewing your application”.' },
+      verify: [
+        { zh: '借款 → 验证码 → 提交成功 → Done：首页顶部是 “Being sent to you”、借款金额、“Sending to <选的账户>”，Borrow 不能点', en: 'Borrow → code → request sent → Done: Home’s top says “Being sent to you”, the amount and “Sending to <the chosen account>”, with Borrow off' },
+        { zh: '点金额下面那一行：借款详情的标签是 Sending，进度是 “Sending your money”、“Submitted · Sending · Done”', en: 'Tap the line under the amount: Loan details has the badge Sending and “Sending your money”, “Submitted · Sending · Done”' },
+        { zh: 'Tune → Loan 里没有 In review，换成 Being sent；放款失败后换账户，仍显示 “Sending your money again”', en: 'Tune → Loan has Being sent instead of In review; after a failed transfer and a new account it still says “Sending your money again”' }],
+      pages: ['home', 'loan', 'borrow-done', 'account', 'history'], components: [], scenarios: ['loan-in-review', 'history-in-review', 'transfer-failed'], related: [],
+      api: { zh: 'B2 pendingLoan.state 只有 sending、resending、failed：下单后直接是 sending。', en: 'B2 pendingLoan.state is only sending, resending or failed: a loan is sending from the moment it is ordered.' } },
     { id: 49,
       title: { zh: '借款估算不再是填资的一部分，只作为草稿存档', en: 'The loan estimate is no longer part of applying: an archived draft' },
       type: 'removal', areas: ['apply'],

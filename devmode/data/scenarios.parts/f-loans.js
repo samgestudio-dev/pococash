@@ -56,16 +56,16 @@
         { id: 'stay', page: 'loan-record', state: 'Active', from: 'cancel', cost: { inputs: 0 }, action: tap('I changed my mind') }] },
 
     { id: 'history-in-review', group: 'loans',
-      title: t('借款审核中时看借款记录', 'Loan history while a loan is in review'),
-      who: t('刚提交借款、正在等审核的用户（借款记录打开）', 'A user waiting for a new loan’s review (loan history on)'),
+      title: t('放款中时看借款记录', 'Loan history while a loan is being sent'),
+      who: t('刚提交借款、正在等放款的用户（借款记录打开）', 'A user waiting for a new loan’s money (loan history on)'),
       goal: t('看这笔借款到哪一步了', 'See where the loan is'),
       steps: [
-        { id: 'home', page: 'home', state: 'Loan in review', cost: { inputs: 0 } },
+        { id: 'home', page: 'home', state: 'Being sent', cost: { inputs: 0 } },
         { id: 'acc', page: 'account', state: 'Logged in', cost: { inputs: 0 }, action: tab('Account') },
-        { id: 'hist', page: 'history', state: 'In review', cost: { inputs: 0 }, action: tap('Loan history', '（收款账户下面）', ' (under the payout account)'), notes: [NL.list] },
-        { id: 'loan', page: 'loan', state: 'In review', cost: { inputs: 0, wait: true }, action: t('点标着 "Under review" 的那一笔', 'Tap the loan marked "Under review"'),
-          notes: [dev('审核中、放款中、放款失败的那一笔打开借款页的 Loan details（openLoan），不是借款记录详情。', 'A loan in review, being sent or failed opens Borrow’s Loan details (openLoan), not the loan record.')] },
-        { id: 'card', page: 'loan', state: 'In review', from: 'home', cost: { inputs: 0, wait: true }, action: t('点金额下面那一行', 'Tap the line under the amount') }] },
+        { id: 'hist', page: 'history', state: 'Being sent', cost: { inputs: 0 }, action: tap('Loan history', '（收款账户下面）', ' (under the payout account)'), notes: [NL.list] },
+        { id: 'loan', page: 'loan', state: 'Being sent', cost: { inputs: 0, wait: true }, action: t('点标着 "Sending" 的那一笔', 'Tap the loan marked "Sending"'),
+          notes: [dev('放款中、放款失败的那一笔打开借款页的 Loan details（openLoan），不是借款记录详情。', 'A loan being sent or failed opens Borrow’s Loan details (openLoan), not the loan record.')] },
+        { id: 'card', page: 'loan', state: 'Being sent', from: 'home', cost: { inputs: 0, wait: true }, action: t('点金额下面那一行', 'Tap the line under the amount') }] },
 
     { id: 'history-empty', group: 'loans',
       title: t('还没借过款时的借款记录', 'Loan history before the first loan'),

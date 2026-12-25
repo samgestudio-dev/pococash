@@ -16,7 +16,7 @@
 
   /* ——— Loans ——— */
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  function openLoan(x) { if (x.id === 'current' && /review|disbursing|failed/.test(x.state) && D.pending) APP.go('loan', { id: 'pending' }); else APP.go('loan-record', { id: x.id }); }
+  function openLoan(x) { if (x.id === 'current' && /disbursing|failed/.test(x.state) && D.pending) APP.go('loan', { id: 'pending' }); else APP.go('loan-record', { id: x.id }); }
   APP.screens.history = function History(p) {
     // MOCK(delay): the months and loans are a skeleton until G1 returns
     var ready = APP.useLoad('history');

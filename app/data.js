@@ -77,7 +77,7 @@
   D.loanById = function (id) { return D.loans.filter(function (l) { return l.id === id; })[0] || null; };
   /* can a new loan be ordered: only with none open and none on its way (owner, 2026-12-22) */
   // MOCK(C1): canBorrow / blockReason come from C1
-  D.canBorrow = D.loans.length < D.MAX_LOANS && !/review|sending|failed/.test(loanState);
+  D.canBorrow = D.loans.length < D.MAX_LOANS && !/sending|failed/.test(loanState);
   D.FREEZE_DAYS = 30;   /* a frozen account can borrow again after 30 days (owner, 2026-12-22) */
 
   /* the most a person can borrow, what is on loan, what is left (never called a limit in the app: owner, 2026-12-23). No temporary credit (owner, 2026-12-22): TEMP is 0 */
@@ -89,13 +89,14 @@
   /* the web page under Home when an application isn't approved (owner, 2026-12-22): a list of other loan offers */
   // MOCK(P1): the address comes from the server: one link per app and per environment, from CredFlux. The demo shows a sample page in their layout, with the same messages
   D.OFFERS_URL = '../shared/embed-sample.html';
-  var onLoan = /review|sending|failed/.test(loanState) ? 10000 : D.loans.reduce(function (t, l) { return t + l.principal; }, 0);
+  var onLoan = /sending|failed/.test(loanState) ? 10000 : D.loans.reduce(function (t, l) { return t + l.principal; }, 0);
   D.credit = { limit: D.LIMIT, temp: D.TEMP, total: D.LIMIT + D.TEMP, onLoan: onLoan };
   D.credit.available = Math.max(0, D.credit.total - onLoan);
   D.credit.tempLeft = Math.max(0, D.credit.temp - onLoan);
 
-  /* a loan just applied for (review / sending / failed): ₱10,000 to GCash */
-  D.pending = /review|sending|failed/.test(loanState) ? { state: loanState, amount: 10000, plan: D.plan(10000), method: loanState === 'sending' ? 'Maya ••• 2201' : 'GCash · 0917 ••• 4057' } : null;
+  /* a loan just applied for (sending / resending: again, after a failed transfer / failed): ₱10,000 to GCash.
+     No "in review" (owner, 2026-12-25): from the order on, the money is being sent */
+  D.pending = /sending|failed/.test(loanState) ? { state: loanState, amount: 10000, plan: D.plan(10000), method: { sending: 'GCash ••• 4057', resending: 'Maya ••• 2201' }[loanState] || 'GCash · 0917 ••• 4057' } : null;
 
   /* the order on the Borrow page: amount picked (default ₱10,000, never more than available) */
   D.defaultAmount = Math.min(10000, D.credit.available || 10000);
@@ -106,19 +107,19 @@
   D.phone = '+63 ••• ••• 6789';
   D.phoneMasked = '0917 ••• 6789';
 
-  /* loan history (Figma 61:5035): the current loan first (from Tune → Loan), then past loans. state: active | overdue | review | sending |
+  /* loan history (Figma 61:5035): the current loan first (from Tune → Loan), then past loans. state: active | overdue |
      failed (action needed) | disbursing | paid | cancelled | declined */
   D.history = (function () {
     var list = [];
     D.loans.slice().sort(function (a, b) { return b.start - a.start; }).forEach(function (l) { list.push({ id: l.id, state: l.state, amount: l.principal, date: l.start, plan: l.plan, method: l.method }); });
-    if (D.pending) list.push({ id: 'current', state: { review: 'review', sending: 'disbursing', failed: 'failed' }[D.pending.state], amount: D.pending.amount, date: TODAY, plan: D.pending.plan, method: D.pending.method });
+    if (D.pending) list.push({ id: 'current', state: { sending: 'disbursing', resending: 'disbursing', failed: 'failed' }[D.pending.state], amount: D.pending.amount, date: TODAY, plan: D.pending.plan, method: D.pending.method });
     function past(id, state, amount, date, extra) { var dd = new Date(date); list.push(Object.assign({ id: id, state: state, amount: amount, date: dd, plan: D.plan(amount, dd), method: 'GCash · 0917 ••• 4057' }, extra || {})); }
     past('oct25', 'declined', 5000, '2026-10-25T00:00:00');
     past('oct02', 'paid', 3000, '2026-10-02T00:00:00', { closed: new Date(2026, 9, 18) });
     past('sep14', 'cancelled', 2000, '2026-09-14T00:00:00', { closed: new Date(2026, 8, 15) });
     return list;
   })();
-  tx.each(function () { D.STATUS = { active: tx('common.active'), overdue: tx('common.overdue'), review: tx('common.underReview'), disbursing: tx('common.sending'), failed: tx('common.actionNeeded'), paid: tx('common.paidOff'), cancelled: tx('common.cancelled'), declined: tx('common.notApproved') }; });
+  tx.each(function () { D.STATUS = { active: tx('common.active'), overdue: tx('common.overdue'), disbursing: tx('common.sending'), failed: tx('common.actionNeeded'), paid: tx('common.paidOff'), cancelled: tx('common.cancelled'), declined: tx('common.notApproved') }; });
 
   /* help centre (Figma 61:5769): topics → articles. Copy is the demo's own until the real articles exist. */
   // MOCK(L1): help topics and articles come from L1 / L2 (a CMS)

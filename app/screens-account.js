@@ -27,7 +27,7 @@
   APP.unread = function () { return messages().filter(function (m) { return m.unread; }).length; };
 
   /* the account loans are sent to. The transfer failed: the change also sends the loan again (fix), like Home's card.
-     No longer supported: choose a new one. A loan already in review or on its way keeps its own account, so a change is for the next one. */
+     No longer supported: choose a new one. A loan already on its way keeps its own account, so a change is for the next one. */
   function payout() {
     var pend = D.pending && D.pending.state, own = APP.S.order.method;
     var row = function (x) { return Object.assign({ icon: own && own.kind === 'bank' ? 'landmark' : 'wallet', title: tx('common.whereWeSendYourLoan'), onClick: function () { APP.go('borrow-method', pend === 'failed' ? { fix: true } : {}); } }, x); };

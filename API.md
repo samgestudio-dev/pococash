@@ -38,7 +38,7 @@ For borrow, account deletion and phone change, the code goes with the action its
 | Id | Method + path | Accepts → returns (key fields) | Screens | When |
 |---|---|---|---|---|
 | B1 | `GET /me` | `{ phoneMasked: "0917 ••• 6789", userState: new\|review\|approved\|declined\|expired\|hold, application: { step: 3, of: 4, label } (review), declined: { reapplyAt }, expired: { expiredAt }, hold: { unlockBy }, counts: { activeLoans, unreadMessages } }`. Guest = no token. | account, manage, history, delete-account; drives every tab | Open of each tab, after login / borrow / pay |
-| B2 | `GET /home` | One call for Home on slow phones: `{ me (B1), offer (C1, short), nextPayment: { loanId, n, amount, dueDate, overdue, daysLate, lateFee, daysLeft } \| null, openLoan: { id, principal } \| null (one at a time), pendingLoan: { id, state: review\|sending\|failed, amount, toAccountMasked } \| null, banners (P2) }` | home | Open, pull-to-refresh, app back in front |
+| B2 | `GET /home` | One call for Home on slow phones: `{ me (B1), offer (C1, short), nextPayment: { loanId, n, amount, dueDate, overdue, daysLate, lateFee, daysLeft } \| null, openLoan: { id, principal } \| null (one at a time), pendingLoan: { id, state: sending\|resending\|failed, amount, toAccountMasked } \| null, banners (P2) }` | home | Open, pull-to-refresh, app back in front |
 
 `nextPayment` follows PRODUCT.md: the payment due soonest across all open loans, or, if any is overdue, the one most days late. The server picks it.
 
@@ -52,7 +52,7 @@ and frozen (30 days) states are kept for now; temporary credit is gone (owner, 2
 | C1 | `GET /offer` | `{ canBorrow, blockReason: loan_open\|frozen\|state \| null, blockedUntil, amount: { min: 50000, max, step: 10000, default: 1000000, chips: [500000, 1000000, 2000000] }, terms: [{ id, label: "3 payments", payments, days }] }` | home (header), borrow, amount sheet | Open (borrow); inside B2 for home |
 | C2 | `GET /offer/estimate` | `{ estimate: 1250000, range: { min, max }, sampleQuote (D1 shape) }` | **Not needed**: `kyc-estimate` is an archived draft (owner, 2026-12-25) | — |
 
-`blockReason` covers the Home states "Amount borrowed ₱5,000 · Pay off this loan to borrow again." (`loan_open`: in review, being sent or being
+`blockReason` covers the Home states "Amount borrowed ₱5,000 · Pay off this loan to borrow again." (`loan_open`: being sent or being
 paid, overdue or not) and "Borrowing paused for 30 days" (`frozen`, with `blockedUntil`). One loan at a time (owner, 2026-12-22).
 
 ### D · Loan quote and schedule
@@ -87,7 +87,7 @@ Flow: verify sheet → A1 (purpose borrow) → code sheet → E1. The "submittin
 | Id | Method + path | Accepts → returns (key fields) | Screens | When |
 |---|---|---|---|---|
 | G1 | `GET /loans?cursor=` | `[{ id, amount, state: review\|disbursing\|failed\|active\|overdue\|paid\|cancelled\|declined, appliedAt, closedAt }]`, newest first | history (grouped by month on the phone) | Open, paged |
-| G2 | `GET /loans/{id}` | `{ id, state, amount, total, termDays, loanDate, closedAt, withdrawal: { name, numberMasked }, tracker: { title, sub, tone, steps: [..], done }, payments: [{ n, final, date, amount, paid }], overdue: { dueNow, lateFee, daysLate, since } \| null, cancel: { allowed, until } }` | loan (in review / sending / failed), loan-record (active, overdue, paid, cancelled, declined), message ("View loan") | Open |
+| G2 | `GET /loans/{id}` | `{ id, state, amount, total, termDays, loanDate, closedAt, withdrawal: { name, numberMasked }, tracker: { title, sub, tone, steps: [..], done }, payments: [{ n, final, date, amount, paid }], overdue: { dueNow, lateFee, daysLate, since } \| null, cancel: { allowed, until } }` | loan (sending / sending again / failed), loan-record (active, overdue, paid, cancelled, declined), message ("View loan") | Open |
 | G3 | `POST /loans/{id}/cancel` | `{ reasonCode, note (≤500) }` → `{ returnAmount, payBy (24 h after the money arrived) }` then the app opens H3 with `purpose: return` | cancel-loan → pay (return) → loan-cancelled | Action |
 | G4 | `GET /loans/{id}/documents/{agreement\|disclosure}` | The signed documents of this loan (same shape as E2, or a PDF URL) | loan-record → legal | Open |
 
@@ -254,7 +254,7 @@ static, with some server data or one call; "No" = nothing from the server.
 
 | Screen (id + title) | Needs API? | Data from the server | Actions sent to the server | Stays in the app |
 |---|---|---|---|---|
-| `home` Home | Yes | B2: user state and the top for each (how much can be borrowed; the open or pending loan's amount; frozen until; declined reapply date; expired date); the one payment card, or "No payments due"; the pending loan (review / sending / failed); banners (P2); legal line (M2) | — | Two fixed parts: borrowing on top, "Your payments" in the sheet, under a "Questions about …" notice when there is one (not before the application is sent, while it is in review, nor when a first application is declined), "Why PocoCash" rows (except the SEC number), bell → inbox |
+| `home` Home | Yes | B2: user state and the top for each (how much can be borrowed; the open or pending loan's amount; frozen until; declined reapply date; expired date); the one payment card, or "No payments due"; the pending loan (sending / sending again / failed; never in review: a loan is `sending` from the order on, owner 2026-12-25); banners (P2); legal line (M2) | — | Two fixed parts: borrowing on top, "Your payments" in the sheet, under a "Questions about …" notice when there is one (not before the application is sent, while it is in review, nor when a first application is declined), "Why PocoCash" rows (except the SEC number), bell → inbox |
 | `repay` Pay | Yes | H1: overdue and upcoming payments of the open loans, late fees, due dates; guest state from B1 | — (opens pay-methods with the ticked items) | Ticking in order, the running total (shown only), skeleton, scam notice |
 | `account` Account | Partly | B1: masked number (unread count only when messages are on); the payout account (F1 / F2) and whether the last transfer failed (B2) | — | Theme switch (saved on the phone), Help, app version (from the build), social logos (links from M2) |
 
@@ -406,7 +406,7 @@ Payment methods, Payment result, Inbox. Device or demo only: Theme, Location, Ne
 1. **Terms:** answered in part (owner, 2026-11-21): every term (3 / 6 / 8 payments, `D.TERMS`) is 180 days and ends with a small final
    payment on day 180, so D1 takes a `termId`; the term list itself is still open.
 2. **Two loans on the Pay tab:** the demo lists only one loan's payments (`D.loan`). H1 returns all; how should the tab group them?
-3. **From PRODUCT.md, not decided:** can someone apply while a loan is in review or being sent? Do open loans lower the next offer (C1 `max`)?
+3. **From PRODUCT.md, not decided:** can someone apply while a loan is being sent? Do open loans lower the next offer (C1 `max`)?
 4. **An approval that expires:** the app says "Approval expired", never "limit" (owner, 2026-12-23). Does the backend have an expiry date
    for it, and what should the field be called?
 5. **Device data:** the permission screen lists device info, installed apps, location and SMS. What is collected, when (A6), and is it

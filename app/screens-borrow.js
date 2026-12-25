@@ -31,7 +31,7 @@
   // MOCK(G2): the server returns the pending loan with its amount
   (function () { var k = null; try { k = JSON.parse(sessionStorage.getItem(KEEP) || 'null'); } catch (e) {}
     if (D.pending && k && k.amount) { D.pending.amount = k.amount; D.pending.plan = D.plan(k.amount); }
-    if (D.pending && D.pending.state === 'sending' && k && k.method) D.pending.method = payTo(k.method).short;
+    if (D.pending && /sending/.test(D.pending.state) && k && k.method) D.pending.method = payTo(k.method).short;
     /* the account added while applying is still there after a reload (Tune); an address that sets the account state (Dev Mode) starts clean */
     if (k && k.method && !D.payoutUnsupported && !new URLSearchParams(location.search).has('user')) APP.S.order.method = k.method; })();
   /* the transfer failed and the method was changed (owner 2026-11-20): the loan becomes "sending again" to the new account — Home's card,
@@ -39,12 +39,12 @@
   // MOCK(F4): production re-reads the pending loan (G2) after F4; the demo changes the sample in place and writes Tune
   function resend(m) {
     var to = payTo(m); if (!D.pending) return;
-    D.pending.state = 'sending'; D.pending.method = to.short;
+    D.pending.state = 'resending'; D.pending.method = to.short;
     D.history.forEach(function (x) { if (x.id === 'current') { x.state = 'disbursing'; x.method = to.long; } });
-    try { var t = JSON.parse(localStorage.getItem('pococash.app.tune') || '{}'); t.loan = 'sending'; localStorage.setItem('pococash.app.tune', JSON.stringify(t)); } catch (e) {}
-    try { var q = new URLSearchParams(location.search); if (q.get('loan')) { q.set('loan', 'sending'); history.replaceState(history.state, '', location.pathname + '?' + q.toString()); } } catch (e) {}
-    if (window.CS_TUNE) window.CS_TUNE.loan = 'sending';
-    APP.set({ loan: 'sending' });
+    try { var t = JSON.parse(localStorage.getItem('pococash.app.tune') || '{}'); t.loan = 'resending'; localStorage.setItem('pococash.app.tune', JSON.stringify(t)); } catch (e) {}
+    try { var q = new URLSearchParams(location.search); if (q.get('loan')) { q.set('loan', 'resending'); history.replaceState(history.state, '', location.pathname + '?' + q.toString()); } } catch (e) {}
+    if (window.CS_TUNE) window.CS_TUNE.loan = 'resending';
+    APP.set({ loan: 'resending' });
   }
 
   /* Borrow (owner, 2026-11-18: Home B's order page becomes its own page; it replaces "amount" + "Review your loan") — Figma Borrow ·
@@ -109,7 +109,7 @@
   APP.screens['borrow-done'] = function Done(p) {
     var amt = p.params.amount || APP.S.order.amount || 10000, term = p.params.term != null ? p.params.term : (APP.S.order.term || 0), to = payTo(APP.S.order.method), first = D.planFor(amt, term).rows[0], fb = R.useState(null);
     // MOCK(tune): saves the loan state into Tune and reloads; production refreshes B2 and asks the question only if P1 rating.askAfterBorrow
-    function done() { APP.set({ loan: 'review' }); try { sessionStorage.setItem(KEEP, JSON.stringify({ amount: amt, term: term, method: APP.S.order.method || null })); } catch (e) {} try { var t = JSON.parse(localStorage.getItem('pococash.app.tune') || '{}'); t.loan = 'review'; localStorage.setItem('pococash.app.tune', JSON.stringify(t)); } catch (e) {} var q = new URLSearchParams(location.search); q.delete('page'); q.delete('params'); q.set('tab', 'home'); q.set('loan', 'review'); location.replace(location.pathname + '?' + q.toString()); }
+    function done() { APP.set({ loan: 'sending' }); try { sessionStorage.setItem(KEEP, JSON.stringify({ amount: amt, term: term, method: APP.S.order.method || null })); } catch (e) {} try { var t = JSON.parse(localStorage.getItem('pococash.app.tune') || '{}'); t.loan = 'sending'; localStorage.setItem('pococash.app.tune', JSON.stringify(t)); } catch (e) {} var q = new URLSearchParams(location.search); q.delete('page'); q.delete('params'); q.set('tab', 'home'); q.set('loan', 'sending'); location.replace(location.pathname + '?' + q.toString()); }
     return h(CS.Page, { top: h(CS.NavBar, { title: tx('common.borrow'), onBack: false }), bottom: h(CS.BottomBar, { buttons: [{ label: tx('common.done'), onClick: done }] }) },
       h('div', { className: 'cs-center' }, h(CS.Result, { art: 'request-sent', title: tx('borrow.yourLoanRequest'), body: tx('borrow.wellReviewSendYourMoney'),
           rows: [[tx('borrow.amount'), P2(amt)], [tx('borrow.sendTo'), to.short], [tx('common.firstPayment'), P2(first.amount) + ' · ' + D.short(first.date)]] },
@@ -118,7 +118,7 @@
   /* the code sheet's success goes to submitting */
   APP.submit = function (o) { APP.go('borrow-submitting', o); };
 
-  /* Loan details while it is reviewed / sent / failed (46:2215 · failed 46:2305 · sending again 185:4770) */
+  /* Loan details while it is sent / sent again / failed (46:2215 · failed 46:2305 · sending again 185:4770) */
   APP.screens.loan = function Loan(p) {
     if (D.loanById(p.params.id)) return h(APP.screens['loan-record'] || function () { return null; }, p);
     return h(PendingLoan, p);
@@ -126,8 +126,8 @@
   function PendingLoan(p) {
     // MOCK(delay): the status card, the tracker and the detail values are a skeleton until G2 returns
     var ready = APP.useLoad('loan');
-    var pend = D.pending || { state: 'review', amount: 10000, plan: D.plan(10000), method: 'GCash ••• 4057' };
-    var st = pend.state, failed = st === 'failed', sending = st === 'sending', o = sent(), tt = termText(pend.amount, o.term), to = payTo(o.method);
+    var pend = D.pending || { state: 'sending', amount: 10000, plan: D.plan(10000), method: 'GCash ••• 4057' };
+    var st = pend.state, failed = st === 'failed', again = st === 'resending', o = sent(), tt = termText(pend.amount, o.term), to = payTo(o.method);
     /* loading (owner 2026-11-21): the status card (title real, badge pill, amount, meta) and the tracker as bars; Details' labels real, values bars;
        "While you wait" real; the bottom button waits for the state */
     if (!ready) return h(CS.Page, { top: h(CS.NavBar, { title: tx('borrow.loanDetails'), onBack: APP.back }) },
@@ -139,12 +139,12 @@
       bottom: failed ? h(CS.BottomBar, { buttons: [{ label: tx('borrow.changeWithdrawalMethod'), onClick: function () { APP.go('borrow-method', { fix: true }); } }] }) : null },
       /* "Details" and "While you wait" are Section headers (36 tall, list 8 under them), as in Figma 46:2215 */
       h(CS.Stack, { gap: 800, style: { padding: 'var(--space-600) 0 var(--space-800)' } },
-        h('div', { className: 'cs-pad' }, h(CS.LoanStatusCard, { state: 'review', badge: failed ? [tx('borrow.notSent'), 'negative'] : sending ? [tx('common.sending'), 'accent'] : [tx('common.inReview'), 'accent'], amount: P2(pend.amount), meta: sending ? tx('borrow.to2', { account: pend.method }) : tx('borrow.applied', { date: D.date(D.today) }) })),
+        h('div', { className: 'cs-pad' }, h(CS.LoanStatusCard, { state: 'review', badge: failed ? [tx('borrow.notSent'), 'negative'] : [tx('common.sending'), 'accent'], amount: P2(pend.amount), meta: failed ? tx('borrow.applied', { date: D.date(D.today) }) : tx('borrow.to2', { account: pend.method }) })),
         h('div', { className: 'cs-pad' }, h(CS.Tracker, failed ? { title: tx('common.weCouldntSendYourMoney'), sub: tx('borrow.changeYourWithdrawalMethodTry'), tone: 'negative', filled: 3, steps: tx('borrow.submittedReviewedSendingFailed') }
-          : sending ? { title: tx('borrow.sendingYourMoneyAgain'), sub: tx('borrow.usuallyWithin2Hours', { account: pend.method }), filled: 2, of: 3, steps: tx('borrow.submittedReviewedSendingAgain') }
-          : { title: tx('borrow.reviewingYourApplication'), sub: tx('borrow.usuallyDoneWithin2Hours'), filled: 2, steps: tx('borrow.submittedReviewingSendingDone') })),
+          : again ? { title: tx('borrow.sendingYourMoneyAgain'), sub: tx('borrow.usuallyWithin2Hours', { account: pend.method }), filled: 2, of: 3, steps: tx('borrow.submittedReviewedSendingAgain') }
+          : { title: tx('borrow.sendingYourMoney'), sub: tx('borrow.usuallyWithin2Hours', { account: pend.method }), filled: 2, of: 3, steps: tx('borrow.submittedSendingDone') })),
         h(CS.Section, { title: tx('common.details') }, h(CS.KVs, null,
-          h(CS.KV, { k: tx('common.firstPayment'), v: D.date(tt.plan.first) }), h(CS.KV, { k: tx('common.loanTerm'), v: tx('borrow.days', { n: tt.n, payments: tt.label }) }), h(CS.KV, { k: tx('common.loanDate'), v: D.date(D.today) }), h(CS.KV, { k: tx('borrow.sendTo'), v: sending ? pend.method : to.short }))),
+          h(CS.KV, { k: tx('common.firstPayment'), v: D.date(tt.plan.first) }), h(CS.KV, { k: tx('common.loanTerm'), v: tx('borrow.days', { n: tt.n, payments: tt.label }) }), h(CS.KV, { k: tx('common.loanDate'), v: D.date(D.today) }), h(CS.KV, { k: tx('borrow.sendTo'), v: failed ? to.short : pend.method }))),
         failed ? null : h(CS.Section, { title: tx('borrow.whileYouWait') }, h(CS.Banner))));
   }
 

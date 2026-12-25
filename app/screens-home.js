@@ -25,8 +25,8 @@
     /* everything about borrowing is said here and nowhere else, one state at a time (owner, 2026-12-23): the transfer that failed takes Borrow's place … */
     if (pend && pend.state === 'failed') return Object.assign(base, { type: 'status', label: tx('home.transferFailed'), title: tx('common.weCouldntSendYourMoney'), body: tx('home.didntGoThroughChangeYour', { amount: P(pend.amount), account: pend.method.split(' ')[0] }),
       cta: tx('common.changeAccount'), onCta: function () { APP.go('borrow-method', { fix: true }); } });
-    /* … a loan in review or on its way says so, and its line opens Loan details … */
-    if (pend) return Object.assign(base, { type: 'offer', label: pend.state === 'review' ? tx('home.loanReview') : tx('home.beingSentYou'), amount: P(pend.amount), meta: pend.state === 'review' ? tx('home.wellUpdateYouWithin2') : tx('common.sendingTo', { account: pend.method }), metaIcon: false,
+    /* … a loan on its way says so (never "in review": owner, 2026-12-25), and its line opens Loan details … */
+    if (pend) return Object.assign(base, { type: 'offer', label: tx('home.beingSentYou'), amount: P(pend.amount), meta: tx('common.sendingTo', { account: pend.method }), metaIcon: false,
       onMeta: function () { APP.go('loan', { id: 'pending' }); }, cta: tx('common.borrow'), ctaDisabled: true });
     /* … and a loan being paid says how much was borrowed, with Borrow off (owner, 2026-12-22: one at a time) */
     if (!D.canBorrow) return Object.assign(base, { type: 'offer', label: tx('home.amountBorrowed'), amount: P(L.principal), meta: tx('home.payOffThisLoanBorrow'), metaIcon: false, cta: tx('common.borrow'), ctaDisabled: true });
@@ -44,7 +44,7 @@
       dueDate: D.date(L.next.date), action: tx('common.payNow'),
       /* owner 2026-11-20: the card opens the Pay tab's list; "Pay now" opens Choose how to pay for the amount shown, then that method's pay page */
       onClick: function () { APP.tab('repay'); }, onAction: function () { APP.payNow(); } });
-    /* nothing to pay yet: a loan in review, on its way or not sent is told in the top, never here */
+    /* nothing to pay yet: a loan on its way or not sent is told in the top, never here */
     return h(CS.LoanStatusCard, { state: 'none', body: pend ? tx('home.yourFirstPaymentWillShow') : null });
   }
 
