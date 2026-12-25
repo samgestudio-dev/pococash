@@ -161,7 +161,6 @@ window.CS_I18N.add('en', {
   "home.payOffThisLoanBorrow": "Pay off this loan to borrow again.",
   "home.payment": "Payment {n} · {date}",
   "home.paymentSchedule": "Payment schedule",
-  "home.paymentsEvery15DaysThen": "{n} payments every 15 days, then a small final payment on day {day}.",
   "home.questionsAboutPauseChatOur": "Questions about the pause? Chat with our team.",
   "home.questionsAboutThisDecisionChat": "Questions about this decision? Chat with our team.",
   "home.questionsAboutYourApplicationChat": "Questions about your application? Chat with our team, 8 AM – 8 PM.",

@@ -32,6 +32,16 @@ window.DM_CHANGES = {
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   undone: { 28: [21, 22, 23, 24, 25, 26, 27] },
   items: [
+    { id: 48,
+      title: { zh: '还款计划删掉开头那句说明', en: 'Payment schedule: no intro line' },
+      type: 'removal', areas: ['borrow'],
+      scope: ['app/screens-home.js', 'shared/cs-ui/loan.js', 'shared/gallery.js', 'shared/strings/en.js', 'shared/strings/tl.js'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-25：还款计划里的 Payment schedule，“3 payments every 15 days …”这一段话删掉。每期的日期和金额下面都有。', en: 'The owner, 2026-12-25: remove “3 payments every 15 days …” from Payment schedule. Every date and amount is in the list under it.' },
+      verify: [
+        { zh: '借款页 → View payment schedule：标题下面直接是蓝色的免息提示，再下面是每一期', en: 'Borrow → View payment schedule: right under the title is the blue waiver line, then every payment' },
+        { zh: '换成 6 期、8 期也没有这句；英文和 Taglish 都没有', en: 'It is gone for 6 and 8 payments too, in English and Taglish' }],
+      pages: ['schedule'], components: ['PaymentSchedule'], scenarios: ['borrow-amount-term'], related: [] },
     { id: 47,
       title: { zh: '登录验证码页：重发按钮移到收码方式下面靠右，倒计时写进按钮', en: 'Verification code: Resend sits under the ways to get the code, on the right, with the countdown in it' },
       type: 'improvement', areas: ['login', 'apply'],

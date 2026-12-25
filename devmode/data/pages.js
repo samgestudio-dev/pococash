@@ -663,7 +663,7 @@ window.DM_PAGES = (function () {
       purpose: 'Every payment of the quoted loan, with its breakdown.',
       entry: ['Borrow → Payment schedule', 'Loan estimate → Payment schedule'],
       exits: ['"Got it" or swipe down closes'],
-      rules: ['Tall sheet. Intro: "n payments every 15 days, then a small final payment on day 180." (n = 3, 6 or 8)',
+      rules: ['Tall sheet. No intro line (owner, 2026-12-25): the promo tag comes first, then every payment.',
         'Each row: "Payment n · Nov 27" (or "Final · …"; the year only when not this year) with its principal; under it Interest and Service fee, each next to its struck price before the discount.',
         '3 payments only: "Enjoy a 100% waiver on the final payment’s interest & fees when you settle early."'],
       states: [['3 payments', 'APP.open("schedule", {amount: 10000})'], ['6 payments', 'term 1'], ['8 payments', 'term 2']],

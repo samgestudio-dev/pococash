@@ -369,7 +369,6 @@
 "home.payOffThisLoanBorrow": {"kind": "text"},
 "home.payment": {"kind": "label"},
 "home.paymentSchedule": {"kind": "title"},
-"home.paymentsEvery15DaysThen": {"kind": "text"},
 "home.questionsAboutPauseChatOur": {"kind": "text"},
 "home.questionsAboutThisDecisionChat": {"kind": "text"},
 "home.questionsAboutYourApplicationChat": {"kind": "text"},

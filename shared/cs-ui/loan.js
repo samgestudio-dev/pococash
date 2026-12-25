@@ -135,13 +135,12 @@
     return h('span', { className: CS.cx('cs-tline', p.state === 'next' && 'cs-tline--next', p.className), 'aria-hidden': true },
       h('i', { className: 'cs-tline__ring' }), p.line === false ? null : h('i', { className: 'cs-tline__line' }));
   };
-  /* PaymentSchedule (45:2030, owner 2026-11-18): intro · promo · rows [{ label, amount, parts: [[key, value, old]…] }]
+  /* PaymentSchedule (45:2030, owner 2026-11-18): promo · rows [{ label, amount, parts: [[key, value, old]…] }]
      Every payment is open: a timeline marker (the first is "next"), the payment row (its principal) and its breakdown (Detail rows, each
      with an optional struck-through old value). */
   CS.PaymentSchedule = function PaymentSchedule(p) {
     var rows = p.rows || [];
     return h('div', { className: 'cs-pad cs-stack cs-gap-600', style: { padding: 'var(--space-300) var(--cs-page-x) var(--space-600)' } },
-      p.intro ? h(T, { t: 'paragraph-small', style: { color: 'var(--content-secondary)' } }, p.intro) : null,
       p.promo ? h(CS.PromoTag, { text: p.promo }) : null,
       h('div', { className: 'cs-sched' }, rows.map(function (r, i) {
         return h('div', { key: i, className: 'cs-sched__item' },

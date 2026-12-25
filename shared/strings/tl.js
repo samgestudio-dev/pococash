@@ -162,7 +162,6 @@ window.CS_I18N.add('tl', {
   "home.payOffThisLoanBorrow": "Bayaran muna ang loan na ito para makapag-loan ulit.",
   "home.payment": "Payment {n} · {date}",
   "home.paymentSchedule": "Payment schedule",
-  "home.paymentsEvery15DaysThen": "{n} payments every 15 days, tapos maliit na final payment sa day {day}.",
   "home.questionsAboutPauseChatOur": "May tanong sa pause? Mag-chat sa team namin.",
   "home.questionsAboutThisDecisionChat": "May tanong sa decision na ito? Mag-chat sa team namin.",
   "home.questionsAboutYourApplicationChat": "May tanong sa application mo? Mag-chat sa team namin, 8 AM – 8 PM.",

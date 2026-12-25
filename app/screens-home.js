@@ -101,7 +101,7 @@
   /* ---------------------------------------------------------------- ordering sheets (Figma 138:9738 …) */
   APP.sheets.schedule = APP.sheet(function (p) {
     // MOCK(D1): the rows reuse the Borrow page's D1 quote; no maths on the phone
-    var pl = D.planFor(p.params.amount || D.defaultAmount, p.params.term || 0), term = p.params.term || 0;
+    var pl = D.planFor(p.params.amount || D.defaultAmount, p.params.term || 0);
     /* every payment open (owner, 2026-11-18): the row shows its principal; Interest and Service fee with their price before the discount */
     var day = function (d) { return d.getFullYear() === D.today.getFullYear() ? D.short(d) : D.date(d); };
     var rows = pl.rows.map(function (r) {
@@ -109,8 +109,7 @@
         parts: [[tx('common.interest'), P2(r.interest), P2(D.was(r.interest))], [tx('common.serviceFee'), P2(r.service), P2(D.was(r.service))]] };
     });
     return { size: 'tall', header: { title: tx('home.paymentSchedule') }, footer: { buttons: [{ label: tx('common.gotIt'), onClick: APP.close }] },
-      body: h(CS.PaymentSchedule, { intro: tx('home.paymentsEvery15DaysThen', { n: term ? pl.n : 3, day: D.TERM_DAYS }),
-        promo: tx('home.enjoy100WaiverFinalPayments'), rows: rows }) };   /* every term (8 payments 318:29368 shows it too) */
+      body: h(CS.PaymentSchedule, { promo: tx('home.enjoy100WaiverFinalPayments'), rows: rows }) };   /* every term (8 payments 318:29368 shows it too) */
   });
   APP.sheets.verify = APP.sheet(function (p) {
     // MOCK(tune): A1 (purpose borrow) returns SEND_FAILED; Tune → Verification code fakes it
