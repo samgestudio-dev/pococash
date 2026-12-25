@@ -52,7 +52,7 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 - **2026-12-25 · No "Loan in review"** (owner, change #50). Already in the demo. **Figma to change** (Light and Dark): Home reviewing (125:8468 / 209:19223) becomes "Being sent to you" · the amount · "Sending to GCash ••• 4057", Borrow disabled; Loan details (46:2215): badge Sending, meta "To GCash ••• 4057", tracker "Sending your money" · "To GCash ••• 4057 · usually within 2 hours" · "Submitted · Sending · Done" (2 of 3).
 
-- **2026-12-25 · Your loan estimate is an archived draft** (58:3453, owner, change #49). Already in the demo. **Figma to change**: park the frame (Light and Dark) with Loan history, out of the applying flow, marked as a draft.
+- **2026-12-25 · Your loan estimate is an archived draft** (58:3453, owner, change #49). Already in the demo. **Figma to change**: park the frame (Light and Dark) with Loan history, out of the applying flow, marked as a draft. Pushed 2026-12-25 in 51e31d0.
 
 - **2026-12-25 · Payment schedule** (45:2030, owner, change #48). Already in the demo. **Figma to change** (every term, Light and Dark): delete the intro text "n payments every 15 days, then a small final payment on day 180."; the promo tag comes first. Pushed 2026-12-25 in 8a987f8.
 
