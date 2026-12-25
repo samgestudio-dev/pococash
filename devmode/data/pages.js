@@ -152,7 +152,6 @@ window.DM_PAGES = (function () {
         { name: '加载中', en: 'Loading', q: 'messages=on&net=hold', params: { id: 'approved' } }] }] }];
   SECTIONS.splice(4, 0,
     { id: 'apply', name: '申请', en: 'Apply', pages: [
-      { id: 'kyc-estimate', name: '借款估算', en: 'Your loan estimate', q: 'user=new', page: 'kyc-estimate' },
       { id: 'kyc-info', name: '基本信息 · 第 1 步', en: 'Basic info · step 1', q: 'user=new', page: 'kyc-info', states: [
         { name: '空白', en: 'Empty', q: 'user=new' },
         { name: '有错误', en: 'Errors', q: 'user=new', js: "APP.set({kyc:{email:'name.gmail.com',marital:'Single'}}); setTimeout(function(){document.querySelector('.cs-bottombar .cs-btn').click()},300)" },
@@ -208,7 +207,8 @@ window.DM_PAGES = (function () {
       { id: 'step-reward', name: '每步完成 · 金额增加', en: 'Step done · amount grows', code: 'kyc-info', q: 'user=new', page: 'kyc-info', note: '真实 App 里约 2 秒后自己进入下一步，点一下跳过；这里停住给人看', noteEn: 'In the app it goes on by itself after about 2 seconds, a tap skips it; held still here', js: reward(1, 'detailsAdded'), states: [
         { name: '第 1 步', en: 'Step 1', js: reward(1, 'detailsAdded') },
         { name: '第 5 步 · 圆环合拢', en: 'Step 5', js: reward(5, 'all5StepsDone') },
-        { name: '已提交', en: 'Submitted', js: reward(5, 'all5StepsDone', true) }] }] },
+        { name: '已提交', en: 'Submitted', js: reward(5, 'all5StepsDone', true) }] },
+      { id: 'kyc-estimate', name: '借款估算（草稿 · 仅存档，不上线）', en: 'Your loan estimate (draft · archived, not shipping)', q: 'user=new', page: 'kyc-estimate', note: '填资里没有这一页，App 里没有入口，只在这里留底', noteEn: 'Not part of applying: nothing in the app opens it, it is only kept here' }] },
     { id: 'loans', name: '借款记录（搁置 · 可能不上，Tune 默认关）', en: 'Loans (parked · may not ship; off in Tune by default)', pages: [
       { id: 'history', name: '借款记录', en: 'Loan history', q: 'history=on', page: 'history', states: [
         { name: '有记录', en: 'With loans', q: A + '&history=on' },
@@ -352,25 +352,25 @@ window.DM_PAGES = (function () {
 
     /* ——— Applying (KYC) ——— */
     'kyc-estimate': {
-      purpose: 'Shows a sample loan before applying, so a new user sees roughly how much they could borrow and what it costs.',
-      entry: ['Home (new user) → "Get started", only when the estimate is on (Tune → Loan estimate: On; production: P1 features.loanEstimate). Off: that button goes straight to step 1.'],
+      purpose: 'ARCHIVED DRAFT, don\'t build it (owner, 2026-12-25): kept for the record only. It showed a sample loan before applying, so a new user sees roughly how much they could borrow and what it costs.',
+      entry: ['None in the app. "Get started" and a new user\'s log in go straight to step 1. To look at it: ?page=kyc-estimate.'],
       exits: ['"Continue to apply" → Basic info (step 1)', '"Payment schedule" link → Payment schedule sheet', 'Back arrow → Home'],
       rules: [
         'A blue notice: "This is only an estimate. The amount you can borrow depends on your application."',
         'The estimated amount (big, no pencil), the range under it, then "180-day loan · you pay every 15 days".',
         'Details: Daily fee, Loan term 180 days, First payment, Every 15 days × 3, Final payment with its date, and the total.',
         'The note under the details says the amounts and dates are examples only.'],
-      states: [['Default', TUNE + 'user=new&estimate=on, then Home → Get started (or ?page=kyc-estimate)']],
+      states: [['Default', '?page=kyc-estimate']],
       data: ['C2 GET /offer/estimate — estimate, range, sample quote (D1 shape).'],
       edge: ['C2 fails: go straight to step 1 rather than block applying (to confirm).', 'Six-figure amounts fit the big amount line at 360 px.'],
       content: ['Fixed: the notice, the 180-day line, the note. Server: every amount and date.', 'Say "amount you can borrow", never "credit limit" (PRODUCT.md).'],
       boundary: ['Mock: the ₱12,500 estimate is typed into the screen; the range is D.MIN to D.LIMIT — replace with C2.', 'Production-ready: Notice, AmountField, OrderDetails.'],
-      accept: ['Opens only when the estimate flag is on.', 'The notice and the note are shown.', 'The rows add up to the total and match the schedule sheet.', 'Continue to apply opens step 1; Back returns to Home.', 'Light and Dark match.'],
+      accept: ['Nothing in the app opens it.', 'The notice and the note are shown.', 'The rows add up to the total and match the schedule sheet.', 'Continue to apply opens step 1; Back returns to Home.', 'Light and Dark match.'],
       deviation: ['Copy and order are fixed; spacing ±2 px.'],
       questions: ['Where does an estimate come from before the person has applied (C2)? Is the range still needed?', 'The ₱12,500 is typed into the screen, which breaks the one-set-of-numbers rule.'] },
     'kyc-info': {
       purpose: 'Step 1 of 5: email and marital status.',
-      entry: ['Home (new user) → Get started, or Loan estimate → Continue to apply', 'Home (approval expired) → "Reapply now" → the same page titled "Reapply" (kyc-reapply)'],
+      entry: ['Home (new user) → Get started, or a new user\'s log in', 'Home (approval expired) → "Reapply now" → the same page titled "Reapply" (kyc-reapply)'],
       exits: ['Next (all checks pass) → Your ID, step 2', 'Back arrow → previous page (answers are kept for this visit)', 'Marital status → its option list'],
       rules: [
         'When the step is done the full-screen ring shows "+₱500" and the new total (CS.StepReward, about 1.7 s, a tap skips it; once per step), and the next page is there when it leaves (CSD.STEP_ADD, from I2).',
@@ -661,7 +661,7 @@ window.DM_PAGES = (function () {
         'Should the agreement tick stay ticked if the person leaves and comes back? The demo keeps it for the visit.', 'The page opens by link even when borrowing is not allowed — what should it show?'] },
     schedule: {
       purpose: 'Every payment of the quoted loan, with its breakdown.',
-      entry: ['Borrow → Payment schedule', 'Loan estimate → Payment schedule'],
+      entry: ['Borrow → Payment schedule'],
       exits: ['"Got it" or swipe down closes'],
       rules: ['Tall sheet. No intro line (owner, 2026-12-25): the promo tag comes first, then every payment.',
         'Each row: "Payment n · Nov 27" (or "Final · …"; the year only when not this year) with its principal; under it Interest and Service fee, each next to its struck price before the discount.',
@@ -832,6 +832,6 @@ window.DM_PAGES = (function () {
   /* pages of the code that are no page of their own: kyc-reapply is kyc-info with last time's answers, its state "Reapply" */
   var NOT_PAGES = ['kyc-reapply'];
   /* settings of the app no state here needs: the way into something that is a page here (the "ID in use" sheet, a first opening …), and the demo's own tools. A value at a time, so a new one is noticed */
-  var NOT_STATES = ['kyc=inuse', 'kyc=failed', 'selfie=fail', 'estimate=on', 'open=first', 'open=later', 'who=new', 'who=returning', 'net=slow', 'theme=system', 'lang=pseudo', 'keyboard=on', 'spring'];
+  var NOT_STATES = ['kyc=inuse', 'kyc=failed', 'selfie=fail', 'open=first', 'open=later', 'who=new', 'who=returning', 'net=slow', 'theme=system', 'lang=pseudo', 'keyboard=on', 'spring'];
   return { BASE: BASE, TAB_PARAM: 'tab', notPages: NOT_PAGES, notStates: NOT_STATES, sections: SECTIONS, byId: BY, url: url, js: function (p, st) { return (st && st.js) || p.js || ''; } };
 })();

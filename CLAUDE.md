@@ -101,7 +101,7 @@ app/screens-repay.js    the Repay tab: payments to tick, detail, scam tips, how 
 app/screens-account.js  the Account tab (theme switch in the header), log out, inbox, message
 app/screens-more.js     Loans (history, a loan's record, cancel), Help (FAQs, search, topic, article, chat), Settings (about, SEC, BIR, legal,
                         manage account, delete account), System (splash, error, offline, page missing, rating sheets)
-app/screens-apply.js    applying, 5 steps: (estimate →) email + marital status → ID + camera, check details → selfie guide → selfie → two trusted contacts → account; the face check for a changed account; change phone number
+app/screens-apply.js    applying, 5 steps (`kyc-estimate` is an archived draft, never opened: owner, 2026-12-25): email + marital status → ID + camera, check details → selfie guide → selfie → two trusted contacts → account; the face check for a changed account; change phone number
 app/ph-places.js        the Philippines' regions → provinces → cities (PSA PSGC), for the place picker
 shared/cs-ui/           components: core.js (atoms, motion tokens CS.MT), layout.js (pages, bars, sheets, toasts), form.js, keyboard.js, cards.js,
                         home.js, loan.js, apply.js (camera, calendar, suggestions, place picker), tune.js/.css (the Tune panel), cs-ui.css (tokens only), assets/icons (SVG, currentColor), assets/art (webp)

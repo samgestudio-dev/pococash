@@ -25,7 +25,7 @@ Paths and fields are suggestions; the backend team owns the final names. The des
 | Id | Method + path | Accepts → returns (key fields) | Screens | When |
 |---|---|---|---|---|
 | A1 | `POST /auth/otp/send` *public* | `{ phone, channel: sms\|call\|viber\|whatsapp, purpose: login\|borrow\|delete_account\|phone_change }` → `{ otpId, resendIn: 59, expiresIn }`. Errors `SEND_FAILED`, `LOCKED { retryIn }` | login → sending, otp (Resend, "Get the code another way" chips), sheets verify, code (Resend), delete-verify, phone-new | Action |
-| A2 | `POST /auth/otp/verify` *public* | `{ otpId, code }` (purpose login) → `{ accessToken, refreshToken, isNewUser, me }` (B1 shape). Errors `WRONG_CODE { triesLeft }`, `LOCKED { retryIn: 600 }` (demo: 5 tries, "try again in 10:00"). `isNewUser` decides what opens next: true → applying, step 1 (`kyc-info`, or `kyc-estimate`), false → Home | otp | Action (6th digit typed) |
+| A2 | `POST /auth/otp/verify` *public* | `{ otpId, code }` (purpose login) → `{ accessToken, refreshToken, isNewUser, me }` (B1 shape). Errors `WRONG_CODE { triesLeft }`, `LOCKED { retryIn: 600 }` (demo: 5 tries, "try again in 10:00"). `isNewUser` decides what opens next: true → applying, step 1 (`kyc-info`), false → Home | otp | Action (6th digit typed) |
 | A3 | `POST /auth/token/refresh` *public* | `{ refreshToken }` → new tokens | all | When a call returns 401 |
 | A4 | `POST /auth/logout` | — → 204 | logout sheet | Action |
 | A5 | `POST /me/consents` | `{ items: [{ doc: terms\|privacy\|permissions, version }] }` | login (consent box), permission ("Agree and continue") | Action. The permissions come before log in (first opening): keep the answer on the phone, send it once A2 has succeeded |
@@ -50,7 +50,7 @@ and frozen (30 days) states are kept for now; temporary credit is gone (owner, 2
 | Id | Method + path | Accepts → returns (key fields) | Screens | When |
 |---|---|---|---|---|
 | C1 | `GET /offer` | `{ canBorrow, blockReason: loan_open\|frozen\|state \| null, blockedUntil, amount: { min: 50000, max, step: 10000, default: 1000000, chips: [500000, 1000000, 2000000] }, terms: [{ id, label: "3 payments", payments, days }] }` | home (header), borrow, amount sheet | Open (borrow); inside B2 for home |
-| C2 | `GET /offer/estimate` | `{ estimate: 1250000, range: { min, max }, sampleQuote (D1 shape) }` | kyc-estimate (only if P1 `features.loanEstimate` is on) | Open |
+| C2 | `GET /offer/estimate` | `{ estimate: 1250000, range: { min, max }, sampleQuote (D1 shape) }` | **Not needed**: `kyc-estimate` is an archived draft (owner, 2026-12-25) | — |
 
 `blockReason` covers the Home states "Amount borrowed ₱5,000 · Pay off this loan to borrow again." (`loan_open`: in review, being sent or being
 paid, overdue or not) and "Borrowing paused for 30 days" (`frozen`, with `blockedUntil`). One loan at a time (owner, 2026-12-22).
@@ -59,7 +59,7 @@ paid, overdue or not) and "Borrowing paused for 30 days" (`frozen`, with `blocke
 
 | Id | Method + path | Accepts → returns (key fields) | Screens | When |
 |---|---|---|---|---|
-| D1 | `POST /quotes` | `{ amount, termId }` → `{ quoteId, expiresAt, principal, total, fee, dailyFee, termDays: 180, every: 15, firstPayment, finalPayment, payments: [{ n, final, date, amount, principal, interest, serviceFee, interestWas, serviceFeeWas }], notes: { earlySettle } }` | borrow (Loan term, First payment, Final payment, Loan amount = principal), schedule sheet, kyc-estimate (sample), borrow-submitting | Action: slider released, amount sheet confirmed, term chip changed (debounce ~300 ms) |
+| D1 | `POST /quotes` | `{ amount, termId }` → `{ quoteId, expiresAt, principal, total, fee, dailyFee, termDays: 180, every: 15, firstPayment, finalPayment, payments: [{ n, final, date, amount, principal, interest, serviceFee, interestWas, serviceFeeWas }], notes: { earlySettle } }` | borrow (Loan term, First payment, Final payment, Loan amount = principal), schedule sheet, borrow-submitting | Action: slider released, amount sheet confirmed, term chip changed (debounce ~300 ms) |
 
 `interestWas` / `serviceFeeWas` are the struck-through "price before the discount" in the schedule sheet (demo: +25 %).
 
@@ -173,7 +173,7 @@ The unread count is in B1 (the Messages row on Account, when on). The message no
 
 | Id | Method + path | Accepts → returns (key fields) | Screens | When |
 |---|---|---|---|---|
-| P1 | `GET /config` *public* | `{ minVersion, latestVersion, forceUpdate, storeUrl, maintenance: { on, message }, offersUrl (the web page under Home when not approved), features: { loanEstimate, messages }, rating: { askAfterBorrow, storeUrl }, otp: { resendSeconds, channels }, placesVersion, listsVersion, channelsVersion, rules: { maxLoans, graceDays: 3, cancelHours: 24 } }` | splash (and every app start), system-missing ("Update CashSaya") | Cache, refresh on app start |
+| P1 | `GET /config` *public* | `{ minVersion, latestVersion, forceUpdate, storeUrl, maintenance: { on, message }, offersUrl (the web page under Home when not approved), features: { messages }, rating: { askAfterBorrow, storeUrl }, otp: { resendSeconds, channels }, placesVersion, listsVersion, channelsVersion, rules: { maxLoans, graceDays: 3, cancelHours: 24 } }` | splash (and every app start), system-missing ("Update CashSaya") | Cache, refresh on app start |
 | P2 | `GET /banners?placement=home\|loan-waiting\|declined` *public* | `[{ id, imageUrl (656×240 @2x), alt, link }]` | home ("For you"), loan ("While you wait") | Open (inside B2 for home) |
 | P3 | `POST /feedback/app-rating` | `{ answer: like\|dislike, source: after_borrow }` | rating, rating-good, rating-bad sheets | Action. Optional |
 | P4 | `GET /partner-offers?placement=home` | Not used now: the partner card on Home is hidden (owner, 2026-12-22) | — | — |
@@ -314,7 +314,7 @@ static, with some server data or one call; "No" = nothing from the server.
 
 | Screen (id + title) | Needs API? | Data from the server | Actions sent to the server | Stays in the app |
 |---|---|---|---|---|
-| `kyc-estimate` Your loan estimate | Yes | C2 estimate, range, sample quote | — | Shown only when P1 `features.loanEstimate` is on |
+| `kyc-estimate` Your loan estimate | No | — | — | Archived draft (owner, 2026-12-25): not part of applying, don't build it |
 | `kyc-info` Basic information · step 1 of 5 | Yes | I1 lists, I2 draft | I3 save | Email format and domain suggestions |
 | `kyc-reapply` Reapply | Yes | I2 `previous` answers | I3 save | Same as kyc-info |
 | `kyc-id` Verify your identity · step 2 | Yes | I1 ID types | I5 check (Next) | Both sides needed, camera-access once |
@@ -381,7 +381,7 @@ Typed into the demo today, but likely to change without an app release. Suggeste
 | Fees: total = principal × 1.12, final payment 1.6 %, payment split (33 % principal, 3 % interest, rest service fee), "price before discount" +25 %, late fee 2.5 % | `data.js` (`RATE`, `FINAL`, `was`, `lateFee`) | Server only (D1, H1). Never on the phone |
 | Late payment rule: no fee for 3 days, a fee each day from day 4 | FAQ, loan-record, payment-detail notices | P1 `rules.graceDays`, copy from the server |
 | Withdrawal account no longer supported (`payout=unsupported`) | `D.payoutUnsupported`, Borrow notice + `payout` sheet | F2 default account `supported: false` (or C1) |
-| Loan model: 180 days, every 15 days, 3 / 6 / 8 payments + final; term chips "3 / 6 / 8 payments" | `TERM_DAYS`, `EVERY`, `D.TERMS`, submitting / loan / estimate copy | C1 `terms` + D1 (see Part 4) |
+| Loan model: 180 days, every 15 days, 3 / 6 / 8 payments + final; term chips "3 / 6 / 8 payments" | `TERM_DAYS`, `EVERY`, `D.TERMS`, submitting / loan copy | C1 `terms` + D1 (see Part 4) |
 | Amount rules: min ₱500, step ₱100 (₱12,200 yes, ₱12,222 no; owner, 2026-12-23), the server checks it too and rounds max down to a step, default ₱10,000, chips ₱5,000 / ₱10,000 / ₱20,000, one loan at a time | `MIN`, `STEP`, `defaultAmount`, amount sheet, `MAX_LOANS` | C1 |
 | Temporary credit ₱10,000 until Nov 20; base amount ₱40,000 | `TEMP`, `TEMP_END`, `LIMIT` | C1 `tempCredit` |
 | Dates in state copy: reapply Dec 12, expired Nov 10; frozen for 30 days (`FREEZE_DAYS`) | home header | B1 |
@@ -393,12 +393,11 @@ Typed into the demo today, but likely to change without an app release. Suggeste
 | Inbox messages ("Your loan is approved", "Payment due in 3 days") | `messages()` in screens-account.js | K1 / K2, written by the server |
 | Places (PSGC 2025-2Q) | `app/ph-places.js` | J1 static file with version |
 | Rating question: when to ask, Google Play link | borrow-done | P1 `rating` |
-| Loan estimate on / off | Tune `estimate` | P1 `features.loanEstimate` |
 | Messages on / off | Tune `messages` | P1 `features.messages` |
 | Fine to keep in the app | scam tips, selfie tips, permission reasons, email domain suggestions, empty states, app version | — |
 
 Tune settings that are server states: Account, Loan, Overdue: borrowing, Temporary credit, Verification code, ID check, Selfie check,
-Loan estimate, Payment methods, Payment result, Inbox. Device or demo only: Theme, Location, Network, Springs.
+Payment methods, Payment result, Inbox. Device or demo only: Theme, Location, Network, Springs.
 
 ---
 

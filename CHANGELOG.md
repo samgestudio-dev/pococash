@@ -12,6 +12,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-25 · PocoCash
 
+- **Breaking** The loan estimate is an archived draft, not part of applying: no Tune switch, no `features.loanEstimate`, no C2 (`kyc-estimate`, `home`, `otp`) (#49)
 - **Breaking** Payment schedule: no intro line; the component loses its `intro` prop (`schedule` · `CS.PaymentSchedule`) (#48)
 - Verification code: Resend under the ways to get the code, on the right, with the countdown in its label; no "Didn’t get it?" line, no "Use a different number" (`otp`) (#47)
 - A button that turns off when tapped keeps its press layer in its own shape; it flashed an oval as big as the screen (`kyc-id`, `kyc-account`, `otp` · `CS.press`) (#46)

@@ -15,8 +15,7 @@
     var u = s.user, L = D.loan, pend = D.pending;
     var base = { appName: 'PocoCash', onContact: function () { APP.go('contact'); } };
     if (u === 'guest') return Object.assign(base, { type: 'welcome', title: tx('home.borrowUp', { amount: P(D.LIMIT) }), body: tx('home.applyAbout5MinutesNo'), cta: tx('common.logSignUp'), onCta: function () { APP.go('login'); } });
-    // MOCK(tune): whether kyc-estimate shows comes from P1 features.loanEstimate
-    if (u === 'new') return Object.assign(base, { type: 'welcome', title: tx('home.seeHowMuchYouCan'), body: tx('home.tellUsAboutYourselfVerify'), cta: tx('home.getStarted'), onCta: function () { APP.go((window.CS_TUNE || {}).estimate === 'on' ? 'kyc-estimate' : 'kyc-info'); } });
+    if (u === 'new') return Object.assign(base, { type: 'welcome', title: tx('home.seeHowMuchYouCan'), body: tx('home.tellUsAboutYourselfVerify'), cta: tx('home.getStarted'), onCta: function () { APP.go('kyc-info'); } });
     // MOCK(B1): the dates below (reapply, expired, unlock) come from B1 declined / expired / hold, not typed here
     if (u === 'review') return Object.assign(base, { type: 'status', label: tx('common.inReview'), title: tx('home.applicationProgress'), body: tx('home.wereCheckingYourDetailsThis'), steps: { filled: 3, of: 4, note: tx('home.checkingYourDetails') } });
     if (u === 'declined') return Object.assign(base, { type: 'status', label: tx('common.notApproved'), title: tx('home.applicationWasntApproved'), body: tx('home.youCanApplyAgainWe', { date: 'Dec 12, 2026' }) });

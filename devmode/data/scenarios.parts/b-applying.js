@@ -24,12 +24,7 @@
       goal: t('填完 5 步申请，提交审核', 'Fill in the 5 steps and send the application for review'),
       steps: [
         { id: 'home', page: 'home', state: 'New user', cost: { inputs: 0 } },
-        { id: 'est', page: 'kyc-estimate', from: 'home', cost: { inputs: 0 }, action: tap('Get started', '（打开了借款估算时；之后点 "Continue to apply" 进入同一个第 1 步）', ' (with the loan estimate on; "Continue to apply" then opens the same step 1)'),
-          notes: [dev('只有 Tune → Loan estimate 打开时才有这页（默认关，直接进第 1 步）；正式 App 由 P1 features.loanEstimate 决定。滑杆只改这一页的估算。',
-            'This page shows only when Tune → Loan estimate is on (off by default: straight to step 1); in the real app P1 features.loanEstimate decides. The slider only moves the estimate on this page.'),
-            ask('还没申请时估算从哪里来（C2）？₱12,500 是写死在页面里的，范围是 D.MIN 到 D.LIMIT。',
-              'Where does an estimate come from before the person has applied (C2)? The ₱12,500 is typed into the screen, and the range is D.MIN to D.LIMIT.')] },
-        { id: 'info', page: 'kyc-info', state: 'Empty', from: 'home', cost: { inputs: 2 }, action: tap('Get started', '（默认：直接进第 1 步）', ' (by default: straight to step 1)'),
+        { id: 'info', page: 'kyc-info', state: 'Empty', from: 'home', cost: { inputs: 2 }, action: tap('Get started'),
           notes: [dev('只有邮箱和婚姻状况两栏，工作和收入已去掉（负责人 2026-12-22）。导航栏和 “Step 1 of 5 · About you” 固定在顶部不随内容滚动（负责人 2026-11-19）。每个选择栏打开对应的选项表（见「填写第 1 步」）。',
             'Only email and marital status; work and income were removed (owner, 2026-12-22). The nav bar and “Step 1 of 5 · About you” stay fixed above the scroll (owner, 2026-11-19). Each select field opens its sheet (see “Fill in step 1”).')] },
         { id: 'reward', page: 'step-reward', state: 'Step 1', cost: { inputs: 0 }, action: t('填好，点 "Next"', 'Fill it in, tap "Next"'),
@@ -252,4 +247,5 @@
         { id: 'sent', page: 'home', state: 'Application in review', cost: { inputs: 0, wait: true }, action: tap('Done') }] });
 
   unreachable.push(
+    { page: 'kyc-estimate', why: t('草稿，仅存档（负责人 2026-12-25）：填资里不展示，App 里没有入口，代码和设计留底，不用开发。', 'A draft, archived (owner, 2026-12-25): not shown while applying and nothing in the app opens it. The code and the design are kept; don’t build it.') },
     { page: 'kyc-details', state: 'Manual', why: t('识别失败弹层去掉了 “Enter details myself”（负责人 2026-12-18），手动填写页暂时没有入口，代码保留，等以后决定。', 'The ID failed sheet lost “Enter details myself” (owner, 2026-12-18), so the manual details page has no way in for now; the code stays for a later decision.') });

@@ -46,7 +46,7 @@
     var who = onTune('who'), isNew = who === 'new' || (who !== 'returning' && APP.S.first), u = onTune('user');
     APP.opened('in');
     APP.set({ first: false, tab: 'home', user: isNew ? 'new' : !u || u === 'guest' || u === 'new' ? 'approved' : u });
-    if (isNew) APP.reset(onTune('estimate') === 'on' ? 'kyc-estimate' : 'kyc-info'); else APP.home();   /* the same first page as Home's "Get started" */
+    if (isNew) APP.reset('kyc-info'); else APP.home();   /* the same first page as Home's "Get started" */
   }
   /* Verification code (43:1275 · error 43:1377 · resent 43:1465 · too many tries 187:1613) */
   APP.screens.otp = function Otp(p) {

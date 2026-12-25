@@ -50,6 +50,8 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **2026-12-25 · Your loan estimate is an archived draft** (58:3453, owner, change #49). Already in the demo. **Figma to change**: park the frame (Light and Dark) with Loan history, out of the applying flow, marked as a draft.
+
 - **2026-12-25 · Payment schedule** (45:2030, owner, change #48). Already in the demo. **Figma to change** (every term, Light and Dark): delete the intro text "n payments every 15 days, then a small final payment on day 180."; the promo tag comes first.
 
 - **2026-12-25 · Verification code, log in** (owner, change #47). Already in the demo. **Figma to change** (43:1275 · error 43:1377 · resent 43:1465 · too many tries 187:1613): delete the "Didn’t get it? Resend in 0:59" line and "Use a different number"; the Resend pill goes under the four ways, aligned right, gap scale600, disabled with "Resend in 0:59" (locked: "Resend in 10:00"), then "Resend".

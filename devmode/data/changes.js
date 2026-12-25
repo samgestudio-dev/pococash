@@ -32,6 +32,18 @@ window.DM_CHANGES = {
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   undone: { 28: [21, 22, 23, 24, 25, 26, 27] },
   items: [
+    { id: 49,
+      title: { zh: '借款估算不再是填资的一部分，只作为草稿存档', en: 'The loan estimate is no longer part of applying: an archived draft' },
+      type: 'removal', areas: ['apply'],
+      scope: ['app/screens-home.js', 'app/screens-auth.js', 'app/screens-apply.js', 'API.md', 'CLAUDE.md', 'docs/decisions/0012-loan-estimate-off-by-default.md', 'docs/decisions/README.md'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-25：借款估算（?page=kyc-estimate）在填资里不展示，为草稿，仅存档。以前默认就不出现，但 Tune 里有开关、场景里画着、接口文档里也写着，开发会以为要做。', en: 'The owner, 2026-12-25: the loan estimate (?page=kyc-estimate) is not shown while applying; it is a draft, for the record only. It was off by default, but Tune had a switch, a scenario drew it and the API document listed it, so a developer would think it has to be built.' },
+      verify: [
+        { zh: '首页（新用户）→ Get started，或新用户登录：直接进 Basic information 第 1 步', en: 'Home (new user) → Get started, or a new user logging in: straight to Basic information, step 1' },
+        { zh: 'Tune 里没有 Loan estimate 这个开关；旧链接 ?estimate=on 也不再有作用', en: 'Tune has no Loan estimate switch, and an old link with ?estimate=on does nothing' },
+        { zh: 'Dev Mode → 页面 → 申请：借款估算排在最后，写着“草稿 · 仅存档，不上线”，打开仍能看到页面', en: 'Dev Mode → Pages → Apply: Your loan estimate comes last, marked “draft · archived, not shipping”, and still opens' }],
+      pages: ['kyc-estimate', 'home', 'otp'], components: [], scenarios: ['pc-apply-for-limit'], related: [],
+      api: { zh: '不需要 C2 GET /offer/estimate，也不需要 P1 features.loanEstimate。', en: 'C2 GET /offer/estimate and P1 features.loanEstimate are not needed.' } },
     { id: 48,
       title: { zh: '还款计划删掉开头那句说明', en: 'Payment schedule: no intro line' },
       type: 'removal', areas: ['borrow'],

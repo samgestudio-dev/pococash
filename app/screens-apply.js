@@ -1,6 +1,6 @@
 /* @handoff reference (behaviour) · mock (data) — data from API C2, I1–I8, J1, J2, N1–N4 */
 /* CashSaya app — applying (Figma "KYC") and changing the phone number (Figma "Phone").
-   Applying: your loan estimate (58:3453) → basic info, step 1 (58:3545 · errors 58:3688 · email suggestions 84:8169 · reapply 186:1166) → your ID,
+   Applying (your loan estimate, 58:3453, is an archived draft and not part of it): basic info, step 1 (58:3545 · errors 58:3688 · email suggestions 84:8169 · reapply 186:1166) → your ID,
    step 2 (59:4081 · chosen 476:30521 · passport 476:30600 · passport added 476:30668 · added 59:4161) with the ID camera (59:4437 front · back
    461:31242 · passport 476:31306 · camera access 186:1087) → check the details (59:4587 · manual 84:7762 ·
    errors 84:7891) → selfie, step 3 (the guide with four tips, from 84:8047, then the face camera: 59:4710 · review 463:30975 · uploading 59:4797 · failed 59:4893) → two trusted contacts, step 4 (59:4985 · error 84:7987,
@@ -96,7 +96,7 @@
       cover: function () { put({ earned: n }); next(); } });
   }
 
-  /* Your loan estimate */
+  /* Your loan estimate: a draft, kept for the record only (owner, 2026-12-25). Nothing in the app opens it; look at it with ?page=kyc-estimate or in Dev Mode. Don't build it */
   APP.screens['kyc-estimate'] = function Estimate() {
     // MOCK(C2): estimate, range and the sample quote come from C2
     var a = R.useState(12500), amt = a[0], pl = D.plan(amt);
