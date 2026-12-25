@@ -69,12 +69,11 @@
         h(CS.OTP, { value: locked ? '' : code, onChange: change, state: locked ? 'disabled' : state, autoFocus: true }),
         locked ? h(T, { t: 'paragraph-small', style: { color: 'var(--content-negative)' } }, tx('login.tooManyTriesYouCan', { time: '10:00' }))
           : state === 'error' ? h(T, { t: 'paragraph-small', style: { color: 'var(--content-negative)' } }, tx('common.incorrectCodePleaseTryAgain')) : null,
-        h(T, { t: 'paragraph-xsmall', style: { color: locked ? 'var(--content-state-disabled)' : 'var(--content-tertiary)' } }, tx('common.didntGetResend', { time: locked ? '10:00' : '0:' + String(sec).padStart(2, '0') })),
-        h('div', { style: { display: 'flex', gap: 'var(--space-500)' } },
-          h(CS.PillButton, { label: tx('common.resend'), size: 'small', disabled: locked || sec > 0, onClick: function () { t[1](59); APP.toast(tx('common.weSentNewCode2', { way: ways[way] })); } }),
-          h(CS.PillButton, { label: tx('common.useDifferentNumber'), disabled: locked, onClick: APP.back })),
         h(CS.Stack, { gap: 300 }, h(T, { t: 'label-medium', style: { color: locked ? 'var(--content-state-disabled)' : null } }, tx('common.getCodeAnotherWay')),
-          h('div', { className: 'cs-chips' }, ways.map(function (w, i) { return h(CS.Chip, { key: w, label: w, on: !locked && i === way, disabled: locked, onClick: function () { ch[1](i); t[1](59); APP.toast(tx('common.weSentNewCode2', { way: w })); } }); })))));
+          h('div', { className: 'cs-chips' }, ways.map(function (w, i) { return h(CS.Chip, { key: w, label: w, on: !locked && i === way, disabled: locked, onClick: function () { ch[1](i); t[1](59); APP.toast(tx('common.weSentNewCode2', { way: w })); } }); }))),
+        /* owner, 2026-12-25: Resend sits under the ways, on the right, and counts down in its own label; another number = the back arrow */
+        h(CS.PillButton, { label: locked || sec > 0 ? tx('common.resendIn', { time: locked ? '10:00' : '0:' + String(sec).padStart(2, '0') }) : tx('common.resend'), size: 'small', disabled: locked || sec > 0, style: { alignSelf: 'flex-end' },
+          onClick: function () { t[1](59); APP.toast(tx('common.weSentNewCode2', { way: ways[way] })); } })));
   };
   /* Choose a language (owner, 2026-12-23): the first page of the first opening, so no back arrow; then Permissions. A tap changes the page at once; the phone's own
      language is ticked to begin with. Later: Account → Language (screens-more.js). The languages' names are never translated. */

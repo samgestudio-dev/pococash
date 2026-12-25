@@ -50,6 +50,8 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **2026-12-25 · Verification code, log in** (owner, change #47). Already in the demo. **Figma to change** (43:1275 · error 43:1377 · resent 43:1465 · too many tries 187:1613): delete the "Didn’t get it? Resend in 0:59" line and "Use a different number"; the Resend pill goes under the four ways, aligned right, gap scale600, disabled with "Resend in 0:59" (locked: "Resend in 10:00"), then "Resend".
+
 - **Choose a language** (owner 2026-12-23, change #37): new first page after the splash (`language`: Page head, two radio List rows, Continue), `app-language` from Account → Language; Account has a new row Language with the current one as its value. Every text also exists in Taglish. Pushed 2026-12-24 in 3315a97.
 
 - **Borrow order details** (owner 2026-12-23, change #36): the total line ("First payment amount") is gone; Loan term, First payment, then the "View payment schedule" link. Pushed 2026-12-23 in 3551738.

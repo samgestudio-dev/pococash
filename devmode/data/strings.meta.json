@@ -283,6 +283,7 @@
 "common.qrCode": {"kind": "label"},
 "common.resend": {"kind": "button"},
 "common.resendCode": {"kind": "text"},
+"common.resendIn": {"kind": "button"},
 "common.select": {"kind": "placeholder", "note": "Shown in an empty dropdown field."},
 "common.sending": {"kind": "label", "note": "Status: we are sending the money to the person."},
 "common.sendingTo": {"kind": "text"},

@@ -67,6 +67,7 @@ window.CS_I18N.add('en', {
   "common.qrCode": "QR code",
   "common.resend": "Resend",
   "common.resendCode": "Resend code in {time}",
+  "common.resendIn": "Resend in {time}",
   "common.select": "Select",
   "common.sending": "Sending",
   "common.sendingTo": "Sending to {account}",

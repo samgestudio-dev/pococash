@@ -68,6 +68,7 @@ window.CS_I18N.add('tl', {
   "common.qrCode": "QR code",
   "common.resend": "I-resend",
   "common.resendCode": "I-resend ang code in {time}",
+  "common.resendIn": "I-resend in {time}",
   "common.select": "Pumili",
   "common.sending": "Ipinapadala",
   "common.sendingTo": "Ipinapadala sa {account}",

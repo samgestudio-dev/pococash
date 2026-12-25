@@ -32,6 +32,18 @@ window.DM_CHANGES = {
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   undone: { 28: [21, 22, 23, 24, 25, 26, 27] },
   items: [
+    { id: 47,
+      title: { zh: '登录验证码页：重发按钮移到收码方式下面靠右，倒计时写进按钮', en: 'Verification code: Resend sits under the ways to get the code, on the right, with the countdown in it' },
+      type: 'improvement', areas: ['login', 'apply'],
+      scope: ['app/screens-auth.js', 'shared/strings/en.js', 'shared/strings/tl.js'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-25：填资输入验证码页，删掉 Use a different number；Resend 放在 Get the code another way 下方靠右；删掉 Didn’t get it 这句，把 Resend in xx 放进 Resend 按钮。', en: 'The owner, 2026-12-25: on the code page before applying, remove Use a different number; put Resend under Get the code another way, on the right; remove the Didn’t get it line and put Resend in xx into the Resend button.' },
+      verify: [
+        { zh: '登录 → 填手机号 → Continue：验证码框下面直接是 Get the code another way 和四种方式，再下面靠右是灰色的 Resend in 0:59，每秒减一', en: 'Log in → type the number → Continue: right under the code boxes are Get the code another way and its four ways, then on the right a grey Resend in 0:59 that counts down' },
+        { zh: '到 0 后按钮变成可点的 Resend，点了弹 We sent a new code by SMS. 并重新倒计时', en: 'At 0 it becomes Resend and can be tapped: the toast We sent a new code by SMS. shows and it counts down again' },
+        { zh: '页面上没有 Didn’t get it 和 Use a different number；换号码点左上角返回', en: 'Didn’t get it and Use a different number are gone; the back arrow leads to another number' },
+        { zh: '尝试过多：按钮是灰色的 Resend in 10:00', en: 'Too many tries: the button is a grey Resend in 10:00' }],
+      pages: ['otp'], components: [], scenarios: ['pc-first-open-log-in', 'pc-log-in-wrong-code'], related: [] },
     { id: 46,
       title: { zh: '点完就变灰的按钮，不再闪出一大片椭圆阴影', en: 'A button that turns off when tapped no longer flashes a large oval over the screen' },
       type: 'fix', areas: ['apply', 'global'],
