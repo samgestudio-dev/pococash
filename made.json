@@ -1,0 +1,1356 @@
+{
+ "v": 1,
+ "reader": "d32dea52ee81-159-linux",
+ "own": {
+  "upkeep": "9d6958219610",
+  "inspector": "685880230b04",
+  "spot": "8fcee8339f8b",
+  "look": "8f05330a2503",
+  "locate": "819a50ccdc14",
+  "moves": "bc1875096595"
+ },
+ "commit": "e88d46c897c5ed3687d201b9c834e9f22ed72ec1",
+ "at": "2026-12-26T12:57:47.482Z",
+ "took": 247,
+ "states": 214,
+ "comps": 370,
+ "els": 38611,
+ "bad": [
+  [
+   "splash/Opening",
+   "ReferenceError: tx is not defined (shared/cs-ui/splash.js:97)",
+   "4dc28cf1e127a085a2b05afc3ee9eb1f2c821ceb"
+  ],
+  [
+   "splash/Still loading",
+   "ReferenceError: tx is not defined (shared/cs-ui/splash.js:97)",
+   "4dc28cf1e127a085a2b05afc3ee9eb1f2c821ceb"
+  ],
+  [
+   "c.BrandHead/Splash · still loading",
+   "ReferenceError: tx is not defined (shared/cs-ui/splash.js:97)",
+   "4dc28cf1e127a085a2b05afc3ee9eb1f2c821ceb"
+  ],
+  [
+   "c.Splash/Splash · still loading",
+   "ReferenceError: tx is not defined (shared/cs-ui/splash.js:97)",
+   "4dc28cf1e127a085a2b05afc3ee9eb1f2c821ceb"
+  ]
+ ],
+ "broken": [],
+ "needs": [
+  "app/app.js",
+  "app/data.js",
+  "app/index.html",
+  "app/ph-places.js",
+  "app/screens-account.js",
+  "app/screens-apply.js",
+  "app/screens-auth.js",
+  "app/screens-borrow.js",
+  "app/screens-home.js",
+  "app/screens-more.js",
+  "app/screens-repay.js",
+  "assets/fonts/fonts.css",
+  "assets/fonts/nunito-sans-var.woff2",
+  "devmode/data/pages.js",
+  "favicon.ico",
+  "shared/cs-ui/apply.js",
+  "shared/cs-ui/assets/art/caught-up.webp",
+  "shared/cs-ui/assets/art/error.webp",
+  "shared/cs-ui/assets/art/hero-borrow.webp",
+  "shared/cs-ui/assets/art/hero-permissions.webp",
+  "shared/cs-ui/assets/art/hero-welcome.webp",
+  "shared/cs-ui/assets/art/loan-cancelled.webp",
+  "shared/cs-ui/assets/art/no-articles.webp",
+  "shared/cs-ui/assets/art/no-banks.webp",
+  "shared/cs-ui/assets/art/no-loans.webp",
+  "shared/cs-ui/assets/art/no-messages.webp",
+  "shared/cs-ui/assets/art/nothing-to-repay.webp",
+  "shared/cs-ui/assets/art/offline.webp",
+  "shared/cs-ui/assets/art/page-missing.webp",
+  "shared/cs-ui/assets/art/payments-locked.webp",
+  "shared/cs-ui/assets/art/quick-history-dark.webp",
+  "shared/cs-ui/assets/art/quick-history.webp",
+  "shared/cs-ui/assets/art/quick-repay-dark.webp",
+  "shared/cs-ui/assets/art/quick-repay.webp",
+  "shared/cs-ui/assets/art/request-sent.webp",
+  "shared/cs-ui/assets/art/scams.webp",
+  "shared/cs-ui/assets/art/sending-code.webp",
+  "shared/cs-ui/assets/art/submitting.webp",
+  "shared/cs-ui/assets/brand/bir-registration.jpg",
+  "shared/cs-ui/assets/brand/pococash-app-icon.svg",
+  "shared/cs-ui/assets/brand/pococash-horizontal-color-on-ink.svg",
+  "shared/cs-ui/assets/icons/arrow-left.svg",
+  "shared/cs-ui/assets/icons/arrow-right.svg",
+  "shared/cs-ui/assets/icons/banknote.svg",
+  "shared/cs-ui/assets/icons/bell.svg",
+  "shared/cs-ui/assets/icons/calendar.svg",
+  "shared/cs-ui/assets/icons/camera.svg",
+  "shared/cs-ui/assets/icons/check.svg",
+  "shared/cs-ui/assets/icons/chevron-down.svg",
+  "shared/cs-ui/assets/icons/chevron-left.svg",
+  "shared/cs-ui/assets/icons/chevron-right.svg",
+  "shared/cs-ui/assets/icons/circle-check.svg",
+  "shared/cs-ui/assets/icons/circle-help.svg",
+  "shared/cs-ui/assets/icons/circle-x.svg",
+  "shared/cs-ui/assets/icons/copy.svg",
+  "shared/cs-ui/assets/icons/eye.svg",
+  "shared/cs-ui/assets/icons/file-text.svg",
+  "shared/cs-ui/assets/icons/globe.svg",
+  "shared/cs-ui/assets/icons/hand-coins.svg",
+  "shared/cs-ui/assets/icons/headset.svg",
+  "shared/cs-ui/assets/icons/house.svg",
+  "shared/cs-ui/assets/icons/id-card.svg",
+  "shared/cs-ui/assets/icons/image.svg",
+  "shared/cs-ui/assets/icons/info.svg",
+  "shared/cs-ui/assets/icons/landmark.svg",
+  "shared/cs-ui/assets/icons/locate-fixed.svg",
+  "shared/cs-ui/assets/icons/lock.svg",
+  "shared/cs-ui/assets/icons/log-out.svg",
+  "shared/cs-ui/assets/icons/mail.svg",
+  "shared/cs-ui/assets/icons/map-pin.svg",
+  "shared/cs-ui/assets/icons/message-circle.svg",
+  "shared/cs-ui/assets/icons/pencil.svg",
+  "shared/cs-ui/assets/icons/percent.svg",
+  "shared/cs-ui/assets/icons/phone.svg",
+  "shared/cs-ui/assets/icons/plus.svg",
+  "shared/cs-ui/assets/icons/qr-code.svg",
+  "shared/cs-ui/assets/icons/receipt.svg",
+  "shared/cs-ui/assets/icons/refresh-cw.svg",
+  "shared/cs-ui/assets/icons/scan-face.svg",
+  "shared/cs-ui/assets/icons/search.svg",
+  "shared/cs-ui/assets/icons/send.svg",
+  "shared/cs-ui/assets/icons/shield-check.svg",
+  "shared/cs-ui/assets/icons/smartphone.svg",
+  "shared/cs-ui/assets/icons/star.svg",
+  "shared/cs-ui/assets/icons/store.svg",
+  "shared/cs-ui/assets/icons/sun.svg",
+  "shared/cs-ui/assets/icons/thumbs-down.svg",
+  "shared/cs-ui/assets/icons/thumbs-up.svg",
+  "shared/cs-ui/assets/icons/ticket.svg",
+  "shared/cs-ui/assets/icons/trash-2.svg",
+  "shared/cs-ui/assets/icons/triangle-alert.svg",
+  "shared/cs-ui/assets/icons/user.svg",
+  "shared/cs-ui/assets/icons/users.svg",
+  "shared/cs-ui/assets/icons/wallet.svg",
+  "shared/cs-ui/assets/icons/whatsapp.svg",
+  "shared/cs-ui/assets/icons/x.svg",
+  "shared/cs-ui/assets/logos/7eleven.svg",
+  "shared/cs-ui/assets/logos/allbank.svg",
+  "shared/cs-ui/assets/logos/aub.svg",
+  "shared/cs-ui/assets/logos/bangkomabuhay.svg",
+  "shared/cs-ui/assets/logos/bankcom.svg",
+  "shared/cs-ui/assets/logos/banko.svg",
+  "shared/cs-ui/assets/logos/bdo.svg",
+  "shared/cs-ui/assets/logos/bpi.svg",
+  "shared/cs-ui/assets/logos/cebuana.svg",
+  "shared/cs-ui/assets/logos/chinabank.svg",
+  "shared/cs-ui/assets/logos/chinabanksavings.svg",
+  "shared/cs-ui/assets/logos/chinatrust.svg",
+  "shared/cs-ui/assets/logos/coins.svg",
+  "shared/cs-ui/assets/logos/dcpay.svg",
+  "shared/cs-ui/assets/logos/dungganon.svg",
+  "shared/cs-ui/assets/logos/eastwest.svg",
+  "shared/cs-ui/assets/logos/eastwestrural.svg",
+  "shared/cs-ui/assets/logos/equicom.svg",
+  "shared/cs-ui/assets/logos/facebook.svg",
+  "shared/cs-ui/assets/logos/gcash.svg",
+  "shared/cs-ui/assets/logos/gotyme.svg",
+  "shared/cs-ui/assets/logos/grabpay.svg",
+  "shared/cs-ui/assets/logos/hsbc.svg",
+  "shared/cs-ui/assets/logos/ing.svg",
+  "shared/cs-ui/assets/logos/instagram.svg",
+  "shared/cs-ui/assets/logos/isla.svg",
+  "shared/cs-ui/assets/logos/landbank.svg",
+  "shared/cs-ui/assets/logos/loadcash-dark.svg",
+  "shared/cs-ui/assets/logos/loadcash.svg",
+  "shared/cs-ui/assets/logos/malayan.svg",
+  "shared/cs-ui/assets/logos/maya.svg",
+  "shared/cs-ui/assets/logos/maybank.svg",
+  "shared/cs-ui/assets/logos/metrobank.svg",
+  "shared/cs-ui/assets/logos/netbank.svg",
+  "shared/cs-ui/assets/logos/omnipay.svg",
+  "shared/cs-ui/assets/logos/onb.svg",
+  "shared/cs-ui/assets/logos/ownbank.svg",
+  "shared/cs-ui/assets/logos/partnerrural.svg",
+  "shared/cs-ui/assets/logos/pbb.svg",
+  "shared/cs-ui/assets/logos/pbcom.svg",
+  "shared/cs-ui/assets/logos/philtrust.svg",
+  "shared/cs-ui/assets/logos/pnb.svg",
+  "shared/cs-ui/assets/logos/pnbsavings.svg",
+  "shared/cs-ui/assets/logos/psbank.svg",
+  "shared/cs-ui/assets/logos/qrph.svg",
+  "shared/cs-ui/assets/logos/quezoncapital.svg",
+  "shared/cs-ui/assets/logos/rcbc.svg",
+  "shared/cs-ui/assets/logos/securitybank.svg",
+  "shared/cs-ui/assets/logos/shopeepay.svg",
+  "shared/cs-ui/assets/logos/sterling.svg",
+  "shared/cs-ui/assets/logos/sunsavings.svg",
+  "shared/cs-ui/assets/logos/unionbank.svg",
+  "shared/cs-ui/assets/logos/veterans.svg",
+  "shared/cs-ui/assets/logos/wealthbank.svg",
+  "shared/cs-ui/assets/logos/youtube.svg",
+  "shared/cs-ui/assets/logos/yuanta.svg",
+  "shared/cs-ui/cards.js",
+  "shared/cs-ui/core.js",
+  "shared/cs-ui/cs-ui.css",
+  "shared/cs-ui/form.js",
+  "shared/cs-ui/home.js",
+  "shared/cs-ui/keyboard.js",
+  "shared/cs-ui/layout.js",
+  "shared/cs-ui/loan.js",
+  "shared/cs-ui/reward.js",
+  "shared/cs-ui/skeleton.js",
+  "shared/cs-ui/splash.js",
+  "shared/cs-ui/tune.css",
+  "shared/cs-ui/tune.js",
+  "shared/embed-sample.html",
+  "shared/gallery.js",
+  "shared/stage.html",
+  "shared/strings/en.js",
+  "shared/strings/i18n.js",
+  "shared/strings/tl.js",
+  "tokens/tokens.css",
+  "vendor/gsap@3.15.0/gsap.min.js",
+  "vendor/motion@14.4.0/motion-react.js",
+  "vendor/react-dom@18.3.1/react-dom.production.min.js",
+  "vendor/react@18.3.1/react.production.min.js"
+ ],
+ "pages": [
+  "login",
+  "sending",
+  "otp",
+  "language",
+  "permission",
+  "contact",
+  "home",
+  "borrow",
+  "schedule",
+  "amount",
+  "payout",
+  "verify",
+  "code",
+  "borrow-submitting",
+  "borrow-done",
+  "loan",
+  "borrow-method",
+  "method-selfie-guide",
+  "method-selfie",
+  "method-done",
+  "banks",
+  "repay",
+  "payment-detail",
+  "scams",
+  "pay-methods",
+  "pay",
+  "pay-result",
+  "kyc-info",
+  "pick",
+  "pick-date",
+  "pick-city",
+  "kyc-id",
+  "kyc-camera",
+  "kyc-details",
+  "kyc-selfie-guide",
+  "kyc-selfie",
+  "kyc-contact",
+  "kyc-account",
+  "step-reward",
+  "kyc-estimate",
+  "history",
+  "loan-record",
+  "cancel-loan",
+  "loan-cancelled",
+  "faqs",
+  "help-topic",
+  "faq",
+  "chat",
+  "about",
+  "sec",
+  "bir",
+  "legal",
+  "app-permissions",
+  "app-language",
+  "manage",
+  "delete-account",
+  "account-deleted",
+  "phone-old",
+  "phone-selfie",
+  "phone-face",
+  "phone-new",
+  "phone-done",
+  "splash",
+  "system-error",
+  "system-offline",
+  "system-missing",
+  "rating",
+  "account",
+  "logout",
+  "inbox",
+  "message",
+  "c.Button",
+  "c.PillButton",
+  "c.CircleButton",
+  "c.Badge",
+  "c.Chip",
+  "c.Toggle",
+  "c.Radio",
+  "c.Check",
+  "c.Divider",
+  "c.Band",
+  "c.Avatar",
+  "c.KV",
+  "c.KVs",
+  "c.Spinner",
+  "c.CrossFade",
+  "c.Morph",
+  "c.NavBar",
+  "c.SheetHeader",
+  "c.SectionHeader",
+  "c.BottomBar",
+  "c.BottomNav",
+  "c.Tabs",
+  "c.Segmented",
+  "c.Sheet",
+  "c.Toast",
+  "c.Toasts",
+  "c.Tooltip",
+  "c.FloatingPill",
+  "c.TextField",
+  "c.SelectField",
+  "c.TextArea",
+  "c.SearchField",
+  "c.OTP",
+  "c.AmountField",
+  "c.Consent",
+  "c.OptionCard",
+  "c.UploadTile",
+  "c.FileRow",
+  "c.SelfieViewfinder",
+  "c.ProgressSteps",
+  "c.StepBar",
+  "c.ChatComposer",
+  "c.ListRow",
+  "c.AccountHead",
+  "c.LinkSection",
+  "c.AccountFoot",
+  "c.AmountSummary",
+  "c.PartnerCard",
+  "c.LoanStatusCard",
+  "c.InfoCard",
+  "c.PageDots",
+  "c.Pager",
+  "c.Notice",
+  "c.NoticeStrip",
+  "c.TextLink",
+  "c.MessageCard",
+  "c.PaymentRow",
+  "c.ExpandableCard",
+  "c.EmptyState",
+  "c.Illustration",
+  "c.Banner",
+  "c.WebEmbed",
+  "c.PromoTag",
+  "c.PromoTicker",
+  "c.FooterStrip",
+  "c.SavingsStrip",
+  "c.Tile",
+  "c.ChatBubble",
+  "c.Stars",
+  "c.ReviewCard",
+  "c.ReviewPost",
+  "c.RatingSummary",
+  "c.QuickActionCard",
+  "c.WelcomeHero",
+  "c.PageHead",
+  "c.Tracker",
+  "c.SubmittingCard",
+  "c.Result",
+  "c.LetterHeader",
+  "c.ListLabel",
+  "c.ListGroupHeader",
+  "c.SideRail",
+  "c.RailList",
+  "c.Steps",
+  "c.QRCard",
+  "c.Article",
+  "c.BrandHead",
+  "c.CopyRow",
+  "c.ImageSlot",
+  "c.Feedback",
+  "c.Splash",
+  "c.StepReward",
+  "c.Sk",
+  "c.SkText",
+  "c.SkLines",
+  "c.SkCircle",
+  "c.Placeholders",
+  "c.SkPaymentRow",
+  "c.SkMessageCard",
+  "c.SkListRow",
+  "c.SkKV",
+  "c.SkArticle",
+  "c.SkChat",
+  "c.SkMethodList",
+  "c.SkLoanCard",
+  "c.SkTracker",
+  "c.SkAmountField",
+  "c.SkSteps",
+  "c.SkQRCard",
+  "c.SkSection",
+  "c.BrandHeader",
+  "c.HomeHeader",
+  "c.AmountSlider",
+  "c.TermChips",
+  "c.HomeOrderHeader",
+  "c.BorrowHeroCard",
+  "c.HomeSheet",
+  "c.HomeStage",
+  "c.QuickActions",
+  "c.ThemeToggle",
+  "c.Section",
+  "c.Legal",
+  "c.OrderDetails",
+  "c.CalendarDay",
+  "c.DayHeader",
+  "c.MonthCalendar",
+  "c.TimelineMarker",
+  "c.PaymentSchedule",
+  "c.CameraView",
+  "c.Calendar",
+  "c.Suggestions",
+  "c.ContactFields",
+  "c.AccountCheck",
+  "c.PlacePicker",
+  "kyc-reapply"
+ ],
+ "total": 6,
+ "pushes": [
+  {
+   "no": 6,
+   "from": "dbc55359d91007186ed164b41a795710501f6ef6",
+   "to": "e88d46c897c5ed3687d201b9c834e9f22ed72ec1",
+   "at": "2026-12-26T20:51:28+08:00",
+   "commits": [
+    [
+     "9d70109",
+     "#52",
+     "After every push, what really changed on the pages is listed by itself"
+    ],
+    [
+     "e88d46c",
+     null,
+     "Changes: mark #52 merged"
+    ]
+   ],
+   "n": {
+    "els": 38321,
+    "own": 0,
+    "along": 0,
+    "loose": 0,
+    "came": 0,
+    "went": 0,
+    "moved": 0
+   },
+   "states": {
+    "changed": 0,
+    "came": [],
+    "went": [],
+    "renamed": [],
+    "opened": [],
+    "bad": [
+     [
+      "splash/Opening",
+      "nothing on it",
+      "nothing on it"
+     ],
+     [
+      "splash/Still loading",
+      "nothing on it",
+      "nothing on it"
+     ],
+     [
+      "c.BrandHead/Splash · still loading",
+      "nothing on it",
+      "nothing on it"
+     ],
+     [
+      "c.Splash/Splash · still loading",
+      "nothing on it",
+      "nothing on it"
+     ]
+    ],
+    "by": {}
+   },
+   "kinds": {},
+   "by": {}
+  },
+  {
+   "no": 5,
+   "from": "1ebd0ea0686a8072e78c9520e4c79d55d2583ed5",
+   "to": "dbc55359d91007186ed164b41a795710501f6ef6",
+   "at": "2026-12-25T18:11:55+08:00",
+   "commits": [
+    [
+     "a96aa19",
+     "#51",
+     "The copy of inspector.js is the platform's again"
+    ],
+    [
+     "dbc5535",
+     null,
+     "Changes: mark #51 merged"
+    ]
+   ],
+   "n": null,
+   "states": null,
+   "kinds": {},
+   "by": {}
+  },
+  {
+   "no": 4,
+   "from": "fbdb06fb71f24afee3c599e9f5ba9645a4b79eb6",
+   "to": "1ebd0ea0686a8072e78c9520e4c79d55d2583ed5",
+   "at": "2026-12-25T17:08:35+08:00",
+   "commits": [
+    [
+     "4a6440d",
+     "#46",
+     "A button that turns off when tapped no longer flashes a large oval",
+     1
+    ],
+    [
+     "ceecb51",
+     "#47",
+     "Verification code: Resend under the ways to get the code, with the countdown in it",
+     1
+    ],
+    [
+     "8a987f8",
+     "#48",
+     "Payment schedule: no intro line",
+     1
+    ],
+    [
+     "51e31d0",
+     "#49",
+     "The loan estimate is an archived draft, not part of applying",
+     1
+    ],
+    [
+     "bda6ba5",
+     "#47",
+     "Change phone number: the code page is the same as log in (#47)",
+     1
+    ],
+    [
+     "eaf514f",
+     "#50",
+     "Home: an ordered loan is being sent at once, no \"Loan in review\"",
+     1
+    ],
+    [
+     "db9ed66",
+     "#50",
+     "Change #50: its scope also names the two text files"
+    ],
+    [
+     "3ae11b9",
+     "#47",
+     "Figma log: #47 marked as pushed"
+    ],
+    [
+     "e5bad7c",
+     "#48",
+     "Figma log: #48 marked as pushed"
+    ],
+    [
+     "2273ec2",
+     "#49",
+     "Figma log: #49 marked as pushed"
+    ],
+    [
+     "616adf3",
+     "#50",
+     "Figma log: #50 marked as pushed"
+    ],
+    [
+     "1ebd0ea",
+     null,
+     "Changes: mark #46 to #50 merged"
+    ]
+   ],
+   "n": {
+    "els": 37816,
+    "own": 11,
+    "along": 8134,
+    "loose": 0,
+    "came": 4,
+    "went": 12,
+    "moved": 0
+   },
+   "states": {
+    "changed": 331,
+    "came": [
+     "home/Being sent",
+     "loan/Being sent",
+     "history/Being sent",
+     "account/Being sent"
+    ],
+    "went": [
+     "home/Loan in review",
+     "loan/In review",
+     "history/In review",
+     "account/Loan in review"
+    ],
+    "renamed": [],
+    "opened": [
+     "pay/Return a loan"
+    ],
+    "bad": [
+     [
+      "splash/Opening",
+      "nothing on it",
+      "nothing on it"
+     ],
+     [
+      "splash/Still loading",
+      "nothing on it",
+      "nothing on it"
+     ],
+     [
+      "c.BrandHead/Splash · still loading",
+      "nothing on it",
+      "nothing on it"
+     ],
+     [
+      "c.Splash/Splash · still loading",
+      "nothing on it",
+      "nothing on it"
+     ]
+    ],
+    "by": {
+     "home/Being sent": {
+      "by": [
+       "#50"
+      ]
+     },
+     "loan/Being sent": {
+      "by": [
+       "#50"
+      ]
+     },
+     "history/Being sent": {
+      "by": [
+       "#50"
+      ]
+     },
+     "account/Being sent": {
+      "by": [
+       "#50"
+      ]
+     },
+     "home/Loan in review": {
+      "by": [
+       "#50"
+      ]
+     },
+     "loan/In review": {
+      "by": [
+       "#50"
+      ]
+     },
+     "history/In review": {
+      "by": [
+       "#50"
+      ]
+     },
+     "account/Loan in review": {
+      "by": [
+       "#50"
+      ]
+     },
+     "pay/Return a loan": {
+      "by": [
+       "#50"
+      ]
+     }
+    }
+   },
+   "kinds": {
+    "came": 2,
+    "went": 5,
+    "lang": 4,
+    "text": 1,
+    "opened": 1,
+    "hidden": 8
+   },
+   "by": {
+    "#47": 6,
+    "#48": 1,
+    "#50": 5
+   }
+  },
+  {
+   "no": 3,
+   "from": "4dc28cf1e127a085a2b05afc3ee9eb1f2c821ceb",
+   "to": "fbdb06fb71f24afee3c599e9f5ba9645a4b79eb6",
+   "at": "2026-12-24T15:51:38+08:00",
+   "commits": [
+    [
+     "3315a97",
+     "#37",
+     "The app in Taglish, with a language choice on the first opening",
+     1
+    ],
+    [
+     "71c736e",
+     "#38",
+     "The texts, with where each one shows, for Dev Mode → Strings",
+     1
+    ],
+    [
+     "576ec50",
+     "#38",
+     "The texts for Dev Mode → Strings: each page's own texts only, in screen order"
+    ],
+    [
+     "0f0c174",
+     "#39",
+     "The scenarios and the texts reach the AI tools (MCP) too"
+    ],
+    [
+     "c60dff9",
+     "#40",
+     "Dev Mode's own changes no longer mix with the app's"
+    ],
+    [
+     "73fc90f",
+     "#41",
+     "Agent guide: everybody signs in to the site with their own account"
+    ],
+    [
+     "2e0bbba",
+     "#42",
+     "Dev Mode index: whole page sources, every component, style conditions"
+    ],
+    [
+     "70650c4",
+     "#42",
+     "Dev Mode index: the pieces a component uses beside it, and StepReward"
+    ],
+    [
+     "d2a15e1",
+     "#43",
+     "Change record: mark the changes that were taken back again"
+    ],
+    [
+     "b4e99f6",
+     "#44",
+     "Text updates: a number and a record each, checked and taken back by the tools"
+    ],
+    [
+     "6e7325b",
+     "#45",
+     "Dev Mode follows the app by itself"
+    ],
+    [
+     "43f8873",
+     "#37",
+     "Figma log: #37 marked as pushed"
+    ],
+    [
+     "fbdb06f",
+     null,
+     "Changes: mark #37 to #45 merged"
+    ]
+   ],
+   "n": {
+    "els": 37884,
+    "own": 6550,
+    "along": 17139,
+    "loose": 0,
+    "came": 10,
+    "went": 0,
+    "moved": 0
+   },
+   "states": {
+    "changed": 490,
+    "came": [
+     "language/English",
+     "language/Taglish",
+     "app-language/English",
+     "app-language/Taglish"
+    ],
+    "went": [
+     "kyc-reapply/0"
+    ],
+    "renamed": [],
+    "opened": [],
+    "bad": [
+     [
+      "splash/Opening",
+      "",
+      "nothing on it"
+     ],
+     [
+      "splash/Still loading",
+      "",
+      "nothing on it"
+     ],
+     [
+      "c.BrandHead/Splash · still loading",
+      "",
+      "nothing on it"
+     ],
+     [
+      "c.Splash/Splash · still loading",
+      "",
+      "nothing on it"
+     ]
+    ],
+    "by": {
+     "language/English": {
+      "by": [
+       "#37"
+      ]
+     },
+     "language/Taglish": {
+      "by": [
+       "#37"
+      ]
+     },
+     "app-language/English": {
+      "by": [
+       "#37"
+      ]
+     },
+     "app-language/Taglish": {
+      "by": [
+       "#37"
+      ]
+     },
+     "kyc-reapply/0": {
+      "by": [],
+      "maybe": [
+       "#37",
+       "#45"
+      ]
+     }
+    }
+   },
+   "kinds": {
+    "came": 1,
+    "lang": 964,
+    "hidden": 392
+   },
+   "by": {
+    "#37": 965
+   }
+  },
+  {
+   "no": 2,
+   "from": "af4e0b4095264b37a39fd97f70261f7c3b0c21a6",
+   "to": "4dc28cf1e127a085a2b05afc3ee9eb1f2c821ceb",
+   "at": "2026-12-23T18:24:52+08:00",
+   "commits": [
+    [
+     "3551738",
+     "#36",
+     "Borrow: no \"First payment amount\"",
+     1
+    ],
+    [
+     "7edb19f",
+     "#36",
+     "Figma log: #36 marked as pushed"
+    ],
+    [
+     "4dc28cf",
+     null,
+     "Changes: mark #36 merged"
+    ]
+   ],
+   "n": {
+    "els": 38182,
+    "own": 0,
+    "along": 261,
+    "loose": 0,
+    "came": 0,
+    "went": 17,
+    "moved": 0
+   },
+   "states": {
+    "changed": 22,
+    "came": [
+     "c.OrderDetails/OrderDetails · no total (Borrow)",
+     "c.PaymentSchedule/OrderDetails · no total (Borrow)"
+    ],
+    "went": [],
+    "renamed": [],
+    "opened": [],
+    "bad": [],
+    "by": {
+     "c.OrderDetails/OrderDetails · no total (Borrow)": {
+      "by": [
+       "#36"
+      ]
+     },
+     "c.PaymentSchedule/OrderDetails · no total (Borrow)": {
+      "by": [
+       "#36"
+      ]
+     }
+    }
+   },
+   "kinds": {
+    "went": 2,
+    "hidden": 3
+   },
+   "by": {
+    "#36": 2
+   }
+  },
+  {
+   "no": 1,
+   "from": "cb168a2a528456220adee6638d48a715ad5ad896",
+   "to": "af4e0b4095264b37a39fd97f70261f7c3b0c21a6",
+   "at": "2026-12-23T18:13:14+08:00",
+   "commits": [
+    [
+     "682bd88",
+     "#6",
+     "Pay: the white sheet rests closer to the logo",
+     1
+    ],
+    [
+     "e9398d8",
+     "#7",
+     "Pay calendar: the month title shows on short screens",
+     1
+    ],
+    [
+     "8fe4e1e",
+     "#8",
+     "Pay calendar: today's ring shows in Light",
+     1
+    ],
+    [
+     "db6a5f3",
+     "#9",
+     "Pay calendar: the open month's fold arrow on short screens",
+     1
+    ],
+    [
+     "d2e4498",
+     "#10",
+     "Borrow: order details end on the first payment amount",
+     1
+    ],
+    [
+     "ee92342",
+     "#11",
+     "Borrow: Send money to sits closer to its account",
+     1
+    ],
+    [
+     "30f0810",
+     "#12",
+     "Loan request submitted: what was ordered, and a question on the page",
+     1
+    ],
+    [
+     "5cdb5dd",
+     "#13",
+     "Payment received: the details in a block",
+     1
+    ],
+    [
+     "4143985",
+     "#14",
+     "Changing where the loan goes ends on a feedback page",
+     1
+    ],
+    [
+     "ad1bbfb",
+     "#15",
+     "Changing the phone number ends on a feedback page",
+     1
+    ],
+    [
+     "340bd81",
+     "#16",
+     "Deleting the account ends on a feedback page",
+     1
+    ],
+    [
+     "c22bea2",
+     "#17",
+     "Application submitted: the ring turns into a check and waits for Done",
+     1
+    ],
+    [
+     "326b171",
+     "#18",
+     "ID photos: two toasts that repeated the page are gone",
+     1
+    ],
+    [
+     "4a7d8b7",
+     "#19",
+     "First opening: permissions, then Log in, then applying or Home",
+     1
+    ],
+    [
+     "fd578f7",
+     "#20",
+     "Guide: a status update gets a feedback page, never only a toast"
+    ],
+    [
+     "d9b4b58",
+     "#21",
+     "Help: the official FAQs, 5 topics and 23 questions",
+     1
+    ],
+    [
+     "b1eaa87",
+     "#22",
+     "Pay: four ways to pay, as in the FAQs",
+     1
+    ],
+    [
+     "7072cce",
+     "#23",
+     "Money arrives about 10 minutes after approval, as in the FAQs",
+     1
+    ],
+    [
+     "da0de02",
+     "#24",
+     "Late fee: no more \"first 3 days free\", as in the FAQs",
+     1
+    ],
+    [
+     "8f10898",
+     "#25",
+     "Applying, step 4 is called Emergency contacts, as in the FAQs",
+     1
+    ],
+    [
+     "55897c3",
+     "#26",
+     "A failed transfer isn't sent again by itself, as in the FAQs",
+     1
+    ],
+    [
+     "c52bd16",
+     "#27",
+     "A second loan can open before the first is paid off, as in the FAQs",
+     1
+    ],
+    [
+     "4f89f51",
+     "#28",
+     "Take back all the FAQ changes (#21 to #27)",
+     1
+    ],
+    [
+     "8fbf292",
+     "#29",
+     "Account: notification settings",
+     1
+    ],
+    [
+     "70fd83e",
+     "#30",
+     "A switch that is on shows its knob in Light",
+     1
+    ],
+    [
+     "8ff2066",
+     "#31",
+     "Pay: no confirming and no received page",
+     1
+    ],
+    [
+     "18a16cf",
+     "#29",
+     "Account: Permissions, one switch for notifications and one for location",
+     1
+    ],
+    [
+     "d787989",
+     "#32",
+     "No credit limit wording anywhere in the app",
+     1
+    ],
+    [
+     "86c6ece",
+     "#33",
+     "Basic information: no \"Contact\" title",
+     1
+    ],
+    [
+     "89d843a",
+     "#34",
+     "Home payment card: a lower Pay now button",
+     1
+    ],
+    [
+     "33a7105",
+     "#34",
+     "Figma log: this push's entries marked as pushed"
+    ],
+    [
+     "c1f4a38",
+     "#35",
+     "Scenarios match the app as it is now"
+    ],
+    [
+     "af4e0b4",
+     null,
+     "Changes: mark #6 to #35 merged"
+    ]
+   ],
+   "n": {
+    "els": 36978,
+    "own": 559,
+    "along": 5159,
+    "loose": 0,
+    "came": 19,
+    "went": 28,
+    "moved": 0
+   },
+   "states": {
+    "changed": 242,
+    "came": [
+     "method-done/Changed",
+     "method-done/Sending again",
+     "pay-result/0",
+     "step-reward/Submitted",
+     "app-permissions/Both on",
+     "app-permissions/Notifications off",
+     "app-permissions/Location off",
+     "account-deleted/0",
+     "phone-done/0",
+     "account/Permission off",
+     "c.Toggle/Toggle · locked",
+     "c.Radio/Toggle · locked",
+     "c.Check/Toggle · locked",
+     "c.ListRow/Toggle · locked",
+     "c.EmptyState/Result · rows + question",
+     "c.Result/Result · rows + question",
+     "c.StepReward/Submitted",
+     "c.BrandHeader/Pay · nothing overdue"
+    ],
+    "went": [
+     "pay-result/Received",
+     "pay-result/Confirming",
+     "pay-result/Failed",
+     "rating/Ask",
+     "c.AmountSlider/Bar=Back · temporary credit",
+     "c.TermChips/Bar=Back · temporary credit",
+     "c.HomeOrderHeader/Bar=Back · temporary credit"
+    ],
+    "renamed": [
+     [
+      "home/Credit ready · no loan",
+      "home/Can borrow · no loan"
+     ],
+     [
+      "home/Limit expired",
+      "home/Approval expired"
+     ]
+    ],
+    "opened": [
+     "rating/Good",
+     "rating/Bad"
+    ],
+    "bad": [],
+    "by": {
+     "method-done/Changed": {
+      "by": [
+       "#14"
+      ]
+     },
+     "method-done/Sending again": {
+      "by": [],
+      "maybe": [
+       "#14",
+       "#28"
+      ]
+     },
+     "pay-result/0": {
+      "by": [
+       "#31"
+      ]
+     },
+     "step-reward/Submitted": {
+      "by": [
+       "#17"
+      ]
+     },
+     "app-permissions/Both on": {
+      "by": [
+       "#29"
+      ]
+     },
+     "app-permissions/Notifications off": {
+      "by": [
+       "#29"
+      ]
+     },
+     "app-permissions/Location off": {
+      "by": [
+       "#29"
+      ]
+     },
+     "account-deleted/0": {
+      "by": [
+       "#16"
+      ]
+     },
+     "phone-done/0": {
+      "by": [
+       "#15"
+      ]
+     },
+     "account/Permission off": {
+      "by": [
+       "#29"
+      ]
+     },
+     "c.Toggle/Toggle · locked": {
+      "by": [
+       "#29"
+      ]
+     },
+     "c.Radio/Toggle · locked": {
+      "by": [
+       "#29"
+      ]
+     },
+     "c.Check/Toggle · locked": {
+      "by": [
+       "#29"
+      ]
+     },
+     "c.ListRow/Toggle · locked": {
+      "by": [
+       "#29"
+      ]
+     },
+     "c.EmptyState/Result · rows + question": {
+      "by": [],
+      "maybe": [
+       "#12",
+       "#23",
+       "#28"
+      ]
+     },
+     "c.Result/Result · rows + question": {
+      "by": [],
+      "maybe": [
+       "#12",
+       "#23",
+       "#28"
+      ]
+     },
+     "c.StepReward/Submitted": {
+      "by": [],
+      "maybe": [
+       "#17",
+       "#23",
+       "#26",
+       "#28"
+      ]
+     },
+     "c.BrandHeader/Pay · nothing overdue": {
+      "by": [
+       "#6"
+      ]
+     },
+     "pay-result/Received": {
+      "by": [
+       "#31"
+      ]
+     },
+     "pay-result/Confirming": {
+      "by": [
+       "#31"
+      ]
+     },
+     "pay-result/Failed": {
+      "by": [
+       "#31"
+      ]
+     },
+     "rating/Ask": {
+      "by": [
+       "#12"
+      ]
+     },
+     "c.AmountSlider/Bar=Back · temporary credit": {
+      "by": [
+       "#32"
+      ]
+     },
+     "c.TermChips/Bar=Back · temporary credit": {
+      "by": [
+       "#32"
+      ]
+     },
+     "c.HomeOrderHeader/Bar=Back · temporary credit": {
+      "by": [
+       "#32"
+      ]
+     },
+     "home/Can borrow · no loan": {
+      "by": [
+       "#32"
+      ]
+     },
+     "home/Approval expired": {
+      "by": [
+       "#32"
+      ]
+     },
+     "rating/Good": {
+      "by": [
+       "#12"
+      ]
+     },
+     "rating/Bad": {
+      "by": [
+       "#12"
+      ]
+     }
+    }
+   },
+   "kinds": {
+    "came": 7,
+    "opened": 7,
+    "went": 4,
+    "text": 39,
+    "token": 1,
+    "rule": 8,
+    "hidden": 20,
+    "line": 10
+   },
+   "by": {
+    "#17": 9,
+    "#12": 8,
+    "#10": 5,
+    "#33": 1,
+    "#19": 1,
+    "#32": 31,
+    "#34": 3,
+    "#7": 1,
+    "#8": 1,
+    "#6": 3,
+    "#30": 1,
+    "#11": 2
+   }
+  }
+ ]
+}
