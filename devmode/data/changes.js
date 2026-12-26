@@ -32,6 +32,16 @@ window.DM_CHANGES = {
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   undone: { 28: [21, 22, 23, 24, 25, 26, 27] },
   items: [
+    { id: 52,
+      title: { zh: '每次推送后自动列出页面上真正变了什么', en: 'After every push, what really changed on the pages is listed by itself' },
+      type: 'feature', areas: ['devmode'],
+      scope: ['devmode/spot.js', 'devmode/look.js', 'devmode/locate.js', 'devmode/moves.js', 'tools/devmode-moves.mjs', '.github/workflows/devmode-moves.yml', 'CLAUDE.md', 'README.md'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-25：开发按 demo 重做页面，要知道每次推送后哪些元素变了。一个工具把每个页面状态和组件状态在推送前后各打开一次，逐个元素比较，按原因列出来，放在分支 devmode-moves 上，Dev Mode 的「改动」和它的 MCP 读这里。推送前也可以先在本地跑，看有没有动到不该动的页面。四个文件是平台的副本。App 没有变化。', en: 'The owner, 2026-12-25: developers build these pages in their own code and have to know what a push changed. A tool opens every state of every page and component as it was and as it is now, compares them element by element and lists what is different by its cause, on the branch devmode-moves, where Dev Mode → Changes and its MCP read it. It can be run before a push too, to see pages that weren’t meant to change. Four files are copies of the platform’s. The app hasn’t changed.' },
+      verify: [
+        { zh: '在仓库里运行 node tools/devmode-moves.mjs：没有改过代码时写着 Nothing that can be seen on the pages changed', en: 'Run node tools/devmode-moves.mjs in the repo: with nothing changed it says “Nothing that can be seen on the pages changed”' },
+        { zh: '推送后几分钟，Dev Mode → 改动：列表上方那一行写着最新一次推送在页面上改了几处，点「去看」；打开一条改动，也有「页面上的变化」', en: 'A few minutes after a push, Dev Mode → Changes: the line above the list says how much the newest push changed on the pages, “Look” opens it; an entry has the tab “On the pages” too' }],
+      pages: [], components: [], scenarios: [], related: [45, 51] },
     { id: 51,
       title: { zh: '检查组件用的 inspector.js 和平台保持一致', en: 'The copy of inspector.js is the platform’s again' },
       type: 'improvement', areas: ['devmode'],

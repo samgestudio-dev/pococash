@@ -113,14 +113,17 @@ assets/fonts/        Geist and Geist Mono
 vendor/              React, React DOM, Motion, GSAP (no CDN)
 devmode/             what Dev Mode reads: data/pages.js (pages, states, HANDOFF), data/status.js, data/index.js (generated),
                      data/iterations.js (the baseline), data/changes.js (every change since, like GitHub pull requests), data/figma-links.js;
-                     upkeep.js (a copy of the platform's: holds these against the code)
+                     upkeep.js, inspector.js, spot.js, look.js, locate.js, moves.js (copies of the platform's: hold these against the code
+                     and read the pages for the two tools below)
 tools/               dev-server.py, phone-server.command, build-tokens.py, devmode-index.py (regenerates devmode/data/index.js),
                      changes.mjs (checks data/changes.js and that every commit stays inside its change's scope: not by the rules =
                      no merge; marks it merged at a push),
                      devmode-live.mjs (Dev Mode's lists made from the code on every push; --check: what somebody still has to write down),
+                     devmode-moves.mjs (what a change really does: every state of every page before and after, element by element),
                      devmode-mcp-data.mjs (Dev Mode data for the hosted MCP server), list-mocks.py (every @handoff header and MOCK marker)
 reviews/             dated audits (e.g. audit-as-perf-eng.md)
-.github/workflows/   devmode-live.yml: on every push to main makes what Dev Mode shows of the code and publishes it on the branch devmode-mcp
+.github/workflows/   devmode-live.yml: on every push to main makes what Dev Mode shows of the code and publishes it on the branch devmode-mcp;
+                     devmode-moves.yml: what the push really changed on the pages, on the branch devmode-moves
 index.html           redirects /cashsaya/ to app/
 ```
 
@@ -141,4 +144,5 @@ Hosted Dev Mode and the scripts depend on these paths: don't move or rename file
 - A new page: `app/screens-*.js`, add it to `devmode/data/pages.js` with its states (and a `HANDOFF` entry), then run
   `python3 tools/devmode-index.py`. `node tools/devmode-live.mjs --check` says what Dev Mode still misses.
 - Before pushing: open the app at 390 × 844 with no console errors, tap through the changed flow in Light and Dark, run
-  `python3 tools/devmode-index.py`. Hosted Dev Mode reads `main` directly.
+  `python3 tools/devmode-index.py` and `node tools/devmode-moves.mjs` (every page that is another one than on `origin/main`: one you
+  didn't mean to change needs another look). Hosted Dev Mode reads `main` directly.

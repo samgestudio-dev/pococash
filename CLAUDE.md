@@ -36,6 +36,9 @@ Dev Mode → Changes (改动) reads `devmode/data/changes.js` (fields and rules 
   index, the scenarios and the list of texts from the code, and Dev Mode and its MCP show them. What no program can know belongs into the change that causes it: a page, sheet or state added, renamed or deleted, a new
   Tune setting (`devmode/data/pages.js`), its scenario, the kind of a new text. `node tools/devmode-live.mjs --check` lists what is missing, and `tools/changes.mjs` stops on it. What is none on purpose is said once:
   `NOT_PAGES`, `NOT_STATES` in `pages.js`, `unreachable` and `notWords` in `scenarios.parts/_tail.js`. These files go with any change: they need no place in a scope.
+- **What a change really does to the pages** (owner, 2026-12-25): `node tools/devmode-moves.mjs` opens every state of every page and component as it is on `origin/main` and as it is here (Chrome, about two minutes) and
+  lists every element that is another one, by its cause, and every page that doesn't open. **Run it before `merge`**: a page in it that you didn't mean to change is a neighbour you broke; put it right, or name it in the entry.
+  After every push the workflow *Dev Mode moves* does the same and puts it on the branch `devmode-moves`; Dev Mode → Changes and its MCP show it. Its files in `devmode/` are the platform's, copied.
 - **Stay strictly inside the request** (owner, 2026-12-23): change only what was asked. Write the entry first, with its `scope` (the files it may touch), then edit. Anything else you notice (a bug, a
   cleanup, old wording) is reported, not fixed; no refactoring, renaming or reformatting on the way. A scope grows only when the owner asks for more, never to make the check pass.
 - **Dev Mode's own changes stay apart** (owner, 2026-12-23): an entry about Dev Mode itself has the area `devmode` and no other. It keeps its number and scope check in `changes.js`, but Dev Mode →
@@ -112,8 +115,9 @@ tokens/                 tokens.css / tokens.json from Figma variables (tools/bui
 assets/fonts/           Nunito Sans for text and numbers (owner 2026-11-21) — variable, ₱ and ñ included, OFL
 vendor/                 react@18.3.1, react-dom@18.3.1, motion@14.4.0, gsap@3.15.0 (only the theme switch's sun ↔ moon) — no CDN, no build step
 devmode/                what Dev Mode reads: app.js (the adapter), data/pages.js, index.js (made by tools/devmode-index.py), iterations.js, changes.js,
-                        status.js, figma-links.js, inspector.js and upkeep.js (copies of the platform's: never change them here)
-tools/                  build-tokens.py, devmode-index.py, devmode-live.mjs (what Dev Mode still misses: --check; what the workflow makes on a push), devmode-mcp-data.mjs (both the same in every app's repo),
+                        status.js, figma-links.js; inspector.js, upkeep.js, spot.js, look.js, locate.js and moves.js (copies of the platform's js/: never change them here)
+tools/                  build-tokens.py, devmode-index.py, devmode-live.mjs (what Dev Mode still misses: --check; what the workflow makes on a push), devmode-moves.mjs (what a change really does to the
+                        pages, before a push and after it), devmode-mcp-data.mjs (these three the same in every app's repo),
                         changes.mjs (checks the change record, marks it merged), dev-server.py (local server for a phone on the same
                         Wi-Fi: `python3 tools/dev-server.py`, serves /cashsaya/…, reloads the page when a file changes;
                         phone-server.command: one click — port always 8787, restarts the server if it stops, warns when the
@@ -199,8 +203,8 @@ session or a new one, unless the owner asks.
 ## Checking before you push
 
 Open the app at a phone size (390×844, touch) with no console errors, tap through the flow you changed in Light and Dark, and run
-`python3 tools/devmode-index.py` and `node tools/changes.mjs`. Dev Mode reads `main` directly, and what the "Dev Mode live" workflow makes of a push (on the branch `devmode-mcp`) a minute or two
-later: GitHub → Actions shows whether it went through.
+`python3 tools/devmode-index.py`, `node tools/changes.mjs` and `node tools/devmode-moves.mjs` (every page that is another one now, and which don't open). Dev Mode reads `main` directly, and what the workflows "Dev Mode
+live" and "Dev Mode moves" make of a push (on the branches `devmode-mcp` and `devmode-moves`) a few minutes later: GitHub → Actions shows whether they went through.
 
 ## Decided with the owner = settled, in Figma AND the demo (owner, 2026-11-19)
 
