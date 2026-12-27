@@ -12,6 +12,7 @@
    (horizontal lockup, 995.74 × 256), drawn in % of the lockup, whose width is in cs-ui.css. */
 (function () {
   var R = window.React, CS = window.CS, h = CS.h, uid = 0;
+  var tx = window.CS_I18N.tx;   /* every text a person reads is a string: shared/strings/en.js, tl.js */
   // the symbol (pococash-symbol-*.svg, 256 box): the bowl is a ring round (128,106); in the lockup it sits at SYM_AT
   var SYM = {
     right: 'M210.26 112.25 Q213.77 112.25 213.45 115.73 A86 86 0 0 1 137.73 191.45 Q134.25 191.77 134.25 188.26 L134.25 157.12 Q134.25 153.59 137.7 153.01 A48 48 0 0 0 175.01 115.7 Q175.59 112.25 179.12 112.25 Z',

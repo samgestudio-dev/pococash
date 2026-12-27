@@ -10,6 +10,10 @@ Each entry links to the commit. Page specs are in Dev Mode (https://samge.studio
 How to add an entry: one line under today's date, `area: what changed (pages · components)`, commit id at the end; mark **Breaking** when
 it applies; when a `ready` page changes, also set it to `changed` in `devmode/data/status.js`.
 
+## 2026-12-27 · PocoCash
+
+- The splash no longer turns blank and stays there when its logo is in before the app has loaded: every time on a slow network or with reduced motion (`splash` · `CS.Splash`) (#53)
+
 ## 2026-12-25 · PocoCash
 
 - **Breaking** No "Loan in review": an ordered loan is being sent at once; `pendingLoan.state` is `sending`, `resending` or `failed` (`home`, `loan`, `borrow-done`, `account`, `history`) (#50)
