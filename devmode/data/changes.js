@@ -36,7 +36,7 @@ window.DM_CHANGES = {
       title: { zh: '启动页还没加载完时，不再变成空白卡住', en: 'The splash no longer turns blank and gets stuck while the app is still loading' },
       type: 'fix', areas: ['global'],
       scope: ['shared/cs-ui/splash.js'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-27', commits: ['6613a6f'],
       why: { zh: '负责人 2026-12-27：启动页在加载时是空白的，会卡死在那个页面。原因：logo 动画播完、应用却还没加载完时，页面要给读屏软件一句 “Loading”，那一行用了 tx，这个文件却没有引入它（从 #37 起），整个应用因此报错，什么都不画，也不再往下走。网络慢，或手机开了“减弱动态效果”，每次都会这样。', en: 'The owner, 2026-12-27: the splash is blank while loading, and the app gets stuck on it. Cause: when the logo is in before the app has loaded, the page gives screen readers the word “Loading”; that line uses tx, which this file never took in (since #37), so the whole app stopped with an error, drew nothing and went no further. On a slow network, or with reduced motion on, it happened every time.' },
       verify: [
         { zh: '打开 app/?net=slow（或 Tune → Network → Slow 后重新打开）：logo 出现后圆环慢慢转，约 4 秒后进下一页，不会变空白', en: 'Open app/?net=slow (or Tune → Network → Slow, then open the app again): the logo comes in, its ring turns, and after about 4 s the next page follows; it never turns blank' },
