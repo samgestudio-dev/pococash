@@ -36,7 +36,7 @@ window.DM_CHANGES = {
       title: { zh: '首页不再有“冷冻 30 天”状态', en: 'Home no longer has the “Frozen for 30 days” state' },
       type: 'removal', areas: ['home'],
       scope: ['app/screens-home.js', 'app/data.js', 'shared/strings/en.js', 'shared/strings/tl.js', 'shared/gallery.js', 'API.md', 'PRODUCT.md', 'CLAUDE.md', 'docs/decisions/0015-one-loan-at-a-time.md', 'docs/qa/acceptance.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-28', commits: ['2b5a732'],
       why: { zh: '负责人 2026-12-28：删掉首页的冷冻 30 天状态。没有还款的和还款中的两种都删，连同它的三句文案、场景“冷冻 30 天”和 Tune 里的选项。', en: 'The owner, 2026-12-28: remove Home’s “Frozen for 30 days” state. Both of its versions are gone, with nothing to pay and while paying, with its three texts, the scenario “Frozen for 30 days” and its option in Tune.' },
       verify: [
         { zh: 'Tune → Account：没有 Frozen for 30 days，其他选项都在', en: 'Tune → Account: no Frozen for 30 days; every other option is still there' },
@@ -48,7 +48,7 @@ window.DM_CHANGES = {
       title: { zh: '连点两下快门只算一次，不会点到后面出来的按钮', en: 'A double tap on the shutter counts once and never presses what comes up in its place' },
       type: 'fix', areas: ['apply', 'account'],
       scope: ['shared/cs-ui/core.js', 'shared/cs-ui/apply.js', 'shared/gallery.js', 'DESIGN.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-28', commits: ['3dc1244'],
       why: { zh: '负责人 2026-12-28。按下快门的那一刻，原位就换成别的按钮，连点的第二下会落在它上面。证件拍完最后一张（护照，或第二面）：第二下点到 “Your ID” 的 “Next”，直接开始核验。自拍（填资第 3 步、更改收款账户、更改手机号）：第二下点到 “Next”，没看过的照片就交了；手指偏左，点到 “Take again”，刚拍的照片没了。现在从快门松手起 0.4 秒内再碰屏幕，算同一次点击：不点任何东西，也没有按下的颜色；过了 0.4 秒，按钮照常能点。', en: 'The owner, 2026-12-28. Other buttons take the shutter’s place the moment it is tapped, and the second tap of a double tap landed on them. After the last ID photo (a passport, or the second side) it hit “Next” on “Your ID” and the check started. With a selfie (step 3 of applying, changing the withdrawal account, changing the phone number) it hit “Next”, so a photo nobody had looked at was sent, or “Take again” when the finger was a little to the left, so the photo was gone. Now a touch within 0.4 s of lifting the finger off the shutter is the same tap: it presses nothing and shows no pressed colour; after 0.4 s the buttons work as always.' },
       verify: [
         { zh: 'Tune → Account 选 New, no application，走到第 2 步，ID type 选 Passport，点 “Photo page” → “Take a photo”（第一次会问相机权限，点 “Open Settings”），快速连点两下快门：回到 “Your ID”，照片打勾，“Next” 能点，停在这里等人点（原来会自己进 “Check the details”）', en: 'Tune → Account → New, no application, go to step 2, ID type Passport, “Photo page” → “Take a photo” (the first time the camera is asked for: “Open Settings”), tap the shutter twice quickly: back on “Your ID”, the photo has its check, “Next” is on, and it stays there (it used to go on to “Check the details” by itself)' },
