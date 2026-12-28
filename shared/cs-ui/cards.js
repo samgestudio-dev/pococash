@@ -509,11 +509,22 @@
         h(T, { t: 'paragraph-medium', className: 'cs-howto__text' }, x));
     }));
   };
-  /* Promises (owner 2026-12-28: Home for new and logged-out people, "Why PocoCash"): what we promise, each with a check on lime · items [{ title, sub }] */
+  /* Promises (owner 2026-12-28: Home for new and logged-out people, "Why PocoCash"): what we promise, side by side, so it never looks like the steps under it: a small
+     picture on a grey tile, one short line under it · items [{ title, art }] · art: total (a bill, its total in lime) | id (one ID, checked) | parts (a calendar, the payments
+     evenly apart). The pictures are drawn here from the tokens, so they follow Light and Dark */
+  function promiseArt(name) {
+    var n = 0, el = function (tag, k, a) { return h(tag, Object.assign({ key: n++, className: 'cs-promises__' + k }, a)); };
+    var bar = function (k, x, y, w, t) { t = t || 3; return el('rect', k, { x: x, y: y, width: w, height: t, rx: t / 2 }); }, dot = function (k, x, y, r) { return el('circle', k, { cx: x, cy: y, r: r }); };
+    if (name === 'total') return [el('path', 'paper', { d: 'M33 17a6 6 0 0 1 6-6h34a6 6 0 0 1 6 6v59l-5.75-4.5-5.75 4.5-5.75-4.5-5.75 4.5-5.75-4.5-5.75 4.5-5.75-4.5-5.75 4.5z' }),
+      bar('line', 41, 21, 14), bar('line', 63, 21, 8), bar('line', 41, 29, 10), bar('line', 61, 29, 10), bar('line', 41, 37, 17), bar('line', 65, 37, 6), el('path', 'cut', { d: 'M41 46.5h30' }), bar('ink', 41, 55.5, 10), bar('lime', 54, 51.5, 17, 11)];
+    if (name === 'id') return [el('path', 'paper', { d: 'M26 17h58a7 7 0 0 1 7 7v24.6a13 13 0 0 0-16.4 17.4H26a7 7 0 0 1-7-7V24a7 7 0 0 1 7-7z' }), el('rect', 'photo', { x: 26, y: 25, width: 22, height: 27, rx: 4 }), dot('ink', 37, 34.5, 4.75),
+      el('path', 'ink', { d: 'M29 52v-1a8 7.5 0 0 1 16 0v1z' }), bar('ink', 55, 27.5, 22), bar('line', 55, 36, 28), bar('line', 55, 43.5, 16), dot('lime', 87, 61, 10.5), el('path', 'check', { d: 'M82.4 61.3l3.2 3.1 5.9-6.2' })];
+    var days = []; for (var i = 0; i < 12; i++) days.push(dot(i % 5 === 1 ? 'lime' : 'line', 41 + i % 4 * 10, 39.5 + Math.floor(i / 4) * 9.75, i % 5 === 1 ? 4.25 : 1.75));
+    return [el('path', 'paper', { d: 'M31 27h50v37a7 7 0 0 1-7 7H38a7 7 0 0 1-7-7z' }), el('path', 'ink', { d: 'M38 13h36a7 7 0 0 1 7 7v8H31v-8a7 7 0 0 1 7-7z' }), dot('paper', 44, 20.5, 2), dot('paper', 68, 20.5, 2)].concat(days);
+  }
   CS.Promises = function Promises(p) {
     return h('ul', { className: CS.cx('cs-promises', p.className) }, (p.items || []).map(function (x, i) {
-      return h('li', { key: i, className: 'cs-promises__item' }, h('span', { className: 'cs-promises__check', 'aria-hidden': true }, h(CS.Icon, { name: 'check', size: 16 })),
-        h('div', { className: 'cs-promises__text' }, h(T, { t: 'label-large' }, x.title), x.sub ? h(T, { t: 'paragraph-small', className: 'cs-promises__sub' }, x.sub) : null));
+      return h('li', { key: i, className: 'cs-promises__item' }, h('span', { className: 'cs-promises__art' }, h('svg', { viewBox: '0 0 112 84', 'aria-hidden': true }, promiseArt(x.art))), h(T, { t: 'label-small', className: 'cs-promises__text' }, x.title));
     }));
   };
   /* QRCard (48:3301): the code to scan, drawn from a seed (prototype) · note (under it) · seed */

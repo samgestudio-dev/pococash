@@ -127,7 +127,7 @@ follows the keyboard frame by frame. Keep the rules: what stays, what scrolls, 1
 | `CS.SideRail` | Categories beside a list; the selected ink card slides and can be dragged. | `SideRail` (Rows and cards) | `441:29135` |
 | `CS.RailList` | SideRail beside a list of groups: tap to jump, scroll to follow (Choose how to pay). | `RailList` (Rows and cards) | `48:2981` |
 | `CS.Steps` | A numbered how-to; items with a title and a line are stages joined by a line. | `ListLabel · Steps` (Rows and cards) | `48:3202` |
-| `CS.Promises` | What we promise, each with a check on lime. | `Promises` (Rows and cards) | — |
+| `CS.Promises` | What we promise, side by side: a small picture and one line each. | `Promises` (Rows and cards) | — |
 | `CS.LicenceCard` | The licence as a bank card; a tap opens its page. | `LicenceCard` (Rows and cards) | — |
 | `CS.HoloGlow` | Its metal and light: `mark` cuts the app's symbol into it as a mirror; the light follows the phone's gyroscope (WebGL, a still picture without). | `LicenceCard` (Rows and cards) | — |
 | `CS.QRCard` | The QR code to scan (drawn from a seed in the demo: mock). | `QRCard` (Rows and cards) | `48:3301` |

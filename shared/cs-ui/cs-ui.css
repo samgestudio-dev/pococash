@@ -17,6 +17,7 @@
   --cs-pay-row: 4.5rem;                         /* Payment row, a fixed 72 (39:332): no scale token */
   --cs-holo-1: #6f8f3a; --cs-holo-2: #1b2c4a;   /* the licence card's glow without WebGL: lime falls off into deep blue (owner 2026-12-28) */
   --cs-licence-track: 0.04em;   /* its numbers, spaced like a card's */
+  --cs-mini-paper: var(--color-white); --cs-mini-shadow: rgba(0, 0, 0, 0.1);   /* the paper of the small pictures in Why PocoCash and its soft shadow (owner 2026-12-28) */
   --cs-selfie-h: 18.75rem;                      /* Selfie viewfinder, a fixed 300 (57:374): no scale token */
 }
 
@@ -56,6 +57,7 @@ img { display: block; }
 /* Light / Dark artwork (CS.Art): the theme (nearest data-theme) picks one */
 [data-theme="light"] { --cs-art-light: block; --cs-art-dark: none; }
 [data-theme="dark"] { --cs-art-light: none; --cs-art-dark: block; }
+[data-theme="dark"] { --cs-mini-paper: var(--color-gray800); --cs-mini-shadow: rgba(0, 0, 0, 0.3); }   /* a step above its tile */
 .cs-art--light { display: var(--cs-art-light, block); }
 .cs-art--dark { display: var(--cs-art-dark, none); }
 
@@ -806,11 +808,18 @@ button.cs-hhead__meta::after { content: ''; position: absolute; inset: calc(var(
 .cs-howto--way .cs-howto__n { width: var(--space-950); height: var(--space-950); background: var(--bg-inverse-primary); color: var(--content-inverse-primary); }
 .cs-howto__stage { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-100); color: var(--content-primary); }
 .cs-howto__sub { color: var(--content-secondary); }
-.cs-promises { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-700); }
-.cs-promises__item { display: flex; align-items: flex-start; gap: var(--space-500); }
-.cs-promises__check { flex: none; display: grid; place-items: center; width: var(--space-800); height: var(--space-800); border-radius: var(--radius-full); background: var(--bg-brand); color: var(--content-on-brand); }
-.cs-promises__text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-100); color: var(--content-primary); }
-.cs-promises__sub { color: var(--content-secondary); }
+.cs-promises { list-style: none; margin: 0; padding: 0; display: grid; grid-template-rows: auto auto; grid-auto-flow: column; grid-auto-columns: minmax(min-content, 1fr); gap: var(--space-500); }   /* equal; never narrower than a word (large text) */
+.cs-promises__item { grid-row: span 2; display: grid; grid-template-rows: auto auto; grid-template-rows: subgrid; row-gap: var(--space-500); }   /* one row of pictures, one of lines: they start at the same height to the pixel */
+.cs-promises__art { border-radius: var(--radius-300); background: var(--bg-secondary); }
+.cs-promises__art > svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 2px 4px var(--cs-mini-shadow)); }   /* on the whole picture: Safari has no CSS filter inside an svg */
+.cs-promises__text { color: var(--content-primary); text-wrap: balance; }
+.cs-promises__paper { fill: var(--cs-mini-paper); }
+.cs-promises__photo { fill: var(--bg-secondary); }
+.cs-promises__line { fill: var(--border-strong); }
+.cs-promises__ink { fill: var(--content-primary); }
+.cs-promises__lime { fill: var(--bg-brand); }
+.cs-promises__cut { fill: none; stroke: var(--border-strong); stroke-width: 1; stroke-dasharray: 2 2; }
+.cs-promises__check { fill: none; stroke: var(--content-on-brand); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 /* the licence as a bank card: a real one's shape and corners (85.6 × 54, 3.2), on black metal under a lime light (CS.HoloGlow) */
 .cs-licence { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: flex-start; width: 100%; aspect-ratio: 856 / 540; padding: var(--space-700); border-radius: var(--radius-300); background: var(--bg-always-dark); color: var(--content-on-brand-surface); text-align: left; box-shadow: var(--elevation-floating); }
 .cs-licence__logo { margin-bottom: auto; }

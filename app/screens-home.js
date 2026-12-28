@@ -55,9 +55,8 @@
     var row = function (icon, title, sub) { return h(CS.ListRow, { key: icon, icon: icon, title: title, sub: sub, trailing: 'none' }); };
     return [
       h(CS.Section, { key: 'w', title: tx('home.whyPococash'), gap: 500 }, h(CS.Promises, { items: [
-        { title: tx('home.knowTotalFirst'), sub: tx('home.everyFeeDueDateBefore') },
-        { title: tx('home.oneValidIdEnough'), sub: tx('home.noPayslipNoCollateral') },
-        { title: tx('home.payInParts'), sub: tx('home.choosePayments', { a: D.TERM_N[0], b: D.TERM_N[1], c: D.TERM_N[2] }) }] })),
+        { art: 'total', title: tx('home.knowTotalFirst') }, { art: 'id', title: tx('home.oneValidIdNoPayslip') },
+        { art: 'parts', title: tx('home.choosePayments', { a: D.TERM_N[0], b: D.TERM_N[1], c: D.TERM_N[2] }) }] })),
       band('h', h(CS.Section, { title: tx('home.howItWorks'), gap: 500 }, h(CS.Steps, { items: [
         { title: tx('home.applyWithYourId'), sub: tx('home.fiveShortSteps') },
         { title: tx('home.getYourAnswer'), sub: tx('home.usuallyFewMinutesText') },

@@ -32,6 +32,16 @@ window.DM_CHANGES = {
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   undone: { 28: [21, 22, 23, 24, 25, 26, 27] },
   items: [
+    { id: 64,
+      title: { zh: '首页 Why PocoCash：三条卖点改成横排，每条一张小图加一句话', en: 'Home, Why PocoCash: the three selling points side by side, a small picture and one line each' },
+      type: 'improvement', areas: ['home'],
+      scope: ['app/screens-home.js', 'shared/cs-ui/cards.js', 'shared/cs-ui/cs-ui.css', 'shared/cs-ui/README.md', 'shared/gallery.js', 'shared/strings/en.js', 'shared/strings/tl.js', 'CLAUDE.md', 'DESIGN.md'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-28：Why PocoCash 的布局不要和下面的 How it works 一样，改成横向排列。原来两段都是左边一个圆、右边标题加一行字，看起来像同一份列表。现在三条并排：上面是一张小图（账单、证件、日历），下面只剩一句话，标题和说明合成一句。How it works 不变。', en: 'The owner, 2026-12-28: Why PocoCash must not have the layout of How it works under it; side by side instead. Both were a disc on the left with a title and a line, and read as one list. Now the three stand next to each other: a small picture (a bill, an ID, a calendar) and one line under it, the title and its line made into one. How it works stays.' },
+      verify: [
+        { zh: '首页，未登录或新用户：Why PocoCash 一行三列，“Know the total first”、“One valid ID, no payslip”、“Choose 3, 6 or 8 payments”；下面的 How it works 仍是 1、2、3 竖排', en: 'Home, logged out or new: Why PocoCash is one row of three, “Know the total first”, “One valid ID, no payslip”, “Choose 3, 6 or 8 payments”; How it works under it still runs down, 1, 2, 3' },
+        { zh: '320 到 430 宽、英文和 Taglish、浅色和深色：三列等宽，文字不溢出', en: '320 to 430 wide, English and Taglish, Light and Dark: three equal columns, no text runs over' }],
+      pages: ['home'], components: ['Promises'], related: [60, 61] },
     { id: 63,
       title: { zh: '借款已提交：5 秒后自动回首页，按钮显示倒计时', en: 'Loan request sent: Home by itself after 5 seconds, counted down in the button' },
       type: 'improvement', areas: ['borrow'],

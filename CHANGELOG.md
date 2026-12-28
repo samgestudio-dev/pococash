@@ -12,6 +12,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-28 · PocoCash
 
+- home: “Why PocoCash” side by side, a small picture and one line each (`CS.Promises` items are `{ title, art }`; no `sub` any more). **Breaking**. Change #64
 - borrow: the submitted page goes Home by itself after 5 seconds, counted down in its button. Change #63
 - borrow: after more than 30 days an order is confirmed with a face check, not a code (`borrow-face`, API D1 `check`, E3). Change #62
 - home: “Why PocoCash” no longer promises the full amount (it isn't paid out in full); “Pay in parts” instead. Change #61
