@@ -1,0 +1,31 @@
+{
+  "about": "Text update T3 of PocoCash, made in Dev Mode. This record is never edited, renamed or deleted. What such a commit may touch, how to check it and how to take it back: devmode/texts/README.md",
+  "format": 1,
+  "app": "pococash",
+  "update": "T3",
+  "request": 3,
+  "title": "改文案「You need to be 18 or older to apply.」",
+  "link": "https://samge.studio/devmode/?app=pococash#v=strings&ask=3",
+  "asked": {
+    "by": "Stephen_Wang",
+    "at": "2026-12-28T09:50:25.483Z"
+  },
+  "approved": {
+    "by": "Stephen_Wang",
+    "at": "2026-12-28T09:50:25.662Z"
+  },
+  "written": {
+    "by": "Sam",
+    "at": "2026-12-28T10:53:25.263Z",
+    "way": "ai"
+  },
+  "texts": [
+    {
+      "id": "apply.youNeedBe18Older",
+      "lang": "en",
+      "before": "You need to be 18 or older to apply.",
+      "after": "We only accept applications from Filipino citizens over 18.",
+      "by": "Stephen_Wang"
+    }
+  ]
+}

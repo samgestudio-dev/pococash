@@ -456,7 +456,7 @@ window.CS_I18N.add('en', {
   "apply.wellOnlyContactThemIf": "We’ll only contact them if we can’t reach you.",
   "apply.wellSendVerificationCodeThis": "We’ll send a verification code to this number.",
   "apply.widowed": "Widowed",
-  "apply.youNeedBe18Older": "You need to be 18 or older to apply.",
+  "apply.youNeedBe18Older": "We only accept applications from Filipino citizens over 18.",
   "apply.yourApplication": "Your application is in",
   "apply.yourId": "Your ID",
   "apply.yourLoanEstimate": "Your loan estimate",
