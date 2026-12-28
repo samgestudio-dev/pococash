@@ -117,9 +117,8 @@ follows the keyboard frame by frame. Keep the rules: what stays, what scrolls, 1
 | `CS.RatingSummary` | Score, count and star bars. | `ReviewPost · RatingSummary · ReviewCard` (Rows and cards) | `167:610` |
 | `CS.QuickActionCard` | Quick action card (in the library, unused on Home since 2026-11-18). | `QuickActionCard · QuickActions` (Rows and cards) | `166:610` |
 | `CS.WelcomeHero` | The welcome hero for new users. | `WelcomeHero · Stars · LetterHeader` (Rows and cards) | `39:290` |
-| `CS.PageHead` | The big title of a secondary page, optionally with a round icon. | `PageHead · Tracker · SubmittingCard` (Rows and cards)<br>`PageHead · icon · Article · sections` (Rows and cards) | `63:5753` |
-| `CS.Tracker` | Where a loan is: title, line and step bar. | `PageHead · Tracker · SubmittingCard` (Rows and cards) | — |
-| `CS.SubmittingCard` | The card on Borrow · submit · sending. | `PageHead · Tracker · SubmittingCard` (Rows and cards) | — |
+| `CS.PageHead` | The big title of a secondary page, optionally with a round icon. | `PageHead · SubmittingCard` (Rows and cards)<br>`PageHead · icon · Article · sections` (Rows and cards) | `63:5753` |
+| `CS.SubmittingCard` | The card on Borrow · submit · sending. | `PageHead · SubmittingCard` (Rows and cards) | — |
 | `CS.Result` | A full-page outcome (art, title, text). | `EmptyState · Result` (Rows and cards) | — |
 | `CS.LetterHeader` | The A-Z letter over a bank list. | `WelcomeHero · Stars · LetterHeader` (Rows and cards) | — |
 | `CS.ListLabel` | Small caps label over a group of rows. | `ListLabel · Steps` (Rows and cards) | — |
@@ -160,9 +159,8 @@ Shown while a page's first read is out (`APP.useLoad`); Tune → Network → "St
 | `CS.SkArticle` | Message, help article, legal document while they load. | `SkArticle` (Loading (skeletons)) | — |
 | `CS.SkChat` | The chat thread while it loads: bubble-shaped blocks, in / out. | `SkChat` (Loading (skeletons)) | — |
 | `CS.SkMethodList` | Choose how to pay while H2 loads: the rail and the method rows. | `SkMethodList` (Loading (skeletons)) | — |
-| `CS.SkLoanCard` | A loan card while it loads: due (Home) or review (Loan details). | `SkLoanCard · SkTracker · SkSection` (Loading (skeletons)) | — |
-| `CS.SkTracker` | The loan tracker while it loads. | `SkLoanCard · SkTracker · SkSection` (Loading (skeletons)) | — |
-| `CS.SkSection` | A section whose title comes from the server: the title as a bar. | `SkLoanCard · SkTracker · SkSection` (Loading (skeletons)) | — |
+| `CS.SkLoanCard` | Home's loan card while it loads. | `SkLoanCard · SkSection` (Loading (skeletons)) | — |
+| `CS.SkSection` | A section whose title comes from the server: the title as a bar. | `SkLoanCard · SkSection` (Loading (skeletons)) | — |
 | `CS.SkQRCard` | The QR card while H3 loads: the code a 200 block. | `SkQRCard` (Loading (skeletons)) | — |
 
 ## home.js · Home and Borrow tops

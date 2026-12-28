@@ -63,9 +63,8 @@
         { id: 'home', page: 'home', state: 'Being sent', cost: { inputs: 0 } },
         { id: 'acc', page: 'account', state: 'Logged in', cost: { inputs: 0 }, action: tab('Account') },
         { id: 'hist', page: 'history', state: 'Being sent', cost: { inputs: 0 }, action: tap('Loan history', '（收款账户下面）', ' (under the payout account)'), notes: [NL.list] },
-        { id: 'loan', page: 'loan', state: 'Being sent', cost: { inputs: 0, wait: true }, action: t('点标着 "Sending" 的那一笔', 'Tap the loan marked "Sending"'),
-          notes: [dev('放款中、放款失败的那一笔打开借款页的 Loan details（openLoan），不是借款记录详情。', 'A loan being sent or failed opens Borrow’s Loan details (openLoan), not the loan record.')] },
-        { id: 'card', page: 'loan', state: 'Being sent', from: 'home', cost: { inputs: 0, wait: true }, action: t('点金额下面那一行', 'Tap the line under the amount') }] },
+        { id: 'loan', page: 'loan-record', state: 'Being sent', cost: { inputs: 0, wait: true }, action: t('点标着 "Sending" 的那一笔', 'Tap the loan marked "Sending"'),
+          notes: [dev('打开这一笔的记录：金额下写 "Sending to GCash ••• 4057"。放款失败的那一笔（"Action needed"）不打开记录，直接去换账户（openLoan）。', 'Opens this loan’s record: "Sending to GCash ••• 4057" under the amount. A loan whose transfer failed ("Action needed") opens no record but goes straight to changing the account (openLoan).')] }] },
 
     { id: 'history-empty', group: 'loans',
       title: t('还没借过款时的借款记录', 'Loan history before the first loan'),

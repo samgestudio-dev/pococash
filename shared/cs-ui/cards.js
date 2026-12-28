@@ -88,8 +88,8 @@
       h(CS.KV, { k: p.termLabel || tx('ui.termUp'), v: p.term }),
       h(CS.Button, { label: p.cta || tx('ui.applyNow'), onClick: p.onApply }));
   };
-  /* LoanStatusCard (34:263): state: offer | active | overdue | review | paid | none · title · amount · badge · action (pill label) · onAction · onClick
-     offer / review / paid: · meta · metaIcon (the line under the amount) — a chevron shows the card opens.
+  /* LoanStatusCard (34:263): state: offer | active | overdue | paid | none · title · amount · badge · action (pill label) · onAction · onClick
+     offer / paid: · meta · metaIcon (the line under the amount) — a chevron shows the card opens.
      active (34:190) / overdue (34:207), owner 2026-11-18: label + status badge ("Due in 12 days" / "Overdue 3 days"), the amount (· old: a
      struck-through earlier amount), a divider, then the due date (· dueLabel · dueDate; calendar / triangle-alert) on the left and the
      small primary pill "Pay now" on the right (owner, 2026-12-23: 48 was too tall) (space between). The defaults are Figma's sample words; pages pass their own.
@@ -99,7 +99,7 @@
   tx.each(function () { LS = { offer: { title: tx('common.youCanBorrowUp'), pill: [tx('common.borrow'), 'brand'] },
     active: { title: tx('common.nextPayment'), badge: ['Due in 12 days', 'neutral'], pill: [tx('common.payNow'), 'primary'], dueLabel: tx('common.dueDate'), dueIcon: 'calendar' },
     overdue: { title: tx('common.overdueAmount'), badge: ['Overdue 3 days', 'negative'], pill: [tx('common.payNow'), 'primary'], dueLabel: tx('ui.wasDue'), dueIcon: 'triangle-alert' },
-    review: { title: tx('ui.application'), badge: [tx('common.inReview'), 'accent'] }, paid: { title: tx('ui.allPaid'), badge: [tx('common.paidOff'), 'positive'] } }; });
+    paid: { title: tx('ui.allPaid'), badge: [tx('common.paidOff'), 'positive'] } }; });
   CS.LoanStatusCard = function LoanStatusCard(p) {
     var state = p.state || 'offer', d = LS[state] || LS.offer, badge = p.badge !== undefined ? p.badge : d.badge,
       pill = p.action !== undefined ? (p.action ? [p.action, p.actionVariant || (d.pill || [])[1] || 'primary'] : null) : d.pill;
@@ -406,12 +406,6 @@
       p.icon ? h('span', { className: 'cs-pagehead__icon' }, h(CS.Icon, { name: p.icon })) : null,
       h(T, { t: 'heading-' + (p.size || 'large'), as: 'h1', className: 'cs-pagehead__title' }, p.title),
       p.sub ? h(T, { t: 'paragraph-' + (p.subSize || 'medium'), as: 'p', className: 'cs-pagehead__sub' }, p.sub) : null, p.children);
-  };
-  /* Tracker: where a loan is · title · sub · tone (negative: the sub in red) · filled (steps done of 4) · steps (the words under the bar) */
-  CS.Tracker = function Tracker(p) {
-    return h('div', { className: CS.cx('cs-tracker', p.tone === 'negative' && 'is-negative', p.className) },
-      h(T, { t: 'heading-small' }, p.title), p.sub ? h(T, { t: 'paragraph-small', className: 'cs-tracker__sub' }, p.sub) : null,
-      h(CS.ProgressSteps, { filled: p.filled, of: p.of }), p.steps ? h(T, { t: 'paragraph-xsmall', className: 'cs-tracker__steps' }, p.steps) : null);
   };
   /* SubmittingCard (Borrow · submit · sending): title · rows [[icon, text]] · filled (progress) · note */
   CS.SubmittingCard = function SubmittingCard(p) {

@@ -76,11 +76,6 @@ window.DM_PAGES = (function () {
         { name: '失败', en: 'Failed', params: { amount: 10000, state: 'failed' } }] },
       { id: 'borrow-submitting', name: '提交中', en: 'Submitting', page: 'borrow-submitting', note: '约 2 秒后进入已提交', noteEn: 'Moves on after about 2 seconds' },
       { id: 'borrow-done', name: '已提交', en: 'Submitted', page: 'borrow-done', params: { amount: 10000 }, note: '下单后 5 秒自动回首页；从这里打开停在 5 秒', noteEn: 'After an order it goes Home by itself in 5 seconds; opened here it stays at 5' },
-      { id: 'loan', name: '借款详情', en: 'Loan details', q: 'loan=sending', page: 'loan', states: [
-        { name: '放款中', en: 'Being sent', q: 'loan=sending' },
-        { name: '放款失败', en: 'Transfer failed', q: 'loan=failed' },
-        { name: '重新放款中', en: 'Sending again', q: 'loan=resending' },
-        { name: '加载中', en: 'Loading', q: 'loan=sending&net=hold' }] },
       { id: 'borrow-method', name: '收款方式', en: 'Withdrawal method', page: 'borrow-method', states: [
         { name: '填写', en: 'Form' },
         { name: '银行', en: 'Bank', js: then(click('.cs-page button', 'Online bank')) },
@@ -220,7 +215,8 @@ window.DM_PAGES = (function () {
         { name: '有记录', en: 'With loans', q: A + '&history=on' },
         { name: '放款中', en: 'Being sent', q: 'loan=sending&history=on' },
         { name: '空', en: 'Empty', q: 'user=new&history=on' }] },
-      { id: 'loan-record', name: '借款详情', en: 'Loan record', page: 'loan-record', q: A + '&history=on', params: { id: 'current' }, states: [
+      { id: 'loan-record', name: '单笔借款记录', en: 'Loan record', page: 'loan-record', q: A + '&history=on', params: { id: 'current' }, states: [
+        { name: '放款中', en: 'Being sent', q: 'loan=sending&history=on', params: { id: 'current' } },
         { name: '还款中', en: 'Active', q: A + '&history=on', params: { id: 'current' } },
         { name: '逾期', en: 'Overdue', q: O + '&history=on', params: { id: 'current' } },
         { name: '已还清', en: 'Paid off', q: 'history=on', params: { id: 'oct02' } },
@@ -741,7 +737,7 @@ window.DM_PAGES = (function () {
       edge: ['E1 fails here (network, CANNOT_BORROW): error with Retry or back to Borrow (to design).', 'The app goes to the background: on return read the loan (G1 / G2), never send E1 again.', 'Hardware back is ignored.'],
       boundary: ['Mock: timers and fixed rows.', 'Production-ready: SubmittingCard, Art.'],
       accept: ['No back arrow; the progress fills; Submitted opens by itself.', 'The rows show the real amount, account and plan.'],
-      questions: ['The amount on Loan details and Home still comes from data.js (₱10,000), not the order.'] },
+      questions: [] },
     'borrow-done': {
       purpose: 'Confirms the loan request is in.',
       entry: ['Submitting finishes'],
@@ -754,25 +750,10 @@ window.DM_PAGES = (function () {
       edge: ['A back gesture does what Done does.'],
       boundary: ['Mock: Done writes Tune (loan=sending) and reloads on Home — replace with a Home refresh (B2).', 'Production-ready: Result.'],
       accept: ['Shows the amount, account and first payment just ordered.', 'The question shows only when P1 says so.', 'Done, or 5 seconds, lands on Home with the loan being sent, with no sheet.', 'With a pop-up open the page stays as long as it is open.'] },
-    loan: {
-      purpose: 'Details of a loan that is being sent, being sent again, or whose transfer failed.',
-      entry: ['Home’s top while a loan is being sent: the line under the amount (with a chevron)', 'Loan history → the pending loan (when on)', 'Inbox → View loan (messages are off for now)'],
-      exits: ['Back arrow', 'Failed: "Change withdrawal method" → Withdrawal method (fix)', 'An active / overdue loan id opens its Loan record instead'],
-      rules: [
-        'Status card: badge Sending / Not sent (red), the amount, and "To <account>" (after a fix, the new one) or, when failed, "Applied <date>". No in review state (owner 2026-12-25).',
-        'Tracker — being sent: "Sending your money · To <account> · usually within 2 hours", Submitted · Sending · Done. Sending again: "Sending your money again · To <account> · usually within 2 hours". Failed (red): "We couldn’t send your money · Change your withdrawal method to try again".',
-        'Details: First payment, Loan term "180 days · pay every 15 days", Loan date, Send to.',
-        'A "While you wait" banner, except when failed. The bottom button only when failed.'],
-      states: [['Being sent', TUNE + 'loan=sending, ?page=loan'], ['Transfer failed', TUNE + 'loan=failed'], ['Sending again', TUNE + 'loan=resending']],
-      data: ['G2 GET /loans/{id} (state, tracker, amount, account, first payment, loan date) · P2 banner (placement loan-waiting).'],
-      edge: ['The state changes while open (sent, declined): refresh on return to the app; a declined loan is not designed here.', 'G2 fails: system error with Retry.'],
-      boundary: ['Mock: D.pending (its account after a fix comes from the saved order); the tracker copy is in the screen — use G2.', 'Production-ready: LoanStatusCard, Tracker, KVs, Banner.'],
-      accept: ['Each state shows its badge, tracker and details as in Dev Mode.', 'Only Failed has the bottom button, and it opens Withdrawal method in fix mode.', 'Only Failed hides the banner.', 'Light and Dark match.'],
-      questions: ['Loan term reads "180 days" for every term (owner 2026-11-21).'] },
     'borrow-method': {
       purpose: 'Choose where the loan is sent: an e-wallet or a bank account.',
-      entry: ['Borrow → "Send money to" (the account is first added in step 5 of applying: kyc-account)', 'Account → "Where we send your loan" (after a failed transfer: fix)', 'Loan details (failed) or the Home failed card → "Change withdrawal method" (fix)'],
-      exits: ['Save (valid) → "Is this account correct?" sheet → "Confirm" → selfie guide → face check passes → Your account is changed (method-done) → Done → the page it was opened from — fix: the loan becomes "sending again" to the new account: Home\'s card shows badge "Sending again" and "Method changed · sending to <account>", Loan details the Sending-again tracker (owner 2026-11-20)', '"Edit", the close button or a drag down → the form, as it was', 'Back arrow without saving', 'Bank name → Choose your bank sheet'],
+      entry: ['Borrow → "Send money to" (the account is first added in step 5 of applying: kyc-account)', 'Account → "Where we send your loan" (after a failed transfer: fix)', 'Home’s top after a failed transfer → "Change account" (fix)'],
+      exits: ['Save (valid) → "Is this account correct?" sheet → "Confirm" → selfie guide → face check passes → Your account is changed (method-done) → Done → the page it was opened from — fix: the loan becomes "sending again" to the new account: Home\'s top says "Being sent to you" and "Sending to <account>" (owner 2026-11-20)', '"Edit", the close button or a drag down → the form, as it was', 'Back arrow without saving', 'Bank name → Choose your bank sheet'],
       rules: [
         '"Where should we send your money?" · "Your loan will be sent to this account."; segmented E-wallet | Online bank (switching clears the errors).',
         'E-wallet: Maya, GCash, Coins.ph ("Supports loans of ₱50,000 and up"), GrabPay, ShopeePay, Omnipay with radios; GCash and its number start selected. Field "Account number" (owner, 2026-12-22: the same label as for a bank, no +63), filled in with the person\'s own mobile number; takes 9… (10 digits) or 09… (11 digits); helper "Use the mobile number linked to your <wallet> account."',
@@ -784,7 +765,7 @@ window.DM_PAGES = (function () {
       edge: ['F3 field errors show on the fields.', 'F4 fails: stay, keep the account, toast with Retry.', 'Double tap on Confirm: one selfie guide opens.', 'Leaving before the check passes: nothing is saved.', 'Long bank names wrap at 360 px.'],
       a11y: ['The segmented control is a tab list; wallets are a radio group.'],
       boundary: ['Mock: WALLETS / BANKS lists; Save writes APP.S.order.method (kept in sessionStorage for the demo, MOCK F3); APP._bank global.', 'Production-ready: Segmented (MaskTrack), ListRow, TextField.'],
-      accept: ['Switching tabs clears errors.', 'A bad number, no bank, or a short account number each show their error; Save does not leave.', 'A valid Save opens the sheet with the same name and number; Edit keeps what was typed; Confirm opens the selfie guide; a passed check opens Your account is changed (normal / fix).', 'Fix: back on Home the failed card is replaced by the sending-again card with the new account.', 'Every state matches Dev Mode; Light and Dark match.'],
+      accept: ['Switching tabs clears errors.', 'A bad number, no bank, or a short account number each show their error; Save does not leave.', 'A valid Save opens the sheet with the same name and number; Edit keeps what was typed; Confirm opens the selfie guide; a passed check opens Your account is changed (normal / fix).', 'Fix: back on Home the failed transfer gives way to "Being sent to you" with the new account.', 'Every state matches Dev Mode; Light and Dark match.'],
       questions: ['One saved account or a list (API.md Q7)? Does Save change the default or only this loan?', 'Coins.ph says "loans of ₱50,000 and up", above the ₱40,000 maximum. Hide it?'] },
     'method-selfie-guide': {
       purpose: 'Changing the withdrawal account: why a selfie is needed, before the camera opens.',
@@ -803,7 +784,7 @@ window.DM_PAGES = (function () {
     'method-done': {
       purpose: 'Confirms where the money goes from now on.',
       entry: ['Changing the account: the face check passes (method-selfie)'],
-      exits: ['"Done" → the page Withdrawal method was opened from: Borrow, Account, Home or Loan details'],
+      exits: ['"Done" → the page Withdrawal method was opened from: Borrow, Account or Home'],
       rules: ['Owner, 2026-12-23: a page, not a toast. No back arrow. "Your account is changed", the new account masked (Send to).',
         'Changed: "We’ll send your next loan here."', 'After a failed transfer (fix): "We’re sending your money again, usually within 2 hours." and the Amount.'],
       states: [['Changed', '?page=method-done'], ['Sending again', TUNE + 'loan=failed + params {fix: true}']],

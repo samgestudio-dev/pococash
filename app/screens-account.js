@@ -94,9 +94,9 @@
     // MOCK(delay): the article is a skeleton until K2 returns
     var ready = APP.useLoad('message');
     var m = messages().filter(function (x) { return x.id === p.params.id; })[0] || messages()[0] || {}, L = D.loan, paused = m.id === 'approved' && L && L.overdue && !D.canBorrow;
-    /* "View loan" opens the loan's record (with loan history off: the Pay tab for a loan being paid, the pending loan's details, or Home) */
-    var view = function () { if (L && !APP.hasHistory()) APP.tab('repay'); else if (L || D.pending) APP.go('loan', { id: L ? L.id : 'pending' }); else if (APP.hasHistory()) APP.go('history'); else APP.home(); };
-    var action = paused ? { label: tx('common.payNow'), onClick: function () { APP.tab('repay'); } } : m.action ? { label: m.action, onClick: m.id === 'approved' ? view : function () { APP.home(); } } : null;
+    /* "View loan" opens the loan's record (with loan history off: the Pay tab for a loan being paid, or Home). A loan on its way has no page, so no button (owner, 2026-12-28) */
+    var view = function () { if (L && !APP.hasHistory()) APP.tab('repay'); else if (L) APP.go('loan-record', { id: L.id }); else if (APP.hasHistory()) APP.go('history'); else APP.home(); };
+    var action = paused ? { label: tx('common.payNow'), onClick: function () { APP.tab('repay'); } } : m.action && !(m.id === 'approved' && !L && D.pending) ? { label: m.action, onClick: m.id === 'approved' ? view : function () { APP.home(); } } : null;
     /* loading (owner 2026-11-21): meta line, the title as 2 bars, then 2 paragraphs; no bottom button until the message says which */
     if (!ready) return h(CS.Page, { top: h(CS.NavBar, { title: tx('account.message'), onBack: APP.back }) },
       h(CS.SkArticle, { titleSize: 'large', gap: 300, spacer: true, paragraphs: [3, 4] }));

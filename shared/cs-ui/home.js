@@ -16,7 +16,7 @@
     return h('div', { className: 'cs-hhead__bar' }, h(CS.AppName, { name: p.appName }),
       p.right || h(CS.CircleButton, { icon: 'headset', look: 'onbrand', label: tx('common.contactUs'), onClick: p.onContact }));
   }
-  /* HomeHeader (Home A, Figma Home header · dashboard 161:618): type: offer | status | welcome · label · amount · meta · metaIcon · title · body · cta (button label; primary) · onCta · onMeta (the meta line opens something: a chevron after it) · onContact
+  /* HomeHeader (Home A, Figma Home header · dashboard 161:618): type: offer | status | welcome · label · amount · meta · metaIcon · title · body · cta (button label; primary) · onCta · onContact
      · steps ({ filled, of, note }: a steps bar with its line under the body — the application being checked; owner 2026-12-22) · appName · art (welcome: the hero picture) · loading (owner 2026-11-21: until B2 returns — the App bar real; the label, the amount, the line
      under it and the button area are skeleton blocks in the theme's own colours; one "Loading" region) */
   /* BrandHeader (Figma Pay · Top, owner 2026-11-21): the yellow top for a HomeStage — the title stays put (as Home's App bar: the sheet rises
@@ -51,7 +51,7 @@
         type === 'offer' ? h('div', { className: 'cs-hhead__amount' },
           h(T, { t: 'label-xsmall', className: 'cs-hhead__label' }, p.label || tx('common.youCanBorrowUp')),
           h('div', { className: 'cs-hhead__row' }, h(T, { t: 'mono-display-large', num: true }, p.amount)),
-          p.meta ? h(p.onMeta ? 'button' : 'div', { type: p.onMeta ? 'button' : undefined, className: 'cs-hhead__meta', onClick: p.onMeta }, p.metaIcon !== false ? h(CS.Icon, { name: p.metaIcon || 'info' }) : null, h(T, { t: 'paragraph-small' }, p.meta), p.onMeta ? h(CS.Icon, { name: 'chevron-right' }) : null) : null)
+          p.meta ? h('div', { className: 'cs-hhead__meta' }, p.metaIcon !== false ? h(CS.Icon, { name: p.metaIcon || 'info' }) : null, h(T, { t: 'paragraph-small' }, p.meta)) : null)
           : h(R.Fragment, null,
             p.label && type === 'status' ? h(T, { t: 'label-xsmall', className: 'cs-hhead__label' }, p.label) : null,
             h(T, { t: type === 'welcome' ? 'heading-large' : 'heading-small', as: 'h1', className: 'cs-hhead__title' }, p.title),

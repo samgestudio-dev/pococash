@@ -90,7 +90,7 @@ Flow: verify sheet → A1 (purpose borrow) → code sheet → E1. The "submittin
 | Id | Method + path | Accepts → returns (key fields) | Screens | When |
 |---|---|---|---|---|
 | G1 | `GET /loans?cursor=` | `[{ id, amount, state: review\|disbursing\|failed\|active\|overdue\|paid\|cancelled\|declined, appliedAt, closedAt }]`, newest first | history (grouped by month on the phone) | Open, paged |
-| G2 | `GET /loans/{id}` | `{ id, state, amount, total, termDays, loanDate, closedAt, withdrawal: { name, numberMasked }, tracker: { title, sub, tone, steps: [..], done }, payments: [{ n, final, date, amount, paid }], overdue: { dueNow, lateFee, daysLate, since } \| null, cancel: { allowed, until } }` | loan (sending / sending again / failed), loan-record (active, overdue, paid, cancelled, declined), message ("View loan") | Open |
+| G2 | `GET /loans/{id}` | `{ id, state, amount, total, termDays, loanDate, closedAt, withdrawal: { name, numberMasked }, payments: [{ n, final, date, amount, paid }], overdue: { dueNow, lateFee, daysLate, since } \| null, cancel: { allowed, until } }` | loan-record (sending, active, overdue, paid, cancelled, declined), message ("View loan") | Open |
 | G3 | `POST /loans/{id}/cancel` | `{ reasonCode, note (≤500) }` → `{ returnAmount, payBy (24 h after the money arrived) }` then the app opens H3 with `purpose: return` | cancel-loan → pay (return) → loan-cancelled | Action |
 | G4 | `GET /loans/{id}/documents/{agreement\|disclosure}` | The signed documents of this loan (same shape as E2, or a PDF URL) | loan-record → legal | Open |
 
@@ -177,7 +177,7 @@ The unread count is in B1 (the Messages row on Account, when on). The message no
 | Id | Method + path | Accepts → returns (key fields) | Screens | When |
 |---|---|---|---|---|
 | P1 | `GET /config` *public* | `{ minVersion, latestVersion, forceUpdate, storeUrl, maintenance: { on, message }, offersUrl (the web page under Home when not approved), features: { messages }, rating: { askAfterBorrow, storeUrl }, otp: { resendSeconds, channels }, placesVersion, listsVersion, channelsVersion, rules: { maxLoans, graceDays: 3, cancelHours: 24 } }` | splash (and every app start), system-missing ("Update CashSaya") | Cache, refresh on app start |
-| P2 | `GET /banners?placement=home\|loan-waiting\|declined` *public* | `[{ id, imageUrl (656×240 @2x), alt, link }]` | home ("For you"), loan ("While you wait") | Open (inside B2 for home) |
+| P2 | `GET /banners?placement=home\|declined` *public* | `[{ id, imageUrl (656×240 @2x), alt, link }]` | home ("For you") | Open (inside B2 for home) |
 | P3 | `POST /feedback/app-rating` | `{ answer: like\|dislike, source: after_borrow }` | rating, rating-good, rating-bad sheets | Action. Optional |
 | P4 | `GET /partner-offers?placement=home` | Not used now: the partner card on Home is hidden (owner, 2026-12-22) | — | — |
 
@@ -285,7 +285,6 @@ static, with some server data or one call; "No" = nothing from the server.
 | `borrow` Borrow | Yes | C1 (min, max, step, default, terms), D1 quote, F2 default account, M2 legal line | D1 on every amount / term change | Slider, agreement tick and nudge, term chips UI |
 | `borrow-submitting` Submitting | Yes | E1 progress | E1 (if not already sent from the code sheet or the face check) | Progress animation, "keep the app open" |
 | `borrow-done` Submitted | Partly | Amount, account, first payment and ETA from the E1 response; P1 `rating.askAfterBorrow` (whether "Enjoying PocoCash?" shows) | P3 (optional) | Done → home |
-| `loan` Loan details (pending) | Yes | G2: state, tracker steps, amount, account, first payment, loan date; P2 banner (placement loan-waiting) | — ("Change withdrawal method" → borrow-method) | — |
 | `borrow-method` Withdrawal method | Yes | F1 wallets (with notes) and banks, F2 current account | F3 save; F4 retry when opened from a failed transfer | E-wallet / bank switch, number checks (10 digits; 10–16 digits) |
 | `method-selfie-guide` Change account · selfie guide | No | — | — | Static |
 | `method-selfie` Change account · face check | Yes | — | F5 selfie + liveness, then F3 (and F4) | Camera |
@@ -369,7 +368,7 @@ static, with some server data or one call; "No" = nothing from the server.
 | `rating-good` Rate us on Google Play? (sheet) | Partly | P1 store URL | P3 (optional) | Opens the store |
 | `rating-bad` Sorry to hear that (sheet) | No | — | P3 (optional) | → contact |
 
-**Count:** Yes 45 · Partly 16 · No 9 → **61 of 70 ids need the server** (all or in part).
+**Count:** Yes 44 · Partly 16 · No 9 → **60 of 69 ids need the server** (all or in part).
 
 ---
 
@@ -391,10 +390,10 @@ Typed into the demo today, but likely to change without an app release. Suggeste
 | Amount rules: min ₱500, step ₱100 (₱12,200 yes, ₱12,222 no; owner, 2026-12-23), the server checks it too and rounds max down to a step, default ₱10,000, chips ₱5,000 / ₱10,000 / ₱20,000, one loan at a time | `MIN`, `STEP`, `defaultAmount`, amount sheet, `MAX_LOANS` | C1 |
 | Temporary credit ₱10,000 until Nov 20; base amount ₱40,000 | `TEMP`, `TEMP_END`, `LIMIT` | C1 `tempCredit` |
 | Dates in state copy: reapply Dec 12, expired Nov 10 | home header | B1 |
-| Timing promises: "within 2 hours", "8 AM – 8 PM", cancel within 24 hours, 15:00 payment hold, QR expiry, OTP resend 0:59, lock 10:00 after 5 tries | borrow, loan, cancel-loan, pay, otp | Server values (G2, H3, A1, P1) |
+| Timing promises: "within 2 hours", "8 AM – 8 PM", cancel within 24 hours, 15:00 payment hold, QR expiry, OTP resend 0:59, lock 10:00 after 5 tries | borrow, cancel-loan, pay, otp | Server values (G2, H3, A1, P1) |
 | E-wallets (6, Coins.ph note) and banks (43) with logos | `WALLETS`, `BANKS`, `CS.logoFor` + bundled logos | F1 with `logoUrl` (keep bundled logos as a fallback) |
 | Payment methods, categories, "Recommended" badges, which are unavailable, "How to pay" steps, biller, merchant "Payso · CashSaya", payment number | `RAIL`, `METHODS`, `UNAVAILABLE`, pay screen | H2 / H3 |
-| Promo banner (placeholder 656×240 @2x) | home "For you", loan "While you wait" | P2 |
+| Promo banner (placeholder 656×240 @2x) | home "For you" | P2 |
 | Option lists: marital status, gender, ID types; cancel and delete reasons | `LISTS`, `CANCEL`, `DELETE` | I1 (codes stored, labels shown) |
 | Inbox messages ("Your loan is approved", "Payment due in 3 days") | `messages()` in screens-account.js | K1 / K2, written by the server |
 | Places (PSGC 2025-2Q) | `app/ph-places.js` | J1 static file with version |

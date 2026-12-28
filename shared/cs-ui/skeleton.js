@@ -5,7 +5,7 @@
    titles, tabs, section titles, bottom bar with its button disabled) and swap only the data for these.
    Primitives: Sk (a block) · SkText (a bar centred in a text style's line height) · SkLines (a paragraph) · SkCircle · Placeholders (the one
    role="status" region; blocks are aria-hidden). Shapes: SkPaymentRow · SkMessageCard · SkListRow · SkKV · SkArticle · SkChat · SkMethodList ·
-   SkLoanCard · SkTracker · SkAmountField · SkSteps · SkQRCard · SkSection. The look (bgTertiary, the 1.4 s sweep,
+   SkLoanCard · SkAmountField · SkSteps · SkQRCard · SkSection. The look (bgTertiary, the 1.4 s sweep,
    the reduced-motion breathing) is .cs-sk in cs-ui.css. Figma draws the resting state (no sweep). Depends on core.js. */
 (function () {
   'use strict';
@@ -115,14 +115,9 @@
         return h('section', { key: g, className: 'cs-raillist__group' }, h('div', { className: 'cs-grouphead' }, h(CS.SkText, { t: 'label-xsmall', w: pick(['38%', '46%'], g), style: { flex: '1 1 auto' } })), rows);
       })));
   };
-  /* SkLoanCard (like LoanStatusCard 34:263): state due (the Home card of a loan being paid: label + badge pill, amount, divider, due label and
-     date, the 36 pill) | review (Loan details: title real, badge pill, chevron, amount, the meta line) · title (review: the fixed word) */
-  CS.SkLoanCard = function SkLoanCard(p) {
+  /* SkLoanCard (like LoanStatusCard 34:263): the Home card of a loan being paid: label + badge pill, amount, divider, due label and date, the 36 pill */
+  CS.SkLoanCard = function SkLoanCard() {
     var pill = h(CS.Sk, { w: S(1600), h: S(700), r: 'full' });
-    if (p.state === 'review') return h('div', { className: 'cs-card' },
-      h('div', { className: 'cs-card__top' }, h(T, { t: 'label-medium' }, p.title || tx('ui.application')), pill, h(CS.Icon, { name: 'chevron-right', size: 16 })),
-      h(CS.SkText, { t: 'mono-display-medium', w: '55%' }),
-      h('div', { className: 'cs-card__meta' }, h(CS.SkCircle, { size: S(600) }), h(CS.SkText, { t: 'paragraph-small', w: '50%', style: { flex: '1 1 auto' } })));
     return h('div', { className: 'cs-card cs-card--due' },
       h('div', { className: 'cs-card__top' }, h(CS.SkText, { t: 'label-medium', w: '40%' }), pill),
       h('div', { className: 'cs-card__amount' }, h(CS.SkText, { t: 'mono-display-medium', w: '55%', style: { flex: '1 1 auto' } })),
@@ -130,11 +125,6 @@
       h('div', { className: 'cs-card__due' },
         h('div', { className: 'cs-card__duetext', style: { flex: '1 1 auto' } }, h(CS.SkText, { t: 'paragraph-xsmall', w: '30%' }), h(CS.SkText, { t: 'label-medium', w: '50%' })),
         h(CS.Sk, { w: 'calc(' + S(1600) + ' + ' + S(500) + ')', h: S(950), r: 'full' })));   /* the Pay now pill: 36 high, about its width */
-  };
-  /* SkTracker (like Tracker): title, sub, the steps bar as a block, the step words */
-  CS.SkTracker = function SkTracker() {
-    return h('div', { className: 'cs-tracker' }, h(CS.SkText, { t: 'heading-small', w: '65%' }), h(CS.SkText, { t: 'paragraph-small', w: '45%' }),
-      h(CS.Sk, { h: S(100), r: 'full' }), h(CS.SkText, { t: 'paragraph-xsmall', w: '70%' }));
   };
   /* SkAmountField (like AmountField 34:329, display): label real, the amount as a big bar, the line under it as a bar · label · range (false: none) */
   CS.SkAmountField = function SkAmountField(p) {

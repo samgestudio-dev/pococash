@@ -23,9 +23,8 @@
     /* everything about borrowing is said here and nowhere else, one state at a time (owner, 2026-12-23): the transfer that failed takes Borrow's place … */
     if (pend && pend.state === 'failed') return Object.assign(base, { type: 'status', label: tx('home.transferFailed'), title: tx('common.weCouldntSendYourMoney'), body: tx('home.didntGoThroughChangeYour', { amount: P(pend.amount), account: pend.method.split(' ')[0] }),
       cta: tx('common.changeAccount'), onCta: function () { APP.go('borrow-method', { fix: true }); } });
-    /* … a loan on its way says so (never "in review": owner, 2026-12-25), and its line opens Loan details … */
-    if (pend) return Object.assign(base, { type: 'offer', label: tx('home.beingSentYou'), amount: P(pend.amount), meta: tx('common.sendingTo', { account: pend.method }), metaIcon: false,
-      onMeta: function () { APP.go('loan', { id: 'pending' }); }, cta: tx('common.borrow'), ctaDisabled: true });
+    /* … a loan on its way says so (never "in review": owner, 2026-12-25); there is no page about it, so its line is only text (owner, 2026-12-28) … */
+    if (pend) return Object.assign(base, { type: 'offer', label: tx('home.beingSentYou'), amount: P(pend.amount), meta: tx('common.sendingTo', { account: pend.method }), metaIcon: false, cta: tx('common.borrow'), ctaDisabled: true });
     /* … and a loan being paid says how much was borrowed, with Borrow off (owner, 2026-12-22: one at a time) */
     if (!D.canBorrow) return Object.assign(base, { type: 'offer', label: tx('home.amountBorrowed'), amount: P(L.principal), meta: tx('home.payOffThisLoanBorrow'), metaIcon: false, cta: tx('common.borrow'), ctaDisabled: true });
     return Object.assign(base, { type: 'offer', label: tx('common.youCanBorrowUp'), amount: P(D.credit.available), meta: tx('home.anyAmountFrom', { amount: P(D.MIN) }), metaIcon: false, cta: tx('common.borrow'), onCta: function () { APP.go('borrow'); } });
@@ -78,7 +77,7 @@
   /* "Your payments": only the payment card in one of its states, always with the same title (owner, 2026-12-23); the arrow opens the Pay tab's list */
   function Payments(p) {
     return h(CS.Section, { title: tx('home.yourPayments'), action: 'arrow-right', onAction: function () { APP.tab('repay'); } },
-      p.loading ? h(CS.SkLoanCard, { state: 'due' }) : /approved|expired/.test(p.user) ? h(LoanCard) : h(CS.LoanStatusCard, { state: 'none' }));
+      p.loading ? h(CS.SkLoanCard) : /approved|expired/.test(p.user) ? h(LoanCard) : h(CS.LoanStatusCard, { state: 'none' }));
   }
 
   /* Home A (dashboard) — every state in Figma 125:8301 */

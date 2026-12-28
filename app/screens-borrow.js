@@ -1,7 +1,6 @@
-/* @handoff reference (behaviour) · mock (data) — data from API C1, D1, E1, E2, F1, F2, F3, F4, G2, M2, P1, P2 */
+/* @handoff reference (behaviour) · mock (data) — data from API B2, C1, D1, E1, E2, F1, F2, F3, F4, M2, P1 */
 /* CashSaya app — borrowing from Home A (Figma "Borrow"): the Borrow page (Home B's order page, owner 2026-11-18) → verify → code →
-   submitting → submitted; the loan details while it is reviewed / sent / failed; the withdrawal method (e-wallet or bank, with the bank
-   list). The ordering sheets live in screens-home.js. */
+   submitting → submitted; the withdrawal method (e-wallet or bank, with the bank list). The ordering sheets live in screens-home.js. */
 (function () {
   'use strict';
   var tx = window.CS_I18N.tx;   /* every text a person reads is a string: shared/strings/en.js, tl.js */
@@ -20,23 +19,20 @@
     var pl = D.planFor(amount, term || 0);
     return { label: D.TERMS[term || 0], n: D.TERM_DAYS, plan: pl };
   }
-  /* the order just sent, kept for the loan details after borrow-done reloads the app */
-  // MOCK(G2): production reads the pending loan (term, account) from G2 / B2; the demo keeps the order in sessionStorage
+  /* the order just sent (its amount and account), kept because borrow-done reloads the app */
+  // MOCK(B2): production reads the pending loan from B2; the demo keeps the order in sessionStorage
   var KEEP = 'pococash.order';
-  function sent() {
-    var s = {}, o = APP.S.order || {}; try { s = JSON.parse(sessionStorage.getItem(KEEP) || 'null') || {}; } catch (e) {}
-    return { term: o.term != null ? o.term : (s.term || 0), method: o.method || s.method || null };
-  }
-  /* the loan just applied for shows the amount that was ordered (Home's loan card, Loan details), not data.js's ₱10,000 */
-  // MOCK(G2): the server returns the pending loan with its amount
+  function sentTo() { if (APP.S.order.method) return APP.S.order.method; try { return (JSON.parse(sessionStorage.getItem(KEEP) || 'null') || {}).method || null; } catch (e) { return null; } }
+  /* the loan just applied for shows the amount that was ordered (Home's top), not data.js's ₱10,000 */
+  // MOCK(B2): the server returns the pending loan with its amount
   (function () { var k = null; try { k = JSON.parse(sessionStorage.getItem(KEEP) || 'null'); } catch (e) {}
     if (D.pending && k && k.amount) { D.pending.amount = k.amount; D.pending.plan = D.plan(k.amount); }
     if (D.pending && /sending/.test(D.pending.state) && k && k.method) D.pending.method = payTo(k.method).short;
     /* the account added while applying is still there after a reload (Tune); an address that sets the account state (Dev Mode) starts clean */
     if (k && k.method && !D.payoutUnsupported && !new URLSearchParams(location.search).has('user')) APP.S.order.method = k.method; })();
-  /* the transfer failed and the method was changed (owner 2026-11-20): the loan becomes "sending again" to the new account — Home's card,
-     Loan details and the history row follow at once, and Tune → Loan keeps it on a reload */
-  // MOCK(F4): production re-reads the pending loan (G2) after F4; the demo changes the sample in place and writes Tune
+  /* the transfer failed and the method was changed (owner 2026-11-20): the loan becomes "sending again" to the new account — Home's top
+     and the history row follow at once, and Tune → Loan keeps it on a reload */
+  // MOCK(F4): production re-reads the pending loan (B2) after F4; the demo changes the sample in place and writes Tune
   function resend(m) {
     var to = payTo(m); if (!D.pending) return;
     D.pending.state = 'resending'; D.pending.method = to.short;
@@ -119,7 +115,7 @@
     R.useEffect(function () { if (sec === 0) done(); }, [sec]);
     var amt = p.params.amount || APP.S.order.amount || 10000, term = p.params.term != null ? p.params.term : (APP.S.order.term || 0), to = payTo(APP.S.order.method), first = D.planFor(amt, term).rows[0], fb = R.useState(null);
     // MOCK(tune): saves the loan state into Tune and reloads; production refreshes B2 and asks the question only if P1 rating.askAfterBorrow
-    function done() { APP.set({ loan: 'sending' }); try { sessionStorage.setItem(KEEP, JSON.stringify({ amount: amt, term: term, method: APP.S.order.method || null })); } catch (e) {} try { var t = JSON.parse(localStorage.getItem('pococash.app.tune') || '{}'); t.loan = 'sending'; localStorage.setItem('pococash.app.tune', JSON.stringify(t)); } catch (e) {} var q = new URLSearchParams(location.search); q.delete('page'); q.delete('params'); q.set('tab', 'home'); q.set('loan', 'sending'); location.replace(location.pathname + '?' + q.toString()); }
+    function done() { APP.set({ loan: 'sending' }); try { sessionStorage.setItem(KEEP, JSON.stringify({ amount: amt, method: APP.S.order.method || null })); } catch (e) {} try { var t = JSON.parse(localStorage.getItem('pococash.app.tune') || '{}'); t.loan = 'sending'; localStorage.setItem('pococash.app.tune', JSON.stringify(t)); } catch (e) {} var q = new URLSearchParams(location.search); q.delete('page'); q.delete('params'); q.set('tab', 'home'); q.set('loan', 'sending'); location.replace(location.pathname + '?' + q.toString()); }
     return h(CS.Page, { top: h(CS.NavBar, { title: tx('common.borrow'), onBack: false }), bottom: h(CS.BottomBar, { buttons: [{ label: sec > 0 ? tx('borrow.doneIn', { n: sec }) : tx('common.done'), onClick: done, style: { fontVariantNumeric: 'tabular-nums' } }] }) },
       h('div', { className: 'cs-center' }, h(CS.Result, { art: 'request-sent', title: tx('borrow.yourLoanRequest'), body: tx('borrow.wellReviewSendYourMoney'),
           rows: [[tx('borrow.amount'), P2(amt)], [tx('borrow.sendTo'), to.short], [tx('common.firstPayment'), P2(first.amount) + ' · ' + D.short(first.date)]] },
@@ -127,36 +123,6 @@
   };
   /* the code sheet's success goes to submitting */
   APP.submit = function (o) { APP.go('borrow-submitting', Object.assign({ auto: true }, o)); };
-
-  /* Loan details while it is sent / sent again / failed (46:2215 · failed 46:2305 · sending again 185:4770) */
-  APP.screens.loan = function Loan(p) {
-    if (D.loanById(p.params.id)) return h(APP.screens['loan-record'] || function () { return null; }, p);
-    return h(PendingLoan, p);
-  };
-  function PendingLoan(p) {
-    // MOCK(delay): the status card, the tracker and the detail values are a skeleton until G2 returns
-    var ready = APP.useLoad('loan');
-    var pend = D.pending || { state: 'sending', amount: 10000, plan: D.plan(10000), method: 'GCash ••• 4057' };
-    var st = pend.state, failed = st === 'failed', again = st === 'resending', o = sent(), tt = termText(pend.amount, o.term), to = payTo(o.method);
-    /* loading (owner 2026-11-21): the status card (title real, badge pill, amount, meta) and the tracker as bars; Details' labels real, values bars;
-       "While you wait" real; the bottom button waits for the state */
-    if (!ready) return h(CS.Page, { top: h(CS.NavBar, { title: tx('borrow.loanDetails'), onBack: APP.back }) },
-      h(CS.Stack, { gap: 800, style: { padding: 'var(--space-600) 0 var(--space-800)' } },
-        h(CS.Placeholders, { className: 'cs-stack cs-gap-800' }, h('div', { className: 'cs-pad' }, h(CS.SkLoanCard, { state: 'review' })), h('div', { className: 'cs-pad' }, h(CS.SkTracker))),
-        h(CS.Section, { title: tx('common.details') }, h(CS.KVs, null, h(CS.SkKV, { k: tx('common.firstPayment'), w: 'var(--space-2400)' }), h(CS.SkKV, { k: tx('common.loanTerm'), w: 'var(--space-3200)' }), h(CS.SkKV, { k: tx('common.loanDate'), w: 'var(--space-2400)' }), h(CS.SkKV, { k: tx('borrow.sendTo'), w: 'var(--space-2800)' }))),
-        h(CS.Section, { title: tx('borrow.whileYouWait') }, h(CS.Banner))));
-    return h(CS.Page, { top: h(CS.NavBar, { title: tx('borrow.loanDetails'), onBack: APP.back }),
-      bottom: failed ? h(CS.BottomBar, { buttons: [{ label: tx('borrow.changeWithdrawalMethod'), onClick: function () { APP.go('borrow-method', { fix: true }); } }] }) : null },
-      /* "Details" and "While you wait" are Section headers (36 tall, list 8 under them), as in Figma 46:2215 */
-      h(CS.Stack, { gap: 800, style: { padding: 'var(--space-600) 0 var(--space-800)' } },
-        h('div', { className: 'cs-pad' }, h(CS.LoanStatusCard, { state: 'review', badge: failed ? [tx('borrow.notSent'), 'negative'] : [tx('common.sending'), 'accent'], amount: P2(pend.amount), meta: failed ? tx('borrow.applied', { date: D.date(D.today) }) : tx('borrow.to2', { account: pend.method }) })),
-        h('div', { className: 'cs-pad' }, h(CS.Tracker, failed ? { title: tx('common.weCouldntSendYourMoney'), sub: tx('borrow.changeYourWithdrawalMethodTry'), tone: 'negative', filled: 3, steps: tx('borrow.submittedReviewedSendingFailed') }
-          : again ? { title: tx('borrow.sendingYourMoneyAgain'), sub: tx('borrow.usuallyWithin2Hours', { account: pend.method }), filled: 2, of: 3, steps: tx('borrow.submittedReviewedSendingAgain') }
-          : { title: tx('borrow.sendingYourMoney'), sub: tx('borrow.usuallyWithin2Hours', { account: pend.method }), filled: 2, of: 3, steps: tx('borrow.submittedSendingDone') })),
-        h(CS.Section, { title: tx('common.details') }, h(CS.KVs, null,
-          h(CS.KV, { k: tx('common.firstPayment'), v: D.date(tt.plan.first) }), h(CS.KV, { k: tx('common.loanTerm'), v: tx('borrow.days', { n: tt.n, payments: tt.label }) }), h(CS.KV, { k: tx('common.loanDate'), v: D.date(D.today) }), h(CS.KV, { k: tx('borrow.sendTo'), v: failed ? to.short : pend.method }))),
-        failed ? null : h(CS.Section, { title: tx('borrow.whileYouWait') }, h(CS.Banner))));
-  }
 
   /* Withdrawal method (e-wallet 46:2409 · error 78:7194 · bank 46:2570 · bank list sheet 46:2648 · no results 78:7294) */
   /* every e-wallet and bank (owner, 2026-11-18: the full lists, Figma Borrow · method · wallet / Borrow · sheet · banks) */
@@ -190,7 +156,7 @@
             h(CS.TextField, { key: 'a', label: tx('common.accountNumber'), value: acct[0], placeholder: '8–16 digits', inputMode: 'numeric', onChange: function (x) { acct[1](x.replace(/\D/g, '').slice(0, 16)); err[1](false); }, error: err[0] && badAcct, helper: err[0] && badAcct ? tx('borrow.enterYourAccountNumber8') : null })]));
     return { body: body, check: check };
   };
-  /* keeps the account for this visit: the Borrow page, submitting, submitted and loan details read APP.S.order.method */
+  /* keeps the account for this visit: the Borrow page, submitting and submitted read APP.S.order.method */
   // MOCK(F3): production saves the account with F3; the demo keeps it in the order and in sessionStorage
   APP.saveMethod = function (m) {
     APP.set(function (s) { return { order: Object.assign({}, s.order, { method: m }) }; });
@@ -212,7 +178,7 @@
   };
   APP.screens['borrow-method'] = function Method(p) {
     /* opens on the account saved so far (APP.S.order.method, or the loan's after a failed transfer) */
-    var f = APP.useMethodForm(p.params.fix ? sent().method : APP.S.order.method, D.payoutUnsupported && !p.params.fix);
+    var f = APP.useMethodForm(p.params.fix ? sentTo() : APP.S.order.method, D.payoutUnsupported && !p.params.fix);
     /* a changed account is read back (Edit goes back to the form as it was), then the person takes a selfie; only a passed face check saves it (owner, 2026-12-22) */
     function save() {
       var m = f.check(), done; if (!m) return;

@@ -669,8 +669,6 @@ body { isolation: isolate; }
 .cs-hhead__row { display: flex; align-items: center; gap: var(--space-500); }
 .cs-hhead__row > :first-child { flex: 1 1 auto; min-width: 0; }
 .cs-hhead__meta { display: flex; align-items: center; gap: var(--space-300); color: var(--content-inverse-secondary); }
-button.cs-hhead__meta { position: relative; align-self: flex-start; text-align: left; }
-button.cs-hhead__meta::after { content: ''; position: absolute; inset: calc(var(--space-500) * -1) 0; }   /* a 44 tap area round the 20 line */
 .cs-hhead__meta .cs-icon { width: var(--space-600); height: var(--space-600); }
 .cs-hhead__title { margin: 0; }
 .cs-hhead__body { margin: 0; color: var(--content-inverse-secondary); }
@@ -745,14 +743,10 @@ button.cs-hhead__meta::after { content: ''; position: absolute; inset: calc(var(
 /* ------------------------------------------------------------------ Spinner (Loader) */
 .cs-spinner { display: block; border-radius: var(--radius-full); border: var(--border-width-400) solid var(--bg-tertiary); border-top-color: var(--bg-brand-strong); }
 
-/* ------------------------------------------------------------------ Page head, Tracker, Submitting card, Result, Letter header (cards.js) */
+/* ------------------------------------------------------------------ Page head, Submitting card, Result, Letter header (cards.js) */
 .cs-pagehead { display: flex; flex-direction: column; gap: var(--space-300); padding: 0 var(--cs-page-x); }
 .cs-pagehead__title { margin: 0; }
 .cs-pagehead__sub { margin: 0; color: var(--content-secondary); }
-.cs-tracker { display: flex; flex-direction: column; gap: var(--space-300); }
-.cs-tracker__sub { color: var(--content-secondary); }
-.cs-tracker.is-negative .cs-tracker__sub { color: var(--content-negative); }
-.cs-tracker__steps { color: var(--content-tertiary); }
 .cs-submit { display: flex; flex-direction: column; gap: var(--space-600); padding: var(--space-800) var(--space-600) var(--space-600); border-radius: var(--radius-500); background: var(--bg-primary);
   border: var(--border-width-100) solid var(--border-opaque); margin: 0 var(--space-500); }   /* the line counts in the layout (Figma 266) */
 .cs-body:has(> .cs-pinbottom) { min-height: 100%; }
