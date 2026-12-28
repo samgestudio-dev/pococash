@@ -496,13 +496,24 @@
       }) : p.empty));
   };
   /* Steps (48:3202 "How to pay with …"): numbered how-to — a 24 disc with the number (Label/XSmall), the text 12 after it (x 52), 16 between
-     steps · items [text…] · marker: number | bullet (Cancel my loan "What you need to know": an 8 dot, the text at x 36) */
+     steps · items [text…] · marker: number | bullet (Cancel my loan "What you need to know": an 8 dot, the text at x 36). An item { title, sub }: a stage
+     of a way (Home "How it works", owner 2026-12-28): a 36 ink disc, a line down to the next one */
   CS.Steps = function Steps(p) {
     var bullet = p.marker === 'bullet';
-    return h(bullet ? 'ul' : 'ol', { className: CS.cx('cs-howto', bullet && 'cs-howto--bullet', p.className) }, (p.items || []).map(function (x, i) {
+    var way = !!(p.items && p.items[0] && p.items[0].title);
+    return h(bullet ? 'ul' : 'ol', { className: CS.cx('cs-howto', bullet && 'cs-howto--bullet', way && 'cs-howto--way', p.className) }, (p.items || []).map(function (x, i) {
+      if (way) return h('li', { key: i, className: 'cs-howto__item' }, h(T, { t: 'label-small', className: 'cs-howto__n' }, String(i + 1)),
+        h('div', { className: 'cs-howto__stage' }, h(T, { t: 'label-medium' }, x.title), h(T, { t: 'paragraph-small', className: 'cs-howto__sub' }, x.sub)));
       return h('li', { key: i, className: 'cs-howto__item' },
         bullet ? h('span', { className: 'cs-howto__dot', 'aria-hidden': true }) : h(T, { t: 'label-xsmall', className: 'cs-howto__n' }, String(i + 1)),
         h(T, { t: 'paragraph-medium', className: 'cs-howto__text' }, x));
+    }));
+  };
+  /* Promises (owner 2026-12-28: Home for new and logged-out people, "Why PocoCash"): what we promise, each with a check on lime · items [{ title, sub }] */
+  CS.Promises = function Promises(p) {
+    return h('ul', { className: CS.cx('cs-promises', p.className) }, (p.items || []).map(function (x, i) {
+      return h('li', { key: i, className: 'cs-promises__item' }, h('span', { className: 'cs-promises__check', 'aria-hidden': true }, h(CS.Icon, { name: 'check', size: 16 })),
+        h('div', { className: 'cs-promises__text' }, h(T, { t: 'label-large' }, x.title), x.sub ? h(T, { t: 'paragraph-small', className: 'cs-promises__sub' }, x.sub) : null));
     }));
   };
   /* QRCard (48:3301): the code to scan, drawn from a seed (prototype) · note (under it) · seed */

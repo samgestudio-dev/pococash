@@ -47,10 +47,25 @@
   }
 
   /* the bits of home under the dark top */
-  function Why() {
-    return h(CS.Section, { title: tx('home.whyPococash'), gap: '0', pad: false },
-      h('div', null, [['shield-check', tx('home.registeredSec'), tx('home.secRegNo', { number: D.COMPANY.sec })], ['lock', tx('home.yourDataStaysPrivate'), tx('home.encryptedNeverSold')], ['receipt', tx('home.feesShownUpFront'), tx('home.youSeeTotalBeforeYou')]]
-        .map(function (r) { return h(CS.ListRow, { key: r[1], icon: r[0], title: r[1], sub: r[2], trailing: 'none' }); })));
+  /* logged out and new (owner, 2026-12-28): why, how it works, why it is safe, then the top's button once more, because the raised sheet covers it. No example of
+     what a loan costs (owner). Selling points and trust: only what the app really does, no numbers of users or ratings we don't have */
+  function invite(hd) {
+    var band = function (key, el) { return h('div', { key: key, className: 'cs-stack cs-gap-800' }, h(CS.Band), el); };
+    var row = function (icon, title, sub) { return h(CS.ListRow, { key: icon, icon: icon, title: title, sub: sub, trailing: 'none' }); };
+    return [
+      h(CS.Section, { key: 'w', title: tx('home.whyPococash'), gap: 500 }, h(CS.Promises, { items: [
+        { title: tx('home.getFullAmount'), sub: tx('home.borrowReceive', { amount: P(D.defaultAmount) }) },
+        { title: tx('home.knowTotalFirst'), sub: tx('home.everyFeeDueDateBefore') },
+        { title: tx('home.oneValidIdEnough'), sub: tx('home.noPayslipNoCollateral') }] })),
+      band('h', h(CS.Section, { title: tx('home.howItWorks'), gap: 500 }, h(CS.Steps, { items: [
+        { title: tx('home.applyWithYourId'), sub: tx('home.fiveShortSteps') },
+        { title: tx('home.getYourAnswer'), sub: tx('home.usuallyFewMinutesText') },
+        { title: tx('home.getYourMoney'), sub: tx('home.yourEWalletBankAccount') }] }))),
+      band('s', h(CS.Section, { title: tx('home.safeWithUs'), gap: 500, innerGap: 300, pad: false },
+        h('div', { className: 'cs-pad' }, h(CS.LicenceCard, { title: tx('home.licensedSec'), company: D.COMPANY.name, onClick: function () { APP.go('sec'); },
+          main: [tx('more.secRegistrationNo'), D.COMPANY.sec], side: [tx('more.certificateAuthorityNo'), D.COMPANY.ca] })),
+        h('div', null, row('users', tx('home.contactsStayPrivate'), tx('home.weOnlySeeOnesPick')), row('lock', tx('home.yourDataNeverSold'), tx('home.encryptedOnlyUsedAccount')), row('headset', tx('home.realPeopleHelp'), tx('home.chatOurTeamHours'))))),
+      h('div', { key: 'b', className: 'cs-pad' }, h(CS.Button, { label: hd.cta, onClick: hd.onCta }))];
   }
   /* For you: the banner. The partner offers (CS.PartnerCard) and the ratings (CS.RatingSummary, CS.ReviewPost) are off Home (owner, 2026-12-22);
      the components stay in the library */
@@ -74,7 +89,7 @@
     /* a "Questions about …" notice (Chat) is always first in the sheet (owner, 2026-12-23), then the payments, then the rest */
     var pay = h(Payments, { key: 'y', user: u, loading: !ready }), legalNote = h(CS.Legal, { key: 'l', text: D.legal }), forYou = h(ForYou, { key: 'f', loading: !ready }), sheet;
     var ask = function (text) { return h('div', { key: 'n', className: 'cs-pad' }, h(CS.Notice, { text: text, action: tx('home.chat'), onAction: function () { APP.go('chat'); } })); };
-    if (u === 'guest' || u === 'new') sheet = [h(Why, { key: 'w' }), legalNote];   /* guest, new, review and declined: no payments card (owner, 2026-12-22) */
+    if (u === 'guest' || u === 'new') sheet = invite(hd).concat(legalNote);   /* guest, new, review and declined: no payments card (owner, 2026-12-22) */
     else if (u === 'review') sheet = [ask(tx('home.questionsAboutYourApplicationChat')), forYou, legalNote];
     else if (u === 'declined') sheet = [ask(tx('home.questionsAboutThisDecisionChat')), forYou, h(Offers, { key: 'o' }), legalNote];
     else sheet = [pay, forYou, legalNote]; /* no Pay / History row (owner, 2026-11-18) */

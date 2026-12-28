@@ -15,6 +15,8 @@
   --cs-sysbars: calc(var(--cs-status) + var(--space-800));   /* status bar 32 + gesture bar 24: drawn in Figma's 800 frame, not on the demo's screen (.cs-center) */
   --cs-bottombar-h: calc(var(--space-1400) + 2 * var(--space-600));   /* Bottom bar with one button, 88 (30:250) */
   --cs-pay-row: 4.5rem;                         /* Payment row, a fixed 72 (39:332): no scale token */
+  --cs-holo-1: #6f8f3a; --cs-holo-2: #1b2c4a;   /* the licence card's glow without WebGL: lime falls off into deep blue (owner 2026-12-28) */
+  --cs-licence-track: 0.04em;   /* its numbers, spaced like a card's */
   --cs-selfie-h: 18.75rem;                      /* Selfie viewfinder, a fixed 300 (57:374): no scale token */
 }
 
@@ -796,6 +798,30 @@ button.cs-hhead__meta::after { content: ''; position: absolute; inset: calc(var(
 .cs-howto__n { flex: none; display: grid; place-items: center; width: var(--space-800); height: var(--space-800); border-radius: var(--radius-full); background: var(--bg-secondary); color: var(--content-primary); }
 .cs-howto__text { flex: 1 1 auto; min-width: 0; color: var(--content-primary); }
 /* bullet: an 8 dot centred on the first 24 line */
+/* stages of a way (title and sub): 36 ink discs, a line from each to the next */
+.cs-howto--way { gap: 0; }
+.cs-howto--way .cs-howto__item { position: relative; gap: var(--space-600); padding-bottom: var(--space-700); }
+.cs-howto--way .cs-howto__item:last-child { padding-bottom: 0; }
+.cs-howto--way .cs-howto__item:not(:last-child)::before { content: ''; position: absolute; top: var(--space-950); bottom: 0; left: calc(var(--space-950) / 2); border-left: var(--border-width-100) solid var(--border-opaque); }
+.cs-howto--way .cs-howto__n { width: var(--space-950); height: var(--space-950); background: var(--bg-inverse-primary); color: var(--content-inverse-primary); }
+.cs-howto__stage { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-100); color: var(--content-primary); }
+.cs-howto__sub { color: var(--content-secondary); }
+.cs-promises { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-700); }
+.cs-promises__item { display: flex; align-items: flex-start; gap: var(--space-500); }
+.cs-promises__check { flex: none; display: grid; place-items: center; width: var(--space-800); height: var(--space-800); border-radius: var(--radius-full); background: var(--bg-brand); color: var(--content-on-brand); }
+.cs-promises__text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-100); color: var(--content-primary); }
+.cs-promises__sub { color: var(--content-secondary); }
+/* the licence as a bank card: a real one's shape and corners (85.6 × 54, 3.2), on black metal under a lime light (CS.HoloGlow) */
+.cs-licence { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: flex-start; width: 100%; aspect-ratio: 856 / 540; padding: var(--space-700); border-radius: var(--radius-300); background: var(--bg-always-dark); color: var(--content-on-brand-surface); text-align: left; box-shadow: var(--elevation-floating); }
+.cs-licence__logo { margin-bottom: auto; }
+.cs-licence__title { display: flex; align-items: center; gap: var(--space-100); margin-top: var(--space-300); }
+.cs-licence__soft { color: var(--content-on-brand-surface-secondary); }
+.cs-licence__no { font-variant-numeric: tabular-nums; letter-spacing: var(--cs-licence-track); }
+.cs-licence__foot { align-self: stretch; display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-300) var(--space-500); margin-top: var(--space-500); }
+.cs-licence__pair { display: flex; flex-direction: column; }
+.cs-holo { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; background: radial-gradient(60% 52% at 104% -4%, var(--bg-brand) 0%, var(--cs-holo-1) 42%, var(--cs-holo-2) 72%, transparent 100%); }
+.cs-holo__light { position: absolute; top: 0; left: 0; opacity: 0; transition: opacity var(--cs-dur-holo) var(--cs-ease-soft); }
+.cs-holo__light[data-on] { opacity: 1; }
 .cs-howto__dot { flex: none; width: var(--space-300); height: var(--space-300); margin-top: var(--space-300); border-radius: var(--radius-full); background: var(--content-primary); }
 .cs-qr { display: flex; flex-direction: column; align-items: center; gap: var(--space-600); padding: var(--space-800); border-radius: var(--radius-400); border: var(--border-width-100) solid var(--border-opaque); background: var(--bg-primary); }
 .cs-qr__code { width: 12.5rem; height: 12.5rem; fill: #000; }

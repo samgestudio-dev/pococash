@@ -126,7 +126,10 @@ follows the keyboard frame by frame. Keep the rules: what stays, what scrolls, 1
 | `CS.ListGroupHeader` | A group title inside a list, with an optional Recommended badge. | `ListGroupHeader` (Rows and cards) | `441:29136` |
 | `CS.SideRail` | Categories beside a list; the selected ink card slides and can be dragged. | `SideRail` (Rows and cards) | `441:29135` |
 | `CS.RailList` | SideRail beside a list of groups: tap to jump, scroll to follow (Choose how to pay). | `RailList` (Rows and cards) | `48:2981` |
-| `CS.Steps` | A numbered how-to. | `ListLabel · Steps` (Rows and cards) | `48:3202` |
+| `CS.Steps` | A numbered how-to; items with a title and a line are stages joined by a line. | `ListLabel · Steps` (Rows and cards) | `48:3202` |
+| `CS.Promises` | What we promise, each with a check on lime. | `Promises` (Rows and cards) | — |
+| `CS.LicenceCard` | The licence as a bank card; a tap opens its page. | `LicenceCard` (Rows and cards) | — |
+| `CS.HoloGlow` | Its metal and light: `mark` cuts the app's symbol into it as a mirror; the light follows the phone's gyroscope (WebGL, a still picture without). | `LicenceCard` (Rows and cards) | — |
 | `CS.QRCard` | The QR code to scan (drawn from a seed in the demo: mock). | `QRCard` (Rows and cards) | `48:3301` |
 | `CS.Article` | A message or help / legal article with optional headed sections. | `Article` (Rows and cards)<br>`PageHead · icon · Article · sections` (Rows and cards) | `49:3722`, `61:5993`, `63:5850` |
 | `CS.StepReward` | An applying step is done: the five-piece ring gains a piece and the amount grows. A tap skips it. | `StepReward` (Bars and sheets) | not in Figma yet |
