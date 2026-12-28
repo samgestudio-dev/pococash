@@ -12,6 +12,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-28 · PocoCash
 
+- home: “Why PocoCash” no longer promises the full amount (it isn't paid out in full); “Pay in parts” instead. Change #61
 - home: the sheet for new and logged-out people has “Why PocoCash” as three promises, “How it works”, “Safe with us” with the SEC licence, and the button once more (`CS.Promises`, `CS.LicenceCard`, `CS.HoloGlow` new; `CS.Steps` takes items with a title and a line; the licence card's light follows the phone's gyroscope). Change #60
 - **Breaking** Home has no "Frozen for 30 days" any more: `userState` `hold` and `blockReason` `frozen` with `blockedUntil` are gone, with its three texts and Tune → Account → Frozen for 30 days (`home`) (#58)
 - A double tap on the shutter is one tap: the second one no longer presses what comes up in the shutter's place, Next on Your ID after the last photo, Next or Take again after a selfie (`kyc-camera`, `kyc-id`, `kyc-selfie`, `method-selfie`, `phone-face` · `CS.CameraView`, `data-onetap`, `CS.MT.PRESS.TWICE`) (#57)

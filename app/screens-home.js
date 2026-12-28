@@ -48,15 +48,16 @@
 
   /* the bits of home under the dark top */
   /* logged out and new (owner, 2026-12-28): why, how it works, why it is safe, then the top's button once more, because the raised sheet covers it. No example of
-     what a loan costs (owner). Selling points and trust: only what the app really does, no numbers of users or ratings we don't have */
+     what a loan costs and no word that the full amount is paid out: it isn't (owner). Selling points and trust: only what is really so, no numbers of users or ratings we
+     don't have */
   function invite(hd) {
     var band = function (key, el) { return h('div', { key: key, className: 'cs-stack cs-gap-800' }, h(CS.Band), el); };
     var row = function (icon, title, sub) { return h(CS.ListRow, { key: icon, icon: icon, title: title, sub: sub, trailing: 'none' }); };
     return [
       h(CS.Section, { key: 'w', title: tx('home.whyPococash'), gap: 500 }, h(CS.Promises, { items: [
-        { title: tx('home.getFullAmount'), sub: tx('home.borrowReceive', { amount: P(D.defaultAmount) }) },
         { title: tx('home.knowTotalFirst'), sub: tx('home.everyFeeDueDateBefore') },
-        { title: tx('home.oneValidIdEnough'), sub: tx('home.noPayslipNoCollateral') }] })),
+        { title: tx('home.oneValidIdEnough'), sub: tx('home.noPayslipNoCollateral') },
+        { title: tx('home.payInParts'), sub: tx('home.choosePayments', { a: D.TERM_N[0], b: D.TERM_N[1], c: D.TERM_N[2] }) }] })),
       band('h', h(CS.Section, { title: tx('home.howItWorks'), gap: 500 }, h(CS.Steps, { items: [
         { title: tx('home.applyWithYourId'), sub: tx('home.fiveShortSteps') },
         { title: tx('home.getYourAnswer'), sub: tx('home.usuallyFewMinutesText') },

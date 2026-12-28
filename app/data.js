@@ -42,7 +42,8 @@
 
   /* the Borrow page's term chips (Figma 318:28025 / 318:28190, were Home B's — the design is still open on terms): 3 payments + final (the model above), 6 payments
      + final (total × 1.12), 8 payments + final (total × 1.16); every term is 180 days */
-  tx.each(function () { D.TERMS = [3, 6, 8].map(function (n) { return tx.n('common.payments', n); }); });
+  D.TERM_N = [3, 6, 8];
+  tx.each(function () { D.TERMS = D.TERM_N.map(function (n) { return tx.n('common.payments', n); }); });
   // MOCK(D1): per-term quote = D1 with termId (terms still open: API.md Part 4)
   D.planFor = function (principal, term) {
     if (!term) return D.plan(principal);

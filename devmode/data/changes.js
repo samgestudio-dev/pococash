@@ -32,6 +32,16 @@ window.DM_CHANGES = {
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   undone: { 28: [21, 22, 23, 24, 25, 26, 27] },
   items: [
+    { id: 61,
+      title: { zh: '新用户和未登录首页：不再承诺到账全额', en: 'Home for new and logged-out people: no promise of the full amount any more' },
+      type: 'fix', areas: ['home'],
+      scope: ['app/screens-home.js', 'app/data.js', 'shared/strings/en.js', 'shared/strings/tl.js', 'shared/gallery.js', 'API.md', 'CLAUDE.md'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-28：“Get the full amount · Borrow ₱10,000, receive ₱10,000.” 和真实放款不一致，删掉。补上一条成立的卖点：“Pay in parts · Choose 3, 6 or 8 payments.”，排第三；另外两条文字不变，往前移一位。', en: 'The owner, 2026-12-28: “Get the full amount · Borrow ₱10,000, receive ₱10,000.” is not what is really paid out, so it is gone. In its place comes one that is true: “Pay in parts · Choose 3, 6 or 8 payments.”, the third; the other two keep their words and move up.' },
+      verify: [
+        { zh: 'Tune → Account → Logged out：“Why PocoCash” 依次是 “Know the total first”、“One valid ID is enough”、“Pay in parts”，没有 “Get the full amount”；New, no application 相同', en: 'Tune → Account → Logged out: “Why PocoCash” says “Know the total first”, “One valid ID is enough”, “Pay in parts”, and no “Get the full amount”; New, no application is the same' },
+        { zh: 'Account → Language 换成 Taglish：第三条是 “Hulugan ang bayad”', en: 'Taglish (Account → Language): the third one says “Hulugan ang bayad”' }],
+      pages: ['home'], components: ['Promises'], scenarios: ['pc-open-app-new-user'], related: [60] },
     { id: 60,
       title: { zh: '新用户和未登录首页：白卡讲清卖点、步骤和可信度', en: 'Home for new and logged-out people: the sheet says why, how it works and why it is safe' },
       type: 'improvement', areas: ['home'],
