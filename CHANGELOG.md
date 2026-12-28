@@ -12,6 +12,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-28 · PocoCash
 
+- home: the licence card's green light is dimmer (blue and violet as bright as before), and the p is sunk in: cut through the frosted coat down to a mirror with a polarised film (`CS.HoloGlow`, look only). On the branch `sec-card-polarised`. Change #73
 - home: a failed transfer says in proper sentences which amount didn’t get to which account (its whole name and last digits), why it may be and what to do. Change #72
 - home: the licence card's light costs a third of the graphics time for a picture and looks the same; no pictures while it stands still, and neither pictures nor sensors while the card can't be seen; it starts when the page is idle (`CS.HoloGlow`, `MT.HOLO.STILL` new). Change #71
 - home: the licence card's light rests in its place for the way the phone is held when the card comes into view, each time anew, and follows the phone from there; held quite another way for 3 seconds, that is the new default; phones without a gyroscope do it by gravity alone (`CS.HoloGlow`, `MT.HOLO`: `LEVEL` is another thing now, `STEADY`, `TRUST`, `HOLD`, `FAR` and `STAY` new). Change #70

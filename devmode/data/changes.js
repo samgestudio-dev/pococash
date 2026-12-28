@@ -32,6 +32,18 @@ window.DM_CHANGES = {
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   undone: { 28: [21, 22, 23, 24, 25, 26, 27], 68: [50] },
   items: [
+    { id: 73,
+      title: { zh: 'SEC 牌照卡：绿光调暗，p 是刻穿磨砂层、露出底下镀膜镜面的凹槽', en: 'The SEC licence card: the green light is dimmer, and the p is cut through the frosted coat down to a mirror with a polarised film' },
+      type: 'improvement', areas: ['home'],
+      scope: ['shared/cs-ui/licence.js', 'shared/cs-ui/cs-ui.css', 'shared/cs-ui/README.md', 'shared/gallery.js', 'DESIGN.md', 'CLAUDE.md'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-28：主页的 SEC 炫光卡片加一个分支：卡片上的绿光调暗，蓝紫光保持同样的亮度；p 的反光留着，再加一层偏光层，要看着高端；p 是凹进去的，不是凸起来的：卡片本身是镜面，上面镀了一层磨砂层。现在磨砂面上的荧光绿只留在光的中心，很快转成干净的绿和青（直接压暗荧光绿会发黄发脏），蓝和紫按量出来的亮度补齐：绿暗约 24%，蓝 -0.6%，紫 +1.2%（OKLCH，同样的像素，四种光的位置）。p 里那道亮带不变，亮带两侧按镀膜玻璃的样子依次是青、蓝、紫，再沉到黑，还有一道很淡的第二反光，转动手机时颜色跟着变。磨砂层很薄，它的边缘朝光的一侧在镜面上投下约 2 像素的阴影，另一侧的边亮起来，所以 p 看起来在下面。每张画面的显卡开销只多约 5% 到 9%。这是分支 sec-card-polarised 上的改动，负责人决定之前不进 main。',
+        en: 'The owner, 2026-12-28: a branch for the SEC licence card on Home: dim the green light on the card, keep blue and violet as bright as they are; keep the p’s reflection and add a polarised layer to it, it has to look premium; the p is sunk in, not raised: the card itself is a mirror with a frosted coat on it. Now the lime on the frosted face stays only at the heart of the light and soon turns into a clean green and teal (a lime that is only made darker goes yellow and dirty), and blue and violet are lifted by measure: green about 24% darker, blue -0.6%, violet +1.2% (OKLCH, the same pixels, four places of the light). The streak in the p is as it was; beside it, as on coated glass, come teal, blue and violet, then black, with a faint second reflection, and the colours change as the phone turns. The frosted coat is thin: its edge throws a shadow of about 2 px on the mirror on the light’s side, and the edge opposite is lit, so the p lies lower. A picture costs about 5% to 9% more graphics time. This is on the branch sec-card-polarised and doesn’t go into main before the owner decides.' },
+      verify: [
+        { zh: '没登录打开首页，把白卡拉到牌照卡：绿光比 main 暗，蓝和紫一样亮；p 比卡面低：朝光的一侧边上有一条窄阴影，对面的边是细亮线', en: 'Logged out, pull Home’s sheet up to the licence card: the green is dimmer than on main, blue and violet as bright; the p lies lower than the face: a narrow shadow along its edges on the light’s side, a fine light line along the opposite ones' },
+        { zh: '转动手机，或用手指在卡上移动：p 里的亮带还在，旁边的颜色从青到蓝到紫并随角度变化，阴影始终在朝光的一侧', en: 'Turn the phone, or move a finger over the card: the streak in the p is still there, the colours beside it go from teal to blue to violet and change with the angle, and the shadow is always on the light’s side' },
+        { zh: '320、390、430 宽，亮色和深色，字号 200%：卡片都正常；关掉 WebGL 时是静态的光', en: '320, 390 and 430 wide, Light and Dark, text at 200%: the card is right; without WebGL the light is a still one' }],
+      pages: ['home'], components: ['LicenceCard', 'HoloGlow'], related: [60, 70, 71] },
     { id: 72,
       title: { zh: '放款失败时首页的说明改成一句通顺的话：哪笔钱、哪个账户、为什么、怎么办', en: 'A failed transfer on Home reads as proper sentences: which money, which account, why, and what to do' },
       type: 'fix', areas: ['home'],

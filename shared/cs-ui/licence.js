@@ -1,9 +1,10 @@
 /* @handoff reference (behaviour) · the licence's numbers come from the page (data.js; API M2) */
 /* PocoCash UI — LicenceCard (owner, 2026-12-28: like a bank card, black, with a glow in the brand's lime whose edges split into the rainbow; its grain fine, and one that answers
-   to the light like a normal map, never a picture laid on top; the app's own logo; the big symbol a mirror, one piece, without the rainbow; one lamp for both: the streak in the mirror runs
-   along the light on the card; the card stays still and the light follows the phone's gyroscope).
-   The metal (HoloGlow) is WebGL, lit by one lamp at the top right. The card is matt: fine blasted grain, each grain leaning its own way, so they light up one after the other as the lamp
-   goes by. The app's symbol is cut into it and polished: there the same light is one sharp streak. Where the words are the metal stays black.
+   to the light like a normal map, never a picture laid on top; the app's own logo; the big symbol a mirror, one piece, cut into the card, with a polarised film on it; one lamp for both: the streak
+   in the mirror runs along the light on the card; the card stays still and the light follows the phone's gyroscope).
+   The metal (HoloGlow) is WebGL, lit by one lamp at the top right. The card is a mirror under a thin frosted coat: fine blasted grain, each grain leaning its own way, so they light up one
+   after the other as the lamp goes by. The app's symbol is where the coat is cut away: it lies lower, and in the mirror there the same light is one sharp streak. Where the words are the metal
+   stays black.
    Which way everything leans is in two maps, made once on the phone's own graphics chip. It has to run on the cheapest phones (owner, 2026-12-28): the light is worked out small and laid on
    the metal (3 and 4 below), 30 pictures a second at most, none while the light stands still, and nothing at all runs while nobody can see the card: out of view, something over it, the app
    not in front. The light follows the phone as it is turned from the way it was held when the card opened, or drifts by itself where the phone can't
@@ -22,10 +23,11 @@
     'for(int j=-2;j<=2;j++)for(int i=-2;i<=2;i++){vec2 o=vec2(float(i),float(j));vec3 k=chance(p+o)-.5;float d=dot(o,o)/(2.*s*s),x=exp(-d),y=exp(-d*.25);near+=k*x;a+=x*x;wide+=k*y;b+=y;}' +
     'gl_FragColor=vec4(clamp((near/sqrt(a)-wide/b*1.2).xy*.9+.5,0.,1.),smoothstep(.985,1.,chance(p+91.).z),1.);}';
 
-  /* 2 · the symbol, once: its file (the brand's) → which way its edges lean, outwards; blue = polished here */
+  /* 2 · the symbol, once: its file (the brand's) → which way its edges lean, into it; blue = the coat is cut away here; alpha = the same, but soft: less the nearer the coat's edge is */
   var CUT = FINE + 'varying vec2 v;uniform sampler2D file;uniform float e;' +
     'float on(vec2 p){return texture2D(file,p).a;}' +
-    'void main(){vec2 rim=vec2(on(v+vec2(e,0.))-on(v-vec2(e,0.)),on(v+vec2(0.,e))-on(v-vec2(0.,e)));gl_FragColor=vec4(clamp(rim*.4+.5,0.,1.),on(v),1.);}';
+    'void main(){vec2 rim=vec2(on(v+vec2(e,0.))-on(v-vec2(e,0.)),on(v+vec2(0.,e))-on(v-vec2(0.,e)));float soft=0.,n=0.;' +
+    'for(int j=-2;j<=2;j++)for(int i=-2;i<=2;i++){vec2 o=vec2(float(i),float(j));float k=exp(-dot(o,o)*.375);soft+=on(v+o*e*1.36)*k;n+=k;}gl_FragColor=vec4(clamp(rim*.4+.5,0.,1.),on(v),soft/n);}';
 
   /* 3 and 4 are the picture. A light is soft: it has nothing finer than a few pixels. So it is worked out small (3), as the eye sees it, and laid on the metal, which has all the detail (4): that
      costs a third of working it out for every pixel, and looks the same.
@@ -37,11 +39,12 @@
   /* 3 · the light on the matt card, one point for every CELL px · w: where the words in the top left corner end, where those under them end and how far down these start · alpha: how much of what
      is seen is the lamp's */
   var CELL = 2.5, LIGHT = FINE + 'varying vec2 v;uniform vec2 px,l,way;uniform float t;uniform vec3 brand,w;' + EYE + ACROSS +
-    /* the light by how far from its heart: pale, the brand's colour, and only where it fades the rainbow, weaker and paler, into black */
+    /* the light by how far from its heart: the brand's colour only there, soon a clean green (a darker lime looks like olive), and where it fades the rainbow, weaker and paler, into black.
+       k holds the greens back and lifts blue and violet by as much as the brighter green had lent them: they look as bright as they did beside it (owner, 2026-12-28) */
     'vec3 light(float s){float x=(s-.4)*1.667;' +
-    'vec3 c=mix(vec3(1.,1.,.62),brand,smoothstep(0.,.25,s));c=mix(c,vec3(.10,.80,.24),smoothstep(0.,.25,x));c=mix(c,vec3(.02,.58,.66),smoothstep(.18,.45,x));' +
-    'c=mix(c,vec3(.05,.22,1.),smoothstep(.40,.68,x));c=mix(c,vec3(.46,.10,.85),smoothstep(.65,.92,x));c=mix(c,vec3(.85,.08,.36),smoothstep(.92,1.3,x));' +
-    'float e=smoothstep(0.,.5,x);return mix(c,vec3(dot(c,vec3(.25,.6,.15))),.3*e)*(1.-.6*e)*(1.5*exp(-3.*pow(s,1.7))+.9*exp(-14.*s*s));}' +
+    'vec3 c=mix(brand,vec3(.04,.66,.28),smoothstep(-.40,-.06,x));c=mix(c,vec3(.02,.58,.66),smoothstep(-.02,.30,x));' +
+    'c=mix(c,vec3(.05,.22,1.),smoothstep(.32,.60,x));c=mix(c,vec3(.46,.10,.85),smoothstep(.65,.92,x));c=mix(c,vec3(.85,.08,.36),smoothstep(.92,1.3,x));' +
+    'float e=smoothstep(0.,.5,x),k=mix(.7-.4*smoothstep(-.42,.05,x),1.15,smoothstep(.18,.58,x));return mix(c,vec3(dot(c,vec3(.25,.6,.15))),.3*e)*(1.-.6*e)*k*(1.5*exp(-3.*pow(s,1.7))+.9*exp(-14.*s*s));}' +
     'void main(){float u=min(px.y,px.x*.631);vec2 p=v*px/u,to=l*px/u-p;float q=dot(to,to);' +
     /* one lamp lights both metals. The card is matt: there it is a wide, soft band, clean lime only close to the lamp and much darker farther off, so the mirror is what shines. Dark where
        the words are, on the left and at the foot: the lamp gets farther there, so on its way into black it still goes through the rainbow */
@@ -50,21 +53,23 @@
     'float bare=.009+.02*exp(-1.9*q),b=dot(lit,vec3(.3,.6,.1));' +   /* bare: the black metal itself */
     'gl_FragColor=vec4(eye(lit+vec3(1.,1.,.96)*bare),b/(b+bare));}';
 
-  /* 4 · the metal, every pixel · at, side: the symbol's place, in the screen's pixels · d: those in one CSS px · rad: the corners · HI: numbers that must be exact, the rest may be rough, which
+  /* 4 · the metal, every pixel · at, side: the symbol's place, in the screen's pixels · d: those in one CSS px · rad: the corners · tint: how the phone is turned, for the film's colours · HI: numbers that must be exact, the rest may be rough, which
      a phone does twice as fast */
   var METAL = '#ifdef GL_FRAGMENT_PRECISION_HIGH\n#define HI highp\n#else\n#define HI mediump\n#endif\nprecision mediump float;' +
-    'varying HI vec2 v;uniform HI vec2 px,at,l,way;uniform HI float side,d,rad,t;uniform sampler2D grain,cut,lamp,streak;' + EYE + ACROSS.replace(/(float|vec2) /g, 'HI $1 ') +
-    /* the symbol is a mirror: no grain and no rainbow, the same lamp seen sharp. Its streak is the middle line of the light on the card, bend for bend, with edges only a little soft; the rest
-       of the mirror is dark, a shade lighter beside the streak. All that by how far from the middle is worked out once (streak) */
-    'vec3 mirror(HI vec2 p){return texture2D(streak,vec2(sqrt(abs(across(mat2(way.x,way.y,-way.y,way.x)*p)))*.8,.5)).rgb;}' +
+    'varying HI vec2 v;uniform HI vec2 px,at,l,way;uniform HI float side,d,rad,t,tint;uniform sampler2D grain,cut,lamp,streak;' + EYE + ACROSS.replace(/(float|vec2) /g, 'HI $1 ') +
+    /* the symbol is the mirror under the coat: no grain, the same lamp seen sharp. Its streak is the middle line of the light on the card, bend for bend, with edges only a little soft; beside it
+       the mirror is dark, but for what its film sends back. All that by how far from the middle, on which side and at what angle is worked out once (streak) */
+    'vec3 mirror(HI vec2 p){HI vec2 a=mat2(way.x,way.y,-way.y,way.x)*p;HI float m=across(a);return texture2D(streak,vec2(.5+.4*sign(m)*sqrt(abs(m)),tint+.35*a.x)).rgb;}' +
+    /* the coat is thin, but its edge keeps the lamp off the mirror: a narrow shadow, 2 CSS px, on the lamp's side of the cut. That is what makes the symbol lie lower (owner, 2026-12-28) */
+    'float deep(HI vec2 f,vec2 dir){return mix(.12,1.,smoothstep(.28,.96,texture2D(cut,vec2(0.,1.)+vec2(1.,-1.)*(f-at+dir*1.95*d)/side).a));}' +
     'void main(){HI vec2 f=v*px;HI float u=min(px.y,px.x*.631);HI vec2 to=(l*px-f)/u,y=f-px*.5,q=abs(y)-px*.5+rad;vec2 dir=to/(length(to)+.25);' +
     'vec3 g=texture2D(grain,f/256.).xyz,c=texture2D(cut,vec2(0.,1.)+vec2(1.,-1.)*(f-at)/side).xyz;vec2 k=g.xy*2.-1.,n=c.xy*2.-1.004;' +
     'vec4 s=texture2D(lamp,vec2(0.,1.)+vec2(1.,-1.)*(v+k*(.012*u/px)));' +   /* a grain that leans sees the light a little beside it */
     'float kd=dot(k,dir),more=kd*.3+s.a*g.z*clamp(kd*1.67-.17,0.,1.),lean=abs(n.x)+abs(n.y);' +   /* more: what its lean and a flash make of the light */
     'vec3 o=s.rgb*(1.+.4545*more*(1.-.8*s.rgb*s.rgb*s.rgb));' +   /* eye(back(s)*(1.+more)), near enough and far cheaper */
-    'if(c.z>.99&&lean<.03)o=mirror(-to);' +
-    'else if(lean+c.z>.03||max(q.x,q.y)>rad-3.*d||min(q.x,q.y)>0.){' +   /* the symbol's edges and the card's rim: the whole sum */
-    'vec3 e=back(s.rgb),x=mix(e*max(1.+more+dot(n,dir)*3.,.3),back(mirror(n*.02-to)),smoothstep(.5,1.,c.z));' +
+    'if(c.z>.99&&lean<.03)o=mirror(-to)*deep(f,dir);' +
+    'else if(lean+c.z>.03||max(q.x,q.y)>rad-3.*d||min(q.x,q.y)>0.){' +   /* the cut's walls, dark on the lamp's side and lit on the other, and the card's rim: the whole sum */
+    'vec3 e=back(s.rgb),x=mix(e*max(1.+more+dot(n,dir)*4.2,.18)+max(dot(n,dir),0.)*.25*s.rgb,back(mirror(n*.02-to)*deep(f,dir)),smoothstep(.5,1.,c.z));' +
     /* the rim: one CSS px, bright where it faces the lamp */
     'HI float edge=length(max(q,0.))+min(max(q.x,q.y),0.)-rad;float face=.5+.5*dot(y/(length(y)+1.),dir);' +
     'o=eye(mix(x,vec3(.022)+e*s.a*.9*face*face+.1*exp(1.-sqrt(1.+6.*dot(to,to))),smoothstep(-d-.6,-d+.4,edge)));}' +
@@ -86,18 +91,22 @@
       gl.activeTexture(gl.TEXTURE0 + unit); var x = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x);
       [[gl.TEXTURE_MIN_FILTER, filter], [gl.TEXTURE_MAG_FILTER, filter], [gl.TEXTURE_WRAP_S, wrap], [gl.TEXTURE_WRAP_T, wrap]].forEach(function (o) { gl.texParameteri(gl.TEXTURE_2D, o[0], o[1]); }); return x;
     }
-    var G = program(GRAIN, ['s', 'n']), C = program(CUT, ['file', 'e']), W = program(LIGHT, ['px', 'l', 'way', 't', 'w', 'brand']), M = program(METAL, ['px', 'at', 'l', 'way', 'd', 'side', 'rad', 't', 'grain', 'cut', 'lamp', 'streak']);
+    var G = program(GRAIN, ['s', 'n']), C = program(CUT, ['file', 'e']), W = program(LIGHT, ['px', 'l', 'way', 't', 'w', 'brand']), M = program(METAL, ['px', 'at', 'l', 'way', 'd', 'side', 'rad', 't', 'tint', 'grain', 'cut', 'lamp', 'streak']);
     var grain = texture(0, gl.REPEAT, gl.NEAREST), cut = texture(1, gl.CLAMP_TO_EDGE, gl.LINEAR), file = texture(2, gl.CLAMP_TO_EDGE, gl.LINEAR), lamp = texture(3, gl.CLAMP_TO_EDGE, gl.LINEAR), fb = gl.createFramebuffer();
     var img = null, was = '', words = [].slice.call(box.children, 1), lost = false, small = [1, 1];
-    /* the streak in the mirror, as the eye sees it, by how far from its middle (0 to 1.5, finer towards 0): a pale heart in the brand's colour, and the dark mirror beside it */
+    /* the mirror, as the eye sees it. Across: how far from the middle of the light, on either side (0 to 1.5, finer towards 0). There is the streak, a pale heart in the brand's colour, and the
+       dark mirror beside it. Down: the angle, for the polarised film on the mirror (owner, 2026-12-28): blue-green beside the streak, then blue and violet, then black, and a second, faint
+       streak under the first, as coated glass has. film: what a thin layer sends back of red, green and blue, by how long the light's way through it is (in thousandths of a millimetre) */
     function streak(brand) {
-      var d = new Uint8Array(1024);
-      for (var i = 0; i < 1024; i++) {
-        var c = i % 4, m = Math.pow(((i >> 2) + 0.5) / 256 / 0.8, 2), hot = Math.exp(-2200 * m * m), e = Math.min(Math.max((m - 0.031) / 0.024, 0), 1);
-        d[i] = c === 3 ? 255 : Math.round(255 * Math.pow(1 - Math.exp(-1.15 * ([0.007, 0.0075, 0.008][c] + [0.026, 0.028, 0.030][c] * Math.exp(-5 * m) +
-          (brand[c] + ([1, 1, 0.62][c] - brand[c]) * 0.5 * hot) * (1.45 + 0.9 * hot) * (1 - e * e * (3 - 2 * e)))), 0.4545));
+      var X = 512, Y = 16, d = new Uint8Array(X * Y * 4), film = function (way) { return [0.65, 0.55, 0.45].map(function (wave) { return 0.5 - 0.5 * Math.cos(2 * Math.PI * way / wave); }); };
+      for (var i = 0; i < X * Y; i++) {
+        var u = (i % X + 0.5) / X * 2 - 1, m = Math.pow(u / 0.8, 2), hot = Math.exp(-2200 * m * m), e = Math.min(Math.max((m - 0.031) / 0.024, 0), 1), beside = e * e * (3 - 2 * e);
+        var way = 0.535 + 0.185 * Math.exp(-3.8 * m) + 0.08 * (Math.floor(i / X) / (Y - 1) * 2 - 1), first = film(way), second = film(way - 0.03);
+        var glow = 0.24 * Math.exp(-Math.pow(m / 0.19, 1.7)) + 0.04 * Math.exp(-45 * Math.pow(m - 0.36, 2)) + 0.002, faint = u > 0 ? 0.14 * Math.exp(-Math.pow((m - 0.17) / 0.033, 2)) : 0;
+        for (var c = 0; c < 4; c++) d[i * 4 + c] = c === 3 ? 255 : Math.round(255 * Math.pow(1 - Math.exp(-1.15 * ([0.007, 0.0075, 0.008][c] + [0.026, 0.028, 0.030][c] * Math.exp(-5 * m) +
+          (first[c] * glow + second[c] * faint) * beside + (brand[c] + ([1, 1, 0.62][c] - brand[c]) * 0.5 * hot) * (1.45 + 0.9 * hot) * (1 - beside))), 0.4545));
       }
-      texture(4, gl.CLAMP_TO_EDGE, gl.LINEAR); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, d);
+      texture(4, gl.CLAMP_TO_EDGE, gl.LINEAR); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, X, Y, 0, gl.RGBA, gl.UNSIGNED_BYTE, d);
     }
     function into(unit, tex, ww, hh, pr) {   /* a map, drawn into its texture */
       gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, ww, hh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
@@ -129,7 +138,8 @@
       if (!was) return; drawn = light; var q = light[2] * Math.PI / 180;
       [[W, fb, small[0], small[1]], [M, null, cv.width, cv.height]].forEach(function (x) {
         gl.bindFramebuffer(gl.FRAMEBUFFER, x[1]); gl.viewport(0, 0, x[2], x[3]); gl.useProgram(x[0].pr);
-        gl.uniform2f(x[0].l, light[0], light[1]); gl.uniform2f(x[0].way, Math.cos(q), Math.sin(q)); gl.uniform1f(x[0].t, light[3]); paint();
+        gl.uniform2f(x[0].l, light[0], light[1]); gl.uniform2f(x[0].way, Math.cos(q), Math.sin(q)); gl.uniform1f(x[0].t, light[3]);
+        if (x[0] === M) gl.uniform1f(M.tint, 0.55 + 0.9 * (light[0] - H.REST[0]) - 1.1 * (light[1] - H.REST[1])); paint();
       });
     }
     /* The phone in the hand moves the light, never the card (owner, 2026-12-28). The light rests in its place for the way the phone is held when the card opens, each time anew (owner, 2026-12-28:
@@ -213,8 +223,8 @@
       if (ask) box.removeEventListener('click', ask); Object.keys(on).forEach(function (k) { box.removeEventListener(k, on[k]); }); var x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext();
     };
   }
-  /* HoloGlow: the lit metal, behind the content of a black surface that is position: relative with its own radius and padding · mark (the app's symbol cut into its
-     top right corner) */
+  /* HoloGlow: the lit metal, behind the content of a black surface that is position: relative with its own radius and padding · mark (the app's symbol, cut through the frosted
+     coat in its top right corner) */
   CS.HoloGlow = function HoloGlow(p) {
     var cv = R.useRef(null);
     /* nothing is made until the card comes into view (most people never scroll to it), and then not in the middle of the scroll that brought it */

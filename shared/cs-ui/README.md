@@ -129,7 +129,7 @@ follows the keyboard frame by frame. Keep the rules: what stays, what scrolls, 1
 | `CS.Steps` | A numbered how-to; items with a title and a line are stages joined by a line. | `ListLabel · Steps` (Rows and cards) | `48:3202` |
 | `CS.Promises` | What we promise, side by side: a small picture and one line each. | `Promises` (Rows and cards) | — |
 | `CS.LicenceCard` | The licence as a bank card; a tap opens its page. | `LicenceCard` (Rows and cards) | — |
-| `CS.HoloGlow` | Its metal and light: `mark` cuts the app's symbol into it as a mirror; the light follows the phone from the way it is held when the card opens (WebGL, a still picture without). Runs only while somebody can see it. | `LicenceCard` (Rows and cards) | — |
+| `CS.HoloGlow` | Its metal and light: a mirror under a thin frosted coat; `mark` cuts the app's symbol out of the coat, down to the mirror and its polarised film; the light follows the phone from the way it is held when the card opens (WebGL, a still picture without). Runs only while somebody can see it. | `LicenceCard` (Rows and cards) | — |
 | `CS.QRCard` | The QR code to scan (drawn from a seed in the demo: mock). | `QRCard` (Rows and cards) | `48:3301` |
 | `CS.Article` | A message or help / legal article with optional headed sections. | `Article` (Rows and cards)<br>`PageHead · icon · Article · sections` (Rows and cards) | `49:3722`, `61:5993`, `63:5850` |
 | `CS.StepReward` | An applying step is done: the five-piece ring gains a piece and the amount grows. A tap skips it. | `StepReward` (Bars and sheets) | not in Figma yet |

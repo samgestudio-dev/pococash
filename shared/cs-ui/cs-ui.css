@@ -15,7 +15,7 @@
   --cs-sysbars: calc(var(--cs-status) + var(--space-800));   /* status bar 32 + gesture bar 24: drawn in Figma's 800 frame, not on the demo's screen (.cs-center) */
   --cs-bottombar-h: calc(var(--space-1400) + 2 * var(--space-600));   /* Bottom bar with one button, 88 (30:250) */
   --cs-pay-row: 4.5rem;                         /* Payment row, a fixed 72 (39:332): no scale token */
-  --cs-holo-1: #6f8f3a; --cs-holo-2: #1b2c4a;   /* the licence card's glow without WebGL: lime falls off into deep blue (owner 2026-12-28) */
+  --cs-holo-1: #3f7f55; --cs-holo-2: #22365f;   /* the licence card's glow without WebGL: lime only in the corner, then a dark green that falls off into deep blue (owner 2026-12-28) */
   --cs-licence-track: 0.04em;   /* its numbers, spaced like a card's */
   --cs-mini-paper: var(--color-white); --cs-mini-shadow: rgba(0, 0, 0, 0.1);   /* the paper of the small pictures in Why PocoCash and its soft shadow (owner 2026-12-28) */
   /* the light on the money's way (CS.TransferRoute, owner 2026-12-28): a neon light, lime at the line and green round it. fall: how the glow gives way, from the middle out;
@@ -876,7 +876,7 @@ body { isolation: isolate; }
 .cs-licence__no { font-variant-numeric: tabular-nums; letter-spacing: var(--cs-licence-track); }
 .cs-licence__foot { align-self: stretch; display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-300) var(--space-500); margin-top: var(--space-500); }
 .cs-licence__pair { display: flex; flex-direction: column; }
-.cs-holo { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; background: radial-gradient(60% 52% at 104% -4%, var(--bg-brand) 0%, var(--cs-holo-1) 42%, var(--cs-holo-2) 72%, transparent 100%); }
+.cs-holo { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; background: radial-gradient(60% 52% at 104% -4%, var(--bg-brand) 0%, var(--cs-holo-1) 30%, var(--cs-holo-2) 62%, transparent 100%); }
 .cs-holo__light { position: absolute; top: 0; left: 0; opacity: 0; transition: opacity var(--cs-dur-holo) var(--cs-ease-soft); }
 .cs-holo__light[data-on] { opacity: 1; }
 .cs-howto__dot { flex: none; width: var(--space-300); height: var(--space-300); margin-top: var(--space-300); border-radius: var(--radius-full); background: var(--content-primary); }
