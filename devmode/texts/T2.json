@@ -1,0 +1,38 @@
+{
+  "about": "Text update T2 of PocoCash, made in Dev Mode. This record is never edited, renamed or deleted. What such a commit may touch, how to check it and how to take it back: devmode/texts/README.md",
+  "format": 1,
+  "app": "pococash",
+  "update": "T2",
+  "request": 2,
+  "title": "改 2 条文案：首页",
+  "link": "https://samge.studio/devmode/?app=pococash#v=strings&ask=2",
+  "asked": {
+    "by": "Stephen_Wang",
+    "at": "2026-12-28T06:36:28.743Z"
+  },
+  "approved": {
+    "by": "Stephen_Wang",
+    "at": "2026-12-28T06:36:28.921Z"
+  },
+  "written": {
+    "by": "Sam",
+    "at": "2026-12-28T10:53:03.833Z",
+    "way": "ai"
+  },
+  "texts": [
+    {
+      "id": "home.reapplyKeepBorrowing",
+      "lang": "en",
+      "before": "Reapply to keep borrowing",
+      "after": "Reapply for a credit limit",
+      "by": "Stephen_Wang"
+    },
+    {
+      "id": "home.youCanApplyAgainWe",
+      "lang": "en",
+      "before": "You can apply again on {date}. We can’t share the exact reasons, but our team can help with questions.",
+      "after": "You don’t meet our approval criteria at the moment. This may be because we don’t have enough information about your credit profile. We review your eligibility regularly, and you can try again on {date}.",
+      "by": "Stephen_Wang"
+    }
+  ]
+}
