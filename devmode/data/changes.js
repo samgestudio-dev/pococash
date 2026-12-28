@@ -32,6 +32,18 @@ window.DM_CHANGES = {
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   undone: { 28: [21, 22, 23, 24, 25, 26, 27], 68: [50] },
   items: [
+    { id: 69,
+      title: { zh: '深色模式：首页等四个页面的白卡提亮，和顶部的黑色拉开', en: 'Dark: the sheet on Home, Pay, Account and Borrow is lighter, so it comes off the black top' },
+      type: 'improvement', areas: ['home', 'borrow', 'pay', 'account'],
+      scope: ['shared/cs-ui/cs-ui.css', 'DESIGN.md', 'CLAUDE.md'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-28：深色模式里首页的白卡太暗，和顶部的黑色拉不开。原来白卡 #121212、顶部 #0A0A0A，几乎一样。现在白卡和它下面的底栏、标签栏是 #212121，和顶部的差距跟 iPhone 深色模式里卡片和背景的差距一样；卡片上的灰底、分隔线、圆形按钮跟着亮一档，和白卡之间的对比不变。还款、账户、下单是同一张白卡，互相切换时不会变色，所以一起改。亮色模式、其他页面和弹窗不变。', en: 'The owner, 2026-12-28: in Dark the sheet on Home was too dark to come off the black top. It was #121212 on #0A0A0A, almost the same. The sheet, the bar under it and the tab bar are #212121 now, as far from the top as a card is from the ground in the iPhone’s own Dark Mode; the grey grounds, lines and round buttons on it go up one step, so they stand out from the sheet as before. Pay, Account and Borrow use the same sheet and turn into each other without a change of colour, so they change with it. Light, the other pages and the pop-ups stay as they are.' },
+      verify: [
+        { zh: 'Tune → Theme → Dark，首页：白卡比顶部的黑色明显亮一点，标签栏和白卡同一个颜色', en: 'Tune → Theme → Dark, on Home: the sheet is clearly lighter than the black top, the tab bar has the sheet’s colour' },
+        { zh: '深色下在首页、Pay、Account 之间切换，再从首页进下单页：白卡的颜色不变', en: 'In Dark go between Home, Pay and Account, then from Home to Borrow: the sheet keeps its colour' },
+        { zh: 'Tune → Loan → Overdue 和没登录的首页，深色：灰底、分隔线、按钮和字都看得清', en: 'Tune → Loan → Overdue and Home logged out, in Dark: grey grounds, lines, buttons and words all read well' },
+        { zh: '切到 Light：和以前一样', en: 'In Light: as before' }],
+      pages: ['home', 'repay', 'account', 'borrow'], components: ['HomeStage'], scenarios: [] },
     { id: 68,
       title: { zh: '下单后首页写「审核中」，不再写放款中，和填资的审核等待页分开（收回 #50）', en: 'After ordering, Home says the loan is in review, not being sent, and unlike the wait for the application (takes back #50)' },
       type: 'improvement', areas: ['home', 'borrow', 'account'],

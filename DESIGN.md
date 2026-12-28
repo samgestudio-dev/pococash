@@ -207,7 +207,7 @@ Every gap and padding is a scale token — zeros too. The page margin is 16 (`sc
 | List row · Button | 56 | Rows and the primary button share the 56 rhythm; icons 24, logos 32. |
 | Bottom bar | 88 | One full-width button with 16 around it. Consent footers (Borrow "Confirm"): 12 / 12 / 12. |
 | Tab bar | 64 | Home · Pay · Account, with the gesture bar (24) under it. |
-| Dark top + sheet | −16 overlap | Home / Borrow: the top stays put; the sheet overlaps it by 16 and rises to 8 under the app bar. |
+| Dark top + sheet | −16 overlap | Home / Borrow: the top stays put; the sheet overlaps it by 16 and rises to 8 under the app bar. In Dark the sheet (Home, Pay, Account, Borrow, with its bottom bar and the tab bar) is #212121, a step lighter than a plain page, so it comes off the #0A0A0A top; grounds and lines on it go one step up with it (owner, 2026-12-28). |
 | Full sheets | 56 from the top | Searchable lists (banks, payment methods, city) are fixed height, so a search never shrinks them. |
 
 ---

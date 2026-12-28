@@ -12,6 +12,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-28 · PocoCash
 
+- home, borrow, pay, account: in Dark the sheet, its bottom bar and the tab bar are #212121 (`--cs-sheet-dark`) instead of #121212, and the greys on them one step lighter. Light is unchanged. Change #69
 - home, borrow, account: an ordered loan is “in review” until the money has arrived, no longer “being sent”, and in other words than the application's review. B2 `pendingLoan.state` is `review` or `failed`, F4 returns `review`. Takes back #50. **Breaking**. Change #68
 - home: while the money is on its way there is no button but its way to the account, `CS.TransferRoute` (new; `CS.HomeHeader` takes `route`), with how long it usually takes. Every payout logo is fitted for it: `CS.LogoTile` (new). B2 `pendingLoan` gets `account` (in place of `toAccountMasked`) and `eta`; F1 `logoTile` and `logoDarkUrl`. **Breaking**. Change #67
 - home: no “Sending again” state; after a failed transfer and a changed account the loan is `sending`. B2 `pendingLoan.state` is `sending` or `failed`, Tune → Loan loses `resending`. **Breaking**. Change #66

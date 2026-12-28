@@ -142,7 +142,7 @@ tools/                  build-tokens.py, devmode-index.py, devmode-live.mjs (wha
   list's top still drags the sheet. Exceptions, which stay still: pages with their own gesture (`CS.Page({ still: true })` — Home and Borrow
   pages (their sheet's list bounces), the cameras / face check, the splash), the date wheel (its mask), the side rail (a MaskTrack),
   horizontal rails / pagers.
-- **Light and Dark**: everything follows `[data-theme]` on `<html>`. A surface that stays dark in both themes (Home's top, `CS.HomeHeader`)
+- **Light and Dark**: everything follows `[data-theme]` on `<html>`. In Dark the sheet on Home, Pay, Account and Borrow is lighter than a plain page (`--cs-sheet-dark`; owner, 2026-12-28: it must come off the black top). A surface that stays dark in both themes (Home's top, `CS.HomeHeader`)
   sets `data-theme="light"` on itself, so its inverse colours don't flip in Dark. Test both themes (Tune → Theme, or the Account header's switch).
 - **The phone's bars above and below the page** (owner, 2026-12-23: Safari's top must not stay white) continue the page: the top one the colour of the page's own top,
   the bottom one that of its foot. `CS.tintTop` (layout.js) reads both from what is on screen (ground, nav bar, bottom bar, splash, camera, reward, an open sheet and

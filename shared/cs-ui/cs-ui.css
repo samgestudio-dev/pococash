@@ -28,6 +28,7 @@
   --cs-tile-ink: rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.07);   /* a tile on the brand top: a soft black gradient, a little lighter at the top (owner, 2026-12-28) */
   --cs-tile-edge: rgba(255, 255, 255, 0.13);
   --cs-logotile: var(--color-white);   /* under a wallet's or bank's logo there (CS.LogoTile); Dark: the gradient above */
+  --cs-sheet-dark: #212121;                     /* the white sheet over the brand top, in Dark: between gray950 and gray900, 1.23 : 1 from the top as a card is from the ground on an iPhone (owner, 2026-12-28) */
   --cs-selfie-h: 18.75rem;                      /* Selfie viewfinder, a fixed 300 (57:374): no scale token */
 }
 
@@ -772,6 +773,10 @@ body { isolation: isolate; }
 .cs-hstage { position: absolute; inset: 0; overflow: hidden; }
 .cs-hstage__head { position: absolute; left: 0; right: 0; top: 0; touch-action: none; }   /* the black top's pull is ours (owner, 2026-11-20); taps still work */
 .cs-hstage__head .cs-hhead__art, .cs-hstage__head .cs-hhead__content { position: relative; }   /* moved by transform while pulled; the App bar stays */
+/* Dark: what lies on the black top (the sheet of Home, Pay, Account and Borrow, with the bar under it) is lighter than a plain page, so it comes off the top; what stands on it goes up with it (owner, 2026-12-28) */
+[data-theme="dark"] .cs-hstage__sheet, [data-theme="dark"] .cs-page:has(.cs-hstage) > .cs-bottombar, [data-theme="dark"] .cs-tabs-page > .cs-bnav {
+  --bg-primary: var(--cs-sheet-dark); --bg-secondary: var(--color-gray850); --bg-tertiary: var(--color-gray800); --bg-state-disabled: var(--color-gray850); --bg-promo: var(--color-gray850);
+  --border-hairline: var(--color-gray850); --border-opaque: var(--color-gray800); --cs-mini-paper: var(--color-gray700); }
 .cs-hstage__sheet { position: absolute; left: 0; right: 0; top: 0; z-index: 1; display: flex; flex-direction: column; border-radius: var(--radius-500) var(--radius-500) 0 0; background: var(--bg-primary); will-change: transform; contain: layout paint; }
 .cs-hstage__grab { flex: none; display: flex; justify-content: center; align-items: flex-start; box-sizing: border-box; height: var(--space-700); padding-top: var(--space-300); touch-action: none; cursor: grab; } /* Figma Sheet: handle 8 from the top, content at 20 */
 .cs-hstage__grab i { width: var(--space-950); height: var(--space-100); border-radius: var(--radius-full); background: var(--bg-tertiary); }
