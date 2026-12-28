@@ -36,7 +36,7 @@ window.DM_CHANGES = {
       title: { zh: '深色模式：首页等四个页面的白卡提亮，和顶部的黑色拉开', en: 'Dark: the sheet on Home, Pay, Account and Borrow is lighter, so it comes off the black top' },
       type: 'improvement', areas: ['home', 'borrow', 'pay', 'account'],
       scope: ['shared/cs-ui/cs-ui.css', 'DESIGN.md', 'CLAUDE.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-28', commits: ['7257fb6'],
       why: { zh: '负责人 2026-12-28：深色模式里首页的白卡太暗，和顶部的黑色拉不开。原来白卡 #121212、顶部 #0A0A0A，几乎一样。现在白卡和它下面的底栏、标签栏是 #212121，和顶部的差距跟 iPhone 深色模式里卡片和背景的差距一样；卡片上的灰底、分隔线、圆形按钮跟着亮一档，和白卡之间的对比不变。还款、账户、下单是同一张白卡，互相切换时不会变色，所以一起改。亮色模式、其他页面和弹窗不变。', en: 'The owner, 2026-12-28: in Dark the sheet on Home was too dark to come off the black top. It was #121212 on #0A0A0A, almost the same. The sheet, the bar under it and the tab bar are #212121 now, as far from the top as a card is from the ground in the iPhone’s own Dark Mode; the grey grounds, lines and round buttons on it go up one step, so they stand out from the sheet as before. Pay, Account and Borrow use the same sheet and turn into each other without a change of colour, so they change with it. Light, the other pages and the pop-ups stay as they are.' },
       verify: [
         { zh: 'Tune → Theme → Dark，首页：白卡比顶部的黑色明显亮一点，标签栏和白卡同一个颜色', en: 'Tune → Theme → Dark, on Home: the sheet is clearly lighter than the black top, the tab bar has the sheet’s colour' },
@@ -49,7 +49,7 @@ window.DM_CHANGES = {
       type: 'improvement', areas: ['home', 'borrow', 'account'],
       scope: ['app/index.html', 'app/data.js', 'app/screens-home.js', 'app/screens-borrow.js', 'app/screens-repay.js', 'app/screens-account.js', 'app/screens-more.js', 'shared/gallery.js', 'shared/strings/en.js', 'shared/strings/tl.js',
         'API.md', 'CLAUDE.md', 'PRODUCT.md', 'DESIGN.md', 'docs/decisions/0015-one-loan-at-a-time.md', 'docs/qa/acceptance.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-28', commits: ['bdac031', '43793bd'],
       why: { zh: '负责人 2026-12-28：放款中的文案改成审核中，并且要和填资的初审等待页面有区别。现在首页写 “Loan in review”、借款金额、“We’ll send it to GCash ••• 4057”，下面是到收款账户的路线和 “Usually within 2 hours”。填资的等待页不变：“In review”、“Application in progress”、进度条和 “Checking your details”，没有金额也没有路线。放款失败后换了账户，成功页写会审核并重新放款，回到首页也是审核中。目前没开放的两个功能一起改：借款记录里标 “In review”；审核中不会有 “Your loan is approved” 这条消息。', en: 'The owner, 2026-12-28: the words of a loan being sent become “in review”, and differ from the wait for the application. Home now says “Loan in review”, the amount and “We’ll send it to GCash ••• 4057”, over the way to the account with “Usually within 2 hours”. The application’s wait stays: “In review”, “Application in progress”, the progress steps and “Checking your details”, with no amount and no route. After a failed transfer and a changed account the feedback page says we review it and send the money again, and Home says in review too. Two parts that are off for now go along: loan history marks it “In review”, and there is no message “Your loan is approved” while it is in review.' },
       verify: [
         { zh: '借款 → 验证码 → 提交成功 → Done：首页顶部是 “Loan in review”、借款金额、“We’ll send it to <选的账户>”', en: 'Borrow → code → request sent → Done: Home’s top says “Loan in review”, the amount and “We’ll send it to <the chosen account>”' },
@@ -62,7 +62,7 @@ window.DM_CHANGES = {
       type: 'improvement', areas: ['home'],
       scope: ['app/data.js', 'app/screens-home.js', 'app/screens-borrow.js', 'shared/cs-ui/home.js', 'shared/cs-ui/core.js', 'shared/cs-ui/cs-ui.css', 'shared/cs-ui/README.md', 'shared/gallery.js',
         'shared/strings/en.js', 'shared/strings/tl.js', 'API.md', 'CLAUDE.md', 'PRODUCT.md', 'DESIGN.md', 'docs/decisions/0015-one-loan-at-a-time.md', 'shared/cs-ui/assets/logos/'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-28', commits: ['9a17b21', 'ca34a66'],
       why: { zh: '负责人 2026-12-28：首页放款中去掉按钮，做得更精致。原来那里是一个点不动的灰色 Borrow，看着像坏了。现在同样的高度换成一条路线：左边是 PocoCash，右边是这笔钱要到的钱包或银行的 logo，中间一条细线，一点绿光从左跑到右，光晕按亮度往线外散开，到了以后 logo 外面亮起一圈；线的上方写大概多久。样子由负责人逐个挑定：细线、柔和的霓虹、绿色光晕、到达时的圆环。收款 logo 逐个适配（负责人点名）：自带底的 12 个直接放；其余加底，亮色是白底，深色是很弱的黑色渐变，黑色和深蓝的 logo 在深色里用反白版。以后新增钱包或银行，要先这样适配。白卡的位置不变。手机开了“减弱动态效果”时光停在线上不动。', en: 'The owner, 2026-12-28: no button on Home while the money is being sent, and a more refined look. A grey Borrow that couldn’t be tapped stood there and looked broken. In its place, as tall, there is now a route: PocoCash on the left, the logo of the wallet or bank the money goes to on the right, a thin line between them, and a green light that runs along it, its glow spilling out as far as it is bright; when it arrives a ring lights up round the logo. Over the line: how long it usually takes. The owner picked each part: the thin line, a soft neon, a green halo, the ring on arrival. Every payout logo is fitted by hand (the owner named them): the 12 that bring their own ground stand as they are; every other one gets a tile, white in Light, a very soft black gradient in Dark, where black and navy logos have a white version. A wallet or bank added later is fitted this way first. The white sheet stays where it was. With the phone’s Reduce Motion on, the light rests on the line.' },
       verify: [
         { zh: 'Tune → Loan → Loan in review，首页：金额下面没有按钮，是 PocoCash 到 GCash 的路线和 “Usually within 2 hours”；光跑到 GCash 时外圈亮起', en: 'Tune → Loan → Loan in review, on Home: no button under the amount, but the route from PocoCash to GCash with “Usually within 2 hours”; the ring lights up as the light reaches GCash' },
@@ -75,7 +75,7 @@ window.DM_CHANGES = {
       title: { zh: '首页的「重新放款中」删掉，换好账户后和刚下单时一样', en: 'Home’s “Sending again” is gone: once the account is changed, Home is as it was right after the order' },
       type: 'removal', areas: ['home', 'borrow'],
       scope: ['app/index.html', 'app/data.js', 'app/screens-borrow.js', 'app/screens-repay.js', 'API.md', 'CLAUDE.md', 'docs/qa/acceptance.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-28', commits: ['518835e'],
       why: { zh: '负责人 2026-12-28：重新放款中删掉。放款失败后换了账户，首页看到的和第一次放款一模一样（金额、要打到哪个账户），多一个状态没有意义。现在只剩等放款和放款失败两种；换账户的成功页照旧说明会重新放款。', en: 'The owner, 2026-12-28: “sending again” goes. After a failed transfer and a changed account, Home shows just what it shows the first time (the amount and the account it goes to), so one more state said nothing. Only two are left, waiting for the money and transfer failed; the page after changing the account still says the money is sent again.' },
       verify: [
         { zh: 'Tune → Loan 里没有 Sending again', en: 'Tune → Loan has no Sending again' },
@@ -87,7 +87,7 @@ window.DM_CHANGES = {
       type: 'removal', areas: ['borrow', 'home'],
       scope: ['app/screens-borrow.js', 'app/screens-home.js', 'app/screens-account.js', 'app/screens-more.js', 'shared/cs-ui/home.js', 'shared/cs-ui/cards.js', 'shared/cs-ui/skeleton.js', 'shared/cs-ui/cs-ui.css', 'shared/cs-ui/README.md',
         'shared/gallery.js', 'shared/strings/en.js', 'shared/strings/tl.js', 'API.md', 'CLAUDE.md', 'PRODUCT.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-28', commits: ['b2a8539', '9c3b6bf'],
       why: { zh: '负责人 2026-12-28：借款详情页删掉，相关入口去掉图标和链接。首页放款中的 “Sending to GCash ••• 4057” 现在只是一行字，没有箭头，点不动；放款失败仍在首页说明，按钮去换账户。只有这一页用到的部分也删了：进度条（Tracker）和它的骨架、借款卡的审核中状态、15 条文案。两个目前没开放的功能一起改：消息 “Your loan is approved” 在放款失败时没有 “View loan” 按钮；借款记录里放款中的那笔打开它自己的记录页，放款失败的那笔直接去换账户。', en: 'The owner, 2026-12-28: the Loan details page goes, and so do the icon and the link of whatever led to it. On Home, “Sending to GCash ••• 4057” is now only a line of text, with no arrow and nothing to tap; a failed transfer is still told on Home, with its button to change the account. What only this page used is gone too: the tracker and its skeleton, the loan card’s review state, 15 texts. Two features that are off for now follow: the message “Your loan is approved” has no “View loan” while the loan is being sent; in loan history the loan being sent opens its own record, and one whose transfer failed goes straight to changing the account.' },
       verify: [
         { zh: 'Tune → Loan → Loan in review，首页：“We’ll send it to GCash ••• 4057” 后面没有箭头，点一下没有反应', en: 'Tune → Loan → Loan in review, on Home: no arrow after “We’ll send it to GCash ••• 4057”, and a tap does nothing' },
@@ -100,7 +100,7 @@ window.DM_CHANGES = {
       title: { zh: '首页 Why PocoCash：三条卖点改成横排，每条一张小图加一句话', en: 'Home, Why PocoCash: the three selling points side by side, a small picture and one line each' },
       type: 'improvement', areas: ['home'],
       scope: ['app/screens-home.js', 'shared/cs-ui/cards.js', 'shared/cs-ui/cs-ui.css', 'shared/cs-ui/README.md', 'shared/gallery.js', 'shared/strings/en.js', 'shared/strings/tl.js', 'CLAUDE.md', 'DESIGN.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-28', commits: ['1aee668', '68b954b'],
       why: { zh: '负责人 2026-12-28：Why PocoCash 的布局不要和下面的 How it works 一样，改成横向排列。原来两段都是左边一个圆、右边标题加一行字，看起来像同一份列表。现在三条并排：上面是一张小图（账单、证件、日历），下面只剩一句话，标题和说明合成一句。How it works 不变。', en: 'The owner, 2026-12-28: Why PocoCash must not have the layout of How it works under it; side by side instead. Both were a disc on the left with a title and a line, and read as one list. Now the three stand next to each other: a small picture (a bill, an ID, a calendar) and one line under it, the title and its line made into one. How it works stays.' },
       verify: [
         { zh: '首页，未登录或新用户：Why PocoCash 一行三列，“Know the total first”、“One valid ID, no payslip”、“Choose 3, 6 or 8 payments”；下面的 How it works 仍是 1、2、3 竖排', en: 'Home, logged out or new: Why PocoCash is one row of three, “Know the total first”, “One valid ID, no payslip”, “Choose 3, 6 or 8 payments”; How it works under it still runs down, 1, 2, 3' },
@@ -110,7 +110,7 @@ window.DM_CHANGES = {
       title: { zh: '借款已提交：5 秒后自动回首页，按钮显示倒计时', en: 'Loan request sent: Home by itself after 5 seconds, counted down in the button' },
       type: 'improvement', areas: ['borrow'],
       scope: ['app/screens-borrow.js', 'shared/strings/en.js', 'shared/strings/tl.js', 'CLAUDE.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-28', commits: ['44046ed'],
       why: { zh: '负责人 2026-12-28：已提交页 5 秒后自动回首页，按钮里加倒计时。按钮从 “Done (5s)” 数到 1，到时间回首页，点按钮马上回。打开评分弹窗、去联系客服或切到别的 App 时停住，回来重新数 5 秒，不会打断人。从 Dev Mode 直接打开这一页时停在 5 秒，方便查看。', en: 'The owner, 2026-12-28: the submitted page goes Home by itself after 5 seconds, with the count in its button. “Done (5s)” counts to 1, then Home; a tap goes at once. It waits while the rating pop-up, Contact us or another app is open and starts again from 5, so nobody is cut off. Opened straight from Dev Mode the page stays, at 5 seconds.' },
       verify: [
         { zh: '下一单（Borrow → 勾选 → Get → 验证码随便输 6 位）：提交后按钮依次是 “Done (5s)” 到 “Done (1s)”，然后自动回首页，显示放款中', en: 'Order a loan (Borrow → tick → Get → any 6 digits): the button counts from “Done (5s)” to “Done (1s)”, then Home opens with the loan being sent' },
@@ -122,7 +122,7 @@ window.DM_CHANGES = {
       title: { zh: '超过 30 天再下单：弹窗改为人脸识别，不再发验证码', en: 'Ordering after more than 30 days: the pop-up asks for a face check, not a code' },
       type: 'improvement', areas: ['borrow'],
       scope: ['app/screens-home.js', 'app/screens-apply.js', 'app/data.js', 'shared/strings/en.js', 'shared/strings/tl.js', 'API.md', 'CLAUDE.md', 'PRODUCT.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-28', commits: ['c3630c3'],
       why: { zh: '负责人 2026-12-28：超过 30 天下单，弹的是人脸识别，不是验证码。同一个 “Verify it’s you” 弹窗换成一句说明和 “Open camera”，直接进相机（和填资第三步同一个），识别通过就提交借款，不再经过引导页。30 天以内不变，仍是短信验证码。', en: 'The owner, 2026-12-28: after more than 30 days an order asks for a face check, not a code. The same “Verify it’s you” pop-up has one line and “Open camera”, which opens the camera of applying step 3 at once, without the guide page; a pass sends the loan. Up to 30 days nothing changes: a code by SMS.' },
       verify: [
         { zh: 'Tune → Check when ordering → Face check (more than 30 days)，首页点 Borrow，勾选协议后点 “Get ₱10,000”：弹窗写 “It’s been a while. Take a quick selfie to confirm your loan.”，按钮 “Open camera”', en: 'Tune → Check when ordering → Face check (more than 30 days); Borrow on Home, tick the agreement, “Get ₱10,000”: the pop-up says “It’s been a while. Take a quick selfie to confirm your loan.” with the button “Open camera”' },
