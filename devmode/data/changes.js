@@ -36,7 +36,7 @@ window.DM_CHANGES = {
       title: { zh: '放款失败时首页的说明改成一句通顺的话：哪笔钱、哪个账户、为什么、怎么办', en: 'A failed transfer on Home reads as proper sentences: which money, which account, why, and what to do' },
       type: 'fix', areas: ['home'],
       scope: ['app/screens-home.js', 'shared/strings/en.js', 'shared/strings/tl.js'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-28', commits: ['04c04ab'],
       why: { zh: '负责人 2026-12-28：放款失败的首页末尾显示“try again.GCash₱10,000.”，大致的样子不变，优化一下。文案更新 T1 换掉了这段话，把金额和账户两个变量留在了最后一个句号后面。现在第一句写哪笔钱、哪个账户没到（带尾号，人能看出是不是填错了），第二句写可能的原因，第三句写怎么办；原因和做法沿用 T1 的意思。标签、标题、按钮和位置都不变，390 宽下比原来少一行。账户写完整的名字，原来只取第一个词，长的银行名会被截断。Taglish 跟着补上原因。',
         en: 'The owner, 2026-12-28: Home with a failed transfer ended in “try again.GCash₱10,000.”; tidy it up without changing the general look. Text update T1 had replaced this text and left the two variables, amount and account, behind the last full stop. Now the first sentence says which money didn’t get to which account (with its last digits, so a wrong one is noticed), the second why it may be, the third what to do; reason and advice are T1’s. The label, the title, the button and their places are the same, and at 390 wide it is one line shorter than before. The account has its whole name: only its first word was taken, which cut a long bank name. The Taglish has the reason too.' },
       verify: [
