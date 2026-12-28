@@ -32,6 +32,18 @@ window.DM_CHANGES = {
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   undone: { 28: [21, 22, 23, 24, 25, 26, 27], 68: [50] },
   items: [
+    { id: 70,
+      title: { zh: 'SEC 牌照卡：每次打开时手拿手机的姿势，就是光的默认位置', en: 'The SEC licence card: the way the phone is held each time it opens is where its light rests' },
+      type: 'improvement', areas: ['home'],
+      scope: ['shared/cs-ui/licence.js', 'shared/cs-ui/core.js', 'shared/cs-ui/README.md', 'shared/gallery.js', 'API.md', 'DESIGN.md', 'CLAUDE.md'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-28：大部分人是斜竖着拿手机的，光的默认位置要按每次打开时的姿势来定。原来的做法是把手机转过的角度加起来，再让它几秒内慢慢归零：拿着不动，光会自己往回跑；转回原来的姿势，光反而偏到另一边。现在牌照卡每次出现在屏幕上，就把当时手拿的姿势记为默认，光在它原本的位置；手机从这个姿势转开，光跟着走并停在那里，转回来光也回到原位。没有陀螺仪的手机（很多低价安卓机没有）改用重力方向来判断，光也会跟着手机走，以前只能自己慢慢飘。', en: 'Owner, 2026-12-28: most people hold the phone upright and leaning back, so the light’s resting place must come from how it is held each time. Before, the turns were added up and faded to nothing within seconds: held still, the light crept back by itself, and turned back, it ended up on the other side. Now each time the card comes into view, the way the phone is held is the default and the light is in its own place; turn the phone from there and the light goes along and stays, turn it back and the light is where it was. Phones without a gyroscope (many low-cost Android phones) use the direction of gravity, so the light follows them too; before, it only drifted.' },
+      verify: [
+        { zh: '手机上打开 App（没登录），斜竖着拿，把白卡拉上去看牌照卡：光在右上角，扫过 p。慢慢把手机往后仰、往左右侧：光跟着走，停住就不动，回到刚才的姿势光也回到原位', en: 'On a phone, logged out, held upright and leaning back: pull the sheet up to the licence card. The light is in the top right corner and runs across the p. Tilt the phone back, then to each side: the light goes along, stays when you stop, and is back in its place when you are' },
+        { zh: '点开牌照卡，换个姿势（比如躺下）再返回：光又在右上角的默认位置', en: 'Open the card, hold the phone another way (lying down, say) and go back: the light is in its place in the top right corner again' },
+        { zh: 'iPhone 的 Safari 要先点一次牌照卡并允许“动作与方向”；没允许或电脑上：光自己慢慢飘，和以前一样', en: 'Safari on an iPhone: tap the card once and allow motion and orientation. Not allowed, or on a computer: the light drifts by itself, as before' }],
+      pages: ['home'], components: ['LicenceCard', 'HoloGlow'], scenarios: ['pc-open-app-new-user'], related: [60],
+      api: { zh: 'H5 只读 devicemotion 的 rotationRate 和 accelerationIncludingGravity，iOS 端照旧直接放行动作与方向权限', en: 'The page only reads rotationRate and accelerationIncludingGravity of devicemotion; on iOS the app still grants motion and orientation itself' } },
     { id: 69,
       title: { zh: '深色模式：首页等四个页面的白卡提亮，和顶部的黑色拉开', en: 'Dark: the sheet on Home, Pay, Account and Borrow is lighter, so it comes off the black top' },
       type: 'improvement', areas: ['home', 'borrow', 'pay', 'account'],

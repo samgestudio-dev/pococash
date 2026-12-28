@@ -5,8 +5,8 @@
    The metal (HoloGlow) is WebGL, lit by one lamp at the top right. The card is matt: fine blasted grain, each grain leaning its own way, so they light up one after the other as the lamp
    goes by. The app's symbol is cut into it and polished: there the same light is one sharp streak. Where the words are the metal stays black.
    Which way everything leans is in two maps, made once on the phone's own graphics chip; a picture then costs two look-ups a pixel. 30 pictures a second at most, only while the light moves
-   and the card is on screen, its page on top and the app in front. The light follows the phone as it is turned, or drifts by itself where there is no gyroscope, and comes to a finger or a
-   pointer. Reduced motion: one still picture. No WebGL: a still CSS glow. Every time is MT.HOLO. */
+   and the card is on screen, its page on top and the app in front. The light follows the phone as it is turned from the way it was held when the card opened, or drifts by itself where the phone can't
+   tell, and comes to a finger or a pointer. Reduced motion: one still picture. No WebGL: a still CSS glow. Every time is MT.HOLO. */
 (function () {
   'use strict';
   var R = window.React, CS = window.CS, h = CS.h, T = CS.Text, MT = CS.MT;
@@ -81,7 +81,7 @@
     }
     function done() { gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindFramebuffer(gl.FRAMEBUFFER, null); }
     gl.useProgram(M.pr); gl.uniform3fv(M.brand, rgb('var(--bg-brand)')); gl.uniform1i(M.grain, 0); gl.uniform1i(M.cut, 1); gl.useProgram(C.pr); gl.uniform1i(C.file, 2);
-    var raf = 0, wait = 0, seen = false, last = 0, n = 0, clock = 0, light = H.REST.slice(), to = null, rect = null, lost = false, turn = null, late = 1, felt = 0, feels = false, drawn = '';
+    var raf = 0, wait = 0, seen = false, last = 0, n = 0, clock = 0, light = H.REST.slice(), to = null, rect = null, lost = false, turn = null, held = null, down = null, late = 1, felt = 0, feels = false, drawn = '';
     /* One pixel of the picture is one of the screen's, or the grain would blur: the picture is cut to whole pixels, not stretched (the glow's own box hides what is over).
        The symbol stands in the top right corner, as far in as the words and as high as the logo's letters (0.22rem), and is as big as the words leave room for: 0.5rem clear of
        each, beside it or above it; none under 3rem. In its own file it reaches from 42 to 213.5 across and from 31.8 to 247.3 down */
@@ -105,15 +105,28 @@
       if (!was) return; drawn = light.map(function (v) { return v.toFixed(4); }).join(); var q = light[2] * Math.PI / 180;
       gl.viewport(0, 0, cv.width, cv.height); gl.useProgram(M.pr); gl.uniform2f(M.l, light[0], light[1]); gl.uniform2f(M.way, Math.cos(q), Math.sin(q)); gl.uniform1f(M.t, light[3]); gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
-    /* The phone in the hand moves the light, never the card (owner, 2026-12-28): its gyroscope tells how far it turned, in degrees, about its long side, its short side and like a wheel. The
-       light goes to the side that comes nearer and keeps its own way in the room, as a lamp's picture does on anything that shines. An old turn counts less and less, so the light comes back to
-       its place however the phone is held. Nothing drifts by itself then: a phone that lies still has a still light. No gyroscope, or not allowed: the drift. It is listened to only while the
-       card is seen; nothing is kept or sent */
+    /* The phone in the hand moves the light, never the card (owner, 2026-12-28). The light rests in its place for the way the phone is held when the card opens, each time anew (owner, 2026-12-28:
+       most people hold it upright and leaning back, not flat). Turned from there the light goes with it, to the side that comes nearer, and keeps its own way in the room, as a lamp's picture does
+       on anything that shines; turned back, it is where it was. A phone that keeps still has a still light. turn: how far the phone is from the way it was held, in degrees, about its short side,
+       its long side and like a wheel. The gyroscope tells a turn at once. Gravity (down, against held: down as the card opened) keeps the sum right, and tells it alone on the many low-cost
+       phones without a gyroscope; it can't tell a turn about the upright, so that one is slowly forgotten. Neither, or not allowed: the light drifts. They are listened to only while the card is
+       seen; nothing is kept or sent */
     function motion(e) {
-      var r = e.rotationRate, s = felt ? Math.min((e.timeStamp - felt) / 1000, 0.1) : 0; felt = e.timeStamp; if (!r || typeof r.alpha !== 'number' || typeof r.beta !== 'number') return;
-      turn = [r.beta, r.alpha, r.gamma || 0].map(function (v, i) { return (turn ? turn[i] : 0) + v * s; });
+      var r = e.rotationRate, g = e.accelerationIncludingGravity, s = felt ? Math.min((e.timeStamp - felt) / 1000, 0.1) : 0, gyro = !!r && typeof r.alpha === 'number' && typeof r.beta === 'number';
+      var size = g && typeof g.x === 'number' ? Math.hypot(g.x, g.y, g.z) : 0, off = null; felt = e.timeStamp; if (!gyro && !size) return;
+      if (size) {
+        var a = [g.x, g.y, g.z].map(function (v, i) { return down ? down[i] + (v / size - down[i]) * (1 - Math.exp(-s / H.STEADY)) : v / size; }), m = Math.hypot(a[0], a[1], a[2]) || 1, b;
+        down = a.map(function (v) { return v / m; }); b = held = held || down;
+        off = [down[1] * b[2] - down[2] * b[1], down[2] * b[0] - down[0] * b[2], down[0] * b[1] - down[1] * b[0]];   /* the turn from held to down: its axis, as long as the angle's sine … */
+        var sine = Math.hypot(off[0], off[1], off[2]), deg = Math.atan2(sine, down[0] * b[0] + down[1] * b[1] + down[2] * b[2]) * 180 / Math.PI;
+        off = off.map(function (v) { return sine ? v / sine * deg : 0; });   /* … and in degrees */
+      }
+      if (!gyro) { turn = [off[0], off[1] * held[2] - off[2] * held[1], 0]; return; }
+      turn = [r.alpha, r.beta, r.gamma || 0].map(function (v, i) { return (turn ? turn[i] : 0) + v * s; });
+      var up = off ? turn[0] * down[0] + turn[1] * down[1] + turn[2] * down[2] : 0, right = 1 - Math.exp(-s / H.TRUST), fade = Math.exp(-s / H.LEVEL);
+      turn = turn.map(function (v, i) { return off ? (v - up * down[i]) * (1 - right) + off[i] * right + up * down[i] * fade : v * fade; });
     }
-    function feel(on) { if (on === feels) return; feels = on; felt = 0; window[on ? 'addEventListener' : 'removeEventListener']('devicemotion', motion); }
+    function feel(on) { if (on === feels) return; feels = on; felt = 0; late = 1; turn = held = down = null; window[on ? 'addEventListener' : 'removeEventListener']('devicemotion', motion); }
     /* how far the light goes for a turn: ever less, never out of an oval around its place, so it stays on the symbol and off the words */
     function reach(x, y) { var r = H.REACH, m = Math.hypot(x / r[x < 0 ? 0 : 1], y / r[y < 0 ? 2 : 3]), k = m ? Math.tanh(m) / m : 1; return [x * k, y * k]; }
     /* another page over this one takes its taps away (CS.Pages, CS.TabViews): then look again now and then, without drawing */
@@ -127,8 +140,8 @@
         last = now; dt = Math.min(dt, 0.1);
         var goal, lag;
         if (turn) {
-          turn = turn.map(function (v) { return v * Math.exp(-dt / H.LEVEL); }); late *= Math.exp(-dt / H.BACK); lag = H.FEEL + (H.BACK - H.FEEL) * late;
-          var far = reach(-turn[0] * H.TILT, -turn[1] * H.TILT); goal = [H.REST[0] + far[0] * 0.631, H.REST[1] + far[1], H.REST[2] - H.LEAN * Math.tanh(turn[2] / H.LEAN), H.REST[3]];
+          late *= Math.exp(-dt / H.BACK); lag = H.FEEL + (H.BACK - H.FEEL) * late;
+          var far = reach(-turn[1] * H.TILT, -turn[0] * H.TILT); goal = [H.REST[0] + far[0] * 0.631, H.REST[1] + far[1], H.REST[2] - H.LEAN * Math.tanh(turn[2] / H.LEAN), H.REST[3]];
         } else { clock += dt * H.DRIFT; lag = H.BACK; goal = H.REST.map(function (v, i) { return v + H.SWAY[i] * Math.sin(clock * [0.8, 0.55, 0.35, 0.7][i]); }); }
         if (to) { goal = [to[0], to[1], H.REST[2], H.REST[3]]; lag = H.FOLLOW; }
         light = light.map(function (v, i) { return v + (goal[i] - v) * (1 - Math.exp(-dt / lag)); });
