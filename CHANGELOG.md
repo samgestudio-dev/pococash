@@ -12,6 +12,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-28 · PocoCash
 
+- home: no “Sending again” state; after a failed transfer and a changed account the loan is `sending`. B2 `pendingLoan.state` is `sending` or `failed`, Tune → Loan loses `resending`. **Breaking**. Change #66
 - borrow, home: the Loan details page (`loan`) is gone; the line under the amount on Home is only text. Gone with it: `CS.Tracker`, `CS.SkTracker`, the `review` state of `CS.LoanStatusCard` and `CS.SkLoanCard`, `onMeta` of `CS.HomeHeader`, G2 `tracker`, P2 placement `loan-waiting`. **Breaking**. Change #65
 - home: “Why PocoCash” side by side, a small picture and one line each (`CS.Promises` items are `{ title, art }`; no `sub` any more). **Breaking**. Change #64
 - borrow: the submitted page goes Home by itself after 5 seconds, counted down in its button. Change #63

@@ -217,7 +217,7 @@
         { id: 'account', page: 'account', state: 'Being sent', from: 'home', cost: { inputs: 0 }, action: tab('Account'),
           notes: [dev('收款账户那一行写 “Next loan: …”：放款中的这一笔用它自己的账户，现在改只影响下一笔。', 'The account row says “Next loan: …”: the loan being sent keeps its own account, so a change is for the next one.')] },
         { id: 'pay', page: 'repay', state: 'Nothing to pay · loan on its way', from: 'home', exception: 'empty', cost: { inputs: 0 }, action: t('点 "Your payments" 卡片', 'Tap the "Your payments" card'),
-          notes: [dev('"Nothing to pay right now" · "Your first payment will show here once you get your money."：和首页那张卡同一句，重新放款中、放款失败时也一样（负责人 2026-12-28）。', '"Nothing to pay right now" · "Your first payment will show here once you get your money.": the same line as Home’s card, also while it is sent again and when the transfer failed (owner, 2026-12-28).')] }] },
+          notes: [dev('"Nothing to pay right now" · "Your first payment will show here once you get your money."：和首页那张卡同一句，放款失败时也一样（负责人 2026-12-28）。', '"Nothing to pay right now" · "Your first payment will show here once you get your money.": the same line as Home’s card, also when the transfer failed (owner, 2026-12-28).')] }] },
 
     { id: 'transfer-failed', group: 'borrow',
       title: t('放款失败：换收款账户重新放款', 'Transfer failed: change the withdrawal method'),
@@ -237,7 +237,7 @@
         { id: 'home-review', page: 'method-selfie', state: 'Review', cost: { inputs: 0 }, action: t('点快门（"Take photo"）', 'Tap the shutter ("Take photo")') },
         { id: 'home-checking', page: 'method-selfie', state: 'Checking', cost: { inputs: 0, wait: true }, action: tap('Next') },
         { id: 'home-changed', page: 'method-done', state: 'Sending again', cost: { inputs: 0 }, action: auto('活体识别通过', 'the face check passes') },
-        { id: 'home-sending', page: 'home', state: 'Sending again', cost: { inputs: 0, wait: true }, action: tap('Done'), notes: [NBorrow.resend] },
+        { id: 'home-sending', page: 'home', state: 'Being sent', cost: { inputs: 0, wait: true }, action: tap('Done'), notes: [NBorrow.resend] },
         { id: 'bank', page: 'borrow-method', state: 'Bank', from: 'method', cost: { inputs: 1 }, action: tap('Online bank', '（改收到银行账户）', ' (to a bank account instead)') },
         { id: 'banks', page: 'banks', cost: { inputs: 1 }, action: tap('Bank name', ' 栏', ' field') },
         { id: 'check2', page: 'borrow-method', state: 'Confirm account', cost: { inputs: 1 }, action: t('选银行，填 "Account number"，点 "Save"', 'Pick the bank, type the "Account number", tap "Save"'),

@@ -37,7 +37,6 @@ window.DM_PAGES = (function () {
         { name: '还款中', en: 'Paying', q: A },
         { name: '逾期', en: 'Overdue', q: O },
         { name: '放款中', en: 'Being sent', q: 'loan=sending' },
-        { name: '重新放款中', en: 'Sending again', q: 'loan=resending' },
         { name: '放款失败', en: 'Transfer failed', q: 'loan=failed' },
         { name: '未登录', en: 'Logged out', q: 'user=guest' },
         { name: '新用户', en: 'New user', q: 'user=new' },
@@ -294,7 +293,7 @@ window.DM_PAGES = (function () {
         'Tapping a row ticks it; the row\'s info button opens Payment detail (sheet) without changing the selection.',
         'Pay → opens "Choose how to pay" with the total, the count and the first due date.',
         'The scam notice\'s "Tips" opens the 3-page scam tips sheet.'],
-      states: [['Overdue', TUNE + 'user=approved&loan=overdue'], ['Paying (nothing overdue)', TUNE + 'loan=active'], ['Nothing to pay (empty)', TUNE + 'loan=none'], ['Nothing to pay, a loan on its way', TUNE + 'loan=sending, resending or failed: the line of Home\'s payment card'],
+      states: [['Overdue', TUNE + 'user=approved&loan=overdue'], ['Paying (nothing overdue)', TUNE + 'loan=active'], ['Nothing to pay (empty)', TUNE + 'loan=none'], ['Nothing to pay, a loan on its way', TUNE + 'loan=sending or failed: the line of Home\'s payment card'],
         ['Logged out', TUNE + 'user=guest — empty state with Log in'], ['Loading', TUNE + 'net=hold (Stuck loading: the skeleton stays)']],
       data: ['H1 GET /payments/due — rows, amounts, late fee, days late, due dates (server does all the maths; the demo computes them in data.js)', 'B1 account state for logged out', 'B2 pendingLoan: is a loan on its way (the empty page\'s line)'],
       edge: ['List fails to load: show the system error state with Retry (not designed per tab yet — use System · Error).', 'Amounts change while the page is open (a payment lands): refresh on return to the tab.',
@@ -753,7 +752,7 @@ window.DM_PAGES = (function () {
     'borrow-method': {
       purpose: 'Choose where the loan is sent: an e-wallet or a bank account.',
       entry: ['Borrow → "Send money to" (the account is first added in step 5 of applying: kyc-account)', 'Account → "Where we send your loan" (after a failed transfer: fix)', 'Home’s top after a failed transfer → "Change account" (fix)'],
-      exits: ['Save (valid) → "Is this account correct?" sheet → "Confirm" → selfie guide → face check passes → Your account is changed (method-done) → Done → the page it was opened from — fix: the loan becomes "sending again" to the new account: Home\'s top says "Being sent to you" and "Sending to <account>" (owner 2026-11-20)', '"Edit", the close button or a drag down → the form, as it was', 'Back arrow without saving', 'Bank name → Choose your bank sheet'],
+      exits: ['Save (valid) → "Is this account correct?" sheet → "Confirm" → selfie guide → face check passes → Your account is changed (method-done) → Done → the page it was opened from — fix: the loan is being sent to the new account: Home\'s top says "Being sent to you" and "Sending to <account>" (owner 2026-11-20)', '"Edit", the close button or a drag down → the form, as it was', 'Back arrow without saving', 'Bank name → Choose your bank sheet'],
       rules: [
         '"Where should we send your money?" · "Your loan will be sent to this account."; segmented E-wallet | Online bank (switching clears the errors).',
         'E-wallet: Maya, GCash, Coins.ph ("Supports loans of ₱50,000 and up"), GrabPay, ShopeePay, Omnipay with radios; GCash and its number start selected. Field "Account number" (owner, 2026-12-22: the same label as for a bank, no +63), filled in with the person\'s own mobile number; takes 9… (10 digits) or 09… (11 digits); helper "Use the mobile number linked to your <wallet> account."',

@@ -94,9 +94,9 @@
   D.credit.available = Math.max(0, D.credit.total - onLoan);
   D.credit.tempLeft = Math.max(0, D.credit.temp - onLoan);
 
-  /* a loan just applied for (sending / resending: again, after a failed transfer / failed): ₱10,000 to GCash.
+  /* a loan just applied for (sending / failed: the transfer didn't go through): ₱10,000 to GCash. A changed account is sending again, no state of its own (owner, 2026-12-28).
      No "in review" (owner, 2026-12-25): from the order on, the money is being sent */
-  D.pending = /sending|failed/.test(loanState) ? { state: loanState, amount: 10000, plan: D.plan(10000), method: { sending: 'GCash ••• 4057', resending: 'Maya ••• 2201' }[loanState] || 'GCash · 0917 ••• 4057' } : null;
+  D.pending = /sending|failed/.test(loanState) ? { state: loanState, amount: 10000, plan: D.plan(10000), method: loanState === 'sending' ? 'GCash ••• 4057' : 'GCash · 0917 ••• 4057' } : null;
 
   /* the order on the Borrow page: amount picked (default ₱10,000, never more than available) */
   D.defaultAmount = Math.min(10000, D.credit.available || 10000);
@@ -115,7 +115,7 @@
   D.history = (function () {
     var list = [];
     D.loans.slice().sort(function (a, b) { return b.start - a.start; }).forEach(function (l) { list.push({ id: l.id, state: l.state, amount: l.principal, date: l.start, plan: l.plan, method: l.method }); });
-    if (D.pending) list.push({ id: 'current', state: { sending: 'disbursing', resending: 'disbursing', failed: 'failed' }[D.pending.state], amount: D.pending.amount, date: TODAY, plan: D.pending.plan, method: D.pending.method });
+    if (D.pending) list.push({ id: 'current', state: { sending: 'disbursing', failed: 'failed' }[D.pending.state], amount: D.pending.amount, date: TODAY, plan: D.pending.plan, method: D.pending.method });
     function past(id, state, amount, date, extra) { var dd = new Date(date); list.push(Object.assign({ id: id, state: state, amount: amount, date: dd, plan: D.plan(amount, dd), method: 'GCash · 0917 ••• 4057' }, extra || {})); }
     past('oct25', 'declined', 5000, '2026-10-25T00:00:00');
     past('oct02', 'paid', 3000, '2026-10-02T00:00:00', { closed: new Date(2026, 9, 18) });

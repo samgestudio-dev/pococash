@@ -32,6 +32,17 @@ window.DM_CHANGES = {
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   undone: { 28: [21, 22, 23, 24, 25, 26, 27] },
   items: [
+    { id: 66,
+      title: { zh: '首页的「重新放款中」删掉，换好账户后就是「放款中」', en: 'Home’s “Sending again” is gone: once the account is changed, the loan is simply being sent' },
+      type: 'removal', areas: ['home', 'borrow'],
+      scope: ['app/index.html', 'app/data.js', 'app/screens-borrow.js', 'app/screens-repay.js', 'API.md', 'CLAUDE.md', 'docs/qa/acceptance.md'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-28：重新放款中删掉。放款失败后换了账户，首页看到的和第一次放款一模一样（金额、要打到哪个账户），多一个状态没有意义。现在只剩放款中和放款失败；换账户的成功页照旧说明正在重新放款。', en: 'The owner, 2026-12-28: “sending again” goes. After a failed transfer and a changed account, Home shows just what it shows the first time (the amount and the account it goes to), so one more state said nothing. Only being sent and transfer failed are left; the page after changing the account still says the money is on its way again.' },
+      verify: [
+        { zh: 'Tune → Loan 里没有 Sending again', en: 'Tune → Loan has no Sending again' },
+        { zh: 'Tune → Loan → Transfer failed，点 Change account，换成 Maya 并保存、拍照通过、点 Done：首页是 Being sent to you 和 “Sending to Maya ••• …”，刷新后不变', en: 'Tune → Loan → Transfer failed, Change account, pick Maya, save, pass the face check, Done: Home says Being sent to you and “Sending to Maya ••• …”, also after a reload' }],
+      pages: ['home', 'repay'], components: [], scenarios: ['transfer-failed', 'loan-in-review'],
+      api: { zh: 'B2 pendingLoan.state 只有 sending 和 failed；F4 重新发起后就是 sending', en: 'B2 pendingLoan.state is only sending or failed; after F4 sends it again it is sending' } },
     { id: 65,
       title: { zh: '借款详情页删掉，入口的图标和链接一起去掉', en: 'The Loan details page is gone, with the icon and the link that led to it' },
       type: 'removal', areas: ['borrow', 'home'],

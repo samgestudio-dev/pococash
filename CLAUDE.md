@@ -241,7 +241,7 @@ back to an older Figma frame. A Figma comparison or layout review checks this li
 - Home's payment card and the "Your payments" arrow open the Pay tab's list; "Pay now" opens Choose how to pay, then the method's pay page (2026-11-20).
 - Loan history (history, a loan's record, cancel → return → cancelled) may not ship: kept, parked on its own Figma page, off in the demo
   unless Tune → Loan history is on (`APP.hasHistory()`); with it off nothing links to it (2026-11-20).
-- A failed transfer whose method is changed becomes "Being sent to you · Sending to <new account>" in Home's top (2026-11-20; in the top since 2026-12-23).
+- A failed transfer whose method is changed becomes "Being sent to you · Sending to <new account>" in Home's top (2026-11-20; in the top since 2026-12-23), the same state as the first time: there is no "Sending again" (owner 2026-12-28).
 - Messages (inbox, a message) aren't built yet (owner 2026-12-23): kept, off in the demo unless Tune → Messages is on (`APP.hasMessages()`, then a row on Account); off, nothing opens them.
 - Inbox: the Unread / Read tabs stay still; only the list bounces (2026-11-20).
 - Borrow order details (owner 2026-11-21, 2026-12-23): the same rows for every term — Loan term (180 days) and First payment (its date),
@@ -257,7 +257,7 @@ back to an older Figma frame. A Figma comparison or layout review checks this li
 - Confirming an order (owner 2026-12-28): after more than 30 days the "Verify it’s you" pop-up asks for a face check, not a code: one line, the ring, "Open camera" → `borrow-face` (the same camera as step 3, no guide page) → Submitting. Up to 30 days: the
   code by SMS, as before. The server says which (D1 `check`); Tune → Check when ordering.
 - Amounts go up in steps of ₱100 (owner 2026-12-23, `D.STEP`): slider, Max and typing; ₱12,222 shows an error and Confirm is off.
-- Pay's sheet rests in the same place in every state with nothing overdue (64: 16 under the logo, as much as above it), empty and logged out too; the empty state sits in the middle of the sheet (owner 2026-12-23). With a loan on its way (being sent, sent again, transfer failed) the empty page says the same line as Home's payment card (owner 2026-12-28).
+- Pay's sheet rests in the same place in every state with nothing overdue (64: 16 under the logo, as much as above it), empty and logged out too; the empty state sits in the middle of the sheet (owner 2026-12-23). With a loan on its way (being sent, transfer failed) the empty page says the same line as Home's payment card (owner 2026-12-28).
 - Toasts (owner 2026-12-23): in the app the native side draws them, triggered through the bridge, same place as here (API.md T1, docs/decisions/0016). Pages only ever call `APP.toast`.
 - Feedback (owner 2026-12-23): a status update ends on its own page, never only a toast. Three kinds: a result page (`CS.Result`: account changed, phone number changed, account deleted), a result page with details, plus a question
   when there is one to ask (`rows`: loan request with "Enjoying PocoCash?"; it goes Home by itself after 5 seconds, counted in its button, and waits while something is open over it: owner, 2026-12-28), or the screen already there turning into the done state (applying: the ring → a check). A toast stays for log out, copying, resending a code,
