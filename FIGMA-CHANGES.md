@@ -50,6 +50,8 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **2026-12-28 · Home, "Frozen for 30 days" is gone** (owner: "主页冷冻30天这个状态删掉", change #58). Already in the demo. **Figma to change** (Light and Dark): delete Home’s frozen frames (first drawn as Limit paused), with nothing to pay and while paying.
+
 - **2026-12-28 · Your ID, one photo at a time** (owner: "需要上传一张后回到页面然后手动点下一个上传第二个", change #56). Already in the demo. **Figma to change** (KYC · ID, Light and Dark): a frame with the front in and the back still empty, Next off, between chosen (476:30521) and added (59:4161); the ID camera's front (59:4437) leads back to it, and the back (461:31242) opens from its "Back side" tile. The tiles and the camera look the same. Pushed 2026-12-28 in 991aa11.
 
 - **2026-12-28 · Pay, nothing to pay while a loan is on its way** (owner, change #55). Already in the demo. **Figma to change** (Pay · empty, Light and Dark): a second text for being sent, sent again and transfer failed: "Nothing to pay right now" · "Your first payment will show here once you get your money." The look stays. Pushed 2026-12-28 in 680f1b0.

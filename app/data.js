@@ -78,7 +78,6 @@
   /* can a new loan be ordered: only with none open and none on its way (owner, 2026-12-22) */
   // MOCK(C1): canBorrow / blockReason come from C1
   D.canBorrow = D.loans.length < D.MAX_LOANS && !/sending|failed/.test(loanState);
-  D.FREEZE_DAYS = 30;   /* a frozen account can borrow again after 30 days (owner, 2026-12-22) */
 
   /* the most a person can borrow, what is on loan, what is left (never called a limit in the app: owner, 2026-12-23). No temporary credit (owner, 2026-12-22): TEMP is 0 */
   // MOCK(C1): min, max and step come from C1, and so does what is available

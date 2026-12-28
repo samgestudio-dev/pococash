@@ -37,7 +37,7 @@ For borrow, account deletion and phone change, the code goes with the action its
 
 | Id | Method + path | Accepts → returns (key fields) | Screens | When |
 |---|---|---|---|---|
-| B1 | `GET /me` | `{ phoneMasked: "0917 ••• 6789", userState: new\|review\|approved\|declined\|expired\|hold, application: { step: 3, of: 4, label } (review), declined: { reapplyAt }, expired: { expiredAt }, hold: { unlockBy }, counts: { activeLoans, unreadMessages } }`. Guest = no token. | account, manage, history, delete-account; drives every tab | Open of each tab, after login / borrow / pay |
+| B1 | `GET /me` | `{ phoneMasked: "0917 ••• 6789", userState: new\|review\|approved\|declined\|expired, application: { step: 3, of: 4, label } (review), declined: { reapplyAt }, expired: { expiredAt }, counts: { activeLoans, unreadMessages } }`. Guest = no token. | account, manage, history, delete-account; drives every tab | Open of each tab, after login / borrow / pay |
 | B2 | `GET /home` | One call for Home on slow phones: `{ me (B1), offer (C1, short), nextPayment: { loanId, n, amount, dueDate, overdue, daysLate, lateFee, daysLeft } \| null, openLoan: { id, principal } \| null (one at a time), pendingLoan: { id, state: sending\|resending\|failed, amount, toAccountMasked } \| null, banners (P2) }` | home | Open, pull-to-refresh, app back in front |
 
 `nextPayment` follows PRODUCT.md: the payment due soonest across all open loans, or, if any is overdue, the one most days late. The server picks it.
@@ -45,15 +45,15 @@ For borrow, account deletion and phone change, the code goes with the action its
 ### C · How much you can borrow
 
 PRODUCT.md: no credit line. The API should speak of an **offer for the next loan**, not a limit that is used up. The expired
-and frozen (30 days) states are kept for now; temporary credit is gone (owner, 2026-12-22).
+state is kept for now; temporary credit is gone (owner, 2026-12-22) and so is the 30-day freeze (owner, 2026-12-28).
 
 | Id | Method + path | Accepts → returns (key fields) | Screens | When |
 |---|---|---|---|---|
-| C1 | `GET /offer` | `{ canBorrow, blockReason: loan_open\|frozen\|state \| null, blockedUntil, amount: { min: 50000, max, step: 10000, default: 1000000, chips: [500000, 1000000, 2000000] }, terms: [{ id, label: "3 payments", payments, days }] }` | home (header), borrow, amount sheet | Open (borrow); inside B2 for home |
+| C1 | `GET /offer` | `{ canBorrow, blockReason: loan_open\|state \| null, amount: { min: 50000, max, step: 10000, default: 1000000, chips: [500000, 1000000, 2000000] }, terms: [{ id, label: "3 payments", payments, days }] }` | home (header), borrow, amount sheet | Open (borrow); inside B2 for home |
 | C2 | `GET /offer/estimate` | `{ estimate: 1250000, range: { min, max }, sampleQuote (D1 shape) }` | **Not needed**: `kyc-estimate` is an archived draft (owner, 2026-12-25) | — |
 
-`blockReason` covers the Home states "Amount borrowed ₱5,000 · Pay off this loan to borrow again." (`loan_open`: being sent or being
-paid, overdue or not) and "Borrowing paused for 30 days" (`frozen`, with `blockedUntil`). One loan at a time (owner, 2026-12-22).
+`blockReason` `loan_open` is the Home state "Amount borrowed ₱5,000 · Pay off this loan to borrow again." (being sent or being
+paid, overdue or not). One loan at a time (owner, 2026-12-22).
 
 ### D · Loan quote and schedule
 
@@ -254,7 +254,7 @@ static, with some server data or one call; "No" = nothing from the server.
 
 | Screen (id + title) | Needs API? | Data from the server | Actions sent to the server | Stays in the app |
 |---|---|---|---|---|
-| `home` Home | Yes | B2: user state and the top for each (how much can be borrowed; the open or pending loan's amount; frozen until; declined reapply date; expired date); the one payment card, or "No payments due"; the pending loan (sending / sending again / failed; never in review: a loan is `sending` from the order on, owner 2026-12-25); banners (P2); legal line (M2) | — | Two fixed parts: borrowing on top, "Your payments" in the sheet, under a "Questions about …" notice when there is one (not before the application is sent, while it is in review, nor when a first application is declined), "Why PocoCash" rows (except the SEC number), bell → inbox |
+| `home` Home | Yes | B2: user state and the top for each (how much can be borrowed; the open or pending loan's amount; declined reapply date; expired date); the one payment card, or "No payments due"; the pending loan (sending / sending again / failed; never in review: a loan is `sending` from the order on, owner 2026-12-25); banners (P2); legal line (M2) | — | Two fixed parts: borrowing on top, "Your payments" in the sheet, under a "Questions about …" notice when there is one (not before the application is sent, while it is in review, nor when a first application is declined), "Why PocoCash" rows (except the SEC number), bell → inbox |
 | `repay` Pay | Yes | H1: overdue and upcoming payments of the open loans, late fees, due dates; guest state from B1; with nothing to pay, B2's pendingLoan decides the line | — (opens pay-methods with the ticked items) | Ticking in order, the running total (shown only), skeleton, scam notice |
 | `account` Account | Partly | B1: masked number (unread count only when messages are on); the payout account (F1 / F2) and whether the last transfer failed (B2) | — | Theme switch (saved on the phone), Help, app version (from the build), social logos (links from M2) |
 
@@ -384,7 +384,7 @@ Typed into the demo today, but likely to change without an app release. Suggeste
 | Loan model: 180 days, every 15 days, 3 / 6 / 8 payments + final; term chips "3 / 6 / 8 payments" | `TERM_DAYS`, `EVERY`, `D.TERMS`, submitting / loan copy | C1 `terms` + D1 (see Part 4) |
 | Amount rules: min ₱500, step ₱100 (₱12,200 yes, ₱12,222 no; owner, 2026-12-23), the server checks it too and rounds max down to a step, default ₱10,000, chips ₱5,000 / ₱10,000 / ₱20,000, one loan at a time | `MIN`, `STEP`, `defaultAmount`, amount sheet, `MAX_LOANS` | C1 |
 | Temporary credit ₱10,000 until Nov 20; base amount ₱40,000 | `TEMP`, `TEMP_END`, `LIMIT` | C1 `tempCredit` |
-| Dates in state copy: reapply Dec 12, expired Nov 10; frozen for 30 days (`FREEZE_DAYS`) | home header | B1 |
+| Dates in state copy: reapply Dec 12, expired Nov 10 | home header | B1 |
 | Timing promises: "within 2 hours", "8 AM – 8 PM", cancel within 24 hours, 15:00 payment hold, QR expiry, OTP resend 0:59, lock 10:00 after 5 tries | borrow, loan, cancel-loan, pay, otp | Server values (G2, H3, A1, P1) |
 | E-wallets (6, Coins.ph note) and banks (43) with logos | `WALLETS`, `BANKS`, `CS.logoFor` + bundled logos | F1 with `logoUrl` (keep bundled logos as a fallback) |
 | Payment methods, categories, "Recommended" badges, which are unavailable, "How to pay" steps, biller, merchant "Payso · CashSaya", payment number | `RAIL`, `METHODS`, `UNAVAILABLE`, pay screen | H2 / H3 |

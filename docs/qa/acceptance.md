@@ -40,7 +40,7 @@ Build / commit: `<sha>` · Tester: · Date: · Devices: (rows from devices.md)
 
 ### States (Tune in the prototype = server state in production)
 - [ ] Every state listed for a page in Dev Mode exists in the build and matches it, in Light and Dark.
-- [ ] Account states: guest, new, in review, approved, declined, expired, hold.
+- [ ] Account states: guest, new, in review, approved, declined, expired.
 - [ ] Loan states: none, active, overdue · can borrow, overdue · can't borrow, 2 loans, 2 loans · one overdue, being sent, sending again,
       transfer failed.
 - [ ] Outcomes: code ok / wrong / too many tries; ID and selfie pass / fail; payment goes through (back on the Pay list) / fails.

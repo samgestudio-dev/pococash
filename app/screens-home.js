@@ -16,12 +16,10 @@
     var base = { appName: 'PocoCash', onContact: function () { APP.go('contact'); } };
     if (u === 'guest') return Object.assign(base, { type: 'welcome', title: tx('home.borrowUp', { amount: P(D.LIMIT) }), body: tx('home.applyAbout5MinutesNo'), cta: tx('common.logSignUp'), onCta: function () { APP.go('login'); } });
     if (u === 'new') return Object.assign(base, { type: 'welcome', title: tx('home.seeHowMuchYouCan'), body: tx('home.tellUsAboutYourselfVerify'), cta: tx('home.getStarted'), onCta: function () { APP.go('kyc-info'); } });
-    // MOCK(B1): the dates below (reapply, expired, unlock) come from B1 declined / expired / hold, not typed here
+    // MOCK(B1): the dates below (reapply, expired) come from B1 declined / expired, not typed here
     if (u === 'review') return Object.assign(base, { type: 'status', label: tx('common.inReview'), title: tx('home.applicationProgress'), body: tx('home.wereCheckingYourDetailsThis'), steps: { filled: 3, of: 4, note: tx('home.checkingYourDetails') } });
     if (u === 'declined') return Object.assign(base, { type: 'status', label: tx('common.notApproved'), title: tx('home.applicationWasntApproved'), body: tx('home.youCanApplyAgainWe', { date: 'Dec 12, 2026' }) });
     if (u === 'expired') return Object.assign(base, { type: 'status', label: tx('home.approvalExpired'), title: tx('home.reapplyKeepBorrowing'), body: tx('home.yourApprovalEndedReapplyingTakes', { date: 'Nov 10, 2026' }), cta: tx('home.reapplyNow'), onCta: function () { APP.go('kyc-reapply'); } });
-    /* frozen for 30 days (owner, 2026-12-22; it was "Limit paused"): the days left where the amount is, and Borrow off in its usual place */
-    if (u === 'hold') return Object.assign(base, { type: 'offer', label: tx('home.borrowingPaused'), amount: tx.n('common.days', D.FREEZE_DAYS), meta: tx('home.youCanBorrowAgain', { date: D.date(D.add(D.today, D.FREEZE_DAYS)) }), metaIcon: false, cta: tx('common.borrow'), ctaDisabled: true });
     /* everything about borrowing is said here and nowhere else, one state at a time (owner, 2026-12-23): the transfer that failed takes Borrow's place … */
     if (pend && pend.state === 'failed') return Object.assign(base, { type: 'status', label: tx('home.transferFailed'), title: tx('common.weCouldntSendYourMoney'), body: tx('home.didntGoThroughChangeYour', { amount: P(pend.amount), account: pend.method.split(' ')[0] }),
       cta: tx('common.changeAccount'), onCta: function () { APP.go('borrow-method', { fix: true }); } });
@@ -65,7 +63,7 @@
   /* "Your payments": only the payment card in one of its states, always with the same title (owner, 2026-12-23); the arrow opens the Pay tab's list */
   function Payments(p) {
     return h(CS.Section, { title: tx('home.yourPayments'), action: 'arrow-right', onAction: function () { APP.tab('repay'); } },
-      p.loading ? h(CS.SkLoanCard, { state: 'due' }) : /approved|expired|hold/.test(p.user) ? h(LoanCard) : h(CS.LoanStatusCard, { state: 'none' }));
+      p.loading ? h(CS.SkLoanCard, { state: 'due' }) : /approved|expired/.test(p.user) ? h(LoanCard) : h(CS.LoanStatusCard, { state: 'none' }));
   }
 
   /* Home A (dashboard) — every state in Figma 125:8301 */
@@ -79,7 +77,6 @@
     if (u === 'guest' || u === 'new') sheet = [h(Why, { key: 'w' }), legalNote];   /* guest, new, review and declined: no payments card (owner, 2026-12-22) */
     else if (u === 'review') sheet = [ask(tx('home.questionsAboutYourApplicationChat')), forYou, legalNote];
     else if (u === 'declined') sheet = [ask(tx('home.questionsAboutThisDecisionChat')), forYou, h(Offers, { key: 'o' }), legalNote];
-    else if (u === 'hold') sheet = [ask(tx('home.questionsAboutPauseChatOur')), pay, forYou, legalNote];
     else sheet = [pay, forYou, legalNote]; /* no Pay / History row (owner, 2026-11-18) */
     /* loading (owner 2026-11-21, brought up to date 2026-12-23): the same blocks as the page in the same places. Real: the App bar, the "Questions about …"
        notice, the section titles, the legal note. Skeleton: the top (its shape follows the state: a status has no button), the payment card, the banner.

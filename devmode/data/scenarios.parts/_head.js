@@ -61,7 +61,7 @@ window.DM_SCENARIOS = (function () {
     { id: 'new', name: t('新用户与登录', 'New users & log in') },
     { id: 'applying', name: t('申请借款', 'Applying') },
     { id: 'borrow', name: t('借款', 'Borrowing') },
-    { id: 'declined', name: t('被拒与暂停借款', 'Declined & borrowing on hold') },
+    { id: 'declined', name: t('被拒与审批过期', 'Declined & approval expired') },
     { id: 'repay', name: t('还款中 / 逾期', 'Paying / overdue') },
     { id: 'loans', name: t('借款记录（暂停中，可能不上线）', 'Loan history (parked, may not ship)') },
     { id: 'account', name: t('账户与帮助（消息暂未上线）', 'Account & help (messages not built yet)') },

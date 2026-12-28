@@ -1,10 +1,9 @@
-  /* ================= Declined & borrowing on hold (d-declined) ================= */
+  /* ================= Declined & approval expired (d-declined) ================= */
   /* notes used on more than one step here */
   var NDecl = {
     forYou: dev('被拒的首页在 For you 下面嵌入 CredFlux 的网页（其他贷款选择，CS.WebEmbed）：网页报高度（0 就收起）、点产品时由 App 用外部浏览器打开一次（T2）；它发 diversion:hello 时 App 回 diversion:theme，带上当前深浅色的整套颜色，切换深浅色会再发一次。规则和颜色对照见 API.md “The offers page”。演示用 shared/embed-sample.html：真实页面的布局、我们的字号，示例产品。',
       'Under For you, the not-approved Home embeds CredFlux’s page of other loan offers (CS.WebEmbed): the page reports its height (0 folds it away) and asks the app to open a tapped offer once in the phone’s browser (T2); when it says diversion:hello the app answers with diversion:theme, the whole set of colours for the theme now on, and again when Light / Dark changes. Rules and the colour table: API.md, “The offers page”. The demo shows shared/embed-sample.html: the real page’s layout in our text sizes, with sample offers.'),
-    dates: dev('MOCK(B1)：顶部的日期（可重新申请日、到期日、解锁日）来自 B1 的 declined / expired / hold，不写在页面里。', 'MOCK(B1): the dates in the top (reapply, expired, unlock) come from B1 declined / expired / hold, never typed into the screen.'),
-    questionsFirst: dev('"Questions about …" 提示总在面板最上面，"Your payments" 紧跟其后（负责人 2026-12-23）；"Chat" 打开在线客服。', 'The "Questions about …" notice is always first in Home’s sheet and "Your payments" comes right after it (owner, 2026-12-23); "Chat" opens the chat.'),
+    dates: dev('MOCK(B1)：顶部的日期（可重新申请日、到期日）来自 B1 的 declined / expired，不写在页面里。', 'MOCK(B1): the dates in the top (reapply, expired) come from B1 declined / expired, never typed into the screen.'),
     payNow: dev('"Pay now" 打开 Choose how to pay，金额是卡片上那一期，选一种方式进它的还款页（负责人 2026-11-20）。', '"Pay now" opens Choose how to pay for the amount the card shows; a method opens its pay page (owner 2026-11-20).'),
     card: dev('点 "Your payments" 卡片或标题旁的箭头进还款页的列表（负责人 2026-11-20）。', 'The "Your payments" card and the arrow by its title open the Pay tab’s list (owner 2026-11-20).')
   };
@@ -45,21 +44,5 @@
         { id: 'submitted', page: 'step-reward', state: 'Submitted', cost: { inputs: 0 }, action: tap('Submit application', '（账户已填好）', ' (with the account filled in)') },
         { id: 'review', page: 'home', state: 'Application in review', cost: { inputs: 0, wait: true }, action: tap('Done') },
         { id: 'pay', page: 'pay-methods', from: 'home', cost: { inputs: 1 }, action: tap('Pay now', '（"Your payments" 卡片上）', ' (on the "Your payments" card)'), notes: [NDecl.payNow] },
-        { id: 'list', page: 'repay', state: 'Paying', from: 'home', cost: { inputs: 0 }, action: t('点 "Your payments" 卡片', 'Tap the "Your payments" card'), notes: [NDecl.card] }] },
-
-    { id: 'frozen-30-days', group: 'declined',
-      title: t('冷冻 30 天', 'Frozen for 30 days'),
-      who: t('借款被冷冻的用户', 'A user whose borrowing is frozen'),
-      goal: t('知道哪天能再借，照常还款，有问题找客服', 'Learn when they can borrow again, keep paying, ask support if needed'),
-      na: [{ exception: 'declined', why: t('这条路径只有找客服和还款，不提交任何需要审批的申请。', 'This path is only the chat and paying; nothing is sent for approval.') }],
-      steps: [
-        { id: 'home', page: 'home', state: 'Frozen for 30 days', cost: { inputs: 0 },
-          notes: [dev('冷冻状态（负责人 2026-12-22，代替 "Limit paused"）：顶部 "Borrowing paused for · 30 days" · "You can borrow again on Dec 12, 2026."，"Borrow" 在原位但不能点；下面 "Your payments" 照常。',
-            'Frozen (owner, 2026-12-22, replaces "Limit paused"): the top reads "Borrowing paused for · 30 days" · "You can borrow again on Dec 12, 2026." with "Borrow" in its place but off; "Your payments" below works as usual.'),
-            NDecl.dates, NDecl.forYou, NDecl.questionsFirst,
-            ask('什么情况会冷冻 30 天？到期后有没有通知？', 'What freezes an account for 30 days? Is there a message when it ends?')] },
-        { id: 'chat', page: 'chat', action: tap('Chat', '（"Questions about the pause?" 提示里）', ' (in the "Questions about the pause?" notice)') },
-        { id: 'paying', page: 'home', state: 'Frozen · paying', from: 'home', cost: { inputs: 0 }, action: t('冷冻时还有一笔在还', 'Frozen while a loan is still being paid') },
-        { id: 'pay', page: 'pay-methods', from: 'paying', cost: { inputs: 1 }, action: tap('Pay now', '（"Your payments" 卡片上）', ' (on the "Your payments" card)'), notes: [NDecl.payNow] },
-        { id: 'list', page: 'repay', state: 'Paying', from: 'paying', cost: { inputs: 0 }, action: t('点 "Your payments" 卡片', 'Tap the "Your payments" card'), notes: [NDecl.card] }] }
+        { id: 'list', page: 'repay', state: 'Paying', from: 'home', cost: { inputs: 0 }, action: t('点 "Your payments" 卡片', 'Tap the "Your payments" card'), notes: [NDecl.card] }] }
   );

@@ -212,7 +212,7 @@
         { id: 'stuck', page: 'home', state: 'Loading', from: 'loading', cost: { inputs: 0, wait: true }, exception: 'timeout', action: t('网络很慢：骨架一直不消失', 'A very slow network: the skeleton never goes away') },
         { id: 'still', page: 'home', state: 'Application in review', from: 'loading', cost: { inputs: 0, wait: true }, action: auto('还在审核中', 'still in review') },
         { id: 'declined', page: 'home', state: 'Not approved', from: 'still', cost: { inputs: 0 }, exception: 'declined', action: auto('审核结束，没有通过', 'the review ends: not approved'),
-          notes: [dev('“Application wasn’t approved”，写明可以再申请的日期（MOCK：日期来自 B1 declined，演示写死 Dec 12, 2026）；接下来见「被拒与暂停借款」。', '“Application wasn’t approved”, with the date they can apply again (MOCK: the date comes from B1 declined; the demo types Dec 12, 2026); what follows is in “Declined & borrowing on hold”.')] },
+          notes: [dev('“Application wasn’t approved”，写明可以再申请的日期（MOCK：日期来自 B1 declined，演示写死 Dec 12, 2026）；接下来见「被拒与审批过期」。', '“Application wasn’t approved”, with the date they can apply again (MOCK: the date comes from B1 declined; the demo types Dec 12, 2026); what follows is in “Declined & approval expired”.')] },
         { id: 'approved', page: 'home', state: 'Can borrow · no loan', from: 'still', cost: { inputs: 0 }, action: auto('审核通过，首页显示可借金额', 'approved: Home shows the amount to borrow'),
           notes: [ask('结果出来时怎么通知？首页说 “We’ll text you when it’s done”，要不要同时发 App 推送和 Inbox 消息？', 'How is the outcome told? Home says “We’ll text you when it’s done”; should a push and an Inbox message go out too?')] }] },
 

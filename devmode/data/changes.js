@@ -32,6 +32,18 @@ window.DM_CHANGES = {
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   undone: { 28: [21, 22, 23, 24, 25, 26, 27] },
   items: [
+    { id: 58,
+      title: { zh: '首页不再有“冷冻 30 天”状态', en: 'Home no longer has the “Frozen for 30 days” state' },
+      type: 'removal', areas: ['home'],
+      scope: ['app/screens-home.js', 'app/data.js', 'shared/strings/en.js', 'shared/strings/tl.js', 'shared/gallery.js', 'API.md', 'PRODUCT.md', 'CLAUDE.md', 'docs/decisions/0015-one-loan-at-a-time.md', 'docs/qa/acceptance.md'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-28：删掉首页的冷冻 30 天状态。没有还款的和还款中的两种都删，连同它的三句文案、场景“冷冻 30 天”和 Tune 里的选项。', en: 'The owner, 2026-12-28: remove Home’s “Frozen for 30 days” state. Both of its versions are gone, with nothing to pay and while paying, with its three texts, the scenario “Frozen for 30 days” and its option in Tune.' },
+      verify: [
+        { zh: 'Tune → Account：没有 Frozen for 30 days，其他选项都在', en: 'Tune → Account: no Frozen for 30 days; every other option is still there' },
+        { zh: 'Tune → Account 依次选 Can borrow、Application in review、Not approved、Approval expired：首页和以前一样', en: 'Tune → Account → Can borrow, Application in review, Not approved, Approval expired in turn: Home looks as before' },
+        { zh: '用旧链接 ?user=hold 打开 App：显示可以借款的首页，不报错', en: 'Open the app with the old link ?user=hold: Home shows how much can be borrowed, with no error' }],
+      pages: ['home'], components: ['HomeHeader'], scenarios: [], related: [54],
+      api: { zh: 'B1 userState 去掉 hold 和 hold.unlockBy；C1 blockReason 去掉 frozen，也不再有 blockedUntil。', en: 'B1 userState loses hold, with hold.unlockBy; C1 blockReason loses frozen, and blockedUntil is gone.' } },
     { id: 57,
       title: { zh: '连点两下快门只算一次，不会点到后面出来的按钮', en: 'A double tap on the shutter counts once and never presses what comes up in its place' },
       type: 'fix', areas: ['apply', 'account'],

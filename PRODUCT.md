@@ -9,9 +9,9 @@ screen is wrong. Owner: Sam.
 - **One loan at a time** (owner, 2026-12-22; was up to 2 open, 2026-11-18): while a loan is being sent or being paid (overdue or
   not), the person can't borrow. Home shows the amount borrowed with Borrow off: "Pay off this loan to borrow again."
 - **No "loan in review"** (owner, 2026-12-25): once a loan is ordered, Home and Loan details say the money is being sent ("Being sent to you"). Only the first application has a review state.
-- **Frozen for 30 days** (owner, 2026-12-22; replaces "limit paused"): "Borrowing paused for 30 days", Borrow off; paying works as usual.
+- **Borrowing is never frozen for a time** (owner, 2026-12-28): the "Frozen for 30 days" state is gone, and "limit paused" before it.
 - **The black top is only about borrowing, one state at a time; the white sheet's card is only about paying** (owner, 2026-12-23). Top: how much can be borrowed, a loan on its way, a transfer that failed
-  ("We couldn’t send your money", "Change account" in Borrow's place), the amount borrowed, frozen. Card: always "Your payments", with the overdue or next payment, or "No payments due". Never the same thing in both.
+  ("We couldn’t send your money", "Change account" in Borrow's place), the amount borrowed. Card: always "Your payments", with the overdue or next payment, or "No payments due". Never the same thing in both.
 - **Loans go up in steps of ₱100** (owner, 2026-12-23): ₱12,200 can be borrowed, ₱12,222 can't. The slider, Max and the typed amount all follow it.
 - **Home is two fixed parts** (owner, 2026-12-22): borrowing on top, "Your payments" below, always in the same place. With nothing to pay
   the card says "No payments due". "Your payments" does not show when logged out, before the application is sent, while it is in review or when a first
@@ -47,7 +47,7 @@ A text with no translation shows in English, never blank. The legal documents st
 
 ## Kept for now (owner, 2026-11-18)
 
-- The expired home state stays for now, as "Approval expired" (owner, 2026-12-23). (Temporary credit is gone and limit paused became frozen: owner, 2026-12-22.)
+- The expired home state stays for now, as "Approval expired" (owner, 2026-12-23). (Temporary credit is gone: owner, 2026-12-22; limit paused, later "Frozen for 30 days", too: 2026-12-28.)
 
 ## Changed (2026-11-18)
 
