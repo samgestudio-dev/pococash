@@ -32,6 +32,16 @@ window.DM_CHANGES = {
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   undone: { 28: [21, 22, 23, 24, 25, 26, 27] },
   items: [
+    { id: 55,
+      title: { zh: '放款还没到账时，Pay 空页和首页说同一句话', en: 'While a loan is on its way, Pay’s empty page says the same as Home’s card' },
+      type: 'improvement', areas: ['pay'],
+      scope: ['app/screens-repay.js', 'API.md', 'CLAUDE.md'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-28。放款中、重新放款中、放款失败时，首页的还款卡写 “Your first payment will show here once you get your money.”，点进 Pay 却写 “When you borrow, your installments and due dates will show here.”，像还没借过一样。现在这三种情况下 Pay 用首页那一句；没有借款时不变。', en: 'The owner, 2026-12-28. While a loan is being sent, sent again or its transfer has failed, Home’s payment card says “Your first payment will show here once you get your money.”, but Pay said “When you borrow, your installments and due dates will show here.”, as if nothing had been borrowed. In these three states Pay now says Home’s line; with no loan it stays as it was.' },
+      verify: [
+        { zh: 'Tune → Loan 选 Being sent、Sending again 或 Transfer failed，点首页的还款卡：Pay 写 “Nothing to pay right now” 和 “Your first payment will show here once you get your money.”', en: 'Tune → Loan → Being sent, Sending again or Transfer failed, tap the payment card on Home: Pay says “Nothing to pay right now” and “Your first payment will show here once you get your money.”' },
+        { zh: 'Tune → Loan 选 No loan，打开 Pay：还是 “When you borrow, your installments and due dates will show here.”', en: 'Tune → Loan → No loan, open Pay: still “When you borrow, your installments and due dates will show here.”' }],
+      pages: ['repay'], components: [], scenarios: ['loan-in-review'], related: [54] },
     { id: 54,
       title: { zh: '首页没有要还的时候，还是同一张还款卡', en: 'Home with nothing to pay keeps the same payment card' },
       type: 'improvement', areas: ['home'],

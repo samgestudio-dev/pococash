@@ -186,7 +186,6 @@
       title: t('等放款到账', 'Wait for the money to arrive'),
       who: t('刚提交借款、在等钱到账的用户', 'A user who has just sent a loan request'),
       goal: t('看钱放到哪个账户、什么时候到', 'See which account the money goes to and when it comes'),
-      na: [{ exception: 'empty', why: t('首页顶部和借款详情都是固定的块，这条路径上没有列表。', 'Home’s top and Loan details are fixed blocks; nothing on this path is a list.') }],
       steps: [
         { id: 'home', page: 'home', state: 'Being sent', cost: { inputs: 0, wait: true },
           notes: [dev('顶部："Being sent to you"、金额、"Sending to GCash ••• 4057 ›"；没有审核中的状态（负责人 2026-12-25）；点这一行进借款详情。下面的 "Your payments" 是 "No payments due"。', 'The top: "Being sent to you", the amount, "Sending to GCash ••• 4057 ›"; there is no in review state (owner, 2026-12-25); that line opens Loan details. "Your payments" below says "No payments due".'),
@@ -200,7 +199,9 @@
         { id: 'error', page: 'system-error', exception: 'fail', cost: { inputs: 0 }, action: auto('详情读取失败（G2 出错）', 'the details can’t be read (G2 fails)'),
           notes: [dev('按交接说明：G2 失败时显示系统错误页 "Something went wrong" 和 "Try again"。演示里这一步不会失败。', 'Per the handoff: when G2 fails, the system error page "Something went wrong" with "Try again". The demo never fails here.')] },
         { id: 'account', page: 'account', state: 'Being sent', from: 'home', cost: { inputs: 0 }, action: tab('Account'),
-          notes: [dev('收款账户那一行写 “Next loan: …”：放款中的这一笔用它自己的账户，现在改只影响下一笔。', 'The account row says “Next loan: …”: the loan being sent keeps its own account, so a change is for the next one.')] }] },
+          notes: [dev('收款账户那一行写 “Next loan: …”：放款中的这一笔用它自己的账户，现在改只影响下一笔。', 'The account row says “Next loan: …”: the loan being sent keeps its own account, so a change is for the next one.')] },
+        { id: 'pay', page: 'repay', state: 'Nothing to pay · loan on its way', from: 'home', exception: 'empty', cost: { inputs: 0 }, action: t('点 "Your payments" 卡片', 'Tap the "Your payments" card'),
+          notes: [dev('"Nothing to pay right now" · "Your first payment will show here once you get your money."：和首页那张卡同一句，重新放款中、放款失败时也一样（负责人 2026-12-28）。', '"Nothing to pay right now" · "Your first payment will show here once you get your money.": the same line as Home’s card, also while it is sent again and when the transfer failed (owner, 2026-12-28).')] }] },
 
     { id: 'transfer-failed', group: 'borrow',
       title: t('放款失败：换收款账户重新放款', 'Transfer failed: change the withdrawal method'),

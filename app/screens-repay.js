@@ -141,7 +141,8 @@
         h(CS.ListLabel, { key: 'u', text: tx('pay.upcoming'), space: 'flush' }),
         h(CS.Placeholders, { key: 'p', className: 'cs-stack cs-gap-600' }, [0, 1, 2, 3].slice(od.length).map(function (i) { return h(CS.SkPaymentRow, { key: i, i: i }); }))]),
       h(CS.BottomBar, { total: { label: tx('pay.total'), value: null }, buttons: [{ label: tx('common.pay'), disabled: true }] }, scam()));
-    if (!list.length) return page(null, h('div', { className: 'cs-center' }, h(CS.EmptyState, { art: 'nothing-to-repay', title: tx('pay.nothingPayRightNow'), body: tx('pay.whenYouBorrowYourInstallments') })));
+    /* nothing to pay: with a loan on its way (being sent, sent again, transfer failed) the line is the one on Home's payment card (owner, 2026-12-28) */
+    if (!list.length) return page(null, h('div', { className: 'cs-center' }, h(CS.EmptyState, { art: 'nothing-to-repay', title: tx('pay.nothingPayRightNow'), body: D.pending ? tx('home.yourFirstPaymentWillShow') : tx('pay.whenYouBorrowYourInstallments') })));
     return page(listTop, listSheet, listBar, true);
   };
 

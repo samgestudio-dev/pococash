@@ -12,6 +12,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-28 · PocoCash
 
+- Pay with nothing to pay while a loan is on its way (being sent, sent again, transfer failed): the line is the one on Home's payment card, "Your first payment will show here once you get your money." (`repay`) (#55)
 - Home with nothing to pay keeps the payment card itself, instead of a picture on pale lime: "No payments due" where the amount is, a check on black where Pay now is, the same rows and height; a tap opens Pay (`home` · `CS.LoanStatusCard` state `none`) (#54)
 
 ## 2026-12-27 · PocoCash
