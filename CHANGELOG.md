@@ -12,6 +12,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-28 · PocoCash
 
+- home: the licence card's light costs a third of the graphics time for a picture and looks the same; no pictures while it stands still, and neither pictures nor sensors while the card can't be seen; it starts when the page is idle (`CS.HoloGlow`, `MT.HOLO.STILL` new). Change #71
 - home: the licence card's light rests in its place for the way the phone is held when the card comes into view, each time anew, and follows the phone from there; phones without a gyroscope do it by gravity alone (`CS.HoloGlow`, `MT.HOLO`: `LEVEL` is another thing now, `STEADY` and `TRUST` new). Change #70
 - home, borrow, pay, account: in Dark the sheet, its bottom bar and the tab bar are #212121 (`--cs-sheet-dark`) instead of #121212, and the greys on them one step lighter. Light is unchanged. Change #69
 - home, borrow, account: an ordered loan is “in review” until the money has arrived, no longer “being sent”, and in other words than the application's review. B2 `pendingLoan.state` is `review` or `failed`, F4 returns `review`. Takes back #50. **Breaking**. Change #68

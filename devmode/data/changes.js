@@ -32,6 +32,17 @@ window.DM_CHANGES = {
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   undone: { 28: [21, 22, 23, 24, 25, 26, 27], 68: [50] },
   items: [
+    { id: 71,
+      title: { zh: 'SEC 牌照卡的炫光：每张画面只要原来三分之一的显卡开销，没人看时完全停下', en: 'The SEC licence card’s light: a third of the graphics work for each picture, and nothing at all while nobody looks' },
+      type: 'improvement', areas: ['home'],
+      scope: ['shared/cs-ui/licence.js', 'shared/cs-ui/core.js', 'shared/cs-ui/README.md'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-28：先看这个动画吃不吃性能，再在效果大致不变的前提下优化；白卡没翻上来之类的时候要停。量下来：白卡没拉起时它本来就不运行；看得到时每秒画 30 张，每张对低价手机的显卡偏重，脚本还每秒被叫醒 60 到 120 次，第一次出现时页面被占住 20 到 45 毫秒。现在先把光算成一张小图，再贴到金属上：每个像素从约 410 步计算降到约 130 步，颗粒图小了四倍；两张画面之间不再叫醒页面；光停住时不画；卡片滚出屏幕、被别的页面或弹窗盖住、换 tab、App 切到后台时，画面和传感器全部停下；准备工作拆开，放到空闲时做。在一台 M3 Mac 上量（390 宽、3 倍屏）：每张画面的显卡时间 0.168 → 0.051 毫秒，出现时最长占用 45 → 6 毫秒，新旧画面逐像素平均差 0.25（满分 255）。没有在真手机上量过。', en: 'Owner, 2026-12-28: see first whether the animation is heavy, then make it lighter with about the same look; it must stop while the sheet isn’t up, and the like. Measured: with the sheet down it already didn’t run; in view it drew 30 pictures a second, each heavy for a low-cost phone’s graphics chip, woke the page 60 to 120 times a second, and blocked it for 20 to 45 ms when it first appeared. Now the light is worked out small and laid on the metal: about 130 steps a pixel instead of 410, and a grain map a quarter the size. The page isn’t woken between two pictures; a light that stands still isn’t drawn; out of view, under another page or a sheet, on another tab, or with the app in the background, the pictures and the sensors stop. Getting ready is split up and done when the page is idle. On an M3 Mac (390 wide, 3x): 0.168 → 0.051 ms of graphics time a picture, the longest block 45 → 6 ms, and the old and new pictures differ by 0.25 of 255 on average. Not measured on a real phone.' },
+      verify: [
+        { zh: '没登录打开首页，把白卡拉上去看牌照卡：光、颗粒、p 的亮带和以前一样，滚动顺', en: 'Logged out, pull Home’s sheet up to the licence card: the light, the grain and the streak in the p are as before, and scrolling is smooth' },
+        { zh: 'Chrome DevTools → Performance 录几秒：看得到卡片时每秒最多 30 帧；点开牌照页、打开弹窗、换 tab 或滚走后，这张卡一帧也不画', en: 'Record a few seconds in Chrome DevTools → Performance: at most 30 frames a second with the card in view; none from the card once the licence page, a sheet or another tab is open, or it is scrolled away' },
+        { zh: '320、390、430 宽，亮色和深色，字号 200%：卡片都正常；关掉 WebGL 时是静态的光', en: '320, 390 and 430 wide, Light and Dark, text at 200%: the card is right; without WebGL the light is a still one' }],
+      pages: ['home'], components: ['LicenceCard', 'HoloGlow'], related: [60, 70] },
     { id: 70,
       title: { zh: 'SEC 牌照卡：每次打开时手拿手机的姿势，就是光的默认位置', en: 'The SEC licence card: the way the phone is held each time it opens is where its light rests' },
       type: 'improvement', areas: ['home'],
