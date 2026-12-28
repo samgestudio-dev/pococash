@@ -161,6 +161,8 @@
      front that the sheet owns vertical drags at rest (touch-action: none), so there is no wait before it follows; nothing re-lays out
      while it moves — the legal note moves by transform; the content can scroll as soon as the sheet heads up (not after the spring's
      long tail); the finger's speed is handed to the spring.
+     The sheet comes first (owner, 2026-12-29): a drag reaches it whatever it starts on (words, a button, the licence card) and never ends in a tap; the mouse does what a finger does.
+     It belongs to the finger that began it: another one on the phone (a thumb at its edge, a second one that lands half-way) neither stops it nor takes it over.
      While a drag moves the sheet, the content moves with it — it never scrolls on its own at the same time (owner). At rest the content
      does not scroll; once risen it scrolls normally and bounces past its bottom end, short content too (owner, 2026-11-19: lists bounce —
      cs-ui.css adds the 1px float only when not at rest; at the top a pull down still takes the sheet back, the 1px counting as the top).
@@ -221,7 +223,7 @@
       if (anim.current) anim.current.stop();
       /* the content can scroll as soon as the sheet is going up, not when the spring has settled: the spring's tail is long (over a
          second), and the content would not scroll in that time (owner: "the sheet won't scroll for a second or two"). Switching
-         overflow / touch-action changes no size, so it costs no layout while the sheet moves. */
+         overflow / touch-action changes no size, so it costs no layout while the sheet moves (Safari lays the words out once: cs-ui.css). */
       setOpen(o);
       if (CS.reduce) { y.set(to); return; }
       v = Math.max(-3000, Math.min(3000, v || 0));                         /* a very fast flick must not fling the spring */
@@ -288,75 +290,116 @@
       if (fitsRef.current && !riseRef.current) { go(false, v * 0.35); return; }   /* (riseShort: a short sheet rises as a long one) */                    /* short content: a drag or a quick swipe gives, then always back to rest */
       go(openRef.current ? !(dy > 16 || v > 200) : (dy < -48 || v < -400), v); /* from the top, any pull down goes back to rest */
     };
+    /* A drag is heard until it is let go, in one of two ways. The mouse, or a finger on the handle or the bottom bar: on the window (a mouse let go where the page can't hear it, over a menu,
+       comes back with no button down). mv(event) · up(where it was let go; null: not known) */
+    var taken = function (e) { return e.button || (drag.current && !e.isPrimary); };   /* not the main button, or another finger has the sheet */
+    var hold = function (e, mv, up) {
+      if (winOff.current) winOff.current();
+      var kinds = ['pointermove', 'pointerup', 'pointercancel'];
+      var hear = function (ev) {
+        if (ev.pointerId !== e.pointerId) return;
+        if (ev.type === 'pointermove' && (ev.pointerType !== 'mouse' || ev.buttons)) { mv(ev); return; }
+        off(); up(ev.type === 'pointerup' ? ev.clientY : null);
+      };
+      var off = function () { kinds.forEach(function (k) { window.removeEventListener(k, hear); }); if (winOff.current === off) winOff.current = null; };
+      kinds.forEach(function (k) { window.addEventListener(k, hear); }); winOff.current = off;
+    };
+    /* The fingers on the content or the black top (el), each from where it landed: native listeners, not passive, so a drag of the sheet can stop the browser from scrolling. What a finger
+       landed on may go away under it (the skeleton gives way to the page), and its events come to that element only: they are heard there too.
+       land(touch) → what to know of it (null: not ours) · step(touch, that, event, how many are on el) · lift(that, where; null: not known) */
+    var fingers = function (el, land, step, lift) {
+      var on = {}, listen = function (node, f, way) { ['touchmove', 'touchend', 'touchcancel'].forEach(function (k) { node[way + 'EventListener'](k, f, { passive: false }); }); };
+      var each = function (e, f) { Array.prototype.slice.call(e.changedTouches).forEach(f); };
+      var hear = function (e) {
+        each(e, function (t) {
+          var g = on[t.identifier]; if (e.type === 'touchmove') { if (g) step(t, g, e, Object.keys(on).length); return; }
+          delete on[t.identifier]; if (t.target !== el) listen(t.target, lost, 'remove'); if (g) lift(g, e.type === 'touchend' ? t.clientY : null);
+        });
+      };
+      var lost = function (e) { if (!el.contains(e.currentTarget)) hear(e); };
+      var start = function (e) {
+        if (e.touches.length === e.changedTouches.length) { on = {}; drag.current = null; }   /* nothing else is on the phone: nothing is left over from before */
+        each(e, function (t) { on[t.identifier] = land(t); if (t.target !== el) listen(t.target, lost, 'add'); });
+      };
+      el.addEventListener('touchstart', start, { passive: true }); listen(el, hear, 'add');
+      return function () { on = {}; el.removeEventListener('touchstart', start); listen(el, hear, 'remove'); };
+    };
+    /* Which way a drag goes: how far along (up −, down +) once that is clear, 0 before. A finger never starts off quite straight and a thumb swipes in a curve, and nothing on the sheet
+       goes sideways: only a drag twice as far across as along waits, and is asked again from where it is, so one that turns is taken from there. g: { x0, y0 } where it began */
+    var along = function (g, x, y, min) {
+      var dx = Math.abs(x - g.x0), dy = y - g.y0, across = dx > 2 * Math.abs(dy);
+      if (across && dx > 10) { g.x0 = x; g.y0 = y; }
+      return across || Math.abs(dy) < min ? 0 : dy;
+    };
     /* the handle: mouse or finger */
     var handleDown = function (e) {
-      if (e.button) return; e.preventDefault(); begin(e.clientY);
-      if (winOff.current) winOff.current();
-      var mv = function (ev) { move(ev.clientY); };
-      var off = function () { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); if (winOff.current === off) winOff.current = null; };
-      var up = function (ev) { off(); end(ev.clientY, true); };
-      window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up); winOff.current = off;
+      if (taken(e)) return; e.preventDefault(); begin(e.clientY);
+      hold(e, function (ev) { move(ev.clientY); }, function (y1) { end(y1, true); });
+    };
+    /* a sheet drag from content left on the bounce pixel: put it back at 0 (once, as the drag starts), so the sheet never rests 1px scrolled */
+    var snap = function () { var el = scroller.current, t = el.scrollTop; if (t > 0 && t <= 1) el.scrollTop = 0; };
+    /* a drag of the content with the mouse, or of the bottom bar: the sheet's, or the content scrolls with it, as under a finger, and glides on a little when let go */
+    var track = function (e) {
+      var el = scroller.current, g = { x0: e.clientX, y0: e.clientY }, last = 0, mode = null, s = [[e.clientY, performance.now()]];
+      hold(e, function (ev) {
+        var cy = ev.clientY;
+        if (!mode) {
+          var dy = along(g, ev.clientX, cy, 6);
+          if (CS.gesture && (dy || (ev.pointerType === 'mouse' && Math.abs(ev.clientX - e.clientX) > 6))) CS.gesture();   /* the click that ends the drag is dropped (a finger's tap on the bar may slip sideways) */
+          if (!dy) return;
+          mode = sheetTakes.current(el.scrollTop, dy) ? 'sheet' : 'scroll'; last = g.y0;
+          if (mode === 'sheet') { snap(); begin(g.y0); }
+        }
+        if (mode === 'sheet') move(cy);
+        else if (mode === 'scroll') { el.scrollTop -= cy - last; s.push([cy, performance.now()]); if (s.length > 5) s.shift(); }
+        last = cy;
+      }, function (y1) {
+        if (mode === 'sheet') end(y1, false);
+        else if (mode === 'scroll' && y1 != null && !CS.reduce) { var a = s[0], t = performance.now() - a[1], v = t ? (y1 - a[0]) / t : 0; if (Math.abs(v) > 0.2) el.scrollBy({ top: -v * 220, behavior: 'smooth' }); }   /* the glide: px/ms × 220 */
+      });
     };
     /* the content: at rest every vertical drag moves the sheet; risen, a drag down with the content at its top moves it, anything else
-       scrolls the content. Native listeners (not passive), so a sheet drag can stop the content from scrolling at the same time. */
+       scrolls the content */
     R.useEffect(function () {
       var el = scroller.current; if (!el) return;
-      var g = null;
-      /* a sheet drag from content left on the bounce pixel: put it back at 0 (once, as the drag starts), so the sheet never rests 1px scrolled */
-      var snap = function () { var t = el.scrollTop; if (t > 0 && t <= 1) el.scrollTop = 0; };
-      var ts = function (e) { if (e.touches.length !== 1) { g = null; return; } g = { x0: e.touches[0].clientX, y0: e.touches[0].clientY, top: el.scrollTop, mode: null }; };
-      var tm = function (e) {
-        if (!g) return; var cy = e.touches[0].clientY, dy = cy - g.y0, dx = Math.abs(e.touches[0].clientX - g.x0);
+      var off = fingers(el, function (t) { return { x0: t.clientX, y0: t.clientY, top: el.scrollTop, mode: null }; }, function (t, g, e, n) {
+        var cy = t.clientY, rest = !openRef.current && !isFlat(posRef.current);
         if (!g.mode) {
-          var rest = !openRef.current && !isFlat(posRef.current);
-          if (Math.abs(dy) < (rest ? 2 : 6) && dx < 6) return;                /* at rest the sheet owns every vertical drag: follow at once */
-          if (dx > Math.abs(dy)) { g.mode = 'none'; return; }                 /* mostly sideways: never the sheet's (as in CS.Sheet) */
+          var dy = along(g, t.clientX, cy, rest ? 2 : 6); if (!dy) return;     /* at rest the sheet owns every vertical drag: follow at once */
+          if (drag.current || (!rest && n > 1)) { g.mode = 'none'; return; }   /* another finger has it; two fingers zoom */
           g.mode = sheetTakes.current(Math.max(g.top, el.scrollTop), dy) ? 'sheet' : 'scroll';   /* (≤ 1: the bounce pixel still counts as the top) */
           if (g.mode === 'sheet') { snap(); begin(g.y0); }
         }
-        if (g.mode === 'sheet') { e.preventDefault(); move(cy); }
-      };
-      var te = function (e) { if (g && g.mode === 'sheet') end(e.changedTouches[0] ? e.changedTouches[0].clientY : null, false); g = null; };
-      /* the mouse (desktop checks): the same, by pointer */
-      var md = function (e) {
-        if (e.pointerType !== 'mouse' || e.button) return; var x0 = e.clientX, y0 = e.clientY, top = el.scrollTop, mode = null;
-        var mv = function (ev) { var dy = ev.clientY - y0, dx = Math.abs(ev.clientX - x0); if (!mode) { if (Math.abs(dy) < 6 && dx < 6) return; if (dx > Math.abs(dy)) { mode = 'none'; return; } mode = sheetTakes.current(top, dy) ? 'sheet' : 'none'; if (mode === 'sheet') { snap(); begin(y0); } } if (mode === 'sheet') move(ev.clientY); };
-        if (winOff.current) winOff.current();
-        var off = function () { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); if (winOff.current === off) winOff.current = null; };
-        var up = function (ev) { off(); if (mode === 'sheet') end(ev.clientY, false); };
-        window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up); winOff.current = off;
-      };
-      el.addEventListener('touchstart', ts, { passive: true }); el.addEventListener('touchmove', tm, { passive: false });
-      el.addEventListener('touchend', te); el.addEventListener('touchcancel', te); el.addEventListener('pointerdown', md);
-      return function () { el.removeEventListener('touchstart', ts); el.removeEventListener('touchmove', tm); el.removeEventListener('touchend', te); el.removeEventListener('touchcancel', te); el.removeEventListener('pointerdown', md); };
+        /* at rest touch-action keeps the browser out (cs-ui.css). Stopping it here as well would cost the tap of a finger that slips a little: Safari sends no click after a preventDefault */
+        if (g.mode === 'sheet') { if (!rest && e.cancelable) e.preventDefault(); move(cy); }
+      }, function (g, y1) { if (g.mode === 'sheet') end(y1, false); });
+      var md = function (e) { if (e.pointerType === 'mouse' && !e.button) track(e); };
+      el.addEventListener('pointerdown', md);
+      return function () { off(); el.removeEventListener('pointerdown', md); };
     }, []);
     /* the black top: at rest, a drag down pulls (see above). Touch: native listeners (a pull stops the page from doing anything else); a click
        that ends a pull is dropped (CS.gesture), so the CTA under the finger doesn't fire */
     R.useEffect(function () {
       var el = head.current; if (!el) return;
-      var g = null;
       /* not from a control that drags on its own (the Borrow page's amount slider), and not when the sheet is up */
-      var start = function (x0, y0, t) { g = openRef.current || (t && t.closest && t.closest('[role="slider"], input, textarea')) ? null : { x0: x0, y0: y0, on: false }; };
-      var step = function (cx, cy, e) {
-        if (!g) return; var dy = cy - g.y0, dx = cx - g.x0;
-        if (!g.on) { if (Math.abs(dy) < 6 && Math.abs(dx) < 6) return; if (dy <= 0 || Math.abs(dx) > Math.abs(dy)) { g = null; return; } g.on = true; begin(g.y0, true); drag.current.head = true; }
-        if (e && e.cancelable) e.preventDefault(); move(cy);
+      var start = function (x0, y0, t) { return openRef.current || (t && t.closest && t.closest('[role="slider"], input, textarea')) ? null : { x0: x0, y0: y0, mode: null }; };
+      var step = function (g, cx, cy, e) {
+        var dy = cy - g.y0, dx = cx - g.x0;
+        if (!g.mode) {
+          if (Math.abs(dy) < 6 && Math.abs(dx) < 6) return;
+          g.mode = dy <= 0 || Math.abs(dx) > Math.abs(dy) || drag.current ? 'none' : 'sheet';
+          if (g.mode === 'sheet') { begin(g.y0, true); drag.current.head = true; }
+        }
+        if (g.mode === 'sheet') { if (e.cancelable) e.preventDefault(); move(cy); }
       };
-      var stop = function (cy) { var x = g; g = null; if (x && x.on) end(cy, false); };
-      var ts = function (e) { if (e.touches.length !== 1) { g = null; return; } start(e.touches[0].clientX, e.touches[0].clientY, e.target); };
-      var tm = function (e) { step(e.touches[0].clientX, e.touches[0].clientY, e); };
-      var te = function (e) { stop(e.changedTouches[0] ? e.changedTouches[0].clientY : null); };
+      var stop = function (g, y1) { if (g.mode === 'sheet') end(y1, false); };
+      var off = fingers(el, function (t) { return start(t.clientX, t.clientY, t.target); }, function (t, g, e) { step(g, t.clientX, t.clientY, e); }, stop);
       var md = function (e) {
-        if (e.pointerType !== 'mouse' || e.button) return; start(e.clientX, e.clientY, e.target); if (!g) return;
-        if (winOff.current) winOff.current();
-        var mv = function (ev) { step(ev.clientX, ev.clientY, ev); };
-        var off = function () { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); if (winOff.current === off) winOff.current = null; };
-        var up = function (ev) { off(); stop(ev.clientY); };
-        window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up); winOff.current = off;
+        var g = e.pointerType === 'mouse' && !e.button ? start(e.clientX, e.clientY, e.target) : null;
+        if (g) hold(e, function (ev) { step(g, ev.clientX, ev.clientY, ev); }, function (y1) { stop(g, y1); });
       };
-      el.addEventListener('touchstart', ts, { passive: true }); el.addEventListener('touchmove', tm, { passive: false });
-      el.addEventListener('touchend', te); el.addEventListener('touchcancel', te); el.addEventListener('pointerdown', md);
-      return function () { el.removeEventListener('touchstart', ts); el.removeEventListener('touchmove', tm); el.removeEventListener('touchend', te); el.removeEventListener('touchcancel', te); el.removeEventListener('pointerdown', md); };
+      el.addEventListener('pointerdown', md);
+      return function () { off(); el.removeEventListener('pointerdown', md); };
     }, []);
     /* restKey changed (e.g. the Pay list ↔ calendar): a risen sheet goes back to rest, on the springRest spring */
     var restKey = R.useRef(p.restKey);
@@ -370,31 +413,9 @@
     /* the page's bottom bar drags the sheet too (see above). One pointer listener on the page (the bar is CS.Page's `bottom`, a sibling of
        the stage, and may be swapped); the bar has touch-action: none (cs-ui.css), so the browser leaves its drags to us. */
     R.useEffect(function () {
-      var pg = stage.current && stage.current.closest('.cs-page'), el = scroller.current; if (!pg || !el) return;
+      var pg = stage.current && stage.current.closest('.cs-page'); if (!pg) return;
       var down = function (e) {
-        if (e.button || !e.isPrimary) return;
-        var bar = e.target.closest && e.target.closest('.cs-bottombar'); if (!bar || bar.parentElement !== pg) return;
-        var x0 = e.clientX, y0 = e.clientY, last = y0, mode = null, s = [[y0, performance.now()]];
-        var mv = function (ev) {
-          var cy = ev.clientY, dy = cy - y0, dx = Math.abs(ev.clientX - x0);
-          if (!mode) {
-            if (Math.abs(dy) < 6 && dx < 6) return;
-            if (dx > Math.abs(dy)) { mode = 'none'; return; }                  /* sideways: not ours */
-            mode = sheetTakes.current(el.scrollTop, dy) ? 'sheet' : 'scroll';
-            if (mode === 'sheet') begin(y0); else if (CS.gesture) CS.gesture();   /* (both drop the click that ends the drag) */
-          }
-          if (mode === 'sheet') move(cy);
-          else if (mode === 'scroll') { el.scrollTop -= cy - last; s.push([cy, performance.now()]); if (s.length > 5) s.shift(); }
-          last = cy;
-        };
-        var off = function () { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); if (winOff.current === off) winOff.current = null; };
-        var up = function (ev) {
-          off();
-          if (mode === 'sheet') end(ev.clientY, false);
-          else if (mode === 'scroll' && !CS.reduce) { var a = s[0], b = s[s.length - 1], v = b[1] > a[1] ? (b[0] - a[0]) / (b[1] - a[1]) : 0; if (Math.abs(v) > 0.2) el.scrollBy({ top: -v * 220, behavior: 'smooth' }); }   /* the glide: px/ms × 220 */
-        };
-        if (winOff.current) winOff.current();
-        window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up); winOff.current = off;
+        var bar = !taken(e) && e.target.closest && e.target.closest('.cs-bottombar'); if (bar && bar.parentElement === pg) track(e);
       };
       pg.addEventListener('pointerdown', down);
       return function () { pg.removeEventListener('pointerdown', down); };

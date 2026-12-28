@@ -219,6 +219,9 @@ back to an older Figma frame. A Figma comparison or layout review checks this li
 - Pages and lists bounce; cameras, face check, splash stay still.
 - Home / Borrow brand top: at rest a pull down on the top moves the top's Art and Content with the sheet, then springs back; the App bar
   stays; a drag up on the top does nothing. A pull on the white sheet moves only the sheet, as before (2026-11-20).
+- The white sheet comes first (owner 2026-12-29): a drag that starts anywhere on the sheet of Home, Borrow, Pay or Account (words, a button, the licence card) moves the sheet or scrolls its list, slanting or in a curve too, with the
+  mouse as with a finger, and never ends in a tap. What stands on the sheet answers only a tap, also one that slips a few px: never give it a drag of its own. One finger has the sheet until it lets go. It is all in `CS.HomeStage`; for Safari: no
+  `preventDefault` at rest (the tap is lost with it), and letters keep an old `touch-action` until they are laid out again (`tab-size`, cs-ui.css).
 - Home ↔ Borrow (owner 2026-12-22): never a page turn. The brand top, the white sheet and the amount stay (only the differing digits change);
   the rest fades out and in fast with no empty frame, and the sheet moves to its place, slow in and slow out (`MT.SWAP.MOVE`, 2026-12-23: the old quick cut felt like a jolt); back is the same
   (`APP.screens.borrow.morph`, `CS.Pages`, `CS.MT.SWAP`).

@@ -21,7 +21,7 @@ Warm ink and bright brand orange (#FF7700), bold Nunito Sans headlines, big Nuni
 | Trait | What it means |
 |---|---|
 | **Phone first** | Designed at 360 × 800; fills any phone at 1:1 — no zoom, no fit modes. Sizes are rem (1 rem = 16 px), checked at 320, 360, 390 and 430. |
-| **Brand top, white sheet** | Home, Pay and Borrow have a brand top (orange in Light, warm near-black in Dark, white text on both — `backgroundBrandSurface`); it stays put and a white sheet with a Handle row rises over it. Everything else is a white page with the native nav bar. |
+| **Brand top, white sheet** | Home, Pay and Borrow have a brand top (orange in Light, warm near-black in Dark, white text on both — `backgroundBrandSurface`); it stays put and a white sheet with a Handle row rises over it. The sheet’s drag comes before everything on it: what stands there answers only a tap. Everything else is a white page with the native nav bar. |
 | **One action per screen** | One primary button (orange #FF7700 with white text, full width, 56) per screen, in the bottom bar; on a brand top the main button is On brand (white on the orange top, orange on the Dark top). Secondary actions are pills or links. |
 | **Plain money talk** | Amounts as ₱1,234.00 in Nunito Sans. "Pay", never "repay". Never the person's name. Short, friendly English for the Philippines. |
 | **Everything is a token** | Colours, text styles, gaps, paddings (zeros too), radii and stroke widths are bound to variables and styles. Containers hug or fill; only components and bars have fixed sizes. |

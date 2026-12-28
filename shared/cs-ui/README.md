@@ -175,7 +175,7 @@ Shown while a page's first read is out (`APP.useLoad`); Tune → Network → "St
 | `CS.HomeOrderHeader` | The Borrow page's dark top: back bar, amount, slider. | `HomeOrderHeader · AmountSlider · TermChips` (Home) | `317:639` |
 | `CS.BorrowHeroCard` | The dark borrow card. | `BorrowHeroCard` (Home) | `128:561` |
 | `CS.HomeSheet` | The white sheet over a dark top. | `HomeSheet · Section · Legal` (Home) | — |
-| `CS.HomeStage` | Home and Borrow: the dark top stays, the sheet rises over it and can be dragged. | `HomeStage` (Home) | — |
+| `CS.HomeStage` | Home, Borrow, Pay and Account: the dark top stays, the sheet rises over it and can be dragged from anywhere on it. Its drag comes before what stands on it, which answers only a tap. | `HomeStage` (Home) | — |
 | `CS.QuickActions` | Two QuickActionCards side by side (unused on Home). | `QuickActionCard · QuickActions` (Rows and cards) | — |
 | `CS.ThemeToggle` | The Account header's Light / Dark switch; the moon turns into the sun and back (GSAP). | `ThemeToggle` (Home) | `199:660` |
 

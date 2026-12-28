@@ -10,6 +10,10 @@ Each entry links to the commit. Page specs are in Dev Mode (https://samge.studio
 How to add an entry: one line under today's date, `area: what changed (pages · components)`, commit id at the end; mark **Breaking** when
 it applies; when a `ready` page changes, also set it to `changed` in `devmode/data/status.js`.
 
+## 2026-12-29 · PocoCash
+
+- home, borrow, pay, account: the white sheet answers every drag, from words, buttons and the licence card alike, slanting too, with a mouse as with a finger, and a drag never ends in a tap; words on it can’t be selected any more (`CS.HomeStage`). Change #73
+
 ## 2026-12-28 · PocoCash
 
 - home: a failed transfer says in proper sentences which amount didn’t get to which account (its whole name and last digits), why it may be and what to do. Change #72

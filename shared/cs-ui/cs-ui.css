@@ -770,7 +770,8 @@ body { isolation: isolate; }
 .cs-hsheet { position: relative; margin-top: calc(-1 * var(--space-600)); border-radius: var(--radius-500) var(--radius-500) 0 0; background: var(--bg-primary); padding-top: var(--space-300); min-height: 50vh; }
 .cs-hsheet__grab { display: grid; place-items: center; height: var(--space-300); margin-bottom: var(--space-500); }
 .cs-hsheet__grab i { width: var(--space-950); height: var(--space-100); border-radius: var(--radius-full); background: var(--bg-tertiary); }
-.cs-hstage { position: absolute; inset: 0; overflow: hidden; }
+.cs-hstage { position: absolute; inset: 0; overflow: hidden; -webkit-touch-callout: none; }
+.cs-hstage, .cs-page:has(.cs-hstage) > .cs-bottombar { -webkit-user-select: none; user-select: none; }   /* a finger or the mouse on words drags the sheet, it never selects them (owner, 2026-12-29); a field still can */
 .cs-hstage__head { position: absolute; left: 0; right: 0; top: 0; touch-action: none; }   /* the black top's pull is ours (owner, 2026-11-20); taps still work */
 .cs-hstage__head .cs-hhead__art, .cs-hstage__head .cs-hhead__content { position: relative; }   /* moved by transform while pulled; the App bar stays */
 /* Dark: what lies on the black top (the sheet of Home, Pay, Account and Borrow, with the bar under it) is lighter than a plain page, so it comes off the top; what stands on it goes up with it (owner, 2026-12-28) */
@@ -783,6 +784,9 @@ body { isolation: isolate; }
 .cs-hstage__scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
 .cs-hstage__scroll::-webkit-scrollbar { display: none; }
 .cs-hstage__scroll.is-rest { overflow-y: hidden; touch-action: none; } /* at rest the sheet owns vertical drags: no scrolling, no wait */
+/* Safari goes on with the old touch-action for the letters until they are laid out again: once the sheet was up, a finger on a word couldn't scroll the list (owner, 2026-12-29).
+   tab-size shows nowhere (no text has a tab), but words are laid out again when it changes */
+@supports (-webkit-touch-callout: none) { .cs-hstage__scroll.is-rest { tab-size: 4; } }
 .cs-hstage__body { display: flex; flex-direction: column; min-height: 100%; }
 .cs-hstage__foot { margin-top: auto; padding: var(--space-800) 0; }
 .cs-page:has(.cs-hstage) > .cs-bottombar { touch-action: none; }   /* a HomeStage page's bottom bar drags the sheet (CS.HomeStage); taps still work */
