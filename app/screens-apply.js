@@ -180,14 +180,14 @@
       h(CS.Stack, { gap: 700, style: { padding: 'var(--space-100) 0 var(--space-800)' } }, h(CS.Stack, { pad: true, gap: 700 }, select('idType', tx('apply.idType')), tiles,
           h(CS.Notice, { tone: 'info', text: tx('apply.useValidGovernmentIdKeep') }))));
   };
-  /* KYC · camera 59:4437 (front) → shutter → · camera · back 461:31242 for a two-sided ID; a passport shoots its photo page once (ID camera 476:31306).
-     Each shot is kept at once (the ID camera has no preview step) */
+  /* KYC · camera 59:4437 (front) · back 461:31242 · a passport's photo page (ID camera 476:31306): one photo each time it opens, kept at once (the ID camera
+     has no preview step), then back to Your ID. The other side of an ID is another tap there, never the camera going on by itself (owner, 2026-12-28) */
   APP.screens['kyc-camera'] = function Camera(p) {
-    var sd = R.useState(p.params.side || 'front'), side = sd[0];
+    var side = p.params.side || 'front', taken = R.useRef(false);
     function shot() {
+      if (taken.current) return; taken.current = true;   /* a double tap: still one photo and one page back */
       // MOCK(sample): no photo is taken; production captures the camera frame, compresses it and uploads it with I4
-      var o = {}; o[side] = true; put(o);
-      if (side === 'front' && !K().back) sd[1]('back'); else APP.back();
+      var o = {}; o[side] = true; put(o); APP.back();
     }
     return h(CS.Page, { bg: 'dark', theme: 'dark', still: true, bodyStyle: { height: '100%' } },
       h(CS.CameraView, { mode: 'id', side: side, onShoot: shot, onClose: APP.back }));

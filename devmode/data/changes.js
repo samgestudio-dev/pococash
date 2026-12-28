@@ -32,6 +32,18 @@ window.DM_CHANGES = {
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   undone: { 28: [21, 22, 23, 24, 25, 26, 27] },
   items: [
+    { id: 56,
+      title: { zh: '证件要拍两面时，拍完一面先回到 Your ID，再点另一面', en: 'An ID with two sides: back to Your ID after each photo, then tap the other side' },
+      type: 'improvement', areas: ['apply'],
+      scope: ['app/screens-apply.js', 'API.md', 'CLAUDE.md'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-28：要传两张照片的证件，拍完一张先回到页面，再手动点下一张，不要连拍两张。原来拍完正面，相机自己换到反面接着拍。现在按一次快门只拍一张，然后回到 “Your ID”：拍好的那一格打勾，另一格还空着，点它再拍，先拍哪一面都行；两面都有了 “Next” 才能点。护照只有一张，从相册选本来就是一张一张的，都没变。连点两下快门也只拍一张。', en: 'The owner, 2026-12-28: with an ID that needs two photos, go back to the page after the first one and tap the next one by hand, not two shots in a row. After the front, the camera used to go on to the back by itself. Now a press of the shutter takes one photo and goes back to “Your ID”: that tile has its check, the other is still empty and is tapped for the next photo, in either order; “Next” waits for both. A passport has one photo and the gallery was one at a time already, so neither changed. A double tap on the shutter takes one photo too.' },
+      verify: [
+        { zh: 'Tune → Account 选 New, no application，走到第 2 步，ID type 选 PhilSys National ID。点 “Front side” → “Take a photo”（第一次会问相机权限，点 “Open Settings”）→ 按快门：回到 “Your ID”，“Front side” 打勾，“Back side” 空着，“Next” 不能点，停在这里等人点', en: 'Tune → Account → New, no application, go to step 2 and pick PhilSys National ID as the ID type. “Front side” → “Take a photo” (the first time the camera is asked for: “Open Settings”) → the shutter: back on “Your ID”, “Front side” has its check, “Back side” is empty, “Next” is off, and it stays there' },
+        { zh: '点 “Back side” → “Take a photo” → 按快门：回到 “Your ID”，两格都打勾，“Next” 能点', en: '“Back side” → “Take a photo” → the shutter: back on “Your ID”, both tiles have their check, “Next” is on' },
+        { zh: '先拍反面再拍正面，也一样', en: 'The back first and then the front works the same' },
+        { zh: 'ID type 选 Passport：只有 “Photo page” 一格，拍完就回来，“Next” 能点，和原来一样', en: 'ID type Passport: one tile, “Photo page”; after its photo “Next” is on, as before' }],
+      pages: ['kyc-id', 'kyc-camera'], components: [], scenarios: ['pc-apply-for-limit'] },
     { id: 55,
       title: { zh: '放款还没到账时，Pay 空页和首页说同一句话', en: 'While a loan is on its way, Pay’s empty page says the same as Home’s card' },
       type: 'improvement', areas: ['pay'],

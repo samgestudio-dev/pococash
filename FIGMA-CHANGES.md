@@ -50,6 +50,8 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **2026-12-28 · Your ID, one photo at a time** (owner: "需要上传一张后回到页面然后手动点下一个上传第二个", change #56). Already in the demo. **Figma to change** (KYC · ID, Light and Dark): a frame with the front in and the back still empty, Next off, between chosen (476:30521) and added (59:4161); the ID camera's front (59:4437) leads back to it, and the back (461:31242) opens from its "Back side" tile. The tiles and the camera look the same.
+
 - **2026-12-28 · Pay, nothing to pay while a loan is on its way** (owner, change #55). Already in the demo. **Figma to change** (Pay · empty, Light and Dark): a second text for being sent, sent again and transfer failed: "Nothing to pay right now" · "Your first payment will show here once you get your money." The look stays.
 
 - **2026-12-28 · Home with nothing to pay: the payment card itself** (owner, change #54; replaces the picture on lime of 2026-12-23). Already in the demo. **Figma to change** (Loan status card, state None 34:263, and every Home frame with it, Light and Dark): the layout of state Active: fill `background/backgroundPrimary`, stroke `border/borderOpaque` hairline, radius400, padding scale600, gap scale500. Rows: "Next payment" (Label/Medium, no badge) · "No payments due" (Heading/Medium, in the amount's row) · divider · the line (Paragraph/Small, `content/contentSecondary`, Fill) and on the right, where Pay now is, a circle scale950, radiusFull, `background/backgroundInversePrimary`, with the check icon 20 in `content/contentInversePrimary`; gap scale500. As tall as with a payment: the row of the words scale1100 (40 in Compact), centred; the bottom row at least scale1100.

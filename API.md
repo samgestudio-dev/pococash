@@ -317,7 +317,7 @@ static, with some server data or one call; "No" = nothing from the server.
 | `kyc-estimate` Your loan estimate | No | — | — | Archived draft (owner, 2026-12-25): not part of applying, don't build it |
 | `kyc-info` Basic information · step 1 of 5 | Yes | I1 lists, I2 draft | I3 save | Email format and domain suggestions |
 | `kyc-reapply` Reapply | Yes | I2 `previous` answers | I3 save | Same as kyc-info |
-| `kyc-id` Verify your identity · step 2 | Yes | I1 ID types | I5 check (Next) | Both sides needed, camera-access once |
+| `kyc-id` Verify your identity · step 2 | Yes | I1 ID types | I5 check (Next) | Both sides needed, one photo at a time (owner, 2026-12-28), camera-access once |
 | `kyc-camera` Front / Back side of your ID | Partly | — | I4 upload on "Use photo" | Camera, frame, preview / retake, image compression |
 | `kyc-details` Check the details | Yes | I5 OCR fields (or empty when manual), I1 gender list | I6 save | ID number format, 18+ (server checks too) |
 | `kyc-selfie-guide` Take a selfie, the guide · step 3 | No | — | — | Static |
