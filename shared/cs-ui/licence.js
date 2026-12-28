@@ -104,7 +104,7 @@
       gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0); gl.viewport(0, 0, ww, hh); gl.useProgram(pr);
     }
     function paint() { gl.drawArrays(gl.TRIANGLES, 0, 3); }
-    var raf = 0, pace = 0, timer = 0, seen = false, live = false, last = 0, clock = 0, light = H.REST.slice(), drawn = [], to = null, rect = null, turn = null, held = null, down = null, late = 1, felt = 0;
+    var raf = 0, pace = 0, timer = 0, seen = false, live = false, last = 0, clock = 0, light = H.REST.slice(), drawn = [], to = null, rect = null, turn = null, held = null, down = null, late = 1, felt = 0, since = 0, away = 0;
     /* One pixel of the picture is one of the screen's, or the grain would blur: the picture is cut to whole pixels, not stretched (the glow's own box hides what is over).
        The symbol stands in the top right corner, as far in as the words and as high as the logo's letters (0.22rem), and is as big as the words leave room for: 0.5rem clear of
        each, beside it or above it; none under 3rem. In its own file it reaches from 42 to 213.5 across and from 31.8 to 247.3 down */
@@ -134,27 +134,31 @@
     }
     /* The phone in the hand moves the light, never the card (owner, 2026-12-28). The light rests in its place for the way the phone is held when the card opens, each time anew (owner, 2026-12-28:
        most people hold it upright and leaning back, not flat). Turned from there the light goes with it, to the side that comes nearer, and keeps its own way in the room, as a lamp's picture does
-       on anything that shines; turned back, it is where it was. A phone that keeps still has a still light. turn: how far the phone is from the way it was held, in degrees, about its short side,
+       on anything that shines; turned back, it is where it was. A phone that keeps still has a still light. Held quite another way for good (picked up from the table, somebody lies down), that is the
+       new default, or the light would stay at the end of its way and answer to nothing. turn: how far the phone is from the way it was held, in degrees, about its short side,
        its long side and like a wheel. The gyroscope tells a turn at once. Gravity (down, against held: down as the card opened) keeps the sum right, and tells it alone on the many low-cost
        phones without a gyroscope; it can't tell a turn about the upright, so that one is slowly forgotten. Neither, or not allowed: the light drifts. They are listened to only while somebody
        looks; nothing is kept or sent */
     function motion(e) {
       var r = e.rotationRate, g = e.accelerationIncludingGravity, s = felt ? Math.min((e.timeStamp - felt) / 1000, 0.1) : 0, gyro = !!r && typeof r.alpha === 'number' && typeof r.beta === 'number';
-      var size = g && typeof g.x === 'number' ? Math.hypot(g.x, g.y, g.z) : 0, off = null; felt = e.timeStamp; if (!gyro && !size) return;
+      var size = g && typeof g.x === 'number' ? Math.hypot(g.x, g.y, g.z) : 0, off = null; felt = e.timeStamp; if (!gyro && !size) return; since += s;
       if (size) {
         var a = [g.x, g.y, g.z].map(function (v, i) { return down ? down[i] + (v / size - down[i]) * (1 - Math.exp(-s / H.STEADY)) : v / size; }), m = Math.hypot(a[0], a[1], a[2]) || 1, b;
-        down = a.map(function (v) { return v / m; }); b = held = held || down;
+        down = a.map(function (v) { return v / m; }); b = held = held && since > H.HOLD ? held : down;
         off = [down[1] * b[2] - down[2] * b[1], down[2] * b[0] - down[0] * b[2], down[0] * b[1] - down[1] * b[0]];   /* the turn from held to down: its axis, as long as the angle's sine … */
         var sine = Math.hypot(off[0], off[1], off[2]), deg = Math.atan2(sine, down[0] * b[0] + down[1] * b[1] + down[2] * b[2]) * 180 / Math.PI;
         off = off.map(function (v) { return sine ? v / sine * deg : 0; });   /* … and in degrees */
       }
-      if (!gyro) { turn = [off[0], off[1] * held[2] - off[2] * held[1], 0]; return; }
-      turn = [r.alpha, r.beta, r.gamma || 0].map(function (v, i) { return (turn ? turn[i] : 0) + v * s; });
-      var up = off ? turn[0] * down[0] + turn[1] * down[1] + turn[2] * down[2] : 0, right = 1 - Math.exp(-s / H.TRUST), fade = Math.exp(-s / H.LEVEL);
-      turn = turn.map(function (v, i) { return off ? (v - up * down[i]) * (1 - right) + off[i] * right + up * down[i] * fade : v * fade; });
+      if (since <= H.HOLD) { turn = [0, 0, 0]; return; }   /* the hand that pulled the card up is still moving */
+      if (gyro) {
+        turn = [r.alpha, r.beta, r.gamma || 0].map(function (v, i) { return turn[i] + v * s; });
+        var up = off ? turn[0] * down[0] + turn[1] * down[1] + turn[2] * down[2] : 0, right = 1 - Math.exp(-s / H.TRUST), fade = Math.exp(-s / H.LEVEL);
+        turn = turn.map(function (v, i) { return off ? (v - up * down[i]) * (1 - right) + off[i] * right + up * down[i] * fade : v * fade; });
+      } else turn = [off[0], off[1] * held[2] - off[2] * held[1], 0];
+      away = Math.hypot(turn[0], turn[1], turn[2]) > H.FAR ? away + s : 0; if (away > H.STAY) { since = away = 0; late = 1; }
     }
     function turned(e) { motion(e); if (turn && !raf && !pace && apart(light, goal()) > 3 * H.STILL) go(); }
-    function feel(on) { felt = 0; late = 1; turn = held = down = null; window.removeEventListener('devicemotion', turned); if (on) window.addEventListener('devicemotion', turned); }
+    function feel(on) { felt = since = away = 0; late = 1; turn = held = down = null; window.removeEventListener('devicemotion', turned); if (on) window.addEventListener('devicemotion', turned); }
     /* how far the light goes for a turn: ever less, never out of an oval around its place, so it stays on the symbol and off the words */
     function reach(x, y) { var r = H.REACH, m = Math.hypot(x / r[x < 0 ? 0 : 1], y / r[y < 0 ? 2 : 3]), k = m ? Math.tanh(m) / m : 1; return [x * k, y * k]; }
     /* where the light is going: to a finger or a pointer, where the phone's turn takes it, or where it drifts to */
