@@ -82,7 +82,7 @@ Flow: verify sheet → A1 (purpose borrow) → code sheet → E1. The "submittin
 | F1 | `GET /withdrawal/channels` *public* | `{ wallets: [{ code, name, logoUrl, note: "Supports loans of ₱50,000 and up", minAmount }], banks: [{ code, name, logoUrl }] }` (demo: 6 wallets, 43 banks) | borrow-method, banks sheet | Cache (with version) |
 | F2 | `GET /withdrawal/accounts` | `[{ id, type: wallet\|bank, channelCode, name, numberMasked: "0917 ••• 4057", isDefault }]` | borrow ("Send money to"), borrow-method (prefill), borrow-submitting, borrow-done | Open |
 | F3 | `POST /withdrawal/accounts` | `{ type, channelCode, number }` → account. Errors per field (mobile 10 digits starting with 9; account 10–16 digits) | kyc-account (Submit application), borrow-method (Save → Confirm → face check passed) | Action |
-| F4 | `POST /loans/{id}/disbursement/retry` | `{ withdrawalAccountId }` → `{ state: sending }` | borrow-method opened with `fix` (from the failed-transfer card on home and the loan screen) | Action, right after F3 |
+| F4 | `POST /loans/{id}/disbursement/retry` | `{ withdrawalAccountId }` → `{ state: sending }` | borrow-method opened with `fix` (from the failed transfer on home and the account row; loan history when it is on) | Action, right after F3 |
 | F5 | `POST /withdrawal/accounts/face` (multipart) | Selfie + liveness → `{ result: pass\|fail, token }`; F3 needs the token when an account is changed (not while applying) | method-selfie (checking → failed / saved) | Action, right before F3 |
 
 ### G · Loans, history and records
