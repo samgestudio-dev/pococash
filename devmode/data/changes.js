@@ -36,7 +36,7 @@ window.DM_CHANGES = {
       title: { zh: '证件要拍两面时，拍完一面先回到 Your ID，再点另一面', en: 'An ID with two sides: back to Your ID after each photo, then tap the other side' },
       type: 'improvement', areas: ['apply'],
       scope: ['app/screens-apply.js', 'API.md', 'CLAUDE.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-28', commits: ['991aa11', '78a45c0'],
       why: { zh: '负责人 2026-12-28：要传两张照片的证件，拍完一张先回到页面，再手动点下一张，不要连拍两张。原来拍完正面，相机自己换到反面接着拍。现在按一次快门只拍一张，然后回到 “Your ID”：拍好的那一格打勾，另一格还空着，点它再拍，先拍哪一面都行；两面都有了 “Next” 才能点。护照只有一张，从相册选本来就是一张一张的，都没变。连点两下快门也只拍一张。', en: 'The owner, 2026-12-28: with an ID that needs two photos, go back to the page after the first one and tap the next one by hand, not two shots in a row. After the front, the camera used to go on to the back by itself. Now a press of the shutter takes one photo and goes back to “Your ID”: that tile has its check, the other is still empty and is tapped for the next photo, in either order; “Next” waits for both. A passport has one photo and the gallery was one at a time already, so neither changed. A double tap on the shutter takes one photo too.' },
       verify: [
         { zh: 'Tune → Account 选 New, no application，走到第 2 步，ID type 选 PhilSys National ID。点 “Front side” → “Take a photo”（第一次会问相机权限，点 “Open Settings”）→ 按快门：回到 “Your ID”，“Front side” 打勾，“Back side” 空着，“Next” 不能点，停在这里等人点', en: 'Tune → Account → New, no application, go to step 2 and pick PhilSys National ID as the ID type. “Front side” → “Take a photo” (the first time the camera is asked for: “Open Settings”) → the shutter: back on “Your ID”, “Front side” has its check, “Back side” is empty, “Next” is off, and it stays there' },
@@ -48,7 +48,7 @@ window.DM_CHANGES = {
       title: { zh: '放款还没到账时，Pay 空页和首页说同一句话', en: 'While a loan is on its way, Pay’s empty page says the same as Home’s card' },
       type: 'improvement', areas: ['pay'],
       scope: ['app/screens-repay.js', 'API.md', 'CLAUDE.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-28', commits: ['680f1b0'],
       why: { zh: '负责人 2026-12-28。放款中、重新放款中、放款失败时，首页的还款卡写 “Your first payment will show here once you get your money.”，点进 Pay 却写 “When you borrow, your installments and due dates will show here.”，像还没借过一样。现在这三种情况下 Pay 用首页那一句；没有借款时不变。', en: 'The owner, 2026-12-28. While a loan is being sent, sent again or its transfer has failed, Home’s payment card says “Your first payment will show here once you get your money.”, but Pay said “When you borrow, your installments and due dates will show here.”, as if nothing had been borrowed. In these three states Pay now says Home’s line; with no loan it stays as it was.' },
       verify: [
         { zh: 'Tune → Loan 选 Being sent、Sending again 或 Transfer failed，点首页的还款卡：Pay 写 “Nothing to pay right now” 和 “Your first payment will show here once you get your money.”', en: 'Tune → Loan → Being sent, Sending again or Transfer failed, tap the payment card on Home: Pay says “Nothing to pay right now” and “Your first payment will show here once you get your money.”' },
