@@ -12,6 +12,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-28 · PocoCash
 
+- borrow: the submitted page goes Home by itself after 5 seconds, counted down in its button. Change #63
 - borrow: after more than 30 days an order is confirmed with a face check, not a code (`borrow-face`, API D1 `check`, E3). Change #62
 - home: “Why PocoCash” no longer promises the full amount (it isn't paid out in full); “Pay in parts” instead. Change #61
 - home: the sheet for new and logged-out people has “Why PocoCash” as three promises, “How it works”, “Safe with us” with the SEC licence, and the button once more (`CS.Promises`, `CS.LicenceCard`, `CS.HoloGlow` new; `CS.Steps` takes items with a title and a line; the licence card's light follows the phone's gyroscope). Change #60

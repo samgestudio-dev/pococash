@@ -349,7 +349,7 @@
         { id: 'good', page: 'rating', state: 'Good', cost: { inputs: 0 }, action: tap('Yes') },
         { id: 'play', page: 'borrow-done', cost: { inputs: 0 }, action: tap('Rate on Google Play', '（演示提示 “This opens Google Play.”）', ' (the demo says “This opens Google Play.”)'),
           notes: [dev('正式 App 打开 P1 rating.storeUrl（或系统的应用内评分）。', 'The real app opens P1 rating.storeUrl (or the in-app review).')] },
-        { id: 'home', page: 'home', state: 'Being sent', cost: { inputs: 0 }, action: tap('Done', '（回到首页，放款中）', ' (Home, with the loan being sent)') },
+        { id: 'home', page: 'home', state: 'Being sent', cost: { inputs: 0 }, action: auto('评分弹窗关掉后重新数 5 秒，自动回首页，放款中；点 "Done (5s)" 马上回', 'once the rating pop-up is closed it counts 5 seconds again, then Home, with the loan being sent; "Done (5s)" goes at once') },
         { id: 'later', page: 'borrow-done', from: 'good', cost: { inputs: 0 }, action: tap('Not now') },
         { id: 'bad', page: 'rating', state: 'Bad', from: 'done', cost: { inputs: 0 }, action: tap('No') },
         { id: 'contact', page: 'contact', cost: { inputs: 0 }, action: tap('Contact us'), notes: [NC.contactDemo] },

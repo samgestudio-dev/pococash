@@ -208,6 +208,7 @@ window.CS_I18N.add('tl', {
   "borrow.chooseYourBank": "Piliin ang bank mo.",
   "borrow.chooseYourBank2": "Piliin ang bank mo",
   "borrow.days": "{n} days · {payments}",
+  "borrow.doneIn": "Tapos na ({n}s)",
   "borrow.eG09171234567": "hal. 09171234567",
   "borrow.edit": "I-edit",
   "borrow.enjoyingPococash": "Nagustuhan mo ba ang PocoCash?",

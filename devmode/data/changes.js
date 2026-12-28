@@ -32,6 +32,18 @@ window.DM_CHANGES = {
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   undone: { 28: [21, 22, 23, 24, 25, 26, 27] },
   items: [
+    { id: 63,
+      title: { zh: '借款已提交：5 秒后自动回首页，按钮显示倒计时', en: 'Loan request sent: Home by itself after 5 seconds, counted down in the button' },
+      type: 'improvement', areas: ['borrow'],
+      scope: ['app/screens-borrow.js', 'shared/strings/en.js', 'shared/strings/tl.js', 'CLAUDE.md'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-28：已提交页 5 秒后自动回首页，按钮里加倒计时。按钮从 “Done (5s)” 数到 1，到时间回首页，点按钮马上回。打开评分弹窗、去联系客服或切到别的 App 时停住，回来重新数 5 秒，不会打断人。从 Dev Mode 直接打开这一页时停在 5 秒，方便查看。', en: 'The owner, 2026-12-28: the submitted page goes Home by itself after 5 seconds, with the count in its button. “Done (5s)” counts to 1, then Home; a tap goes at once. It waits while the rating pop-up, Contact us or another app is open and starts again from 5, so nobody is cut off. Opened straight from Dev Mode the page stays, at 5 seconds.' },
+      verify: [
+        { zh: '下一单（Borrow → 勾选 → Get → 验证码随便输 6 位）：提交后按钮依次是 “Done (5s)” 到 “Done (1s)”，然后自动回首页，显示放款中', en: 'Order a loan (Borrow → tick → Get → any 6 digits): the button counts from “Done (5s)” to “Done (1s)”, then Home opens with the loan being sent' },
+        { zh: '倒数时点 “Done”：马上回首页', en: 'Tap “Done” while it counts: Home at once' },
+        { zh: '倒数时在 “Enjoying PocoCash?” 选 Yes 或 No：弹窗开着不跳；关掉后从 5 秒重新数', en: 'Tap Yes or No under “Enjoying PocoCash?” while it counts: nothing moves while the pop-up is open; closed, it starts again from 5' },
+        { zh: 'Dev Mode → 已提交：停在 “Done (5s)”，不会自己跳走', en: 'Dev Mode → Submitted: stays at “Done (5s)”' }],
+      pages: ['borrow-done'], scenarios: ['borrow-first', 'rate-app'], related: [12] },
     { id: 62,
       title: { zh: '超过 30 天再下单：弹窗改为人脸识别，不再发验证码', en: 'Ordering after more than 30 days: the pop-up asks for a face check, not a code' },
       type: 'improvement', areas: ['borrow'],

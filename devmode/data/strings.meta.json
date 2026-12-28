@@ -172,6 +172,7 @@
 "borrow.chooseYourBank": {"kind": "error"},
 "borrow.chooseYourBank2": {"kind": "title"},
 "borrow.days": {"kind": "text"},
+"borrow.doneIn": {"kind": "button", "note": "The button of the submitted page. {n} counts the seconds from 5 to 1, then Home opens by itself."},
 "borrow.eG09171234567": {"kind": "placeholder"},
 "borrow.edit": {"kind": "button"},
 "borrow.enjoyingPococash": {"kind": "text"},

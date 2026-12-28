@@ -99,24 +99,34 @@
     var amt = p.params.amount || APP.S.order.amount, f = R.useState(1), filled = f[0];
     var term = p.params.term != null ? p.params.term : (APP.S.order.term || 0), tt = termText(amt, term), to = payTo(APP.S.order.method);
     // MOCK(delay): fixed steps; production follows E1 (amount, account and ETA from its response)
-    R.useEffect(function () { var t1 = setTimeout(function () { f[1](2); }, 700), t2 = setTimeout(function () { f[1](4); }, 1500), t3 = setTimeout(function () { APP.reset('borrow-done', { amount: amt, term: term }); }, 2100);
+    R.useEffect(function () { var t1 = setTimeout(function () { f[1](2); }, 700), t2 = setTimeout(function () { f[1](4); }, 1500), t3 = setTimeout(function () { APP.reset('borrow-done', { amount: amt, term: term, auto: p.params.auto }); }, 2100);
       return function () { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); }; }, []);
     return h(CS.Page, { bg: 'promo', top: h(CS.NavBar, { title: tx('common.borrow'), onBack: false }) },
       h('div', { className: 'cs-pinbottom' },   /* the card keeps its distance to the bottom (owner, 2026-11-20) */
         h(CS.Art, { name: 'submitting', style: { width: '100%', maxWidth: '20rem', margin: '0 auto', aspectRatio: '1' } }),
         h(CS.SubmittingCard, { title: tx('borrow.submittingYourLoanRequest'), rows: [['banknote', tx('borrow.to', { amount: P(amt), account: to.short })], ['calendar', tx('borrow.payEvery15Days', { payments: tt.label })]], filled: filled, note: tx('borrow.pleaseKeepAppOpen') })));
   };
+  /* Home by itself after 5 seconds, counted down in the button (owner, 2026-12-28). It waits while something is open over the page (the rating pop-up, Contact us)
+     or another app is in front, and starts again from 5. auto: the person has just ordered; an address that opens this page or Submitting (Dev Mode) has none, so the page stays */
+  var HOME_IN = 5;
   APP.screens['borrow-done'] = function Done(p) {
+    var over = p.s.stack[p.s.stack.length - 1], waits = !p.params.auto || !!p.s.sheet || !over || over.name !== 'borrow-done', left = R.useState(HOME_IN), sec = left[0];
+    R.useEffect(function () {
+      left[1](HOME_IN); if (waits) return;
+      var t = setInterval(function () { if (!document.hidden) left[1](function (x) { return x - 1; }); }, 1000);
+      return function () { clearInterval(t); };
+    }, [waits]);
+    R.useEffect(function () { if (sec === 0) done(); }, [sec]);
     var amt = p.params.amount || APP.S.order.amount || 10000, term = p.params.term != null ? p.params.term : (APP.S.order.term || 0), to = payTo(APP.S.order.method), first = D.planFor(amt, term).rows[0], fb = R.useState(null);
     // MOCK(tune): saves the loan state into Tune and reloads; production refreshes B2 and asks the question only if P1 rating.askAfterBorrow
     function done() { APP.set({ loan: 'sending' }); try { sessionStorage.setItem(KEEP, JSON.stringify({ amount: amt, term: term, method: APP.S.order.method || null })); } catch (e) {} try { var t = JSON.parse(localStorage.getItem('pococash.app.tune') || '{}'); t.loan = 'sending'; localStorage.setItem('pococash.app.tune', JSON.stringify(t)); } catch (e) {} var q = new URLSearchParams(location.search); q.delete('page'); q.delete('params'); q.set('tab', 'home'); q.set('loan', 'sending'); location.replace(location.pathname + '?' + q.toString()); }
-    return h(CS.Page, { top: h(CS.NavBar, { title: tx('common.borrow'), onBack: false }), bottom: h(CS.BottomBar, { buttons: [{ label: tx('common.done'), onClick: done }] }) },
+    return h(CS.Page, { top: h(CS.NavBar, { title: tx('common.borrow'), onBack: false }), bottom: h(CS.BottomBar, { buttons: [{ label: sec > 0 ? tx('borrow.doneIn', { n: sec }) : tx('common.done'), onClick: done, style: { fontVariantNumeric: 'tabular-nums' } }] }) },
       h('div', { className: 'cs-center' }, h(CS.Result, { art: 'request-sent', title: tx('borrow.yourLoanRequest'), body: tx('borrow.wellReviewSendYourMoney'),
           rows: [[tx('borrow.amount'), P2(amt)], [tx('borrow.sendTo'), to.short], [tx('common.firstPayment'), P2(first.amount) + ' · ' + D.short(first.date)]] },
         h(CS.Feedback, { question: tx('borrow.enjoyingPococash'), answered: fb[0], onAnswer: function (a) { fb[1](a); APP.open(a === 'yes' ? 'rating-good' : 'rating-bad'); } }))));
   };
   /* the code sheet's success goes to submitting */
-  APP.submit = function (o) { APP.go('borrow-submitting', o); };
+  APP.submit = function (o) { APP.go('borrow-submitting', Object.assign({ auto: true }, o)); };
 
   /* Loan details while it is sent / sent again / failed (46:2215 · failed 46:2305 · sending again 185:4770) */
   APP.screens.loan = function Loan(p) {

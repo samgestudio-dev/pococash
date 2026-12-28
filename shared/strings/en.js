@@ -207,6 +207,7 @@ window.CS_I18N.add('en', {
   "borrow.chooseYourBank": "Choose your bank.",
   "borrow.chooseYourBank2": "Choose your bank",
   "borrow.days": "{n} days · {payments}",
+  "borrow.doneIn": "Done ({n}s)",
   "borrow.eG09171234567": "e.g. 09171234567",
   "borrow.edit": "Edit",
   "borrow.enjoyingPococash": "Enjoying PocoCash?",

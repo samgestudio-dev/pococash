@@ -75,7 +75,7 @@ window.DM_PAGES = (function () {
         { name: '检查中', en: 'Checking', params: { amount: 10000, state: 'checking' } },
         { name: '失败', en: 'Failed', params: { amount: 10000, state: 'failed' } }] },
       { id: 'borrow-submitting', name: '提交中', en: 'Submitting', page: 'borrow-submitting', note: '约 2 秒后进入已提交', noteEn: 'Moves on after about 2 seconds' },
-      { id: 'borrow-done', name: '已提交', en: 'Submitted', page: 'borrow-done', params: { amount: 10000 } },
+      { id: 'borrow-done', name: '已提交', en: 'Submitted', page: 'borrow-done', params: { amount: 10000 }, note: '下单后 5 秒自动回首页；从这里打开停在 5 秒', noteEn: 'After an order it goes Home by itself in 5 seconds; opened here it stays at 5' },
       { id: 'loan', name: '借款详情', en: 'Loan details', q: 'loan=sending', page: 'loan', states: [
         { name: '放款中', en: 'Being sent', q: 'loan=sending' },
         { name: '放款失败', en: 'Transfer failed', q: 'loan=failed' },
@@ -745,14 +745,15 @@ window.DM_PAGES = (function () {
     'borrow-done': {
       purpose: 'Confirms the loan request is in.',
       entry: ['Submitting finishes'],
-      exits: ['"Done" → Home with the loan being sent', '"Yes" → Rate us on Google Play? sheet · "No" → Sorry to hear that sheet, both over this page'],
+      exits: ['By itself after 5 seconds, or "Done (5s)" at once → Home with the loan being sent', '"Yes" → Rate us on Google Play? sheet · "No" → Sorry to hear that sheet, both over this page'],
       rules: ['No back arrow. "Your loan request is in" · "We’ll review it and send your money, usually within 2 hours."', 'What was ordered, in a grey block (owner 2026-12-23): Amount, Send to (masked), First payment (amount · date).',
-        '"Enjoying PocoCash?" Yes / No sits on the page (it used to be a sheet over Home): once answered it says "Thanks for your feedback." in the same place and nothing moves.'],
-      states: [['Default', '?page=borrow-done, params {amount: 10000}']],
+        '"Enjoying PocoCash?" Yes / No sits on the page (it used to be a sheet over Home): once answered it says "Thanks for your feedback." in the same place and nothing moves.',
+        'Home by itself after 5 seconds, the count in the button: "Done (5s)" … "Done (1s)" (owner, 2026-12-28). It waits while the rating pop-up or Contact us is open or another app is in front, and starts again from 5.'],
+      states: [['Default', '?page=borrow-done, params {amount: 10000}'], ['Counting down', 'order a loan: params {auto: true}']],
       data: ['Amount, account, first payment and ETA from the E1 response · P1 rating.askAfterBorrow decides whether the question shows.'],
       edge: ['A back gesture does what Done does.'],
       boundary: ['Mock: Done writes Tune (loan=sending) and reloads on Home — replace with a Home refresh (B2).', 'Production-ready: Result.'],
-      accept: ['Shows the amount, account and first payment just ordered.', 'The question shows only when P1 says so.', 'Done lands on Home with the loan being sent, with no sheet.'] },
+      accept: ['Shows the amount, account and first payment just ordered.', 'The question shows only when P1 says so.', 'Done, or 5 seconds, lands on Home with the loan being sent, with no sheet.', 'With a pop-up open the page stays as long as it is open.'] },
     loan: {
       purpose: 'Details of a loan that is being sent, being sent again, or whose transfer failed.',
       entry: ['Home’s top while a loan is being sent: the line under the amount (with a chevron)', 'Loan history → the pending loan (when on)', 'Inbox → View loan (messages are off for now)'],
