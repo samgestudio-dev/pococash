@@ -8,6 +8,7 @@ screen is wrong. Owner: Sam.
 - **Each loan is applied for and approved on its own.** A person borrows one amount, it is reviewed and sent, and that is the loan.
 - **One loan at a time** (owner, 2026-12-22; was up to 2 open, 2026-11-18): while a loan is being sent or being paid (overdue or
   not), the person can't borrow. Home shows the amount borrowed with Borrow off: "Pay off this loan to borrow again."
+  While the money is on its way there is no button at all, but its way to the person's account (owner, 2026-12-28).
 - **No "loan in review"** (owner, 2026-12-25): once a loan is ordered, Home says the money is being sent ("Being sent to you"). Only the first application has a review state.
 - **No page about a loan on its way** (owner, 2026-12-28): Home’s top says everything (amount, account, a transfer that failed). The Loan details page is gone; nothing links to it.
 - **Borrowing is never frozen for a time** (owner, 2026-12-28): the "Frozen for 30 days" state is gone, and "limit paused" before it.

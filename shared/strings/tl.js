@@ -181,6 +181,7 @@ window.CS_I18N.add('tl', {
   "home.transferFailed": "Hindi pumasok ang transfer",
   "home.useStepsLike": "Dapat by {step}, tulad ng {amount}.",
   "home.usuallyFewMinutesText": "Kadalasan, ilang minuto lang. Ite-text ka namin.",
+  "home.usuallyWithin2Hours": "Kadalasan within 2 hours",
   "home.weCouldntSendCodeCheck": "Hindi namin na-send ang code. I-check ang signal mo at subukan ulit.",
   "home.weOnlySeeOnesPick": "Ang mga pinili mo lang ang nakikita namin",
   "home.weSent": "Na-send namin sa {phone}.",

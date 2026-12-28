@@ -12,6 +12,7 @@
   function onInk(kid) { return h('div', { style: { padding: 'var(--space-600)', background: 'var(--bg-brand-surface)' } }, kid); }   /* a plain icon on the brand top */
   function acct(kids) { return full(h('div', { style: { background: 'var(--bg-brand-surface)' } }, h(CS.BrandHeader, { appName: 'PocoCash', action: h(CS.ThemeToggle) }, kids))); }   /* on Account's brand top */
   function full(kids) { return h('div', { style: { margin: '-1rem' } }, kids); }
+  function route(p) { return full(h('div', { 'data-theme': 'light', style: { padding: 'var(--space-600)', background: 'var(--bg-brand-surface)' } }, h(CS.TransferRoute, p))); }   /* on the brand top, where it lives */
   function live(C, init) { return function () { return h(function Live() { var s = R.useState(init); return h(C, { v: s[0], set: s[1] }); }); }; }
   var D = { quote: 'Got my money in GCash the same afternoon. The fees were shown before I agreed, so no surprises.' };
 
@@ -300,16 +301,21 @@
         states: [['QR', function () { return h(CS.SkQRCard); }]] }
     ] },
     { id: 'home', title: 'Home', items: [
-      { name: 'HomeHeader', desc: 'Home A’s brand top (161:618): Ink with Paper text in Light, near-black in Dark (bgBrandSurface), the PocoCash lockup in the App bar; the CTA is Lime with Ink text (onbrand).', props: 'type offer | status | welcome · steps · label · amount · meta · metaIcon · title · body · cta · ctaDisabled · onCta · onContact · loading',
+      { name: 'HomeHeader', desc: 'Home A’s brand top (161:618): Ink with Paper text in Light, near-black in Dark (bgBrandSurface), the PocoCash lockup in the App bar; the CTA is Lime with Ink text (onbrand).', props: 'type offer | status | welcome · steps · label · amount · meta · metaIcon · title · body · cta · ctaDisabled · onCta · route ({ name, kind, note }: a TransferRoute instead of the button) · onContact · loading',
         states: [['Offer', function () { return full(h(CS.HomeHeader, { type: 'offer', amount: '₱40,000', meta: 'Any amount from ₱500', metaIcon: false, cta: 'Borrow' })); }],
           ['Loan open', function () { return full(h(CS.HomeHeader, { type: 'offer', label: 'Amount borrowed', amount: '₱5,000', meta: 'Pay off this loan to borrow again.', metaIcon: false, cta: 'Borrow', ctaDisabled: true })); }],
-          ['Loan on its way', function () { return full(h(CS.HomeHeader, { type: 'offer', label: 'Being sent to you', amount: '₱10,000', meta: 'Sending to Maya ••• 2201', metaIcon: false, cta: 'Borrow', ctaDisabled: true })); }],
+          ['Loan on its way', function () { return full(h(CS.HomeHeader, { type: 'offer', label: 'Being sent to you', amount: '₱10,000', meta: 'Sending to Maya ••• 2201', metaIcon: false, route: { name: 'Maya', note: 'Usually within 2 hours' } })); }],
           ['Transfer failed', function () { return full(h(CS.HomeHeader, { type: 'status', label: 'Transfer failed', title: 'We couldn’t send your money', body: '₱10,000 to GCash didn’t go through. Change your account and we’ll send it again.', cta: 'Change account' })); }],
           ['Status', function () { return full(h(CS.HomeHeader, { type: 'status', label: 'Borrowing paused', title: 'Pay to borrow again', body: 'Your payment was due Nov 9 and a late fee was added.', cta: 'Pay now' })); }],
           ['Status · steps', function () { return full(h(CS.HomeHeader, { type: 'status', label: 'In review', title: 'Application in progress', body: 'We’re checking your details. This usually takes a few minutes.', steps: { filled: 3, of: 4, note: 'Checking your details' } })); }],
           ['Welcome', function () { return full(h(CS.HomeHeader, { type: 'welcome', title: 'Borrow up to ₱50,000', body: 'Apply in about 5 minutes.', cta: 'Log in or sign up' })); }],
           ['Loading', function () { return full(h(CS.HomeHeader, { loading: true })); }],
           ['Loading · status', function () { return full(h(CS.HomeHeader, { loading: true, type: 'status', steps: {} })); }]] },
+      { name: 'TransferRoute', desc: 'The money’s way from PocoCash to the person’s account, on the brand top, as tall as the button it stands in for. A soft neon light runs along the line; the logo it reaches answers with a ring. Reduced motion: the light rests on the line.', props: 'name · kind (bank: a bank icon when there is no logo) · note',
+        states: [['E-wallet', function () { return route({ name: 'GCash', note: 'Usually within 2 hours' }); }],
+          ['Bank', function () { return route({ name: 'BDO Unibank', kind: 'bank', note: 'Usually within 2 hours' }); }],
+          ['Bank · no logo', function () { return route({ name: 'A new bank', kind: 'bank', note: 'Usually within 2 hours' }); }],
+          ['No time', function () { return route({ name: 'Maya' }); }]] },
       { name: 'HomeOrderHeader · AmountSlider · TermChips', desc: 'The Borrow page’s dark order top (317:674): back bar, amount, slider, terms. Bar=Home (logo + Contact us) was Home B’s.', props: 'amount · min · max · step · onAmount · onEdit · terms · term · onTerm · bar (back) · title · onBack · onContact · maxLabel — AmountSlider: value · min · max · step · onChange · onEnd · light · ends (false) · minLabel · maxLabel',
         states: [['Bar=Back', live(function (p) { return full(h(CS.HomeOrderHeader, { bar: 'back', title: 'Borrow', onBack: noop, amount: p.v, min: 500, max: 50000, step: 100, onAmount: p.set, onEdit: noop, terms: ['3 payments', '6 payments', '8 payments'], term: 0 })); }, 10000)],
           ['AmountSlider · light, no ends', live(function (p) { return pad(h(CS.AmountSlider, { light: true, ends: false, value: p.v, min: 500, max: 50000, step: 100, onChange: p.set })); }, 12500)],

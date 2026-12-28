@@ -27,7 +27,7 @@
   // MOCK(B2): the server returns the pending loan with its amount
   (function () { var k = null; try { k = JSON.parse(sessionStorage.getItem(KEEP) || 'null'); } catch (e) {}
     if (D.pending && k && k.amount) { D.pending.amount = k.amount; D.pending.plan = D.plan(k.amount); }
-    if (D.pending && D.pending.state === 'sending' && k && k.method) D.pending.method = payTo(k.method).short;
+    if (D.pending && D.pending.state === 'sending' && k && k.method) { D.pending.method = payTo(k.method).short; D.pending.to = { name: k.method.name, kind: k.method.kind }; }
     /* the account added while applying is still there after a reload (Tune); an address that sets the account state (Dev Mode) starts clean */
     if (k && k.method && !D.payoutUnsupported && !new URLSearchParams(location.search).has('user')) APP.S.order.method = k.method; })();
   /* the transfer failed and the method was changed (owner 2026-11-20): the loan is being sent again, to the new account — Home's top
@@ -35,7 +35,7 @@
   // MOCK(F4): production re-reads the pending loan (B2) after F4; the demo changes the sample in place and writes Tune
   function resend(m) {
     var to = payTo(m); if (!D.pending) return;
-    D.pending.state = 'sending'; D.pending.method = to.short;
+    D.pending.state = 'sending'; D.pending.method = to.short; D.pending.to = { name: to.name, kind: m && m.kind };
     D.history.forEach(function (x) { if (x.id === 'current') { x.state = 'disbursing'; x.method = to.long; } });
     try { var t = JSON.parse(localStorage.getItem('pococash.app.tune') || '{}'); t.loan = 'sending'; localStorage.setItem('pococash.app.tune', JSON.stringify(t)); } catch (e) {}
     try { var q = new URLSearchParams(location.search); if (q.get('loan')) { q.set('loan', 'sending'); history.replaceState(history.state, '', location.pathname + '?' + q.toString()); } } catch (e) {}

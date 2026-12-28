@@ -97,6 +97,9 @@
        runs (degrees), how it bends · how far it drifts from there · s to come to a finger, to go back · the phone's gyroscope: how far the light goes for a degree, and at most to the left, right, up
        and down (card heights), how many degrees its way turns at most, s until a turn is forgotten, s to follow one · s between two looks at whether its page is on top again · s to appear */
     HOLO: { FPS: 30, DRIFT: 0.45, REST: [0.98, 0.07, 32, 1.6], SWAY: [0.09, 0.07, 4, 0.5], FOLLOW: 0.18, BACK: 0.7, TILT: 0.035, REACH: [0.36, 0.2, 0.14, 0.32], LEAN: 12, LEVEL: 5, FEEL: 0.1, LOOK: 0.5, IN: 0.4 },
+    /* ROUTE (owner 2026-12-28): the light on the money's way (CS.TransferRoute): LOOP, s for one round (the run, the ring, a rest); EASE, how it speeds up and slows down on
+       its run. When it leaves, arrives and goes out within the round: the keyframes cs-route-run and cs-route-ring in cs-ui.css */
+    ROUTE: { LOOP: 3.6, EASE: [0.4, 0, 0.2, 1] },
     THEME_FADE: { duration: 0.36, ease: EASE_SOFT },          /* … while the whole page fades from Light to Dark or back under it (CS.themeFade) */
     KEYBOARD: { duration: 0.25, ease: EASE },                 /* the bottom bar and an open sheet going up and down with the phone's keyboard (keyboard.js) */
     PULSE: { duration: 1.2 }                                  /* the face check breathing, loops */
@@ -112,7 +115,8 @@
       'cross-out': MT.CROSS.OUT + 'ms', 'cross-at': MT.CROSS.AT + 'ms', 'cross-in': MT.CROSS.IN + 'ms',
       'dur-morph-color': ms(MT.MORPH_COLOR.duration), 'dur-rows': ms(MT.MORPH_ROWS.duration), 'rows-at': ms(MT.MORPH_ROWS.delay), 'rows-step': ms(MT.MORPH_ROWS.step),
       'dur-press': MT.PRESS.OUT + 'ms', 'press-layer': MT.PRESS.LAYER, 'press-layer-fill': MT.PRESS.LAYER_FILL,
-      'dur-pick': ms(MT.PICK.duration), 'dur-ticker': ms(MT.TICKER.duration), 'dur-theme': ms(MT.THEME_FADE.duration * MT.SLOW), 'dur-pulse': ms(MT.PULSE.duration), 'dur-holo': ms(MT.HOLO.IN) };
+      'dur-pick': ms(MT.PICK.duration), 'dur-ticker': ms(MT.TICKER.duration), 'dur-theme': ms(MT.THEME_FADE.duration * MT.SLOW), 'dur-pulse': ms(MT.PULSE.duration), 'dur-holo': ms(MT.HOLO.IN),
+      'dur-route': ms(MT.ROUTE.LOOP), 'ease-route': CS.bezier(MT.ROUTE.EASE) };
     Object.keys(v).forEach(function (k) { s.setProperty('--cs-' + k, v[k]); });
   })();
   /* themeFade(change): Light ↔ Dark is never a cut (owner 2026-12-23). change() switches the theme at once; the phone keeps a picture of the page

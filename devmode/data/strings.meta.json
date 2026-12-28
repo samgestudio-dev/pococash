@@ -374,6 +374,7 @@
 "home.transferFailed": {"kind": "label"},
 "home.useStepsLike": {"kind": "text"},
 "home.usuallyFewMinutesText": {"kind": "text"},
+"home.usuallyWithin2Hours": {"kind": "text", "note": "How long until the money arrives. Small, over the line between the PocoCash logo and the wallet's logo, so keep it short."},
 "home.weCouldntSendCodeCheck": {"kind": "text"},
 "home.weOnlySeeOnesPick": {"kind": "text"},
 "home.weSent": {"kind": "text"},

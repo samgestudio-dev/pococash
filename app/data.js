@@ -96,7 +96,7 @@
 
   /* a loan just applied for (sending / failed: the transfer didn't go through): ₱10,000 to GCash. A changed account is sending again, no state of its own (owner, 2026-12-28).
      No "in review" (owner, 2026-12-25): from the order on, the money is being sent */
-  D.pending = /sending|failed/.test(loanState) ? { state: loanState, amount: 10000, plan: D.plan(10000), method: loanState === 'sending' ? 'GCash ••• 4057' : 'GCash · 0917 ••• 4057' } : null;
+  D.pending = /sending|failed/.test(loanState) ? { state: loanState, amount: 10000, plan: D.plan(10000), method: loanState === 'sending' ? 'GCash ••• 4057' : 'GCash · 0917 ••• 4057', to: { name: 'GCash', kind: 'wallet' } } : null;
 
   /* the order on the Borrow page: amount picked (default ₱10,000, never more than available) */
   D.defaultAmount = Math.min(10000, D.credit.available || 10000);

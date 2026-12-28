@@ -31,6 +31,19 @@
         : h(T, { t: 'heading-large', as: 'h1', style: { margin: 0, flex: '1 1 auto' } }, p.title), p.action || null),
       p.children ? h('div', { className: 'cs-hhead__content' }, p.children) : null);
   };
+  /* TransferRoute: the money's way from PocoCash to the person's account, for the Ink top (owner, 2026-12-28: in the button's place while a loan is on its way). A soft neon light runs along
+     the line; the logo it reaches answers with a ring. It says nothing that the text doesn't, so a screen reader only gets the note · name (the wallet or bank: its logo, CS.logoFor) · kind
+     (bank: a bank icon when we have no logo; else a wallet) · note (how long it takes, over the line) */
+  CS.TransferRoute = function TransferRoute(p) {
+    var logo = CS.logoFor(p.name), i = function (cls) { return h('i', { className: 'cs-route__' + cls }); };
+    return h('div', { className: CS.cx('cs-route', p.className) },
+      h('span', { className: 'cs-route__tile cs-route__tile--from', 'aria-hidden': true }, h(CS.BrandLogo, { kind: 'symbol-color-on-ink', alt: '' })),
+      h('div', { className: 'cs-route__way' }, p.note ? h(T, { t: 'paragraph-xsmall', className: 'cs-route__note' }, p.note) : null,
+        h('div', { className: 'cs-route__line', 'aria-hidden': true }, h('div', { className: 'cs-route__lane' }, h('div', { className: 'cs-route__run' },
+          i('glow cs-route__glow--far'), i('glow cs-route__glow--near'), i('halo'), i('beam'), i('spot'))))),
+      h('span', { className: 'cs-route__tile cs-route__tile--to', 'aria-hidden': true }, logo ? h(CS.Logo, { name: logo }) : h(CS.Icon, { name: p.kind === 'bank' ? 'landmark' : 'wallet' })));
+  };
+  /* HomeHeader: Home's brand top · route ({ name, kind, note }: a TransferRoute in the button's place, while a loan is on its way) */
   CS.HomeHeader = function HomeHeader(p) {
     var type = p.type || 'offer';
     /* owner 2026-11-21: the brand top — yellow with black text in Light, black with white text in Dark (bgBrandSurface); it follows the theme,
@@ -59,7 +72,7 @@
             p.steps ? h('div', { className: 'cs-hhead__steps' }, h(CS.ProgressSteps, { filled: p.steps.filled, of: p.steps.of }),
               p.steps.note ? h(T, { t: 'paragraph-xsmall', className: 'cs-hhead__meta' }, p.steps.note) : null) : null,
             p.cta ? h('div', { style: { height: 'var(--space-300)' } }) : null),   /* the 8 spacer only sits above a CTA (Figma: no CTA → body is last) */
-        p.cta ? h(CS.Button, { variant: 'onbrand', label: p.cta,   /* Lime with Ink text on the Ink top (PocoCash VI: lime on ink) */ disabled: p.ctaDisabled, onClick: p.onCta }) : null,
+        p.route ? h(CS.TransferRoute, p.route) : p.cta ? h(CS.Button, { variant: 'onbrand', label: p.cta,   /* Lime with Ink text on the Ink top (PocoCash VI: lime on ink) */ disabled: p.ctaDisabled, onClick: p.onCta }) : null,
         p.children));
   };
 

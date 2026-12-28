@@ -180,6 +180,7 @@ window.CS_I18N.add('en', {
   "home.transferFailed": "Transfer failed",
   "home.useStepsLike": "Use steps of {step}, like {amount}.",
   "home.usuallyFewMinutesText": "Usually in a few minutes. We text you.",
+  "home.usuallyWithin2Hours": "Usually within 2 hours",
   "home.weCouldntSendCodeCheck": "We couldn’t send the code. Check your signal and try again.",
   "home.weOnlySeeOnesPick": "We only see the ones you pick",
   "home.weSent": "We sent it to {phone}.",

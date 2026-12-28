@@ -167,7 +167,8 @@ Shown while a page's first read is out (`APP.useLoad`); Tune → Network → "St
 
 | Component | Purpose | Gallery entry (group) | Figma node |
 |---|---|---|---|
-| `CS.HomeHeader` | Home's dark top (offer, status, welcome; `loading`: App bar real, the rest skeleton); fixed-dark in both themes. | `HomeHeader` (Home) | `161:618` |
+| `CS.TransferRoute` | The money's way from PocoCash to the person's wallet or bank, in the button's place on the dark top: a neon light runs along a line, the logo answers with a ring. | `TransferRoute` (Home) | — |
+| `CS.HomeHeader` | Home's dark top (offer, status, welcome; `route`: a TransferRoute instead of the button; `loading`: App bar real, the rest skeleton); fixed-dark in both themes. | `HomeHeader` (Home) | `161:618` |
 | `CS.AmountSlider` | The Borrow amount slider. | `HomeOrderHeader · AmountSlider · TermChips` (Home) | — |
 | `CS.TermChips` | Term chips (the yellow pill is the one picked). | `HomeOrderHeader · AmountSlider · TermChips` (Home) | — |
 | `CS.HomeOrderHeader` | The Borrow page's dark top: back bar, amount, slider. | `HomeOrderHeader · AmountSlider · TermChips` (Home) | `317:639` |
