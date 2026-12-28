@@ -13,6 +13,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 ## 2026-12-29 · PocoCash
 
 - home, borrow, pay, account: the white sheet answers every drag, from words, buttons and the licence card alike, slanting too, with a mouse as with a finger, and a drag never ends in a tap; words on it can’t be selected any more (`CS.HomeStage`). Change #73
+- home: the licence card answers only a tap; its light no longer comes to a finger or the mouse, it follows the phone's tilt or drifts by itself (`CS.HoloGlow`, `MT.HOLO` loses `FOLLOW`). Change #74
 
 ## 2026-12-28 · PocoCash
 

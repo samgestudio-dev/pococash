@@ -7,7 +7,7 @@
    Which way everything leans is in two maps, made once on the phone's own graphics chip. It has to run on the cheapest phones (owner, 2026-12-28): the light is worked out small and laid on
    the metal (3 and 4 below), 30 pictures a second at most, none while the light stands still, and nothing at all runs while nobody can see the card: out of view, something over it, the app
    not in front. The light follows the phone as it is turned from the way it was held when the card opened, or drifts by itself where the phone can't
-   tell, and comes to a finger or a pointer. Reduced motion: one still picture. No WebGL: a still CSS glow. Every time is MT.HOLO. */
+   tell; a finger or the mouse never moves it, the card answers only a tap (owner, 2026-12-29). Reduced motion: one still picture. No WebGL: a still CSS glow. Every time is MT.HOLO. */
 (function () {
   'use strict';
   var R = window.React, CS = window.CS, h = CS.h, T = CS.Text, MT = CS.MT;
@@ -104,7 +104,7 @@
       gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0); gl.viewport(0, 0, ww, hh); gl.useProgram(pr);
     }
     function paint() { gl.drawArrays(gl.TRIANGLES, 0, 3); }
-    var raf = 0, pace = 0, timer = 0, seen = false, live = false, last = 0, clock = 0, light = H.REST.slice(), drawn = [], to = null, rect = null, turn = null, held = null, down = null, late = 1, felt = 0, since = 0, away = 0;
+    var raf = 0, pace = 0, timer = 0, seen = false, live = false, last = 0, clock = 0, light = H.REST.slice(), drawn = [], turn = null, held = null, down = null, late = 1, felt = 0, since = 0, away = 0;
     /* One pixel of the picture is one of the screen's, or the grain would blur: the picture is cut to whole pixels, not stretched (the glow's own box hides what is over).
        The symbol stands in the top right corner, as far in as the words and as high as the logo's letters (0.22rem), and is as big as the words leave room for: 0.5rem clear of
        each, beside it or above it; none under 3rem. In its own file it reaches from 42 to 213.5 across and from 31.8 to 247.3 down */
@@ -161,19 +161,18 @@
     function feel(on) { felt = since = away = 0; late = 1; turn = held = down = null; window.removeEventListener('devicemotion', turned); if (on) window.addEventListener('devicemotion', turned); }
     /* how far the light goes for a turn: ever less, never out of an oval around its place, so it stays on the symbol and off the words */
     function reach(x, y) { var r = H.REACH, m = Math.hypot(x / r[x < 0 ? 0 : 1], y / r[y < 0 ? 2 : 3]), k = m ? Math.tanh(m) / m : 1; return [x * k, y * k]; }
-    /* where the light is going: to a finger or a pointer, where the phone's turn takes it, or where it drifts to */
+    /* where the light is going: where the phone's turn takes it, or where it drifts to */
     function goal() {
-      if (to) return [to[0], to[1], H.REST[2], H.REST[3]];
       if (!turn) return H.REST.map(function (v, i) { return v + H.SWAY[i] * Math.sin(clock * [0.8, 0.55, 0.35, 0.7][i]); });
       var far = reach(-turn[1] * H.TILT, -turn[0] * H.TILT); return [H.REST[0] + far[0] * 0.631, H.REST[1] + far[1], H.REST[2] - H.LEAN * Math.tanh(turn[2] / H.LEAN), H.REST[3]];
     }
     function apart(a, b) { return Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]), Math.abs(a[2] - b[2]) / 60, Math.abs(a[3] - b[3]) / 4); }   /* about as far as it looks, in card heights */
-    /* One picture, then nothing until the next is due: the page isn't woken in between. The light is where it goes, and nothing but a turn or a finger can move it: that was the last one */
+    /* One picture, then nothing until the next is due: the page isn't woken in between. The light is where it goes, and nothing but a turn can move it: that was the last one */
     function tick(now) {
       raf = 0; if (!live) return;
-      var dt = last ? Math.min((now - last) / 1000, 0.1) : 1 / H.FPS, lag = to ? H.FOLLOW : H.BACK; last = now;
-      if (!to && turn) { late *= Math.exp(-dt / H.BACK); lag = H.FEEL + (H.BACK - H.FEEL) * late; } else if (!to) clock += dt * H.DRIFT;
-      var g = goal(), still = (to || turn) && apart(light, g) < H.STILL; light = still ? g : light.map(function (v, i) { return v + (g[i] - v) * (1 - Math.exp(-dt / lag)); });
+      var dt = last ? Math.min((now - last) / 1000, 0.1) : 1 / H.FPS, lag = H.BACK; last = now;
+      if (turn) { late *= Math.exp(-dt / H.BACK); lag = H.FEEL + (H.BACK - H.FEEL) * late; } else clock += dt * H.DRIFT;
+      var g = goal(), still = turn && apart(light, g) < H.STILL; light = still ? g : light.map(function (v, i) { return v + (g[i] - v) * (1 - Math.exp(-dt / lag)); });
       if (!drawn.length || still || apart(light, drawn) > H.STILL) draw();
       if (still) last = 0; else pace = setTimeout(function () { pace = 0; go(); }, 1000 / H.FPS - 7);   /* 7 ms early: it still has to wait for the screen, at 60, 90 or 120 pictures a second */
     }
@@ -185,9 +184,7 @@
       var on = !lost && !!el && box.contains(el); if (on === live) return; live = on; last = 0; drawn = []; feel(on);
       if (on) go(); else { cancelAnimationFrame(raf); clearTimeout(pace); raf = pace = 0; }
     }
-    function point(e) { if (!rect || e.type !== 'pointermove') rect = box.getBoundingClientRect(); to = [(e.clientX - rect.left) / rect.width, (e.clientY - rect.top) / rect.height]; go(); }
-    function leave() { to = rect = null; late = 1; go(); }   /* back in H.BACK, not in one go */
-    var on = { pointerenter: point, pointerdown: point, pointermove: point, pointerleave: leave, pointercancel: leave }, ro = null, io = null;
+    var ro = null, io = null;
     /* Safari on an iPhone tells its turns only after the person said yes, and only a tap may ask: the first one on the card. A yes from before counts at once. In the real app the native side
        says yes for them, no question (API.md, Native bridge) */
     var DM = window.DeviceMotionEvent, ask = DM && DM.requestPermission ? function () { DM.requestPermission().then(function () { if (live) feel(true); }, function () {}); } : null;
@@ -203,14 +200,13 @@
       if (CS.reduce) return;
       io = new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; clearTimeout(timer); timer = seen ? setInterval(look, H.LOOK * 1000) : 0; look(); }); io.observe(box);
       document.addEventListener('visibilitychange', look); if (ask) { ask(); box.addEventListener('click', ask, { once: true }); }
-      Object.keys(on).forEach(function (k) { box.addEventListener(k, on[k], { passive: true }); });
     }
     if (mark) { var f = new Image(); f.onload = function () { img = f; open(); }; f.onerror = open; f.src = CS.asset('brand/pococash-symbol-white.svg'); } else open();
     cv.addEventListener('webglcontextlost', function () { lost = true; delete cv.dataset.on; look(); });
     /* gone from the page: its memory back at once, a browser keeps only a few of these */
     return function () {
       lost = true; look(); clearTimeout(timer); if (ro) ro.disconnect(); if (io) io.disconnect(); document.removeEventListener('visibilitychange', look);
-      if (ask) box.removeEventListener('click', ask); Object.keys(on).forEach(function (k) { box.removeEventListener(k, on[k]); }); var x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext();
+      if (ask) box.removeEventListener('click', ask); var x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext();
     };
   }
   /* HoloGlow: the lit metal, behind the content of a black surface that is position: relative with its own radius and padding · mark (the app's symbol cut into its

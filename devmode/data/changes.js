@@ -32,6 +32,17 @@ window.DM_CHANGES = {
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   undone: { 28: [21, 22, 23, 24, 25, 26, 27], 68: [50] },
   items: [
+    { id: 74,
+      title: { zh: 'SEC 牌照卡只对点击有反应：光不再跟着手指或鼠标走', en: 'The SEC licence card answers only a tap: its light no longer comes to a finger or the mouse' },
+      type: 'removal', areas: ['home'],
+      scope: ['shared/cs-ui/licence.js', 'shared/cs-ui/core.js', 'shared/gallery.js', 'DESIGN.md', 'CLAUDE.md'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-29：白卡的交互优先级最高，SEC 卡片只有点击才有交互。原来手指按在卡片上、鼠标移到卡片上，光都会跑过去跟着走；拖白卡时手指常常正好落在卡片上，看着就像卡片在抢手势。现在卡片只认点击（打开牌照页）；光只跟手机的倾斜走，没有陀螺仪时自己慢慢漂。',
+        en: 'The owner, 2026-12-29: the white sheet’s gestures come first, and the SEC card reacts only to a tap. Until now its light ran to a finger on it, or to the mouse over it, and followed; a finger that drags the sheet often lands on the card, so it looked as if the card took the drag. Now the card knows only a tap (it opens the licence page); its light follows only the tilt of the phone, and drifts slowly by itself where there is no gyroscope.' },
+      verify: [
+        { zh: 'Tune → Account → Logged out，首页白卡拉上去滚到 "Safe with us"：鼠标移过、按住、在卡片上拖，光都不跟着走，只自己慢慢漂；点一下打开 "SEC registration"', en: 'Tune → Account → Logged out, Home, pull the white sheet up to "Safe with us": move the mouse over the card, press, drag on it: the light doesn’t follow, it only drifts slowly by itself; a click opens "SEC registration"' },
+        { zh: '在有陀螺仪的手机上：转动手机，光照旧跟着倾斜走；手指按在卡片上，光不会跑到手指下面', en: 'On a phone with a gyroscope: turn the phone and the light still follows its tilt; hold a finger on the card and the light doesn’t come to it' }],
+      pages: ['home'], components: ['LicenceCard', 'HoloGlow'], related: [60, 70, 71, 73] },
     { id: 73,
       title: { zh: '白卡随时拖得动：从文字、按钮、牌照卡上开始拖都跟手，斜着拖也算，拖动不会误点', en: 'The white sheet can always be dragged: from words, buttons or the licence card alike, slanting too, and a drag never taps' },
       type: 'fix', areas: ['home', 'borrow', 'pay', 'account'],
