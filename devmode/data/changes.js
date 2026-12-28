@@ -32,6 +32,18 @@ window.DM_CHANGES = {
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   undone: { 28: [21, 22, 23, 24, 25, 26, 27] },
   items: [
+    { id: 57,
+      title: { zh: '连点两下快门只算一次，不会点到后面出来的按钮', en: 'A double tap on the shutter counts once and never presses what comes up in its place' },
+      type: 'fix', areas: ['apply', 'account'],
+      scope: ['shared/cs-ui/core.js', 'shared/cs-ui/apply.js', 'shared/gallery.js', 'DESIGN.md'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-28。按下快门的那一刻，原位就换成别的按钮，连点的第二下会落在它上面。证件拍完最后一张（护照，或第二面）：第二下点到 “Your ID” 的 “Next”，直接开始核验。自拍（填资第 3 步、更改收款账户、更改手机号）：第二下点到 “Next”，没看过的照片就交了；手指偏左，点到 “Take again”，刚拍的照片没了。现在从快门松手起 0.4 秒内再碰屏幕，算同一次点击：不点任何东西，也没有按下的颜色；过了 0.4 秒，按钮照常能点。', en: 'The owner, 2026-12-28. Other buttons take the shutter’s place the moment it is tapped, and the second tap of a double tap landed on them. After the last ID photo (a passport, or the second side) it hit “Next” on “Your ID” and the check started. With a selfie (step 3 of applying, changing the withdrawal account, changing the phone number) it hit “Next”, so a photo nobody had looked at was sent, or “Take again” when the finger was a little to the left, so the photo was gone. Now a touch within 0.4 s of lifting the finger off the shutter is the same tap: it presses nothing and shows no pressed colour; after 0.4 s the buttons work as always.' },
+      verify: [
+        { zh: 'Tune → Account 选 New, no application，走到第 2 步，ID type 选 Passport，点 “Photo page” → “Take a photo”（第一次会问相机权限，点 “Open Settings”），快速连点两下快门：回到 “Your ID”，照片打勾，“Next” 能点，停在这里等人点（原来会自己进 “Check the details”）', en: 'Tune → Account → New, no application, go to step 2, ID type Passport, “Photo page” → “Take a photo” (the first time the camera is asked for: “Open Settings”), tap the shutter twice quickly: back on “Your ID”, the photo has its check, “Next” is on, and it stays there (it used to go on to “Check the details” by itself)' },
+        { zh: 'ID type 选 PhilSys National ID，两面都拍，拍第二面时连点两下快门：也停在 “Your ID”', en: 'ID type PhilSys National ID, both sides, a double tap on the shutter for the second one: it stays on “Your ID” too' },
+        { zh: '填资第 3 步的自拍，连点两下快门：停在确认页，照片还在，“Take again” 和 “Next” 等人点。更改收款账户、更改手机号的自拍也一样', en: 'The selfie of step 3, tap the shutter twice quickly: it stays on the review, the photo is there, “Take again” and “Next” wait. The same with the selfie for changing the withdrawal account and for changing the phone number' },
+        { zh: '拍完照，照平常的速度点 “Next” 或 “Take again”：一点就有反应，和原来一样', en: 'After a photo, tap “Next” or “Take again” at a normal pace: they answer at the first tap, as before' }],
+      pages: ['kyc-camera', 'kyc-id', 'kyc-selfie', 'method-selfie', 'phone-face'], components: ['CameraView'], scenarios: ['pc-apply-for-limit'], related: [56] },
     { id: 56,
       title: { zh: '证件要拍两面时，拍完一面先回到 Your ID，再点另一面', en: 'An ID with two sides: back to Your ID after each photo, then tap the other side' },
       type: 'improvement', areas: ['apply'],

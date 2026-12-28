@@ -69,8 +69,9 @@
     RISE: { duration: 0.24, ease: EASE, step: 0.03 }, RISE_Y: 8,   /* step: each block after the one before (8 steps at most, CS.rise) */
     /* PRESS (ms, owner 2026-12-23): the layer is there at once and fades out over OUT, on EASE_SOFT. HOLD: how long a quick tap shows it at least.
        WAIT: a finger on something that scrolls may only be starting a scroll, so the layer waits that long (a tap shows it anyway).
-       LAYER / LAYER_FILL: how strong it is on the page's ground (rows, cards, icons) and on a filled button */
-    PRESS: { OUT: 220, HOLD: 90, WAIT: 60, LAYER: 0.08, LAYER_FILL: 0.14 },
+       LAYER / LAYER_FILL: how strong it is on the page's ground (rows, cards, icons) and on a filled button. TWICE: a touch this soon after a
+       data-onetap control was tapped (the shutter) still belongs to that tap */
+    PRESS: { OUT: 220, HOLD: 90, WAIT: 60, LAYER: 0.08, LAYER_FILL: 0.14, TWICE: 400 },
     TOAST: rm('stiff'),
     LAYOUT: rm('noWobble'),                                   /* indicators that move between options (tab bar, segments) */
     COLOR: { duration: 0.15 },                                /* a colour or border that changes state (buttons, chips, fields, dots) */
@@ -150,8 +151,8 @@
     };
     document.addEventListener('pointerdown', function (e) {
       if (e.button > 0 || e.isPrimary === false) return;   /* a second finger leaves the first press alone */
-      release();
-      if (!e.target || !e.target.closest) return;
+      release(); down = e.timeStamp; again = down < until;
+      if (again || !e.target || !e.target.closest) return;
       var el = e.target.closest('[data-press]');
       if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true' || el.classList.contains('is-disabled')) return;
       held = el; el.addEventListener('pointerleave', release, { passive: true });
@@ -166,7 +167,14 @@
     CS.gesture = function () { release(); dragging = true; };
     document.addEventListener('pointerup', function () { if (!dragging) return; dragging = false; swallow = true; setTimeout(function () { swallow = false; }, 0); }, { capture: true, passive: true });
     document.addEventListener('pointercancel', function () { dragging = false; }, { capture: true, passive: true });
-    document.addEventListener('click', function (e) { if (!swallow) return; swallow = false; e.preventDefault(); e.stopPropagation(); }, true);
+    /* data-onetap: a control whose place other buttons take the moment it is tapped (the shutter: Next, Take again). A touch within PRESS.TWICE of its
+       tap is the rest of a double tap: no pressed layer, and its click is dropped, so it never presses what has come up there (owner, 2026-12-28).
+       e.detail is 0 for a click from a keyboard or a screen reader: no touch came before it, so it always counts. */
+    var until = 0, again = false, down = 0;
+    document.addEventListener('click', function (e) {
+      if (swallow || (again && e.detail)) { swallow = again = false; e.preventDefault(); e.stopPropagation(); return; }
+      if (e.target.closest && e.target.closest('[data-onetap]')) { until = e.timeStamp + MT.PRESS.TWICE; again = down > e.timeStamp; }   /* again: a busy page hears the second touch before the first click */
+    }, true);
   }
   /* Rise (performance pass, 2026-11-19): a CSS animation (.cs-rise in cs-ui.css) — 8 px up and fade in over 0.24 s on MT.EASE, each block
      0.03 s after the one before, at most 8 steps (= MT.RISE / MT.RISE_Y). Returns a class and a style, so merge them into the element's own. */

@@ -12,6 +12,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-28 · PocoCash
 
+- A double tap on the shutter is one tap: the second one no longer presses what comes up in the shutter's place, Next on Your ID after the last photo, Next or Take again after a selfie (`kyc-camera`, `kyc-id`, `kyc-selfie`, `method-selfie`, `phone-face` · `CS.CameraView`, `data-onetap`, `CS.MT.PRESS.TWICE`) (#57)
 - An ID with two sides takes one photo at a time: after the shutter the person is back on Your ID and taps the other tile; the camera no longer goes on to the back by itself (`kyc-id`, `kyc-camera`) (#56)
 - Pay with nothing to pay while a loan is on its way (being sent, sent again, transfer failed): the line is the one on Home's payment card, "Your first payment will show here once you get your money." (`repay`) (#55)
 - Home with nothing to pay keeps the payment card itself, instead of a picture on pale lime: "No payments due" where the amount is, a check on black where Pay now is, the same rows and height; a tap opens Pay (`home` · `CS.LoanStatusCard` state `none`) (#54)

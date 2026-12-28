@@ -238,7 +238,7 @@
           ['Last (no line)', function () { return h('div', { style: { display: 'flex', height: '6rem' } }, h(CS.TimelineMarker, { state: 'later', line: false })); }]] }
     ] },
     { id: 'apply', title: 'Applying', items: [
-      { name: 'CameraView', desc: 'The full camera screen, dark in both themes: the ID camera (461:30436 — held sideways, front 461:30368 · back 461:30402 · passport 476:31306) and the face camera (463:30950 — take 463:30802 · review 463:30829 · checking 463:30876 · failed 463:30923), with the Shutter (461:30366).',
+      { name: 'CameraView', desc: 'The full camera screen, dark in both themes: the ID camera (461:30436 — held sideways, front 461:30368 · back 461:30402 · passport 476:31306) and the face camera (463:30950 — take 463:30802 · review 463:30829 · checking 463:30876 · failed 463:30923), with the Shutter (461:30366): a double tap on it is one photo and presses nothing that comes up in its place.',
         props: 'mode id | face · side front | back | passport (id) · state take | review | checking | failed (face) · title · instruction (id) · hint (face) · onShoot · onClose (id) · onBack · onRetake · onNext · retakeLabel · nextLabel',
         states: [['ID · front', function () { return h('div', { style: { height: 800, margin: '-1rem' } }, h(CS.CameraView, { mode: 'id', side: 'front', onShoot: noop, onClose: noop })); }],
           ['ID · back', function () { return h('div', { style: { height: 800, margin: '-1rem' } }, h(CS.CameraView, { mode: 'id', side: 'back', onShoot: noop, onClose: noop })); }],
