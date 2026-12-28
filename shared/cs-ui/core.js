@@ -241,6 +241,25 @@
     'paymaya': 'maya', 'coins': 'coins', 'bdo': 'bdo', 'cebuana lhuillier': 'cebuana', 'union bank': 'unionbank',
     '7-eleven': '7eleven', 'qr ph': 'qrph' };
   CS.logoFor = function (label) { var k = String(label || '').toLowerCase().replace(/ (app|online)$/, '').replace(/ · .*$/, ''); return LOGOS[k] || null; };
+  /* LogoTile: a wallet's or bank's logo as a 48 tile on a dark ground, beside another tile (owner, 2026-12-28). Each logo is fitted by hand, in LOGO_TILE:
+     own    it brings its own ground, so it is the tile itself; a number = how much larger it is drawn when its ground doesn't fill the box
+     plain  it stands on a tile of ours: white in Light, a soft black gradient in Dark
+     dark   the same, and in Dark it takes a second file, <name>-dark.svg, with its black or navy parts white (a ground of its own left out)
+     A NEW LOGO needs its place here: look at it on both tiles in Dev Mode (Components → LogoTile → Every logo). Until it has one it stands on white in both themes, so it can always be read.
+     name (as in the lists) · kind (bank: a bank icon when there is no logo) */
+  var LOGO_TILE = { bankcom: 1, cebuana: 1, chinabanksavings: 1, dungganon: 1, ing: 1.07, isla: 1, ownbank: 1, pbb: 1, pbcom: 1, quezoncapital: 1, sunsavings: 1.02, veterans: 1 };
+  'allbank aub bpi chinabank chinatrust coins dcpay eastwest eastwestrural equicom grabpay hsbc landbank malayan maya maybank omnipay partnerrural rcbc securitybank shopeepay sterling unionbank wealthbank yuanta'
+    .split(' ').forEach(function (n) { LOGO_TILE[n] = 'plain'; });
+  'bangkomabuhay banko bdo gcash gotyme metrobank netbank onb philtrust pnb pnbsavings psbank'.split(' ').forEach(function (n) { LOGO_TILE[n] = 'dark'; });
+  CS.LogoTile = function LogoTile(p) {
+    var n = CS.logoFor(p.name), look = LOGO_TILE[n], own = typeof look === 'number';
+    return h('span', { className: CS.cx('cs-logotile', own && 'cs-logotile--own', n && !look && 'cs-logotile--new', p.className), 'aria-hidden': true },
+      !n ? h(CS.Icon, { name: p.kind === 'bank' ? 'landmark' : 'wallet' })
+        : look === 'dark' ? [h(CS.Logo, { key: 'light', name: n, className: 'cs-logotile__light' }), h(CS.Logo, { key: 'dark', name: n + '-dark', className: 'cs-logotile__dark' })]
+        : h(CS.Logo, { name: n, style: own && look > 1 ? { transform: 'scale(' + look + ')' } : null }));
+  };
+  CS.LogoTile.names = function () { var seen = { '7eleven': 1, qrph: 1 };   /* one name for each logo money is sent to; those two are only ways to pay */
+    return Object.keys(LOGOS).filter(function (k) { return seen[LOGOS[k]] ? false : (seen[LOGOS[k]] = 1); }); };
   /* preloadLogos(names): fetch and decode those methods' logos in idle time, so a sheet that lists them (the bank list) opens without
      decoding 40-odd images during its slide (owner, 2026-11-18: opening the bank list dropped frames) */
   var warmed = {};

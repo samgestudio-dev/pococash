@@ -19,6 +19,7 @@ Generated 2026-11-19 from `shared/gallery.js` and the doc comments; 115 componen
 |---|---|---|---|
 | `CS.Icon` | One-colour icon from the Figma Icon/* set, drawn in currentColor. | — | — |
 | `CS.Logo` | A bank or e-wallet logo at 32, loaded lazily; `CS.logoFor(name)` finds it. | — | — |
+| `CS.LogoTile` | A wallet's or bank's logo as a 48 tile on the brand top, each fitted by hand in `LOGO_TILE` (core.js): its own ground, or a tile (white in Light, a soft black gradient in Dark) with a white version of black and navy logos in Dark. **A new logo gets its place there**; without one it stays on white in both themes. | `LogoTile` (Home) | — |
 | `CS.Art` | An illustration from the Figma Art/* set. | — | — |
 | `CS.Text` | Text in one of the Figma text styles (`.cs-t-*`). | — | — |
 | `CS.Button` | Full-width 56 button; one Primary (ink) per screen, Brand (yellow) on dark tops. | `Button` (Basics) | `10:42` |
@@ -207,5 +208,5 @@ Shown while a page's first read is out (`APP.useLoad`); Tune → Network → "St
 | Folder | What | Notes |
 |---|---|---|
 | `assets/icons/` | 76 one-colour SVG icons (Lucide style, `currentColor`) | Drawn by `CS.Icon`; names match Figma `Icon/*` |
-| `assets/logos/` | 51 bank and e-wallet logos, 32 × 32, optical sizing baked into the viewBox | Drawn by `CS.Logo`; some are still bitmaps inside SVG (see DESIGN.md "Known gaps"). In production, prefer the server's `logoUrl` (API.md F1 / H2) and keep these as a fallback |
+| `assets/logos/` | 51 bank and e-wallet logos, 32 × 32, optical sizing baked into the viewBox; `<name>-dark.svg` = the version for a dark tile | Drawn by `CS.Logo` and `CS.LogoTile`; some are still bitmaps inside SVG (see DESIGN.md "Known gaps"). In production, prefer the server's `logoUrl` (API.md F1 / H2) and keep these as a fallback |
 | `assets/art/` | 35 illustrations (webp) | Drawn by `CS.Art`; names match Figma `Art/*` |

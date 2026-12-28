@@ -35,13 +35,13 @@
      the line; the logo it reaches answers with a ring. It says nothing that the text doesn't, so a screen reader only gets the note · name (the wallet or bank: its logo, CS.logoFor) · kind
      (bank: a bank icon when we have no logo; else a wallet) · note (how long it takes, over the line) */
   CS.TransferRoute = function TransferRoute(p) {
-    var logo = CS.logoFor(p.name), i = function (cls) { return h('i', { className: 'cs-route__' + cls }); };
+    var i = function (cls) { return h('i', { className: 'cs-route__' + cls }); };
     return h('div', { className: CS.cx('cs-route', p.className) },
       h('span', { className: 'cs-route__tile cs-route__tile--from', 'aria-hidden': true }, h(CS.BrandLogo, { kind: 'symbol-color-on-ink', alt: '' })),
       h('div', { className: 'cs-route__way' }, p.note ? h(T, { t: 'paragraph-xsmall', className: 'cs-route__note' }, p.note) : null,
         h('div', { className: 'cs-route__line', 'aria-hidden': true }, h('div', { className: 'cs-route__lane' }, h('div', { className: 'cs-route__run' },
           i('glow cs-route__glow--far'), i('glow cs-route__glow--near'), i('halo'), i('beam'), i('spot'))))),
-      h('span', { className: 'cs-route__tile cs-route__tile--to', 'aria-hidden': true }, logo ? h(CS.Logo, { name: logo }) : h(CS.Icon, { name: p.kind === 'bank' ? 'landmark' : 'wallet' })));
+      h('span', { className: 'cs-route__tile cs-route__tile--to' }, h(CS.LogoTile, { name: p.name, kind: p.kind })));
   };
   /* HomeHeader: Home's brand top · route ({ name, kind, note }: a TransferRoute in the button's place, while a loan is on its way) */
   CS.HomeHeader = function HomeHeader(p) {

@@ -38,7 +38,7 @@ For borrow, account deletion and phone change, the code goes with the action its
 | Id | Method + path | Accepts → returns (key fields) | Screens | When |
 |---|---|---|---|---|
 | B1 | `GET /me` | `{ phoneMasked: "0917 ••• 6789", userState: new\|review\|approved\|declined\|expired, application: { step: 3, of: 4, label } (review), declined: { reapplyAt }, expired: { expiredAt }, counts: { activeLoans, unreadMessages } }`. Guest = no token. | account, manage, history, delete-account; drives every tab | Open of each tab, after login / borrow / pay |
-| B2 | `GET /home` | One call for Home on slow phones: `{ me (B1), offer (C1, short), nextPayment: { loanId, n, amount, dueDate, overdue, daysLate, lateFee, daysLeft } \| null, openLoan: { id, principal } \| null (one at a time), pendingLoan: { id, state: review\|failed, amount, account: { type, name, numberMasked, logoUrl } (as in F2), eta: "within 2 hours" } \| null, banners (P2) }` | home | Open, pull-to-refresh, app back in front |
+| B2 | `GET /home` | One call for Home on slow phones: `{ me (B1), offer (C1, short), nextPayment: { loanId, n, amount, dueDate, overdue, daysLate, lateFee, daysLeft } \| null, openLoan: { id, principal } \| null (one at a time), pendingLoan: { id, state: review\|failed, amount, account: { type, name, numberMasked, logoUrl, logoTile, logoDarkUrl } (as in F1 and F2), eta: "within 2 hours" } \| null, banners (P2) }` | home | Open, pull-to-refresh, app back in front |
 
 `nextPayment` follows PRODUCT.md: the payment due soonest across all open loans, or, if any is overdue, the one most days late. The server picks it.
 
@@ -79,7 +79,7 @@ Flow: verify sheet → A1 (purpose borrow) → code sheet → E1. The "submittin
 
 | Id | Method + path | Accepts → returns (key fields) | Screens | When |
 |---|---|---|---|---|
-| F1 | `GET /withdrawal/channels` *public* | `{ wallets: [{ code, name, logoUrl, note: "Supports loans of ₱50,000 and up", minAmount }], banks: [{ code, name, logoUrl }] }` (demo: 6 wallets, 43 banks) | borrow-method, banks sheet | Cache (with version) |
+| F1 | `GET /withdrawal/channels` *public* | `{ wallets: [{ code, name, logoUrl, logoTile, logoDarkUrl, note: "Supports loans of ₱50,000 and up", minAmount }], banks: [{ code, name, logoUrl, logoTile, logoDarkUrl }] }` (demo: 6 wallets, 43 banks). `logoTile`: `own` = the logo brings its own ground, `plain` = it needs a tile; `logoDarkUrl` only when the logo is black or navy. Every new wallet or bank is fitted this way first (`LOGO_TILE` in shared/cs-ui/core.js) | borrow-method, banks sheet | Cache (with version) |
 | F2 | `GET /withdrawal/accounts` | `[{ id, type: wallet\|bank, channelCode, name, numberMasked: "0917 ••• 4057", isDefault }]` | borrow ("Send money to"), borrow-method (prefill), borrow-submitting, borrow-done | Open |
 | F3 | `POST /withdrawal/accounts` | `{ type, channelCode, number }` → account. Errors per field (mobile 10 digits starting with 9; account 10–16 digits) | kyc-account (Submit application), borrow-method (Save → Confirm → face check passed) | Action |
 | F4 | `POST /loans/{id}/disbursement/retry` | `{ withdrawalAccountId }` → `{ state: review }` | borrow-method opened with `fix` (from the failed transfer on home and the account row; loan history when it is on) | Action, right after F3 |

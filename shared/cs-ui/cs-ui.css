@@ -19,13 +19,15 @@
   --cs-licence-track: 0.04em;   /* its numbers, spaced like a card's */
   --cs-mini-paper: var(--color-white); --cs-mini-shadow: rgba(0, 0, 0, 0.1);   /* the paper of the small pictures in Why PocoCash and its soft shadow (owner 2026-12-28) */
   /* the light on the money's way (CS.TransferRoute, owner 2026-12-28): a neon light, lime at the line and green round it. fall: how the glow gives way, from the middle out;
-     line: the lit part of the line, tail to head; spot: the point of light; ring: round the logo it reaches. tile / logo-ground: under the PocoCash p and under the wallet's logo, in Light and Dark */
+     line: the lit part of the line, tail to head; spot: the point of light; ring: round the logo it reaches */
   --cs-neon-hot: #f6ffd0;
   --cs-neon-fall: rgba(150, 236, 0, 1), rgba(150, 236, 0, 0.8) 12%, rgba(150, 236, 0, 0.5) 23%, rgba(150, 236, 0, 0.26) 36%, rgba(150, 236, 0, 0.11) 52%, rgba(150, 236, 0, 0.035) 72%, rgba(150, 236, 0, 0);
   --cs-neon-line: rgba(205, 241, 49, 0), rgba(205, 241, 49, 0.1) 30%, rgba(205, 241, 49, 0.36) 56%, rgba(205, 241, 49, 0.82) 80%, var(--cs-neon-hot);
   --cs-neon-spot: var(--cs-neon-hot) 34%, rgba(205, 241, 49, 0.7) 52%, rgba(205, 241, 49, 0.18) 76%, rgba(205, 241, 49, 0);
   --cs-neon-ring: 0 0 0 1.5px #e0ff7d, 0 0 5px 1.5px rgba(150, 236, 0, 0.5), 0 0 14px 3px rgba(150, 236, 0, 0.2), 0 0 30px 6px rgba(150, 236, 0, 0.08), inset 0 0 3px rgba(150, 236, 0, 0.4);
-  --cs-route-tile: rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.07); --cs-logo-ground: var(--color-white);
+  --cs-tile-ink: rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.07);   /* a tile on the brand top: a soft black gradient, a little lighter at the top (owner, 2026-12-28) */
+  --cs-tile-edge: rgba(255, 255, 255, 0.13);
+  --cs-logotile: var(--color-white);   /* under a wallet's or bank's logo there (CS.LogoTile); Dark: the gradient above */
   --cs-selfie-h: 18.75rem;                      /* Selfie viewfinder, a fixed 300 (57:374): no scale token */
 }
 
@@ -61,10 +63,20 @@ img { display: block; }
 .cs-icon--32 { width: var(--space-900); height: var(--space-900); }
 .cs-icon--48 { width: var(--space-1200); height: var(--space-1200); }
 .cs-icon--64 { width: var(--space-1600); height: var(--space-1600); }
+/* LogoTile: the edge lies over the logo, so a dark ground of its own still ends somewhere on the black */
+.cs-logotile { position: relative; flex: none; display: grid; place-items: center; overflow: hidden; width: var(--space-1200); height: var(--space-1200); border-radius: var(--radius-300); background: var(--cs-logotile); color: var(--bg-always-dark); }
+:root[data-theme="dark"] .cs-logotile { color: var(--content-on-brand-surface); }
+.cs-logotile::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 var(--border-width-hairline) var(--cs-tile-edge); }
+.cs-logotile--own { background: none; }
+.cs-logotile--own .cs-logo { width: 100%; height: 100%; }
+.cs-logotile--new { background: var(--color-white); }
+.cs-logotile .cs-logotile__dark, :root[data-theme="dark"] .cs-logotile .cs-logotile__light { display: none; }
+:root[data-theme="dark"] .cs-logotile .cs-logotile__dark { display: block; }
 .cs-art { display: block; flex: none; object-fit: contain; }
 /* Light / Dark artwork (CS.Art): the theme (nearest data-theme) picks one */
 [data-theme="light"] { --cs-art-light: block; --cs-art-dark: none; }
 [data-theme="dark"] { --cs-art-light: none; --cs-art-dark: block; }
+:root[data-theme="dark"] { --cs-logotile: linear-gradient(var(--cs-tile-ink)), var(--bg-brand-surface); }   /* the app's own theme: the brand top around it is set to Light in both */
 [data-theme="dark"] { --cs-mini-paper: var(--color-gray800); --cs-mini-shadow: rgba(0, 0, 0, 0.3); }   /* a step above its tile */
 .cs-art--light { display: var(--cs-art-light, block); }
 .cs-art--dark { display: var(--cs-art-dark, none); }
@@ -702,8 +714,7 @@ body { isolation: isolate; }
    which answers with a ring. Everything that glows is a plain gradient drawn once: only one transform and two opacities move, no filter, no mask. The line, the light and the dot share one middle */
 .cs-route { isolation: isolate; display: flex; align-items: flex-end; min-height: var(--space-1400); padding-bottom: calc((var(--space-1400) - var(--space-1200)) / 2); }   /* the logos in the middle of the button's 56; words that need a second line (large text) grow upwards */
 .cs-route__tile { position: relative; z-index: 1; flex: none; display: grid; place-items: center; width: var(--space-1200); height: var(--space-1200); border-radius: var(--radius-300); }
-.cs-route__tile--from { background: linear-gradient(var(--cs-route-tile)), var(--bg-brand-surface); box-shadow: inset 0 0 0 var(--border-width-hairline) var(--cs-brand-surface-ghost); }   /* opaque: the light starts under it */
-.cs-route__tile--to { background: var(--cs-logo-ground); color: var(--bg-always-dark); }
+.cs-route__tile--from { background: linear-gradient(var(--cs-tile-ink)), var(--bg-brand-surface); box-shadow: inset 0 0 0 var(--border-width-hairline) var(--cs-tile-edge); }   /* opaque: the light starts under it */
 .cs-route__tile--to::after { content: ''; position: absolute; inset: calc(-1 * var(--border-width-300)); border-radius: calc(var(--radius-300) + var(--border-width-300)); box-shadow: var(--cs-neon-ring);
   opacity: 0; animation: cs-route-ring var(--cs-dur-route) linear infinite; }
 .cs-route__way { flex: 1 1 auto; min-width: 0; padding-bottom: calc((var(--space-1200) - var(--border-width-200)) / 2); }   /* the line runs through the middle of the logos */
