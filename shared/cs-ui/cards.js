@@ -88,11 +88,13 @@
       h(CS.KV, { k: p.termLabel || tx('ui.termUp'), v: p.term }),
       h(CS.Button, { label: p.cta || tx('ui.applyNow'), onClick: p.onApply }));
   };
-  /* LoanStatusCard (34:263): state: offer | active | overdue | review | paid · title · amount · badge · action (pill label) · onAction · onClick
+  /* LoanStatusCard (34:263): state: offer | active | overdue | review | paid | none · title · amount · badge · action (pill label) · onAction · onClick
      offer / review / paid: · meta · metaIcon (the line under the amount) — a chevron shows the card opens.
      active (34:190) / overdue (34:207), owner 2026-11-18: label + status badge ("Due in 12 days" / "Overdue 3 days"), the amount (· old: a
      struck-through earlier amount), a divider, then the due date (· dueLabel · dueDate; calendar / triangle-alert) on the left and the
-     small primary pill "Pay now" on the right (owner, 2026-12-23: 48 was too tall) (space between). The defaults are Figma's sample words; pages pass their own. */
+     small primary pill "Pay now" on the right (owner, 2026-12-23: 48 was too tall) (space between). The defaults are Figma's sample words; pages pass their own.
+     none (owner, 2026-12-28): nothing to pay, and still this same card, row for row and as tall, so Home never jumps: the label, the words where the amount stands (· title), the
+     divider, one line (· body) and a check on black where "Pay now" is. No picture and no coloured ground: it has to look like a card that always lives here. */
   var LS;
   tx.each(function () { LS = { offer: { title: tx('common.youCanBorrowUp'), pill: [tx('common.borrow'), 'brand'] },
     active: { title: tx('common.nextPayment'), badge: ['Due in 12 days', 'neutral'], pill: [tx('common.payNow'), 'primary'], dueLabel: tx('common.dueDate'), dueIcon: 'calendar' },
@@ -102,10 +104,12 @@
     var state = p.state || 'offer', d = LS[state] || LS.offer, badge = p.badge !== undefined ? p.badge : d.badge,
       pill = p.action !== undefined ? (p.action ? [p.action, p.actionVariant || (d.pill || [])[1] || 'primary'] : null) : d.pill;
     var act = function (e) { e.stopPropagation(); p.onAction && p.onAction(); };
-    /* none (owner, 2026-12-22): no payment to make — the same place and height as a payment, so Home never jumps */
-    if (state === 'none') return h('div', { className: CS.cx('cs-card', 'cs-card--none', p.className) },
-      h('div', { className: 'cs-card__nonetext' }, h(T, { t: 'heading-xsmall' }, p.title || tx('ui.noPaymentsDue')), h(T, { t: 'paragraph-small', className: 'cs-card__body' }, p.body || tx('ui.yourNextPaymentWillShow'))),
-      h(CS.Art, { name: 'nothing-to-repay', className: 'cs-card__noneart' }));   /* the same scene as the empty Pay tab (owner, 2026-12-23: the plain icon card was too bare) */
+    if (state === 'none') return h(tag(p), Object.assign({ className: CS.cx('cs-card', 'cs-card--none', p.className) }, press(p)),
+      h('div', { className: 'cs-card__top' }, h(T, { t: 'label-medium' }, tx('common.nextPayment'))),
+      h('div', { className: 'cs-card__amount' }, h(T, { t: 'heading-medium' }, p.title || tx('ui.noPaymentsDue'))),
+      h(CS.Divider),
+      h('div', { className: 'cs-card__due' }, h(T, { t: 'paragraph-small', className: 'cs-card__body' }, p.body || tx('ui.yourNextPaymentWillShow')),
+        h('span', { className: 'cs-card__check' }, h(CS.Icon, { name: 'check', size: 20 }))));
     if (state === 'active' || state === 'overdue') {
       return h(tag(p), Object.assign({ className: CS.cx('cs-card', 'cs-card--due', p.className) }, press(p)),
         h('div', { className: 'cs-card__top' }, h(T, { t: 'label-medium' }, p.title || d.title), badge ? h(CS.Badge, { label: badge[0] || badge, tone: badge[1] || 'neutral' }) : null),

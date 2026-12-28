@@ -32,6 +32,18 @@ window.DM_CHANGES = {
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   undone: { 28: [21, 22, 23, 24, 25, 26, 27] },
   items: [
+    { id: 54,
+      title: { zh: '首页没有要还的时候，还是同一张还款卡', en: 'Home with nothing to pay keeps the same payment card' },
+      type: 'improvement', areas: ['home'],
+      scope: ['shared/cs-ui/cards.js', 'shared/cs-ui/cs-ui.css', 'shared/cs-ui/README.md', 'shared/gallery.js', 'app/screens-home.js', 'DESIGN.md', 'CLAUDE.md'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-28：“No payments due” 这块和整个 App 的调性不符，也不像一张常驻的卡片；首页还款卡的所有空状态都改。原来是浅绿底加插画，看起来像横幅。现在就是还款卡本身：白底细线，行距和高度都一样；金额的位置写 “No payments due”，Pay now 的位置是黑底对勾（深色模式里跟 Pay now 一样反过来，白底黑勾）。点它也打开 Pay，和有还款时一样。', en: 'The owner, 2026-12-28: “No payments due” didn’t fit the rest of the app and didn’t look like a card that lives there; change every empty state of Home’s payment card. It was a picture on pale lime, which reads as a banner. Now it is the payment card itself: white with a hairline, the same rows and height; “No payments due” stands where the amount does, and a check on black where Pay now is (in Dark it flips as Pay now does: a black check on white). A tap opens Pay, as with a payment.' },
+      verify: [
+        { zh: '首页的每个空状态：Tune → Loan 选 No loan、Being sent、Sending again、Transfer failed；再把 Loan 放回 No loan，Tune → Account 选 Frozen for 30 days、Approval expired。每次都是白底细线的卡片：Next payment、No payments due、一句说明、黑底对勾；没有插画和浅绿底', en: 'Every empty state of Home: Tune → Loan → No loan, Being sent, Sending again, Transfer failed; then Loan back on No loan and Tune → Account → Frozen for 30 days, Approval expired. Each time a white card with a hairline: Next payment, No payments due, one sentence and a check on black; no picture, no pale lime' },
+        { zh: 'Tune → Loan 在 No loan 和 Paying 之间切换：卡片一样高，里面的每一行都在原来的位置', en: 'Tune → Loan, from No loan to Paying and back: the card is as tall, and each of its rows stays where it is' },
+        { zh: '点空的卡片：打开 Pay，和有还款时一样', en: 'Tap the empty card: Pay opens, as with a payment' },
+        { zh: '深色模式：卡片和有还款时一样，对勾是白底黑勾', en: 'Dark: the card looks as it does with a payment; the check is black on white' }],
+      pages: ['home'], components: ['LoanStatusCard'], scenarios: ['borrow-first', 'loan-in-review', 'transfer-failed', 'frozen-30-days'], related: [34] },
     { id: 53,
       title: { zh: '启动页还没加载完时，不再变成空白卡住', en: 'The splash no longer turns blank and gets stuck while the app is still loading' },
       type: 'fix', areas: ['global'],

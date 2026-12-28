@@ -10,6 +10,10 @@ Each entry links to the commit. Page specs are in Dev Mode (https://samge.studio
 How to add an entry: one line under today's date, `area: what changed (pages · components)`, commit id at the end; mark **Breaking** when
 it applies; when a `ready` page changes, also set it to `changed` in `devmode/data/status.js`.
 
+## 2026-12-28 · PocoCash
+
+- Home with nothing to pay keeps the payment card itself, instead of a picture on pale lime: "No payments due" where the amount is, a check on black where Pay now is, the same rows and height; a tap opens Pay (`home` · `CS.LoanStatusCard` state `none`) (#54)
+
 ## 2026-12-27 · PocoCash
 
 - The splash no longer turns blank and stays there when its logo is in before the app has loaded: every time on a slow network or with reduced motion (`splash` · `CS.Splash`) (#53)

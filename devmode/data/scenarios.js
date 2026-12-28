@@ -485,7 +485,7 @@ window.DM_SCENARIOS = (function () {
       na: [NBorrow.noEmpty],
       steps: [
         { id: 'home', page: 'home', state: 'Can borrow · no loan', cost: { inputs: 0 },
-          notes: [dev('首页固定两块（负责人 2026-12-22）：上面借款，下面 "Your payments"；没有要还的就显示 "No payments due"，位置和高度不变。', 'Home has two fixed parts (owner, 2026-12-22): borrowing on top, "Your payments" below; with nothing to pay the card says "No payments due" in the same place at the same height.')] },
+          notes: [dev('首页固定两块（负责人 2026-12-22）：上面借款，下面 "Your payments"；没有要还的就显示 "No payments due"，还是同一张卡，位置和高度不变，点它一样打开还款页（负责人 2026-12-28）。', 'Home has two fixed parts (owner, 2026-12-22): borrowing on top, "Your payments" below; with nothing to pay it is the same card in the same place at the same height, saying "No payments due", and a tap opens Pay all the same (owner, 2026-12-28).')] },
         { id: 'borrow', page: 'borrow', state: 'Default', cost: { inputs: 1 }, action: tap('Borrow'),
           notes: [NBorrow.order, NBorrow.quote] },
         { id: 'agreement', page: 'legal', state: 'Loan Agreement', from: 'borrow', cost: { inputs: 0 }, action: tap('Loan Agreement', '（协议那句里的链接）', ' (the link in the agreement line)') },

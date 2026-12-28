@@ -15,7 +15,6 @@
   --cs-sysbars: calc(var(--cs-status) + var(--space-800));   /* status bar 32 + gesture bar 24: drawn in Figma's 800 frame, not on the demo's screen (.cs-center) */
   --cs-bottombar-h: calc(var(--space-1400) + 2 * var(--space-600));   /* Bottom bar with one button, 88 (30:250) */
   --cs-pay-row: 4.5rem;                         /* Payment row, a fixed 72 (39:332): no scale token */
-  --cs-duecard-h: calc(8.4375rem + var(--type-display-medium-line-height));   /* Loan status card with a payment, 179 (34:263), 175 on small phones (its amount is smaller): the empty card is as tall */
   --cs-selfie-h: 18.75rem;                      /* Selfie viewfinder, a fixed 300 (57:374): no scale token */
 }
 
@@ -442,9 +441,6 @@ body { isolation: isolate; }
 /* the card's 1 px line is inside and counts in the layout, as Figma's strokes here (content 17 in, cards 2 taller: 183 / 142 / 122 …) */
 .cs-card { display: flex; flex-direction: column; gap: var(--space-500); padding: var(--space-600); border-radius: var(--radius-400); background: var(--bg-primary);
   border: var(--border-width-100) solid var(--border-opaque); text-align: left; width: 100%; }
-.cs-card--none { flex-direction: row; align-items: center; gap: var(--space-300); min-height: var(--cs-duecard-h); padding: var(--space-500) var(--space-500) var(--space-500) var(--space-600); background: var(--bg-promo); border-color: transparent; }   /* words left, the scene right, on pale lime (gray in Dark) */
-.cs-card__nonetext { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--space-300); }
-.cs-card__noneart { flex: 0 1 40%; min-width: 0; max-width: 9.75rem; height: auto; }   /* artwork, 156 */
 .cs-card__top { display: flex; align-items: center; gap: var(--space-300); }
 /* Partner card (569:31880): the partner's logo 24 high at its own width; the Dark artwork swaps in under [data-theme="dark"] */
 .cs-partner__logo { display: flex; height: var(--space-800); }
@@ -475,6 +471,11 @@ body { isolation: isolate; }
 .cs-card__duedate { display: flex; align-items: center; gap: var(--space-300); color: var(--content-primary); }
 .cs-card__duedate .cs-icon { color: var(--content-secondary); }
 .cs-card__duedate.is-overdue .cs-icon { color: var(--content-negative); }
+/* nothing to pay (owner, 2026-12-28): the payment card's own rows, each as tall as with a payment; the check has the Pay now pill's height and colours */
+.cs-card--none .cs-card__amount { align-items: center; min-height: var(--type-display-medium-line-height); }
+.cs-card--none .cs-card__due { gap: var(--space-500); min-height: var(--space-1100); }   /* the due label and its date, 44 */
+.cs-card--none .cs-card__body { text-wrap: balance; text-wrap: pretty; }   /* no word alone on the second line; balance for Safari before 26 */
+.cs-card__check { display: grid; place-items: center; flex: none; width: var(--space-950); height: var(--space-950); border-radius: var(--radius-full); background: var(--bg-inverse-primary); color: var(--content-inverse-primary); }
 .cs-notice { display: flex; align-items: center; gap: var(--space-500); padding: var(--space-500); border-radius: var(--radius-400); background: var(--bg-secondary); color: var(--content-primary); }
 .cs-notice__text { flex: 1 1 auto; min-width: 0; }
 /* every tone keeps the grey box; only the icon takes the tone's colour (Figma Notice 34:310 variants, owner 2026-11-21: "用figma样式") */

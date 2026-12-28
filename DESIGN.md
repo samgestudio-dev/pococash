@@ -153,7 +153,7 @@ labels) never change. The text style does it by itself (`--type-*` in tokens.css
 | `Heading/XXLarge` | `.cs-t-heading-xxlarge` | Nunito Sans Bold 700 | 40 / 48 (36 / 44) | -1 % | Welcome hero titles |
 | `Heading/XLarge` | `.cs-t-heading-xlarge` | Nunito Sans Bold 700 | 36 / 44 (32 / 40) | -1 % | Big headlines (rare) |
 | `Heading/Large` | `.cs-t-heading-large` | Nunito Sans Bold 700 | 32 / 40 (28 / 36) | -1 % | Welcome and result titles |
-| `Heading/Medium` | `.cs-t-heading-medium` | Nunito Sans Bold 700 | 28 / 36 (24 / 32) | -1 % | Page heads on secondary pages |
+| `Heading/Medium` | `.cs-t-heading-medium` | Nunito Sans Bold 700 | 28 / 36 (24 / 32) | -1 % | Page heads on secondary pages; "No payments due" on Home's payment card, where the amount stands |
 | `Heading/Small` | `.cs-t-heading-small` | Nunito Sans Bold 700 | 24 / 32 (22 / 28) | -1 % | Card titles, status tops |
 | `Heading/XSmall` | `.cs-t-heading-xsmall` | Nunito Sans Bold 700 | 20 / 28 | 0 | Section headers, app name |
 | `Label/Large` | `.cs-t-label-large` | Nunito Sans Medium 500 | 18 / 24 | 0 | Buttons, nav bar and sheet titles (sheet titles and the main buttons at Bold 700, owner 2026-12-21) |
@@ -290,7 +290,7 @@ every state). A change goes into the component, never into a screen.
 | **List row** | 56 high, icon 24 or logo 32, icon ↔ text 20, Label/Medium title, Paragraph/Small subtitle. Trailing: chevron, value, toggle, radio, pill or none. Payment methods show their logo. |
 | **KV row · Bottom bar** | Key on the left (secondary), value on the right; Total is Label/Large; Detail shows the old price struck through. The bottom bar holds the page's one action, 16 around it. |
 | **Notice · Info card** | Notices: one line of help or warning, `radius400`, the tone's light fill and icon. Info card: a titled problem or task; Action=Small (pill) or Action=Large (full-width primary) when it is the thing to do. |
-| **Loan status card** | The one payment Home shows: the next one due, the overdue one, or "No payments due" (same place and height). Amount in Mono, a status badge, the due date and "Pay now". |
+| **Loan status card** | The one payment Home shows: the next one due, the overdue one, or "No payments due". Amount in Mono, a status badge, the due date and "Pay now". With nothing to pay it is still the same card, row for row and as tall: the words stand where the amount does, a check on black (Dark: on white) where "Pay now" is. No picture, no coloured ground (owner, 2026-12-28). |
 | **Sheet header · Handle row** | Every sheet starts with the Handle row (20) and the Sheet header (64, Label/Large title, × on the left). Drag the handle down to close. |
 | **Text field · Page dots** | Fields: label above, 56 field, helper or error below (Paragraph/XSmall). Page dots under paged content; the pages follow the finger and snap; Next slides to the next. |
 | **Nav bar · Native nav bar** | 56, back on the left, Label/Large title; the native nav bar is the one secondary pages use. |

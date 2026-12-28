@@ -94,7 +94,7 @@ follows the keyboard frame by frame. Keep the rules: what stays, what scrolls, 1
 | `CS.AccountHead` | The Account tab's brand top: the masked number (never a name) → Manage account; loading and logged-out states. | `AccountHead` (Rows and cards) | — |
 | `CS.LinkSection` | Plain rows with an icon, a title above them or none, split from the next section by a grey band (Account: no cards). A row can carry a sub (negative tone), or no chevron (Log out). | `LinkSection` (Rows and cards) | — |
 | `CS.AccountFoot` | The end of Account: one row of social logos, then the company and the app version. | `AccountFoot` (Rows and cards) | — |
-| `CS.LoanStatusCard` | The one payment Home shows: amount, badge, due date, "Pay now"; `none`: "No payments due" with a picture. | `LoanStatusCard` (Rows and cards) | `34:263` |
+| `CS.LoanStatusCard` | The one payment Home shows: amount, badge, due date, "Pay now"; `none`: the same card with "No payments due" and a check. | `LoanStatusCard` (Rows and cards) | `34:263` |
 | `CS.InfoCard` | Card with a title, text and an action (small pill or large button). | `InfoCard` (Rows and cards) | `68:479` |
 | `CS.PageDots` | Dots under paged content. | `Pager · PageDots` (Rows and cards) | `342:25445` |
 | `CS.Pager` | Paged content: the pages follow the finger and snap; Next scrolls. | `Pager · PageDots` (Rows and cards) | — |

@@ -44,8 +44,8 @@
       dueDate: D.date(L.next.date), action: tx('common.payNow'),
       /* owner 2026-11-20: the card opens the Pay tab's list; "Pay now" opens Choose how to pay for the amount shown, then that method's pay page */
       onClick: function () { APP.tab('repay'); }, onAction: function () { APP.payNow(); } });
-    /* nothing to pay yet: a loan on its way or not sent is told in the top, never here */
-    return h(CS.LoanStatusCard, { state: 'none', body: pend ? tx('home.yourFirstPaymentWillShow') : null });
+    /* nothing to pay yet: a loan on its way or not sent is told in the top, never here; a tap opens Pay, as with a payment (owner, 2026-12-28) */
+    return h(CS.LoanStatusCard, { state: 'none', body: pend ? tx('home.yourFirstPaymentWillShow') : null, onClick: function () { APP.tab('repay'); } });
   }
 
   /* the bits of home under the dark top */
