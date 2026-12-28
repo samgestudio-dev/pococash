@@ -1,0 +1,69 @@
+{
+  "about": "Text update T1 of PocoCash, made in Dev Mode. This record is never edited, renamed or deleted. What such a commit may touch, how to check it and how to take it back: devmode/texts/README.md",
+  "format": 1,
+  "app": "pococash",
+  "update": "T1",
+  "request": 1,
+  "title": "改 7 条文案：登录、首页",
+  "link": "https://samge.studio/devmode/?app=pococash#v=strings&ask=1",
+  "asked": {
+    "by": "Stephen_Wang",
+    "at": "2026-12-28T03:02:28.943Z"
+  },
+  "approved": {
+    "by": "Stephen_Wang",
+    "at": "2026-12-28T03:02:29.166Z"
+  },
+  "written": {
+    "by": "Sam",
+    "at": "2026-12-28T10:52:29.386Z",
+    "way": "ai"
+  },
+  "texts": [
+    {
+      "id": "common.borrow",
+      "lang": "en",
+      "before": "Borrow",
+      "after": "Apply",
+      "by": "Stephen_Wang"
+    },
+    {
+      "id": "common.weCouldntSendYourMoney",
+      "lang": "en",
+      "before": "We couldn’t send your money",
+      "after": "Please try applying again.",
+      "by": "Stephen_Wang"
+    },
+    {
+      "id": "home.amountBorrowed",
+      "lang": "en",
+      "before": "Amount borrowed",
+      "after": "Available credit limit",
+      "by": "Stephen_Wang"
+    },
+    {
+      "id": "home.didntGoThroughChangeYour",
+      "lang": "en",
+      "before": "{amount} to {account} didn’t go through. Change your account and we’ll send it again.",
+      "after": "We couldn’t send your money due to a payment processing issue or incorrect account details. Please change your receiving account and try again.{account}{amount}.",
+      "by": "Stephen_Wang"
+    },
+    {
+      "id": "home.payOffThisLoanBorrow",
+      "lang": "en",
+      "before": "Pay off this loan to borrow again.",
+      "after": "You’re eligible to apply for another loan.",
+      "by": "Stephen_Wang"
+    },
+    {
+      "id": "login.enterYourMobileNumberLike",
+      "lang": "en",
+      "before": "Enter your mobile number, like 917 123 4567 or 0917 123 4567.",
+      "after": "Enter your mobile number",
+      "by": "Stephen_Wang"
+    }
+  ],
+  "delete": [
+    "home.checkingYourDetails"
+  ]
+}
