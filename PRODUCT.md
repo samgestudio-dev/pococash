@@ -6,13 +6,14 @@ screen is wrong. Owner: Sam.
 ## Each loan on its own (单笔单批), one at a time
 
 - **Each loan is applied for and approved on its own.** A person borrows one amount, it is reviewed and sent, and that is the loan.
-- **One loan at a time** (owner, 2026-12-22; was up to 2 open, 2026-11-18): while a loan is being sent or being paid (overdue or
+- **One loan at a time** (owner, 2026-12-22; was up to 2 open, 2026-11-18): while a loan is in review or being paid (overdue or
   not), the person can't borrow. Home shows the amount borrowed with Borrow off: "Pay off this loan to borrow again."
-  While the money is on its way there is no button at all, but its way to the person's account (owner, 2026-12-28).
-- **No "loan in review"** (owner, 2026-12-25): once a loan is ordered, Home says the money is being sent ("Being sent to you"). Only the first application has a review state.
-- **No page about a loan on its way** (owner, 2026-12-28): Home’s top says everything (amount, account, a transfer that failed). The Loan details page is gone; nothing links to it.
+  While the loan is in review there is no button at all, but the money's way to the person's account (owner, 2026-12-28).
+- **"Loan in review"** (owner, 2026-12-28; from 2026-12-25 it said "Being sent to you"): from the order until the money has arrived, and again after a changed account. Never the words or the look of the first
+  application's wait ("In review", "Application in progress", the progress steps): the loan shows its amount, its account and how long it usually takes.
+- **No page about a loan in review** (owner, 2026-12-28): Home’s top says everything (amount, account, a transfer that failed). The Loan details page is gone; nothing links to it.
 - **Borrowing is never frozen for a time** (owner, 2026-12-28): the "Frozen for 30 days" state is gone, and "limit paused" before it.
-- **The black top is only about borrowing, one state at a time; the white sheet's card is only about paying** (owner, 2026-12-23). Top: how much can be borrowed, a loan on its way, a transfer that failed
+- **The black top is only about borrowing, one state at a time; the white sheet's card is only about paying** (owner, 2026-12-23). Top: how much can be borrowed, a loan in review, a transfer that failed
   ("We couldn’t send your money", "Change account" in Borrow's place), the amount borrowed. Card: always "Your payments", with the overdue or next payment, or "No payments due". Never the same thing in both.
 - **Loans go up in steps of ₱100** (owner, 2026-12-23): ₱12,200 can be borrowed, ₱12,222 can't. The slider, Max and the typed amount all follow it.
 - **An order is confirmed with a code by SMS, or with a face check after more than 30 days** (owner, 2026-12-28), never both. What the 30 days are counted from is not decided yet (API.md, Part 4).

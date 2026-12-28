@@ -56,15 +56,15 @@
         { id: 'stay', page: 'loan-record', state: 'Active', from: 'cancel', cost: { inputs: 0 }, action: tap('I changed my mind') }] },
 
     { id: 'history-in-review', group: 'loans',
-      title: t('放款中时看借款记录', 'Loan history while a loan is being sent'),
+      title: t('借款审核中时看借款记录', 'Loan history while a loan is in review'),
       who: t('刚提交借款、正在等放款的用户（借款记录打开）', 'A user waiting for a new loan’s money (loan history on)'),
       goal: t('看这笔借款到哪一步了', 'See where the loan is'),
       steps: [
-        { id: 'home', page: 'home', state: 'Being sent', cost: { inputs: 0 } },
+        { id: 'home', page: 'home', state: 'Loan in review', cost: { inputs: 0 } },
         { id: 'acc', page: 'account', state: 'Logged in', cost: { inputs: 0 }, action: tab('Account') },
-        { id: 'hist', page: 'history', state: 'Being sent', cost: { inputs: 0 }, action: tap('Loan history', '（收款账户下面）', ' (under the payout account)'), notes: [NL.list] },
-        { id: 'loan', page: 'loan-record', state: 'Being sent', cost: { inputs: 0, wait: true }, action: t('点标着 "Sending" 的那一笔', 'Tap the loan marked "Sending"'),
-          notes: [dev('打开这一笔的记录：金额下写 "Sending to GCash ••• 4057"。放款失败的那一笔（"Action needed"）不打开记录，直接去换账户（openLoan）。', 'Opens this loan’s record: "Sending to GCash ••• 4057" under the amount. A loan whose transfer failed ("Action needed") opens no record but goes straight to changing the account (openLoan).')] }] },
+        { id: 'hist', page: 'history', state: 'Loan in review', cost: { inputs: 0 }, action: tap('Loan history', '（收款账户下面）', ' (under the payout account)'), notes: [NL.list] },
+        { id: 'loan', page: 'loan-record', state: 'Loan in review', cost: { inputs: 0, wait: true }, action: t('点标着 "In review" 的那一笔', 'Tap the loan marked "In review"'),
+          notes: [dev('打开这一笔的记录：金额下写 "We’ll send it to GCash ••• 4057"。放款失败的那一笔（"Action needed"）不打开记录，直接去换账户（openLoan）。', 'Opens this loan’s record: "We’ll send it to GCash ••• 4057" under the amount. A loan whose transfer failed ("Action needed") opens no record but goes straight to changing the account (openLoan).')] }] },
 
     { id: 'history-empty', group: 'loans',
       title: t('还没借过款时的借款记录', 'Loan history before the first loan'),

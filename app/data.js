@@ -94,9 +94,9 @@
   D.credit.available = Math.max(0, D.credit.total - onLoan);
   D.credit.tempLeft = Math.max(0, D.credit.temp - onLoan);
 
-  /* a loan just applied for (sending / failed: the transfer didn't go through): ₱10,000 to GCash. A changed account is sending again, no state of its own (owner, 2026-12-28).
-     No "in review" (owner, 2026-12-25): from the order on, the money is being sent */
-  D.pending = /sending|failed/.test(loanState) ? { state: loanState, amount: 10000, plan: D.plan(10000), method: loanState === 'sending' ? 'GCash ••• 4057' : 'GCash · 0917 ••• 4057', to: { name: 'GCash', kind: 'wallet' } } : null;
+  /* a loan just applied for (review / failed: the transfer didn't go through): ₱10,000 to GCash. It is in review from the order until the money has arrived, with no state of its own for the
+     sending, also after a changed account (owner, 2026-12-28; the key in Tune and in the address is still "sending") */
+  D.pending = /sending|failed/.test(loanState) ? { state: loanState === 'failed' ? 'failed' : 'review', amount: 10000, plan: D.plan(10000), method: loanState === 'sending' ? 'GCash ••• 4057' : 'GCash · 0917 ••• 4057', to: { name: 'GCash', kind: 'wallet' } } : null;
 
   /* the order on the Borrow page: amount picked (default ₱10,000, never more than available) */
   D.defaultAmount = Math.min(10000, D.credit.available || 10000);
@@ -111,18 +111,18 @@
   D.phoneMasked = '0917 ••• 6789';
 
   /* loan history (Figma 61:5035): the current loan first (from Tune → Loan), then past loans. state: active | overdue |
-     failed (action needed) | disbursing | paid | cancelled | declined */
+     failed (action needed) | review | paid | cancelled | declined */
   D.history = (function () {
     var list = [];
     D.loans.slice().sort(function (a, b) { return b.start - a.start; }).forEach(function (l) { list.push({ id: l.id, state: l.state, amount: l.principal, date: l.start, plan: l.plan, method: l.method }); });
-    if (D.pending) list.push({ id: 'current', state: { sending: 'disbursing', failed: 'failed' }[D.pending.state], amount: D.pending.amount, date: TODAY, plan: D.pending.plan, method: D.pending.method });
+    if (D.pending) list.push({ id: 'current', state: D.pending.state, amount: D.pending.amount, date: TODAY, plan: D.pending.plan, method: D.pending.method });
     function past(id, state, amount, date, extra) { var dd = new Date(date); list.push(Object.assign({ id: id, state: state, amount: amount, date: dd, plan: D.plan(amount, dd), method: 'GCash · 0917 ••• 4057' }, extra || {})); }
     past('oct25', 'declined', 5000, '2026-10-25T00:00:00');
     past('oct02', 'paid', 3000, '2026-10-02T00:00:00', { closed: new Date(2026, 9, 18) });
     past('sep14', 'cancelled', 2000, '2026-09-14T00:00:00', { closed: new Date(2026, 8, 15) });
     return list;
   })();
-  tx.each(function () { D.STATUS = { active: tx('common.active'), overdue: tx('common.overdue'), disbursing: tx('common.sending'), failed: tx('common.actionNeeded'), paid: tx('common.paidOff'), cancelled: tx('common.cancelled'), declined: tx('common.notApproved') }; });
+  tx.each(function () { D.STATUS = { active: tx('common.active'), overdue: tx('common.overdue'), review: tx('common.inReview'), failed: tx('common.actionNeeded'), paid: tx('common.paidOff'), cancelled: tx('common.cancelled'), declined: tx('common.notApproved') }; });
 
   /* help centre (Figma 61:5769): topics → articles. Copy is the demo's own until the real articles exist. */
   // MOCK(L1): help topics and articles come from L1 / L2 (a CMS)

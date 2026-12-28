@@ -38,7 +38,7 @@
     var x = D.history.filter(function (y) { return y.id === (p.params.id || 'current'); })[0] || D.history[0];
     if (!x) return h(APP.screens['system-missing'], p);
     var st = x.state, pl = x.plan, paid = st === 'paid', L = D.loanById(x.id);
-    var line = { active: tx('more.activeSent', { account: x.method.replace('GCash · 0917 ', 'GCash ') }), overdue: tx('more.overdueSinceLateFeeAdded', { date: L ? D.short(L.next.date) : '' }), disbursing: tx('common.sendingTo', { account: x.method }),
+    var line = { active: tx('more.activeSent', { account: x.method.replace('GCash · 0917 ', 'GCash ') }), overdue: tx('more.overdueSinceLateFeeAdded', { date: L ? D.short(L.next.date) : '' }), review: tx('common.wellSendItTo', { account: x.method }),
       paid: tx('more.paidOff', { date: D.date(x.closed || x.date) }), cancelled: tx('more.cancelledReturned', { date: D.date(x.closed || x.date) }), declined: tx('more.notApproved', { date: D.date(x.date) }) }[st] || D.STATUS[st];
     var details = [];
     if (!/cancelled|declined/.test(st)) details.push(h(CS.KV, { key: 'r', k: tx('common.totalPayment'), v: P2(pl.total) }));
@@ -48,7 +48,7 @@
       h(CS.ListRow, { icon: 'file-text', title: tx('more.loanDisclosureStatement'), onClick: function () { APP.go('legal', { doc: 'disclosure' }); } }));
     var foot = null;
     if (st === 'overdue' && L) foot = [h(CS.Button, { key: 'b', label: tx('more.payNow', { amount: P2(L.dueNow) }), onClick: function () { APP.tab('repay'); } }), h(T, { key: 'n', t: 'paragraph-xsmall', style: { color: 'var(--content-secondary)', textAlign: 'center' } }, D.canBorrow ? tx('more.lateFeeAddedFromDay') : tx('more.lateFeeAddedFromDay2'))];
-    else if (st === 'disbursing' || (st === 'active' && (!L || L.canCancel))) foot =   /* cancel only within 24 hours of the order (owner 2026-11-21) */ [h(CS.Button, { key: 'b', label: tx('more.cancelMyLoan'), variant: 'secondary', onClick: function () { APP.go('cancel-loan', { id: x.id }); } }), h(T, { key: 'n', t: 'paragraph-xsmall', style: { color: 'var(--content-secondary)', textAlign: 'center' } }, tx('more.youCanCancelWithin24'))];
+    else if (st === 'review' || (st === 'active' && (!L || L.canCancel))) foot =   /* cancel only within 24 hours of the order (owner 2026-11-21) */ [h(CS.Button, { key: 'b', label: tx('more.cancelMyLoan'), variant: 'secondary', onClick: function () { APP.go('cancel-loan', { id: x.id }); } }), h(T, { key: 'n', t: 'paragraph-xsmall', style: { color: 'var(--content-secondary)', textAlign: 'center' } }, tx('more.youCanCancelWithin24'))];
     /* loading (owner 2026-11-21): the amount and its status line as bars; Details and Payment plan titles real, the detail labels real and their
        values bars, the plan rows (date + amount) bars; Documents real; the cancel / pay footer waits for the loan's state */
     if (!ready) return h(CS.Page, { top: h(CS.NavBar, { title: D.date(x.date), onBack: APP.back }) },

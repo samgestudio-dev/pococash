@@ -9,7 +9,7 @@
 Up to 2 loans could be open, with temporary credit on top. Home had to explain several mixed cases.
 
 ## Decision
-- One loan at a time. Being sent or being paid, Home shows that loan's amount, and nobody can borrow until it is paid off: being paid, Borrow is off; being sent, there is no button since 2026-12-28 (there was also "in review" until 2026-12-25: an ordered loan is now being sent at once).
+- One loan at a time. In review or being paid, Home shows that loan's amount, and nobody can borrow until it is paid off: being paid, Borrow is off; in review, there is no button since 2026-12-28 (from 2026-12-25 until then it said "Being sent to you").
 - Temporary credit is gone. The most anyone can borrow in the demo is ₱40,000.
 - There is no frozen account (there was one, 30 days without borrowing, until 2026-12-28).
 - Home keeps two fixed parts: borrowing on top, payments below ("No payments due" when empty). Payments don't show before the application is sent, while it is in review or when a first application isn't approved.

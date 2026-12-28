@@ -20,7 +20,7 @@ CSTune.setup({ key: 'pococash.app.tune',
   settings: [
     { key: 'user', label: 'Account', options: [['approved', 'Can borrow'], ['guest', 'Logged out'], ['new', 'New, no application'], ['review', 'Application in review'],
         ['declined', 'Not approved'], ['expired', 'Approval expired']], def: 'approved' },
-    { key: 'loan', label: 'Loan (with Account → Can borrow)', options: [['none', 'No loan'], ['sending', 'Being sent'], ['failed', 'Transfer failed'], ['active', 'Paying'], ['today', 'Paying · got it today (can cancel)'], ['overdue', 'Overdue']], def: 'none' },
+    { key: 'loan', label: 'Loan (with Account → Can borrow)', options: [['none', 'No loan'], ['sending', 'Loan in review'], ['failed', 'Transfer failed'], ['active', 'Paying'], ['today', 'Paying · got it today (can cancel)'], ['overdue', 'Overdue']], def: 'none' },
     { key: 'theme', label: 'Theme (the Account page has the switch too)', options: [['light', 'Light'], ['dark', 'Dark'], ['system', 'Phone setting']], def: 'light' },
     { key: 'lang', label: 'Language (the Account page has it too)', options: [['auto', 'As chosen in the app'], ['en', 'English'], ['tl', 'Taglish'], ['pseudo', 'Test language (accents, 40% longer)']], def: 'auto' },
     { key: 'open', label: 'Opening the app (then open its address again)', options: [['auto', 'First time once'], ['first', 'Always the first time'], ['later', 'Never the first time']], def: 'auto' },

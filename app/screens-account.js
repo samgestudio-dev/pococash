@@ -21,6 +21,7 @@
       { id: 'due', kind: tx('account.reminder'), date: D.add(nx ? nx.date : D.add(D.today, 12), -3), title: tx('account.paymentDue3Days'),
         body: tx('account.yourPaymentDuePayEarly', { amount: P2(nx ? nx.amount : 1840), date: D.short(nx ? nx.date : D.add(D.today, 12)) }),
         text: [tx('account.yourPaymentDue', { amount: P2(nx ? nx.amount : 1840), date: D.date(nx ? nx.date : D.add(D.today, 12)) }), tx('account.payTimeAvoidLateFees')] }];
+    if (D.pending && D.pending.state === 'review') list.shift();   /* still in review: nothing is approved yet (owner, 2026-12-28) */
     return list.map(function (m) { return Object.assign(m, { unread: mode === 'unread' && !APP._read[m.id] }); });
   }
   APP._read = {};
