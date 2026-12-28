@@ -6,7 +6,7 @@
   });
 
   /* words in quotes that the app does not say, on purpose: what it said before, a document's title, a rule of Google's, two texts read as one */
-  var notWords = ['Enter details myself', 'Limit paused', 'Confirming', 'Use photo', 'The offers page', 'Do you like the app?', 'City, Province', 'Pay with GCash app'];
+  var notWords = ['Enter details myself', 'Limit paused', 'Confirming', 'Use photo', 'The offers page', 'Do you like the app?', 'City, Province', 'Pay with GCash app', 'Apply again'];
 
   return { exceptions: exceptions, groups: groups, scenarios: scenarios, unreachable: unreachable, notWords: notWords };
 })();

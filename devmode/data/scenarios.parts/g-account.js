@@ -193,7 +193,7 @@
         { id: 'legal-slow', page: 'legal', state: 'Loading', from: 'about', exception: 'timeout', cost: { inputs: 0 }, action: tap('Terms of Service', '（网络慢）', ' (slow network)'),
           notes: [NC.skel, dev('文件加载中："Last updated" 一行和 3 节标题加正文是骨架，文件名在导航栏里是真的。', 'Document loading: the "Last updated" line and 3 sections of heading and lines are skeletons; the title in the nav bar is real.')] },
         { id: 'home', page: 'home', state: 'Can borrow · no loan', from: 'acc', cost: { inputs: 0 }, action: tab('Home') },
-        { id: 'borrow', page: 'borrow', state: 'Default', cost: { inputs: 0 }, action: tap('Borrow') },
+        { id: 'borrow', page: 'borrow', state: 'Default', cost: { inputs: 0 }, action: tap('Apply') },
         { id: 'disclosure', page: 'legal', state: 'Disclosure', cost: { inputs: 0 }, action: t('点勾选框里的 "Loan Disclosure Statement" 链接', 'Tap the "Loan Disclosure Statement" link in the tick box') }] },
 
     { id: 'delete-account', group: 'account',

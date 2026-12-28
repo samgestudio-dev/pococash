@@ -27,9 +27,9 @@
   var CAM_FACE;
   tx.each(function () { CAM_FACE = { take: tx('ui.keepYourFaceInsideOval'), review: tx('ui.makeSureYourFaceEyes'), checking: tx('ui.checkingYourPhoto'),
     failed: tx('ui.weCouldntConfirmItsYou') }; });
-  function Shutter(p) {   /* Shutter (461:30366): a 56 white button in a 3 px ring. A double tap is one photo and presses nothing that comes up in its place (data-onetap, core.js) */
+  function Shutter(p) {   /* Shutter (461:30366): a 56 white button in a 3 px ring. A double tap is one photo and presses nothing that comes up in its place (core.js, CS.press) */
     return h('div', { className: 'cs-camera__shootrow' },
-      h(CS.m.button, Object.assign({ type: 'button', className: 'cs-camera__shutter', 'data-onetap': '', 'aria-label': p.label || tx('ui.takePhoto'), onClick: p.onClick }, CS.press()), h('span', null)));
+      h(CS.m.button, Object.assign({ type: 'button', className: 'cs-camera__shutter', 'aria-label': p.label || tx('ui.takePhoto'), onClick: p.onClick }, CS.press()), h('span', null)));
   }
   CS.CameraView = function CameraView(p) {
     // MOCK(sample): no live feed — the view is empty; production shows the device camera preview behind the frame / oval

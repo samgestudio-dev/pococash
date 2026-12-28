@@ -13,8 +13,8 @@
       'MOCK(tune): in the demo "Done" writes loan=sending into Tune and reloads on Home; the real app refreshes B2.'),
     tick: t('勾选 "I’ve read and agree to the Loan Agreement and the Loan Disclosure Statement."，点 "Get ₱10,000"', 'Tick "I’ve read and agree to the Loan Agreement and the Loan Disclosure Statement.", tap "Get ₱10,000"'),
     code: t('输入 6 位验证码（第 6 位输完自动提交）', 'Type the 6-digit code (the 6th digit sends it)'),
-    oneLoan: dev('一次只能有一笔借款（负责人 2026-12-22）：放款、还款中，首页顶部显示这笔的金额，"Borrow" 还在原位但不能点，还清后才能再借。',
-      'One loan at a time (owner, 2026-12-22): while one is being sent or being paid, Home’s top shows its amount and "Borrow" stays in its place but is off, until it is paid off.'),
+    oneLoan: dev('一次只能有一笔借款（负责人 2026-12-22）：放款、还款中，首页顶部显示这笔的金额，"Apply" 还在原位但不能点，还清后才能再借。',
+      'One loan at a time (owner, 2026-12-22): while one is being sent or being paid, Home’s top shows its amount and "Apply" stays in its place but is off, until it is paid off.'),
     declinedLoan: ask('下单后首页直接显示放款中（负责人 2026-12-25）。如果这笔借款最后没有放款（被拒），首页和借款详情要显示什么还没设计（借款详情的交接说明写着 “a declined loan is not designed here”）。',
       'After ordering, Home says the money is being sent (owner, 2026-12-25). What Home and Loan details show if the loan is declined after all is not designed yet (Loan details’ handoff: “a declined loan is not designed here”).'),
     tracker: dev('借款详情：状态卡（徽标、金额、"To <account>"，放款失败时是 "Applied <date>"）、进度条、Details（First payment、Loan term "180 days · 3 payments"、Loan date、Send to）、"While you wait" 横幅；只有放款失败时有底部按钮、没有横幅。MOCK(G2)：数据来自 D.pending 和演示保存的订单。',
@@ -33,7 +33,7 @@
       steps: [
         { id: 'home', page: 'home', state: 'Can borrow · no loan', cost: { inputs: 0 },
           notes: [dev('首页固定两块（负责人 2026-12-22）：上面借款，下面 "Your payments"；没有要还的就显示 "No payments due"，还是同一张卡，位置和高度不变，点它一样打开还款页（负责人 2026-12-28）。', 'Home has two fixed parts (owner, 2026-12-22): borrowing on top, "Your payments" below; with nothing to pay it is the same card in the same place at the same height, saying "No payments due", and a tap opens Pay all the same (owner, 2026-12-28).')] },
-        { id: 'borrow', page: 'borrow', state: 'Default', cost: { inputs: 1 }, action: tap('Borrow'),
+        { id: 'borrow', page: 'borrow', state: 'Default', cost: { inputs: 1 }, action: tap('Apply'),
           notes: [NBorrow.order, NBorrow.quote] },
         { id: 'agreement', page: 'legal', state: 'Loan Agreement', from: 'borrow', cost: { inputs: 0 }, action: tap('Loan Agreement', '（协议那句里的链接）', ' (the link in the agreement line)') },
         { id: 'disclosure', page: 'legal', state: 'Disclosure', from: 'borrow', cost: { inputs: 0 }, action: tap('Loan Disclosure Statement', '（协议那句里的链接）', ' (the link in the agreement line)') },
@@ -178,7 +178,7 @@
       na: [NBorrow.noEmpty],
       steps: [
         { id: 'home', page: 'home', state: 'Paying', cost: { inputs: 0 },
-          notes: [NBorrow.oneLoan, dev('顶部 "Amount borrowed ₱5,000" · "Pay off this loan to borrow again."；下面 "Your payments" 是下一期和 "Pay now"。', 'The top: "Amount borrowed ₱5,000" · "Pay off this loan to borrow again."; below, "Your payments" holds the next payment with "Pay now".')] },
+          notes: [NBorrow.oneLoan, dev('顶部 "Available credit limit ₱5,000" · "You’re eligible to apply for another loan."；下面 "Your payments" 是下一期和 "Pay now"。', 'The top: "Available credit limit ₱5,000" · "You’re eligible to apply for another loan."; below, "Your payments" holds the next payment with "Pay now".')] },
         { id: 'methods', page: 'pay-methods', state: 'All available', cost: { inputs: 1 }, action: tap('Pay now') },
         { id: 'list', page: 'repay', state: 'Paying', from: 'home', cost: { inputs: 0 }, action: t('点 "Your payments" 卡片或箭头', 'Tap the "Your payments" card or the arrow') }] },
 
@@ -209,8 +209,8 @@
       goal: t('换一个能收款的账户，让钱重新打过来', 'Switch to an account that works and get the money sent again'),
       steps: [
         { id: 'home', page: 'home', state: 'Transfer failed', exception: 'fail', cost: { inputs: 0 },
-          notes: [dev('放款失败占用顶部 Borrow 的位置："Transfer failed" · "We couldn’t send your money" · "₱10,000 to GCash didn’t go through. Change your account and we’ll send it again."，按钮 "Change account"。下面的 "Your payments" 仍是还款卡片（"No payments due"）。金额和账户来自这笔借款（G2）。',
-            'The failed transfer takes Borrow’s place in the top: "Transfer failed" · "We couldn’t send your money" · "₱10,000 to GCash didn’t go through. Change your account and we’ll send it again." with "Change account". "Your payments" below stays the payment card ("No payments due"). The amount and account are the loan’s (G2).'),
+          notes: [dev('放款失败占用顶部 Borrow 的位置："Transfer failed" · "Please try applying again." · "₱10,000 to GCash didn’t go through. Change your account and we’ll send it again."，按钮 "Change account"。下面的 "Your payments" 仍是还款卡片（"No payments due"）。金额和账户来自这笔借款（G2）。',
+            'The failed transfer takes Borrow’s place in the top: "Transfer failed" · "Please try applying again." · "₱10,000 to GCash didn’t go through. Change your account and we’ll send it again." with "Change account". "Your payments" below stays the payment card ("No payments due"). The amount and account are the loan’s (G2).'),
             NBorrow.oneLoan] },
         { id: 'method', page: 'borrow-method', state: 'Form', cost: { inputs: 2 }, action: tap('Change account'),
           notes: [pain(2, '修复模式打开时预先填的是刚失败的那个账户，不改任何东西点 "Save" 也能保存，又往同一个账户重发。',
@@ -225,7 +225,7 @@
         { id: 'loan-sending', page: 'loan', state: 'Sending again', cost: { inputs: 0, wait: true }, action: t('点金额下面那一行', 'Tap the line under the amount'),
           notes: [dev('重新放款："Sending your money again" · "To <account> · usually within 2 hours"，Submitted · Reviewed · Sending again；状态卡写 "To <新账户>"。', 'Sending again: "Sending your money again" · "To <account> · usually within 2 hours", Submitted · Reviewed · Sending again; the status card reads "To <new account>".')] },
         { id: 'loan-failed', page: 'loan', state: 'Transfer failed', from: 'home', exception: 'fail', cost: { inputs: 0 }, action: t('从消息里点 "View loan"（消息功能还没做，要打开 Tune → Messages）', 'Tap "View loan" in the message (messages aren’t built yet: Tune → Messages: On)'),
-          notes: [NBorrow.tracker, dev('失败时：徽标 "Not sent"（红），"We couldn’t send your money" · "Change your withdrawal method to try again"，没有 "While you wait"，底部只有 "Change withdrawal method"。', 'Failed: the badge "Not sent" (red), "We couldn’t send your money" · "Change your withdrawal method to try again", no "While you wait", and only "Change withdrawal method" at the bottom.')] },
+          notes: [NBorrow.tracker, dev('失败时：徽标 "Not sent"（红），"Please try applying again." · "Change your withdrawal method to try again"，没有 "While you wait"，底部只有 "Change withdrawal method"。', 'Failed: the badge "Not sent" (red), "Please try applying again." · "Change your withdrawal method to try again", no "While you wait", and only "Change withdrawal method" at the bottom.')] },
         { id: 'method2', page: 'borrow-method', state: 'Form', cost: { inputs: 2 }, action: tap('Change withdrawal method') },
         { id: 'banks', page: 'banks', cost: { inputs: 1 }, action: t('点 "Online bank"，再点 "Bank name"', 'Tap "Online bank", then "Bank name"') },
         { id: 'check2', page: 'borrow-method', state: 'Confirm account', cost: { inputs: 1 }, action: t('选银行，填 "Account number"，点 "Save"', 'Pick the bank, type the "Account number", tap "Save"') },

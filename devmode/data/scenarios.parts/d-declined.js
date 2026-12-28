@@ -31,8 +31,8 @@
       goal: t('重新申请以便继续借款，同时照常还款', 'Reapply to keep borrowing, and keep paying the open loan'),
       steps: [
         { id: 'home', page: 'home', state: 'Approval expired', cost: { inputs: 0 },
-          notes: [dev('顶部 "Approval expired" · "Reapply to keep borrowing" · "Your approval ended on Nov 10, 2026. Reapplying takes about 5 minutes."，按钮 "Reapply now"；面板里有 "Your payments" 和 For you。',
-            'The top: "Approval expired" · "Reapply to keep borrowing" · "Your approval ended on Nov 10, 2026. Reapplying takes about 5 minutes.", button "Reapply now"; the sheet has "Your payments" and For you.'),
+          notes: [dev('顶部 "Approval expired" · "Reapply for a credit limit" · "Your approval ended on Nov 10, 2026. Reapplying takes about 5 minutes."，按钮 "Reapply now"；面板里有 "Your payments" 和 For you。',
+            'The top: "Approval expired" · "Reapply for a credit limit" · "Your approval ended on Nov 10, 2026. Reapplying takes about 5 minutes.", button "Reapply now"; the sheet has "Your payments" and For you.'),
             NDecl.dates, NDecl.forYou] },
         { id: 'reapply', page: 'kyc-info', state: 'Reapply', cost: { inputs: 0 }, action: tap('Reapply now'),
           notes: [dev('标题 "Reapply"，提示 "We kept your details from last time. Update anything that changed, then continue."，邮箱和婚姻状况按上次的填好。MOCK(I2)：上次的答案来自 I2 previous。',
