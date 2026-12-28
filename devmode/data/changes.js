@@ -59,7 +59,7 @@ window.DM_CHANGES = {
       title: { zh: '全 App 连点两下只算一次，不会点到刚换出来的东西', en: 'Everywhere in the app a double tap counts once and never presses what has just come up' },
       type: 'fix', areas: ['global'],
       scope: ['shared/cs-ui/core.js', 'shared/cs-ui/apply.js', 'DESIGN.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-28', commits: ['25b56f4'],
       why: { zh: '负责人 2026-12-28（接 #57 的快门）：其他约 25 处也一起修。点一下之后换页、弹窗打开或关上，连点的第二下就落在刚出来的东西上：选项列表悄悄换成另一个选项，“Save” 跳过核对账号，“Pay now” 直接选中一种付款方式，选语言后跳过权限页。现在全 App 一条规则：第一下点的按钮已经不在原处时，0.4 秒内落在同一位置的第二下不算，不点任何东西，不弹键盘，也没有按下的颜色。按钮还在原处的照常可以快点：日历翻天、底部标签、勾选。快门也改用这条规则，单独的 data-onetap 标记不再需要。', en: 'The owner, 2026-12-28 (after the shutter, #57): fix the other 25 or so places too. When a tap opens a page, or opens or closes a sheet, the second tap of a double tap landed on what had just come up: an option list silently took another option, “Save” went past checking the account, “Pay now” chose a way to pay, choosing the language skipped the permissions page. Now one rule for the whole app: when what was tapped is no longer there, a second touch on the same spot within 0.4 s doesn’t count. It presses nothing, opens no keyboard and shows no pressed colour. What stays in place still takes quick taps: the calendar’s day arrows, the bottom tabs, ticks. The shutter follows the same rule, so its own data-onetap mark is gone.' },
       verify: [
         { zh: 'Tune → Account 选 New, no application，填资第 1 步点 Marital status，在列表里快速连点两下 “Married”：选中的是 “Married”（原来会变成 “Single”）', en: 'Tune → Account → New, no application; in step 1 open Marital status and double tap “Married”: “Married” is chosen (it used to become “Single”)' },
