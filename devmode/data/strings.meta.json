@@ -366,6 +366,7 @@
 "home.getYourMoney": {"kind": "title"},
 "home.howItWorks": {"kind": "title"},
 "home.howMuchDoYouNeed": {"kind": "label"},
+"home.itsBeenWhileTakeQuick": {"kind": "text"},
 "home.knowTotalFirst": {"kind": "title"},
 "home.licensedSec": {"kind": "title"},
 "home.max": {"kind": "button", "note": "Button beside the amount: choose the largest amount."},

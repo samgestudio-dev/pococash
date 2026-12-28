@@ -124,6 +124,10 @@
       body: h(CS.PaymentSchedule, { promo: tx('home.enjoy100WaiverFinalPayments'), rows: rows }) };   /* every term (8 payments 318:29368 shows it too) */
   });
   APP.sheets.verify = APP.sheet(function (p) {
+    /* more than 30 days: a face check in place of the code (owner, 2026-12-28), straight to the camera (borrow-face, screens-apply.js) */
+    if (D.orderCheck === 'face') return { header: { title: tx('common.verifyItsYou') }, footer: { buttons: [{ label: tx('apply.openCamera'), onClick: function () { APP.go('borrow-face', p.params); } }] },
+      body: h(CS.Stack, { pad: true, gap: 800, style: { padding: 'var(--space-300) var(--cs-page-x) var(--space-800)' } },
+        h(T, { t: 'paragraph-medium' }, tx('home.itsBeenWhileTakeQuick')), h(CS.SelfieViewfinder, { size: 'small' })) };
     // MOCK(tune): A1 (purpose borrow) returns SEND_FAILED; Tune → Verification code fakes it
     var fail = window.CS_TUNE.otp === 'fail' && !APP._sent;
     return { header: { title: tx('common.verifyItsYou') }, footer: { buttons: [{ label: p.params.failed ? tx('common.tryAgain') : tx('home.getVerificationCode'), onClick: function () {

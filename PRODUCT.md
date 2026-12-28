@@ -13,6 +13,7 @@ screen is wrong. Owner: Sam.
 - **The black top is only about borrowing, one state at a time; the white sheet's card is only about paying** (owner, 2026-12-23). Top: how much can be borrowed, a loan on its way, a transfer that failed
   ("We couldn’t send your money", "Change account" in Borrow's place), the amount borrowed. Card: always "Your payments", with the overdue or next payment, or "No payments due". Never the same thing in both.
 - **Loans go up in steps of ₱100** (owner, 2026-12-23): ₱12,200 can be borrowed, ₱12,222 can't. The slider, Max and the typed amount all follow it.
+- **An order is confirmed with a code by SMS, or with a face check after more than 30 days** (owner, 2026-12-28), never both. What the 30 days are counted from is not decided yet (API.md, Part 4).
 - **Home is two fixed parts** (owner, 2026-12-22): borrowing on top, "Your payments" below, always in the same place. With nothing to pay
   the card says "No payments due". "Your payments" does not show when logged out, before the application is sent, while it is in review or when a first
   application isn't approved (nothing was ever borrowed).

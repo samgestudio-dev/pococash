@@ -59,16 +59,19 @@ paid, overdue or not). One loan at a time (owner, 2026-12-22).
 
 | Id | Method + path | Accepts → returns (key fields) | Screens | When |
 |---|---|---|---|---|
-| D1 | `POST /quotes` | `{ amount, termId }` → `{ quoteId, expiresAt, principal, total, fee, dailyFee, termDays: 180, every: 15, firstPayment, finalPayment, payments: [{ n, final, date, amount, principal, interest, serviceFee, interestWas, serviceFeeWas }], notes: { earlySettle } }` | borrow (Loan term, First payment, Final payment, Loan amount = principal), schedule sheet, borrow-submitting | Action: slider released, amount sheet confirmed, term chip changed (debounce ~300 ms) |
+| D1 | `POST /quotes` | `{ amount, termId }` → `{ quoteId, expiresAt, principal, total, fee, dailyFee, termDays: 180, every: 15, firstPayment, finalPayment, payments: [{ n, final, date, amount, principal, interest, serviceFee, interestWas, serviceFeeWas }], notes: { earlySettle }, check: code\|face }` | borrow (Loan term, First payment, Final payment, Loan amount = principal), schedule sheet, borrow-submitting | Action: slider released, amount sheet confirmed, term chip changed (debounce ~300 ms) |
 
 `interestWas` / `serviceFeeWas` are the struck-through "price before the discount" in the schedule sheet (demo: +25 %).
+
+`check` says what confirms the order (owner, 2026-12-28): `code`, a code by SMS (A1, then E1), or `face`, a face check after more than 30 days (E3, then E1). The server counts the days; from when is open (Part 4).
 
 ### E · Borrow / order
 
 | Id | Method + path | Accepts → returns (key fields) | Screens | When |
 |---|---|---|---|---|
-| E1 | `POST /loans` | `{ quoteId, withdrawalAccountId, agreementVersion, disclosureVersion, otpId, code }` → `{ loanId, state: review, eta: "within 2 hours" }`. Errors `WRONG_CODE`, `QUOTE_EXPIRED`, `CANNOT_BORROW` | code sheet → borrow-submitting → borrow-done | Action (6th digit of the code) |
+| E1 | `POST /loans` | `{ quoteId, withdrawalAccountId, agreementVersion, disclosureVersion, otpId, code }`, or `faceToken` (from E3) in place of `otpId, code` when D1 said `check: face` → `{ loanId, state: review, eta: "within 2 hours" }`. Errors `WRONG_CODE`, `FACE_REQUIRED`, `QUOTE_EXPIRED`, `CANNOT_BORROW` | code sheet or borrow-face → borrow-submitting → borrow-done | Action (6th digit of the code, or the face check passed) |
 | E2 | `GET /quotes/{quoteId}/documents/{agreement\|disclosure}` | The Loan Agreement / Disclosure Statement filled with this quote's numbers: `{ title, version, updatedAt, sections: [[heading, text]] }` | legal (doc=agreement / disclosure, opened from the Borrow consent box) | Open |
+| E3 | `POST /loans/face` (multipart) | Selfie + liveness → `{ result: pass\|fail, faceToken }`; E1 needs the token when D1 said `check: face` (more than 30 days) | borrow-face (checking → failed / Submitting) | Action, right before E1 |
 
 Flow: verify sheet → A1 (purpose borrow) → code sheet → E1. The "submitting" steps should follow the real E1 call, not a timer.
 
@@ -184,7 +187,7 @@ Which payment methods are unavailable is not in P1: it is per method in H2 (`ava
 
 Not used now: ratings and reviews on Home are hidden (owner, 2026-12-22). Q1 `GET /reviews/summary` and Q2 `POST /reviews/{id}/vote` stay reserved.
 
-**Total: 58 endpoints** (plus the static places file).
+**Total: 59 endpoints** (plus the static places file).
 
 ### T · Native bridge (the app around the web pages)
 
@@ -280,7 +283,7 @@ static, with some server data or one call; "No" = nothing from the server.
 | Screen (id + title) | Needs API? | Data from the server | Actions sent to the server | Stays in the app |
 |---|---|---|---|---|
 | `borrow` Borrow | Yes | C1 (min, max, step, default, terms), D1 quote, F2 default account, M2 legal line | D1 on every amount / term change | Slider, agreement tick and nudge, term chips UI |
-| `borrow-submitting` Submitting | Yes | E1 progress | E1 (if not already sent from the code sheet) | Progress animation, "keep the app open" |
+| `borrow-submitting` Submitting | Yes | E1 progress | E1 (if not already sent from the code sheet or the face check) | Progress animation, "keep the app open" |
 | `borrow-done` Submitted | Partly | Amount, account, first payment and ETA from the E1 response; P1 `rating.askAfterBorrow` (whether "Enjoying PocoCash?" shows) | P3 (optional) | Done → home |
 | `loan` Loan details (pending) | Yes | G2: state, tracker steps, amount, account, first payment, loan date; P2 banner (placement loan-waiting) | — ("Change withdrawal method" → borrow-method) | — |
 | `borrow-method` Withdrawal method | Yes | F1 wallets (with notes) and banks, F2 current account | F3 save; F4 retry when opened from a failed transfer | E-wallet / bank switch, number checks (10 digits; 10–16 digits) |
@@ -289,7 +292,8 @@ static, with some server data or one call; "No" = nothing from the server.
 | `method-done` Your account is changed | Partly | The account F3 returns; after a failed transfer the amount and ETA from F4 | — | Static |
 | `schedule` Payment schedule (sheet) | Yes | D1 payments: date, principal, interest, service fee, prices before discount, early-settle note | — (reuses the quote) | — |
 | `amount` Enter amount (sheet) | Partly | C1 min / max / step / chips | — (Borrow then calls D1) | Range and step check, chips, Max |
-| `verify` Verify it's you (sheet) | Yes | Masked phone (B1) | A1 purpose borrow; "SMS failed" state = `SEND_FAILED` | "Use a different number" → phone-old |
+| `verify` Verify it's you (sheet) | Yes | D1 `check` (a code or a face check); masked phone (B1) | A1 purpose borrow; "SMS failed" state = `SEND_FAILED`. Face check: none, "Open camera" → borrow-face | "Use a different number" → phone-old |
+| `borrow-face` Verify · face check | Yes | — | E3 selfie + liveness, then E1 | Camera |
 | `code` Enter code (sheet) | Yes | `resendIn` | E1 with the code; A1 Resend | 6 boxes, countdown |
 | `banks` Choose your bank (sheet) | Yes | F1 banks + logos | — | Search filter, letter headers, first 12 rows then the rest |
 
@@ -365,7 +369,7 @@ static, with some server data or one call; "No" = nothing from the server.
 | `rating-good` Rate us on Google Play? (sheet) | Partly | P1 store URL | P3 (optional) | Opens the store |
 | `rating-bad` Sorry to hear that (sheet) | No | — | P3 (optional) | → contact |
 
-**Count:** Yes 44 · Partly 16 · No 9 → **60 of 69 ids need the server** (all or in part).
+**Count:** Yes 45 · Partly 16 · No 9 → **61 of 70 ids need the server** (all or in part).
 
 ---
 
@@ -420,3 +424,5 @@ Payment methods, Payment result, Inbox. Device or demo only: Theme, Location, Ne
 9. **Chat:** built in-house or a third-party support tool? Polling or a socket?
 10. **Reviews on Home** (hidden since 2026-12-22): real Google Play reviews or picked ones? Should the thumbs votes be saved (Q2)? iOS: App Store as well as Google Play?
 11. **Notifications:** inbox messages and payment results by push as well? (Needs the push token in A6.)
+12. **Face check when ordering** (owner, 2026-12-28: after more than 30 days, in place of the code): are the 30 days counted from the last face check, the last loan or the last log in? Does a face check just
+    passed to change the account count? What happens after several failed tries?

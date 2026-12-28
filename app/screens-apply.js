@@ -1,4 +1,4 @@
-/* @handoff reference (behaviour) · mock (data) — data from API C2, I1–I8, J1, J2, N1–N4 */
+/* @handoff reference (behaviour) · mock (data) — data from API C2, E3, I1–I8, J1, J2, N1–N4 */
 /* CashSaya app — applying (Figma "KYC") and changing the phone number (Figma "Phone").
    Applying (your loan estimate, 58:3453, is an archived draft and not part of it): basic info, step 1 (58:3545 · errors 58:3688 · email suggestions 84:8169 · reapply 186:1166) → your ID,
    step 2 (59:4081 · chosen 476:30521 · passport 476:30600 · passport added 476:30668 · added 59:4161) with the ID camera (59:4437 front · back
@@ -240,7 +240,7 @@
     R.useEffect(function () { return function () { alive.current = false; }; }, []);
     function check() {
       st[1]('checking'); p.tries.n++;
-      // MOCK(I7): uploads the selfie + liveness to I7 (N2 for the phone change, F5 for the withdrawal account); its result replaces the wait and TU.selfie
+      // MOCK(I7): uploads the selfie + liveness to I7 (N2 for the phone change, F5 for the withdrawal account, E3 for an order); its result replaces the wait and TU.selfie
       APP.wait(1500).then(function () { if (!alive.current) return; if (TU.selfie === 'fail' && p.tries.n === 1) st[1]('failed'); else { st[1]('take'); p.onPass(); } });   /* back from the next step finds the camera ready again */
     }
     return h(CS.Page, { bg: 'dark', theme: 'dark', still: true, bodyStyle: { height: '100%' } },
@@ -279,6 +279,12 @@
   };
   APP.screens['method-selfie'] = function MethodSelfie(p) {
     return h(FaceCheck, { state: p.params.state, tries: methodTries, onPass: function () { if (p.params.method) APP.keepMethod(p.params.method, p.params.fix); else APP.back(); } });
+  };
+
+  /* Ordering after more than 30 days (owner, 2026-12-28): the "Verify it's you" pop-up opens the same camera; a pass sends the loan, and Submitting takes the camera's place */
+  var orderTries = { n: 0 };
+  APP.screens['borrow-face'] = function BorrowFace(p) {
+    return h(FaceCheck, { state: p.params.state, tries: orderTries, onPass: function () { APP.back(); APP.submit({ amount: p.params.amount, term: p.params.term }); } });
   };
 
   /* Step 4 · Two trusted contacts (owner, 2026-12-22), both on one page. A number has 10 to 12 digits (11 when it starts with 0) and the two differ,

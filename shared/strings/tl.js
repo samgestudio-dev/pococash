@@ -160,6 +160,7 @@ window.CS_I18N.add('tl', {
   "home.getYourMoney": "Tanggapin ang pera mo",
   "home.howItWorks": "Paano ito gumagana",
   "home.howMuchDoYouNeed": "Magkano ang kailangan mo?",
+  "home.itsBeenWhileTakeQuick": "Medyo matagal na rin. Mag-selfie ka muna para ma-confirm ang loan mo.",
   "home.knowTotalFirst": "Alam mo agad ang total",
   "home.licensedSec": "Licensed ng SEC",
   "home.max": "Max",

@@ -159,6 +159,7 @@ window.CS_I18N.add('en', {
   "home.getYourMoney": "Get your money",
   "home.howItWorks": "How it works",
   "home.howMuchDoYouNeed": "How much do you need?",
+  "home.itsBeenWhileTakeQuick": "It’s been a while. Take a quick selfie to confirm your loan.",
   "home.knowTotalFirst": "Know the total first",
   "home.licensedSec": "Licensed by the SEC",
   "home.max": "Max",

@@ -104,6 +104,9 @@
   /* the saved withdrawal account can no longer receive loans (owner 2026-11-21): generic — the app does not name or reuse the old account */
   // MOCK(F2): production reads it from the default account (F2 supported: false) / C1; Tune → Withdrawal account fakes it
   D.payoutUnsupported = T.payout === 'unsupported';
+  /* what an order is confirmed with: a code by SMS, or a face check after more than 30 days (owner, 2026-12-28) */
+  // MOCK(D1): the quote says which (check: code | face); the 30 days are counted by the server. Tune → Check when ordering fakes it
+  D.orderCheck = T.check === 'face' ? 'face' : 'code';
   D.phone = '+63 ••• ••• 6789';
   D.phoneMasked = '0917 ••• 6789';
 
