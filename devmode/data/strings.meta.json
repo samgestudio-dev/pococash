@@ -335,7 +335,7 @@
 "home.choosePayments": {"kind": "title"},
 "home.confirmYourLoanWellSend": {"kind": "text"},
 "home.contactsStayPrivate": {"kind": "text"},
-"home.didntGoThroughChangeYour": {"kind": "text"},
+"home.didntGoThroughChangeYour": {"kind": "text", "note": "The app fills in {amount} (₱10,000) and {account} (GCash ••• 4057). Keep both inside a sentence, never after the last full stop."},
 "home.encryptedOnlyUsedAccount": {"kind": "text"},
 "home.enjoy100WaiverFinalPayments": {"kind": "text"},
 "home.enterAmount": {"kind": "title"},

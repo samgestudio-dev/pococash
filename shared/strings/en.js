@@ -141,7 +141,7 @@ window.CS_I18N.add('en', {
   "home.choosePayments": "Choose {a}, {b} or {c} payments",
   "home.confirmYourLoanWellSend": "To confirm your loan, we’ll send a 6-digit code to {phone}.",
   "home.contactsStayPrivate": "Your contacts stay private",
-  "home.didntGoThroughChangeYour": "We couldn’t send your money due to a payment processing issue or incorrect account details. Please change your receiving account and try again.{account}{amount}.",
+  "home.didntGoThroughChangeYour": "We couldn’t send {amount} to {account}. It may be a payment issue or wrong account details. Please change your account and try again.",
   "home.encryptedOnlyUsedAccount": "Encrypted, only used for your account",
   "home.enjoy100WaiverFinalPayments": "Enjoy a 100% waiver on the final payment’s interest & fees when you settle early.",
   "home.enterAmount": "Enter amount",

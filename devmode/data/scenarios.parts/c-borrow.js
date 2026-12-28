@@ -225,8 +225,8 @@
       goal: t('换一个能收款的账户，让钱重新打过来', 'Switch to an account that works and get the money sent again'),
       steps: [
         { id: 'home', page: 'home', state: 'Transfer failed', exception: 'fail', cost: { inputs: 0 },
-          notes: [dev('放款失败占用顶部 Borrow 的位置："Transfer failed" · "Please try applying again." · "₱10,000 to GCash didn’t go through. Change your account and we’ll send it again."，按钮 "Change account"。下面的 "Your payments" 仍是还款卡片（"No payments due"）。金额和账户来自这笔借款（G2）。',
-            'The failed transfer takes Borrow’s place in the top: "Transfer failed" · "Please try applying again." · "₱10,000 to GCash didn’t go through. Change your account and we’ll send it again." with "Change account". "Your payments" below stays the payment card ("No payments due"). The amount and account are the loan’s (G2).'),
+          notes: [dev('放款失败占用顶部 Borrow 的位置："Transfer failed" · "Please try applying again." · "We couldn’t send ₱10,000 to GCash ••• 4057. It may be a payment issue or wrong account details. Please change your account and try again."，按钮 "Change account"。下面的 "Your payments" 仍是还款卡片（"No payments due"）。金额和账户来自这笔借款（G2）。',
+            'The failed transfer takes Borrow’s place in the top: "Transfer failed" · "Please try applying again." · "We couldn’t send ₱10,000 to GCash ••• 4057. It may be a payment issue or wrong account details. Please change your account and try again." with "Change account". "Your payments" below stays the payment card ("No payments due"). The amount and account are the loan’s (G2).'),
             NBorrow.oneLoan] },
         { id: 'method', page: 'borrow-method', state: 'Form', cost: { inputs: 2 }, action: tap('Change account'),
           notes: [pain(2, '修复模式打开时预先填的是刚失败的那个账户，不改任何东西点 "Save" 也能保存，又往同一个账户重发。',

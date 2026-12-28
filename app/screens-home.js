@@ -21,7 +21,7 @@
     if (u === 'declined') return Object.assign(base, { type: 'status', label: tx('common.notApproved'), title: tx('home.applicationWasntApproved'), body: tx('home.youCanApplyAgainWe', { date: 'Dec 12, 2026' }) });
     if (u === 'expired') return Object.assign(base, { type: 'status', label: tx('home.approvalExpired'), title: tx('home.reapplyKeepBorrowing'), body: tx('home.yourApprovalEndedReapplyingTakes', { date: 'Nov 10, 2026' }), cta: tx('home.reapplyNow'), onCta: function () { APP.go('kyc-reapply'); } });
     /* everything about borrowing is said here and nowhere else, one state at a time (owner, 2026-12-23): the transfer that failed takes Borrow's place … */
-    if (pend && pend.state === 'failed') return Object.assign(base, { type: 'status', label: tx('home.transferFailed'), title: tx('common.weCouldntSendYourMoney'), body: tx('home.didntGoThroughChangeYour', { amount: P(pend.amount), account: pend.method.split(' ')[0] }),
+    if (pend && pend.state === 'failed') return Object.assign(base, { type: 'status', label: tx('home.transferFailed'), title: tx('common.weCouldntSendYourMoney'), body: tx('home.didntGoThroughChangeYour', { amount: P(pend.amount), account: pend.to.name + ' •••\u00a0' + pend.method.slice(-4) }),
       cta: tx('common.changeAccount'), onCta: function () { APP.go('borrow-method', { fix: true }); } });
     /* … a loan just ordered is in review, in other words than the application above (owner, 2026-12-28); there is no page about it, so its line is only text, and no button: the money's way instead … */
     // MOCK(B2): the account's name and logo and how long it usually takes come with the pending loan (pendingLoan.account, .eta)

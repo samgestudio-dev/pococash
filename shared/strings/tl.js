@@ -142,7 +142,7 @@ window.CS_I18N.add('tl', {
   "home.choosePayments": "Pumili ng {a}, {b} o {c} payments",
   "home.confirmYourLoanWellSend": "Para ma-confirm ang loan mo, magse-send kami ng 6-digit code sa {phone}.",
   "home.contactsStayPrivate": "Private ang contacts mo",
-  "home.didntGoThroughChangeYour": "Hindi pumasok ang {amount} sa {account}. Palitan ang account mo at ipapadala namin ulit.",
+  "home.didntGoThroughChangeYour": "Hindi pumasok ang {amount} sa {account}. Baka may problema sa payment o mali ang account details. Palitan ang account mo at subukan ulit.",
   "home.encryptedOnlyUsedAccount": "Encrypted, para lang sa account mo",
   "home.enjoy100WaiverFinalPayments": "Walang interest at fees ang final payment kung mababayaran mo nang maaga ang loan.",
   "home.enterAmount": "I-enter ang amount",
