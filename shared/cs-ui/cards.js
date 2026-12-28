@@ -517,9 +517,9 @@
     return [el('path', 'paper', { d: 'M31 27h50v37a7 7 0 0 1-7 7H38a7 7 0 0 1-7-7z' }), el('path', 'ink', { d: 'M38 13h36a7 7 0 0 1 7 7v8H31v-8a7 7 0 0 1 7-7z' }), dot('paper', 44, 20.5, 2), dot('paper', 68, 20.5, 2)].concat(days);
   }
   CS.Promises = function Promises(p) {
-    return h('ul', { className: CS.cx('cs-promises', p.className) }, (p.items || []).map(function (x, i) {
+    return h('div', { className: CS.cx('cs-promisesbox', p.className) }, h('ul', { className: 'cs-promises' }, (p.items || []).map(function (x, i) {
       return h('li', { key: i, className: 'cs-promises__item' }, h('span', { className: 'cs-promises__art' }, h('svg', { viewBox: '0 0 112 84', 'aria-hidden': true }, promiseArt(x.art))), h(T, { t: 'label-small', className: 'cs-promises__text' }, x.title));
-    }));
+    })));
   };
   /* QRCard (48:3301): the code to scan, drawn from a seed (prototype) · note (under it) · seed */
   CS.QRCard = function QRCard(p) {

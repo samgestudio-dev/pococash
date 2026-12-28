@@ -856,6 +856,9 @@ body { isolation: isolate; }
 .cs-promises { list-style: none; margin: 0; padding: 0; display: grid; grid-template-rows: auto auto; grid-auto-flow: column; grid-auto-columns: minmax(min-content, 1fr); gap: var(--space-500); }   /* equal; never narrower than a word (large text) */
 .cs-promises__item { grid-row: span 2; display: grid; grid-template-rows: auto auto; grid-template-rows: subgrid; row-gap: var(--space-500); }   /* one row of pictures, one of lines: they start at the same height to the pixel */
 .cs-promises__art { border-radius: var(--radius-300); background: var(--bg-secondary); }
+/* the largest text of a phone (200%): a third of the screen is narrower than a word there, so they stand under each other */
+.cs-promisesbox { container-type: inline-size; }
+@container (max-width: 11rem) { .cs-promises { grid-template-rows: none; grid-auto-flow: row; } .cs-promises__item { grid-row: auto; grid-template-rows: auto auto; } .cs-promises__art { width: 4.5rem; } }
 .cs-promises__art > svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 2px 4px var(--cs-mini-shadow)); }   /* on the whole picture: Safari has no CSS filter inside an svg */
 .cs-promises__text { color: var(--content-primary); text-wrap: balance; }
 .cs-promises__paper { fill: var(--cs-mini-paper); }
