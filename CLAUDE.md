@@ -110,6 +110,9 @@ app/screens-more.js     Loans (history, a loan's record, cancel), Help (FAQs, se
                         manage account, delete account; `app-permissions` is archived, never opened: owner, 2026-12-29), System (splash, error, offline, page missing, rating sheets)
 app/screens-apply.js    applying, 5 steps (`kyc-estimate` is an archived draft, never opened: owner, 2026-12-25): email + marital status → ID + camera, check details → selfie guide → selfie → two trusted contacts → account; the face check for a changed account; change phone number
 app/ph-places.js        the Philippines' regions → provinces → cities (PSA PSGC), for the place picker
+site/                   the website (owner, 2026-12-29), one page, English, no build step: index.html (every word; what must change before it goes public is at its top), site.css (the tokens; its own sizes and
+                        motion as --s-*), bits.js (animations adapted from React Bits, licence-react-bits.txt stays with it; no background animations), site.js (the ring of payments, the app's `CS.LicenceCard` with `hover`),
+                        img/ (four pictures of the app). The same rules as the app: "pay", no cost example, no "credit limit", cheap motion. A number, the company or one of the four screens changed → `node tools/site.mjs`
 shared/cs-ui/           components: core.js (atoms, motion tokens CS.MT), layout.js (pages, bars, sheets, toasts), form.js, keyboard.js, cards.js,
                         home.js, loan.js, apply.js (camera, calendar, suggestions, place picker), tune.js/.css (the Tune panel), cs-ui.css (tokens only), assets/icons (SVG, currentColor), assets/art (webp)
 shared/cs-ui/reward.js  CS.StepReward (the ring between applying steps)
@@ -122,7 +125,7 @@ vendor/                 react@18.3.1, react-dom@18.3.1, motion@14.4.0, gsap@3.15
 devmode/                what Dev Mode reads: app.js (the adapter), data/pages.js, index.js (made by tools/devmode-index.py), iterations.js, changes.js,
                         status.js, figma-links.js; inspector.js, upkeep.js, spot.js, look.js, locate.js and moves.js (copies of the platform's js/: never change them here)
 tools/                  build-tokens.py, devmode-index.py, devmode-live.mjs (what Dev Mode still misses: --check; what the workflow makes on a push), devmode-moves.mjs (what a change really does to the
-                        pages, before a push and after it), devmode-mcp-data.mjs (these three the same in every app's repo),
+                        pages, before a push and after it), devmode-mcp-data.mjs (these three the same in every app's repo), site.mjs (the website's pictures of the app; --check: its numbers are the app's),
                         changes.mjs (checks the change record, marks it merged), dev-server.py (local server for a phone on the same
                         Wi-Fi: `python3 tools/dev-server.py`, serves /cashsaya/…, reloads the page when a file changes;
                         phone-server.command: one click — port always 8787, restarts the server if it stops, warns when the

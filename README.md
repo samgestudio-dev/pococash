@@ -106,6 +106,9 @@ docs/
 app/                 the prototype: index.html (Tune settings + load order), app.js (page stack, tabs, sheets, toasts),
                      screens-*.js (pages: home, auth, borrow, repay = the Pay tab, account, more, apply), data.js (MOCK numbers),
                      ph-places.js (regions → provinces → cities, PSA PSGC)
+site/                PocoCash's website, one page without a build step: index.html (all its words), site.css, site.js, bits.js (its animations,
+                     adapted from React Bits: licence-react-bits.txt stays with it), img/ (four pictures of the app). Tokens, font, logos,
+                     illustrations and the SEC card are the app's own files. Not part of the app and not to be ported
 shared/cs-ui/        component library (README.md = index), cs-ui.css (tokens only), assets/ (icons, logos, art)
 shared/gallery.js    every component's states · shared/stage.html draws one state (Dev Mode's canvas)
 tokens/              figma-vars.json (source) → tokens.css / tokens.json (generated)
@@ -120,7 +123,8 @@ tools/               dev-server.py, phone-server.command, build-tokens.py, devmo
                      no merge; marks it merged at a push),
                      devmode-live.mjs (Dev Mode's lists made from the code on every push; --check: what somebody still has to write down),
                      devmode-moves.mjs (what a change really does: every state of every page before and after, element by element),
-                     devmode-mcp-data.mjs (Dev Mode data for the hosted MCP server), list-mocks.py (every @handoff header and MOCK marker)
+                     devmode-mcp-data.mjs (Dev Mode data for the hosted MCP server), list-mocks.py (every @handoff header and MOCK marker),
+                     site.mjs (the website: takes its pictures of the app again; --check: its numbers and company facts are the app's)
 reviews/             dated audits (e.g. audit-as-perf-eng.md)
 .github/workflows/   devmode-live.yml: on every push to main makes what Dev Mode shows of the code and publishes it on the branch devmode-mcp;
                      devmode-moves.yml: what the push really changed on the pages, on the branch devmode-moves

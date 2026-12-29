@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PocoCash · Borrow up to ₱40,000, pay little by little</title>
+<meta name="description" content="Borrow up to ₱40,000 in the Philippines with one valid ID. See the total first, then pay in 3, 6 or 8 payments. Licensed by the SEC.">
+<meta name="theme-color" content="#121212">
+<meta name="color-scheme" content="light">
+<meta property="og:title" content="PocoCash · Pay little by little">
+<meta property="og:description" content="Borrow up to ₱40,000 with one valid ID. See the total first, then pay in 3, 6 or 8 payments.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../app/icons/favicon.ico" sizes="48x48">
+<link rel="icon" href="../app/icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../app/icons/apple-touch-icon.png">
+<!-- PocoCash's website: one page, no build step, complete without JavaScript. Look: site.css (the app's tokens). Animations: bits.js (from React Bits, licence-react-bits.txt). The rest: site.js.
+     From the app: the tokens, the font, the logos and pictures, the SEC card itself (CS.LicenceCard with hover) and the four phone pictures (node tools/site.mjs takes them again and checks every number here).
+     Before it goes public:
+       · every "Get the app" (data-get, three of them) opens the demo: put the Google Play address there
+       · Terms and Privacy pages don't exist yet (footer) · help@pococash.ph is the demo's address · a picture for shared links (og:image) needs the site's own address
+     Words: PRODUCT.md. Never an example of what a loan costs, never "credit limit", "pay" and never "repay" -->
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preload" href="../assets/fonts/nunito-sans-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../shared/cs-ui/assets/art/hero-borrow.webp" as="image" fetchpriority="high">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../tokens/tokens.css">
+<!-- the app's components, only for the SEC card far down: it doesn't hold up the page. Before site.css, so that has the last word -->
+<link rel="stylesheet" href="../shared/cs-ui/cs-ui.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="../shared/cs-ui/cs-ui.css"></noscript>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="s-quarter" transform="translate(-42 -20)" d="M134.25 23.74 Q134.25 20.23 137.73 20.55 A86 86 0 0 1 213.45 96.27 Q213.77 99.75 210.26 99.75 L179.12 99.75 Q175.59 99.75 175.01 96.3 A48 48 0 0 0 137.7 58.99 Q134.25 58.41 134.25 54.88 Z"/></defs></svg>
+<a class="s-skip" href="#main">Skip to the content</a>
+
+<header class="s-nav">
+  <div class="s-nav__bar">
+    <a class="s-nav__logo" href="#top"><img src="../shared/cs-ui/assets/brand/pococash-horizontal-color-on-ink.svg" alt="PocoCash" width="124" height="32"></a>
+    <nav class="s-nav__links" aria-label="On this page">
+      <a href="#how">How it works</a>
+      <a href="#payments">Payments</a>
+      <a href="#safety">Safety</a>
+      <a href="#faqs">FAQs</a>
+    </nav>
+    <a class="s-btn s-btn--lime s-btn--small" data-get href="../app/">Get the app</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="s-hero" id="top">
+    <div class="s-wrap s-hero__in">
+      <h1 class="s-display">
+        <span class="s-line"><span class="s-w" style="--i:0"><span>Borrow</span></span> <span class="s-w" style="--i:1"><span>up</span></span> <span class="s-w" style="--i:2"><span>to</span></span></span>
+        <span class="s-line"><span class="s-sr">₱40,000.</span><span class="s-w" style="--i:3" aria-hidden="true"><span>₱<i class="s-digit" style="--d:4;--k:0"></i><i class="s-digit" style="--d:10;--k:1"></i>,<i class="s-digit" style="--d:10;--k:2"></i><i class="s-digit" style="--d:10;--k:3"></i><i class="s-digit" style="--d:10;--k:4"></i>.</span></span></span>
+        <span class="s-line"><span class="s-w" style="--i:4"><span>Pay</span></span> <span class="s-lime"><span class="s-w" style="--i:5"><span>little</span></span> <span class="s-w" style="--i:6"><span>by</span></span> <span class="s-w" style="--i:7"><span>little.</span></span></span></span>
+      </h1>
+      <p class="s-lead s-in" style="--i:5">Apply in about 5 minutes with one valid ID. No collateral, no hidden fees.</p>
+      <div class="s-actions s-in" style="--i:6">
+        <a class="s-btn s-btn--lime" data-get href="../app/">Get the app</a>
+        <a class="s-btn s-btn--faint" href="#how">How it works</a>
+      </div>
+      <ul class="s-trust s-in" style="--i:7">
+        <li><svg class="s-icon" viewBox="32 32 24 24" aria-hidden="true"><path d="M44 32.9995C44.5168 32.9995 45.0163 33.1844 45.4092 33.5201L45.418 33.5269C47.0575 34.9603 49.3229 35.9995 51 35.9995C51.5303 35.9995 52.039 36.2106 52.4141 36.5855C52.789 36.9605 52.9999 37.4693 53 37.9995V44.9995C53 47.7637 52.021 49.8888 50.4463 51.5044C48.8988 53.0921 46.8204 54.1442 44.6689 54.8941L44.6611 54.897C44.233 55.0421 43.7688 55.0369 43.3438 54.8843V54.8853C43.3379 54.8833 43.3321 54.8805 43.3262 54.8785C43.3246 54.8779 43.3228 54.8781 43.3213 54.8775V54.8765C41.172 54.132 39.0996 53.0847 37.5557 51.5035C35.9792 49.8888 35 47.7636 35 44.9995V37.9995C35.0001 37.4693 35.211 36.9605 35.5859 36.5855C35.961 36.2106 36.4697 35.9995 37 35.9995C38.6764 35.9995 40.9515 34.9512 42.582 33.5269L42.5908 33.5201C42.9837 33.1844 43.4832 32.9995 44 32.9995ZM44 34.9995C43.9595 34.9995 43.9204 35.0143 43.8896 35.0406L43.8887 35.0396C42.0393 36.652 39.3201 37.9995 37 37.9995V44.9995C37 47.2352 37.7706 48.8607 38.9863 50.106C40.2295 51.3792 41.9836 52.2997 43.9961 52.9947C44.0034 52.9972 44.0113 52.9988 44.0186 53.0015C46.0236 52.3018 47.7728 51.381 49.0137 50.1079C50.229 48.861 51 47.2354 51 44.9995V37.9995C48.6805 37.9995 45.9706 36.663 44.1104 35.0396C44.0796 35.0135 44.0403 34.9995 44 34.9995ZM46.293 41.2925C46.6834 40.9023 47.3166 40.9023 47.707 41.2925C48.0975 41.683 48.0973 42.316 47.707 42.7066L43.707 46.7066C43.3165 47.0971 42.6835 47.0971 42.293 46.7066L40.293 44.7066C39.9027 44.316 39.9025 43.683 40.293 43.2925C40.6834 42.9023 41.3166 42.9023 41.707 43.2925L43 44.5855L46.293 41.2925Z"/></svg>Licensed by the SEC</li>
+        <li><svg class="s-icon" viewBox="288 0 24 24" aria-hidden="true"><path d="M302.333 0.995445C302.772 0.995447 303.201 1.12142 303.571 1.35775L303.573 1.35873L304.506 1.95736L304.583 1.99252C304.61 2.00044 304.638 2.00423 304.667 2.00423C304.724 2.00423 304.78 1.98806 304.828 1.95736V1.95834L305.759 1.35873L305.767 1.35384L305.909 1.27181C306.244 1.09287 306.619 1.00012 307 1.0013V1.00033L307.002 1.0013C307.003 1.00131 307.005 1.00032 307.006 1.00033L307.005 1.0013C307.534 1.00259 308.04 1.21234 308.414 1.58627C308.789 1.96132 309 2.46997 309 3.00033V21.0003C309 21.5306 308.789 22.0394 308.414 22.4144C308.04 22.7882 307.533 22.9981 307.005 22.9994H307.002L307 23.0003V22.9994C306.564 23.0007 306.136 22.8784 305.767 22.6458L305.759 22.641L304.828 22.0423C304.78 22.0117 304.724 21.9954 304.667 21.9954C304.61 21.9954 304.554 22.0117 304.506 22.0423L303.573 22.641L303.571 22.6429C303.202 22.8791 302.772 23.0042 302.333 23.0042C301.894 23.0042 301.465 22.8791 301.095 22.6429L301.092 22.641L300.161 22.0423C300.113 22.0117 300.057 21.9954 300 21.9954C299.943 21.9954 299.887 22.0117 299.839 22.0423L298.908 22.641L298.905 22.6429C298.535 22.8791 298.106 23.0042 297.667 23.0042C297.228 23.0042 296.798 22.8791 296.429 22.6429L296.427 22.641L295.494 22.0423C295.446 22.0117 295.39 21.9954 295.333 21.9954C295.276 21.9954 295.22 22.0117 295.172 22.0423L294.241 22.641L294.233 22.6458C293.864 22.8784 293.436 23.0007 293 22.9994H292.997L292.994 23.0003V22.9994C292.466 22.9978 291.96 22.788 291.586 22.4144C291.211 22.0394 291 21.5306 291 21.0003V3.00033C291 2.46997 291.211 1.96132 291.586 1.58627C291.96 1.21257 292.466 1.00285 292.994 1.0013V1.00033L292.997 1.0013L293 1.00033V1.0013C293.381 1.00012 293.756 1.09287 294.091 1.27181L294.233 1.35384L294.241 1.35873L295.171 1.95834L295.172 1.95736C295.22 1.98806 295.276 2.00423 295.333 2.00423C295.39 2.00423 295.446 1.98807 295.494 1.95736L296.427 1.35873L296.429 1.35775C296.799 1.12142 297.228 0.995447 297.667 0.995445C298.106 0.995445 298.535 1.12142 298.905 1.35775L298.908 1.35873L299.838 1.95834L299.839 1.95736C299.887 1.98806 299.943 2.00423 300 2.00423C300.057 2.00423 300.113 1.98806 300.161 1.95736V1.95834L301.092 1.35873L301.095 1.35775C301.465 1.12142 301.894 0.995445 302.333 0.995445ZM302.333 2.99545C302.276 2.99545 302.22 3.01168 302.172 3.04232L301.241 3.64095L301.238 3.64291C300.869 3.87913 300.439 4.00423 300 4.00423C299.561 4.00423 299.131 3.87913 298.762 3.64291L298.759 3.64095L297.828 3.04232C297.78 3.01168 297.724 2.99545 297.667 2.99545C297.61 2.99545 297.554 3.01167 297.506 3.04232L296.573 3.64095L296.571 3.64291C296.202 3.87913 295.772 4.00423 295.333 4.00423C294.894 4.00423 294.465 3.87913 294.095 3.64291L294.092 3.64095L293.167 3.04623L293.09 3.01107C293.063 3.00331 293.034 3.00021 293.006 3.00033H293V21.0003H293.006C293.063 21.0006 293.119 20.9838 293.167 20.9535L294.092 20.3587L294.095 20.3577C294.465 20.1214 294.894 19.9954 295.333 19.9954C295.717 19.9954 296.094 20.0915 296.43 20.2738L296.571 20.3577L296.573 20.3587L297.506 20.9574L297.583 20.9925C297.61 21.0004 297.638 21.0042 297.667 21.0042C297.696 21.0042 297.724 21.0004 297.751 20.9925L297.828 20.9574L298.759 20.3587L298.762 20.3577C299.132 20.1214 299.561 19.9954 300 19.9954C300.384 19.9954 300.761 20.0915 301.097 20.2738L301.238 20.3577L301.241 20.3587L302.171 20.9574H302.172C302.22 20.9881 302.276 21.0042 302.333 21.0042C302.39 21.0042 302.446 20.9881 302.494 20.9574L303.427 20.3587L303.429 20.3577C303.799 20.1214 304.228 19.9954 304.667 19.9954C305.051 19.9954 305.428 20.0915 305.764 20.2738L305.905 20.3577L305.908 20.3587L306.832 20.9535C306.88 20.9838 306.937 21.0006 306.994 21.0003H307V3.00033H306.994C306.937 3.00008 306.881 3.01583 306.833 3.04623L305.908 3.64095L305.905 3.64291C305.535 3.87913 305.106 4.00423 304.667 4.00423C304.228 4.00423 303.798 3.87913 303.429 3.64291L303.427 3.64095L302.494 3.04232C302.446 3.01167 302.39 2.99545 302.333 2.99545ZM301 16.0003C301.552 16.0003 302 16.448 302 17.0003C302 17.5525 301.552 18.0003 301 18.0003H296C295.448 18.0003 295 17.5525 295 17.0003C295 16.448 295.448 16.0003 296 16.0003H301ZM304 12.0003C304.552 12.0003 305 12.448 305 13.0003C305 13.5525 304.552 14.0003 304 14.0003H296C295.448 14.0003 295 13.5525 295 13.0003C295 12.448 295.448 12.0003 296 12.0003H304ZM304 8.00033C304.552 8.00033 305 8.44804 305 9.00033C305 9.55246 304.552 10.0003 304 10.0003H296C295.448 10.0003 295 9.55246 295 9.00033C295 8.44804 295.448 8.00033 296 8.00033H304Z"/></svg>See the total before you confirm</li>
+        <li><svg class="s-icon" viewBox="320 128 24 24" aria-hidden="true"><path d="M332 129C333.313 129 334.614 129.258 335.827 129.761C337.04 130.263 338.143 131 339.071 131.929C340 132.857 340.737 133.96 341.239 135.173C341.742 136.386 342 137.687 342 139V146C342 147.326 341.473 148.597 340.535 149.535C339.597 150.473 338.326 151 337 151H332C331.448 151 331 150.552 331 150C331 149.448 331.448 149 332 149H337C337.796 149 338.558 148.684 339.121 148.121C339.473 147.769 339.728 147.338 339.87 146.87C339.59 146.955 339.298 147 339 147H338C337.204 147 336.442 146.684 335.879 146.121C335.316 145.558 335 144.796 335 144V141C335 140.204 335.316 139.442 335.879 138.879C336.442 138.316 337.204 138 338 138H339.935C339.845 137.293 339.664 136.599 339.391 135.938C338.989 134.968 338.4 134.086 337.657 133.343C336.914 132.6 336.032 132.011 335.062 131.609C334.091 131.207 333.051 131 332 131C330.949 131 329.909 131.207 328.938 131.609C327.968 132.011 327.086 132.6 326.343 133.343C325.6 134.086 325.011 134.968 324.609 135.938C324.336 136.599 324.155 137.293 324.065 138H326C326.796 138 327.558 138.316 328.121 138.879C328.684 139.442 329 140.204 329 141V144C329 144.796 328.684 145.558 328.121 146.121C327.558 146.684 326.796 147 326 147H325C324.204 147 323.442 146.684 322.879 146.121C322.316 145.558 322 144.796 322 144V139C322 137.687 322.258 136.386 322.761 135.173C323.263 133.96 324 132.857 324.929 131.929C325.857 131 326.96 130.263 328.173 129.761C329.386 129.258 330.687 129 332 129ZM324 144C324 144.265 324.105 144.519 324.293 144.707C324.481 144.895 324.735 145 325 145H326C326.265 145 326.519 144.895 326.707 144.707C326.895 144.519 327 144.265 327 144V141C327 140.735 326.895 140.481 326.707 140.293C326.519 140.105 326.265 140 326 140H324V144ZM338 140C337.735 140 337.481 140.105 337.293 140.293C337.105 140.481 337 140.735 337 141V144C337 144.265 337.105 144.519 337.293 144.707C337.481 144.895 337.735 145 338 145H339C339.265 145 339.519 144.895 339.707 144.707C339.895 144.519 340 144.265 340 144V140H338Z"/></svg>Real people, 8&nbsp;AM&nbsp;–&#8288;&nbsp;8&nbsp;PM</li>
+      </ul>
+    </div>
+    <div class="s-scene s-scene--walk"><img src="../shared/cs-ui/assets/art/hero-borrow.webp" width="1440" height="800" alt="" fetchpriority="high"></div>
+  </section>
+
+  <div class="s-sheet">
+    <section class="s-ways" aria-labelledby="t-ways">
+      <h2 class="s-ways__title" id="t-ways" data-rise>Get your money in your e-&#8288;wallet or bank account</h2>
+      <div class="s-loop" data-loop>
+        <ul class="s-loop__row">
+          <li><img src="../shared/cs-ui/assets/logos/gcash.svg" alt="" width="32" height="32" decoding="async">GCash</li>
+          <li><img src="../shared/cs-ui/assets/logos/bdo.svg" alt="" width="32" height="32" decoding="async">BDO Unibank</li>
+          <li><img src="../shared/cs-ui/assets/logos/maya.svg" alt="" width="32" height="32" decoding="async">Maya</li>
+          <li><img src="../shared/cs-ui/assets/logos/bpi.svg" alt="" width="32" height="32" decoding="async">BPI</li>
+          <li><img src="../shared/cs-ui/assets/logos/grabpay.svg" alt="" width="32" height="32" decoding="async">GrabPay</li>
+          <li><img src="../shared/cs-ui/assets/logos/metrobank.svg" alt="" width="32" height="32" decoding="async">Metrobank</li>
+          <li><img src="../shared/cs-ui/assets/logos/shopeepay.svg" alt="" width="32" height="32" decoding="async">ShopeePay</li>
+          <li><img src="../shared/cs-ui/assets/logos/landbank.svg" alt="" width="32" height="32" decoding="async">Landbank</li>
+          <li><img src="../shared/cs-ui/assets/logos/coins.svg" alt="" width="32" height="32" decoding="async">Coins.ph</li>
+          <li><img src="../shared/cs-ui/assets/logos/unionbank.svg" alt="" width="32" height="32" decoding="async">UnionBank</li>
+          <li><img src="../shared/cs-ui/assets/logos/gotyme.svg" alt="" width="32" height="32" decoding="async">GoTyme Bank</li>
+          <li><img src="../shared/cs-ui/assets/logos/rcbc.svg" alt="" width="32" height="32" decoding="async">RCBC</li>
+          <li><img src="../shared/cs-ui/assets/logos/securitybank.svg" alt="" width="32" height="32" decoding="async">Security Bank</li>
+          <li><img src="../shared/cs-ui/assets/logos/pnb.svg" alt="" width="32" height="32" decoding="async">PNB</li>
+          <li><img src="../shared/cs-ui/assets/logos/chinabank.svg" alt="" width="32" height="32" decoding="async">Chinabank</li>
+          <li><img src="../shared/cs-ui/assets/logos/eastwest.svg" alt="" width="32" height="32" decoding="async">EastWest Bank</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="s-wrap s-say" aria-label="What Poco means">
+      <p class="s-say__text" data-say>Poco means <mark>a little.</mark> So you see the total first, choose 3, 6 or 8 payments, and pay <mark>a little at a time.</mark></p>
+    </section>
+
+    <section class="s-wrap s-why" aria-labelledby="t-why">
+      <h2 class="s-h2" id="t-why" data-split>Clear before you say yes</h2>
+      <ul class="s-cards" data-edge>
+        <li class="s-card s-card--big" data-rise>
+          <div class="s-card__pic"><svg class="s-pic" viewBox="27 5 58 78" aria-hidden="true"><path class="s-pic__paper" d="M33 17a6 6 0 0 1 6-6h34a6 6 0 0 1 6 6v59l-5.75-4.5-5.75 4.5-5.75-4.5-5.75 4.5-5.75-4.5-5.75 4.5-5.75-4.5-5.75 4.5z"/><rect class="s-pic__line" x="41" y="21" width="14" height="3" rx="1.5"/><rect class="s-pic__line" x="63" y="21" width="8" height="3" rx="1.5"/><rect class="s-pic__line" x="41" y="29" width="10" height="3" rx="1.5"/><rect class="s-pic__line" x="61" y="29" width="10" height="3" rx="1.5"/><rect class="s-pic__line" x="41" y="37" width="17" height="3" rx="1.5"/><rect class="s-pic__line" x="65" y="37" width="6" height="3" rx="1.5"/><path class="s-pic__cut" d="M41 46.5h30"/><rect class="s-pic__ink" x="41" y="55.5" width="10" height="3" rx="1.5"/><rect class="s-pic__lime" x="54" y="51.5" width="17" height="11" rx="5.5"/></svg></div>
+          <div><h3 class="s-h3">Know the total first</h3><p>All interest and fees are shown before you confirm a loan. No hidden fees.</p></div>
+        </li>
+        <li class="s-card" data-rise>
+          <div><h3 class="s-h3">One valid ID, no payslip</h3><p>No collateral either. Take a photo of your ID and a selfie, right in the app.</p></div>
+          <div class="s-card__pic"><svg class="s-pic" viewBox="13 11 90 66" aria-hidden="true"><path class="s-pic__paper" d="M26 17h58a7 7 0 0 1 7 7v24.6a13 13 0 0 0-16.4 17.4H26a7 7 0 0 1-7-7V24a7 7 0 0 1 7-7z"/><rect class="s-pic__photo" x="26" y="25" width="22" height="27" rx="4"/><circle class="s-pic__ink" cx="37" cy="34.5" r="4.75"/><path class="s-pic__ink" d="M29 52v-1a8 7.5 0 0 1 16 0v1z"/><rect class="s-pic__ink" x="55" y="27.5" width="22" height="3" rx="1.5"/><rect class="s-pic__line" x="55" y="36" width="28" height="3" rx="1.5"/><rect class="s-pic__line" x="55" y="43.5" width="16" height="3" rx="1.5"/><circle class="s-pic__lime" cx="87" cy="61" r="10.5"/><path class="s-pic__check" d="M82.4 61.3l3.2 3.1 5.9-6.2"/></svg></div>
+        </li>
+        <li class="s-card" data-rise>
+          <div><h3 class="s-h3">Choose 3, 6 or 8 payments</h3><p>One payment every 15 days, then a small final payment on day 180.</p></div>
+          <div class="s-card__pic"><svg class="s-pic" viewBox="24 7 64 70" aria-hidden="true"><path class="s-pic__paper" d="M31 27h50v37a7 7 0 0 1-7 7H38a7 7 0 0 1-7-7z"/><path class="s-pic__ink" d="M38 13h36a7 7 0 0 1 7 7v8H31v-8a7 7 0 0 1 7-7z"/><circle class="s-pic__paper" cx="44" cy="20.5" r="2"/><circle class="s-pic__paper" cx="68" cy="20.5" r="2"/><circle class="s-pic__line" cx="41" cy="39.5" r="1.75"/><circle class="s-pic__lime" cx="51" cy="39.5" r="4.25"/><circle class="s-pic__line" cx="61" cy="39.5" r="1.75"/><circle class="s-pic__line" cx="71" cy="39.5" r="1.75"/><circle class="s-pic__line" cx="41" cy="49.25" r="1.75"/><circle class="s-pic__line" cx="51" cy="49.25" r="1.75"/><circle class="s-pic__lime" cx="61" cy="49.25" r="4.25"/><circle class="s-pic__line" cx="71" cy="49.25" r="1.75"/><circle class="s-pic__line" cx="41" cy="59" r="1.75"/><circle class="s-pic__line" cx="51" cy="59" r="1.75"/><circle class="s-pic__line" cx="61" cy="59" r="1.75"/><circle class="s-pic__lime" cx="71" cy="59" r="4.25"/></svg></div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="s-wrap s-how" id="how" aria-labelledby="t-how">
+      <h2 class="s-h2" id="t-how" data-split>Four steps, all on your phone</h2>
+      <ol class="s-steps" data-stack>
+        <li class="s-step" style="--n:0">
+          <div class="s-step__card">
+            <div class="s-step__text">
+              <span class="s-part" aria-hidden="true"><svg viewBox="0 0 172 172"><use href="#s-quarter" class="is-on" transform="rotate(0 86 86)"/><use href="#s-quarter" transform="rotate(90 86 86)"/><use href="#s-quarter" transform="rotate(180 86 86)"/><use href="#s-quarter" transform="rotate(270 86 86)"/></svg><b>1</b></span>
+              <h3 class="s-h3">Apply with your ID</h3>
+              <p class="s-lead">Five short steps in the app, about 5 minutes. You need one valid ID, a selfie and two trusted contacts.</p>
+            </div>
+            <div class="s-phone s-phone--light"><div class="s-phone__screen"><img src="img/apply.webp" width="720" height="1080" alt="The app, step 2 of 5: the front and back of a PhilSys National ID are added." loading="lazy" decoding="async"></div></div>
+          </div>
+        </li>
+        <li class="s-step" style="--n:1">
+          <div class="s-step__card">
+            <div class="s-step__text">
+              <span class="s-part" aria-hidden="true"><svg viewBox="0 0 172 172"><use href="#s-quarter" class="is-on" transform="rotate(0 86 86)"/><use href="#s-quarter" class="is-on" transform="rotate(90 86 86)"/><use href="#s-quarter" transform="rotate(180 86 86)"/><use href="#s-quarter" transform="rotate(270 86 86)"/></svg><b>2</b></span>
+              <h3 class="s-h3">Get your answer</h3>
+              <p class="s-lead">Usually in a few minutes. We text you, so there’s no need to wait by the phone.</p>
+            </div>
+            <div class="s-phone s-phone--ink"><div class="s-phone__screen"><img src="img/answer.webp" width="720" height="1080" alt="The app’s Home: “You can borrow up to ₱40,000”, any amount from ₱500." loading="lazy" decoding="async"></div></div>
+          </div>
+        </li>
+        <li class="s-step" style="--n:2">
+          <div class="s-step__card">
+            <div class="s-step__text">
+              <span class="s-part" aria-hidden="true"><svg viewBox="0 0 172 172"><use href="#s-quarter" class="is-on" transform="rotate(0 86 86)"/><use href="#s-quarter" class="is-on" transform="rotate(90 86 86)"/><use href="#s-quarter" class="is-on" transform="rotate(180 86 86)"/><use href="#s-quarter" transform="rotate(270 86 86)"/></svg><b>3</b></span>
+              <h3 class="s-h3">Choose your amount</h3>
+              <p class="s-lead">Any amount from ₱500, in 3, 6 or 8 payments. Open the payment schedule and see every payment before you confirm.</p>
+            </div>
+            <div class="s-phone s-phone--ink"><div class="s-phone__screen"><img src="img/choose.webp" width="720" height="1080" alt="The app: an amount on a slider, 3, 6 or 8 payments, a loan term of 180 days and a link to the payment schedule." loading="lazy" decoding="async"></div></div>
+          </div>
+        </li>
+        <li class="s-step" style="--n:3">
+          <div class="s-step__card">
+            <div class="s-step__text">
+              <span class="s-part" aria-hidden="true"><svg viewBox="0 0 172 172"><use href="#s-quarter" class="is-on" transform="rotate(0 86 86)"/><use href="#s-quarter" class="is-on" transform="rotate(90 86 86)"/><use href="#s-quarter" class="is-on" transform="rotate(180 86 86)"/><use href="#s-quarter" class="is-on" transform="rotate(270 86 86)"/></svg><b>4</b></span>
+              <h3 class="s-h3">Get your money</h3>
+              <p class="s-lead">In your e-&#8288;wallet or bank account, usually within 2 hours, 8&nbsp;AM&nbsp;–&#8288;&nbsp;8&nbsp;PM.</p>
+            </div>
+            <div class="s-phone s-phone--ink"><div class="s-phone__screen"><img src="img/money.webp" width="720" height="1080" alt="The app’s Home: the loan is in review and will be sent to a GCash account, usually within 2 hours." loading="lazy" decoding="async"></div></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="s-pay" id="payments" aria-labelledby="t-pay">
+      <div class="s-wrap s-pay__in">
+        <div class="s-pay__text">
+          <h2 class="s-h2" id="t-pay" data-split>Pay a little at a time</h2>
+          <p class="s-lead" data-rise>Every loan is 180 days. You pay every 15 days, then a small final payment on day 180.</p>
+          <fieldset class="s-terms" data-rise>
+            <legend class="s-sr">How many payments</legend>
+            <label><input type="radio" name="n" value="3" checked><span>3 payments</span></label>
+            <label><input type="radio" name="n" value="6"><span>6 payments</span></label>
+            <label><input type="radio" name="n" value="8"><span>8 payments</span></label>
+          </fieldset>
+        </div>
+        <div class="s-ring" data-ring>
+          <p class="s-sr" data-ring-text aria-live="polite"></p>
+        </div>
+        <dl class="s-facts" data-rise>
+          <div><dt>Pay early</dt><dd>You only pay interest for the days you actually borrowed.</dd></div>
+          <div><dt>Settle early</dt><dd>We waive 100% of the final payment’s interest &amp; fees.</dd></div>
+          <div><dt>A few days late</dt><dd>There’s no late fee for the first 3 days.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="s-wrap s-safe" id="safety" aria-labelledby="t-safe">
+      <div class="s-safe__top">
+        <div>
+          <h2 class="s-h2" id="t-safe" data-split>Licensed, and easy to check</h2>
+          <p class="s-lead" data-rise>PocoCash is run by Copperstone Lending Inc., registered with the Securities and Exchange Commission (SEC).</p>
+          <p class="s-links" data-rise>
+            <a href="https://www.sec.gov.ph/lending-companies-and-financing-companies-2/list-of-lending-companies/" target="_blank" rel="noopener">Check on the SEC website<svg class="s-icon" viewBox="96 160 24 24" aria-hidden="true"><path d="M107 165C107.552 165 108 165.448 108 166C108 166.552 107.552 167 107 167H101C100.735 167 100.481 167.105 100.293 167.293C100.105 167.481 100 167.735 100 168V179C100 179.265 100.105 179.519 100.293 179.707C100.481 179.895 100.735 180 101 180H112C112.265 180 112.519 179.895 112.707 179.707C112.895 179.519 113 179.265 113 179V173C113 172.448 113.448 172 114 172C114.552 172 115 172.448 115 173V179C115 179.796 114.684 180.558 114.121 181.121C113.558 181.684 112.796 182 112 182H101C100.204 182 99.4415 181.684 98.8789 181.121C98.3163 180.558 98 179.796 98 179V168C98 167.204 98.3163 166.442 98.8789 165.879C99.4415 165.316 100.204 165 101 165H107ZM117 162C117.056 162 117.111 162.006 117.165 162.015C117.174 162.016 117.183 162.017 117.191 162.019L117.201 162.021C117.211 162.023 117.221 162.025 117.23 162.027C117.251 162.032 117.272 162.037 117.292 162.043C117.341 162.058 117.387 162.078 117.433 162.1C117.447 162.106 117.461 162.113 117.475 162.12C117.62 162.199 117.744 162.313 117.835 162.45C117.86 162.488 117.881 162.527 117.9 162.566C117.922 162.612 117.941 162.658 117.956 162.707C117.962 162.727 117.967 162.748 117.972 162.769C117.989 162.843 118 162.92 118 163V169C118 169.552 117.552 170 117 170C116.448 170 116 169.552 116 169V165.414L106.707 174.707C106.317 175.098 105.683 175.098 105.293 174.707C104.902 174.317 104.902 173.683 105.293 173.293L114.586 164H111C110.448 164 110 163.552 110 163C110 162.448 110.448 162 111 162H117Z"/></svg></a>
+            <a href="https://verify.bir.gov.ph/correspondence/4592d0b82dc447179188edf117a1360a" target="_blank" rel="noopener">Check on the BIR website<svg class="s-icon" viewBox="96 160 24 24" aria-hidden="true"><path d="M107 165C107.552 165 108 165.448 108 166C108 166.552 107.552 167 107 167H101C100.735 167 100.481 167.105 100.293 167.293C100.105 167.481 100 167.735 100 168V179C100 179.265 100.105 179.519 100.293 179.707C100.481 179.895 100.735 180 101 180H112C112.265 180 112.519 179.895 112.707 179.707C112.895 179.519 113 179.265 113 179V173C113 172.448 113.448 172 114 172C114.552 172 115 172.448 115 173V179C115 179.796 114.684 180.558 114.121 181.121C113.558 181.684 112.796 182 112 182H101C100.204 182 99.4415 181.684 98.8789 181.121C98.3163 180.558 98 179.796 98 179V168C98 167.204 98.3163 166.442 98.8789 165.879C99.4415 165.316 100.204 165 101 165H107ZM117 162C117.056 162 117.111 162.006 117.165 162.015C117.174 162.016 117.183 162.017 117.191 162.019L117.201 162.021C117.211 162.023 117.221 162.025 117.23 162.027C117.251 162.032 117.272 162.037 117.292 162.043C117.341 162.058 117.387 162.078 117.433 162.1C117.447 162.106 117.461 162.113 117.475 162.12C117.62 162.199 117.744 162.313 117.835 162.45C117.86 162.488 117.881 162.527 117.9 162.566C117.922 162.612 117.941 162.658 117.956 162.707C117.962 162.727 117.967 162.748 117.972 162.769C117.989 162.843 118 162.92 118 163V169C118 169.552 117.552 170 117 170C116.448 170 116 169.552 116 169V165.414L106.707 174.707C106.317 175.098 105.683 175.098 105.293 174.707C104.902 174.317 104.902 173.683 105.293 173.293L114.586 164H111C110.448 164 110 163.552 110 163C110 162.448 110.448 162 111 162H117Z"/></svg></a>
+          </p>
+        </div>
+        <!-- the app's own card: site.js puts CS.LicenceCard with hover in the place of this one, which is the same without the moving light -->
+        <div class="s-licence" data-licence>
+          <div class="cs-licence"><span class="cs-holo" aria-hidden="true"></span><img class="cs-brandlogo cs-licence__logo" src="../shared/cs-ui/assets/brand/pococash-horizontal-color-on-ink.svg" alt="PocoCash" style="height:var(--space-900)"><span class="cs-licence__title"><span class="cs-t-label-large">Licensed by the SEC</span></span><span class="cs-t-paragraph-small cs-licence__soft">Copperstone Lending Inc.</span><span class="cs-licence__foot"><span class="cs-licence__pair"><span class="cs-t-paragraph-xsmall cs-licence__soft">SEC Registration No.</span><span class="cs-t-label-xsmall cs-licence__no">2021050012959-04</span></span><span class="cs-licence__pair"><span class="cs-t-paragraph-xsmall cs-licence__soft">Certificate of Authority No.</span><span class="cs-t-label-xsmall cs-licence__no">3454</span></span></span></div>
+        </div>
+      </div>
+      <ul class="s-rows">
+        <li data-rise><svg class="s-icon" viewBox="352 128 24 24" aria-hidden="true"><path d="M364 142C365.326 142 366.597 142.527 367.535 143.465C368.473 144.403 369 145.674 369 147V149C369 149.552 368.552 150 368 150C367.448 150 367 149.552 367 149V147C367 146.204 366.684 145.442 366.121 144.879C365.558 144.316 364.796 144 364 144H358C357.204 144 356.442 144.316 355.879 144.879C355.316 145.442 355 146.204 355 147V149C355 149.552 354.552 150 354 150C353.448 150 353 149.552 353 149V147C353 145.674 353.527 144.403 354.465 143.465C355.403 142.527 356.674 142 358 142H364ZM370.032 142.88C370.17 142.345 370.715 142.024 371.25 142.162C372.323 142.439 373.273 143.064 373.952 143.939C374.631 144.815 374.999 145.891 375 146.999V149C375 149.552 374.552 150 374 150C373.448 150 373 149.552 373 149V147.001L372.989 146.753C372.941 146.177 372.727 145.625 372.371 145.165C371.964 144.64 371.394 144.264 370.75 144.098C370.215 143.96 369.894 143.415 370.032 142.88ZM361 130C363.761 130 366 132.239 366 135C366 137.761 363.761 140 361 140C358.239 140 356 137.761 356 135C356 132.239 358.239 130 361 130ZM367.032 130.877C367.171 130.342 367.716 130.022 368.251 130.16C369.323 130.438 370.272 131.064 370.95 131.94C371.628 132.816 371.996 133.892 371.996 135C371.996 136.108 371.628 137.184 370.95 138.06C370.272 138.936 369.323 139.562 368.251 139.84C367.716 139.978 367.171 139.658 367.032 139.123C366.894 138.589 367.215 138.043 367.749 137.904C368.392 137.738 368.962 137.362 369.369 136.836C369.776 136.31 369.996 135.664 369.996 135C369.996 134.336 369.776 133.69 369.369 133.164C368.962 132.638 368.392 132.262 367.749 132.096C367.214 131.957 366.894 131.412 367.032 130.877ZM361 132C359.343 132 358 133.343 358 135C358 136.657 359.343 138 361 138C362.657 138 364 136.657 364 135C364 133.343 362.657 132 361 132Z"/></svg><h3>Your contacts stay private</h3><p>We only see the ones you pick, and only contact them if we can’t reach you.</p></li>
+        <li data-rise><svg class="s-icon" viewBox="64 32 24 24" aria-hidden="true"><path d="M76 33C77.5913 33 79.117 33.6326 80.2422 34.7578C81.3674 35.883 82 37.4087 82 39V42H83C84.6569 42 86 43.3431 86 45V52C86 53.6569 84.6569 55 83 55H69C67.3431 55 66 53.6569 66 52V45C66 43.3431 67.3431 42 69 42H70V39C70 37.4087 70.6326 35.883 71.7578 34.7578C72.883 33.6326 74.4087 33 76 33ZM69 44C68.4477 44 68 44.4477 68 45V52C68 52.5523 68.4477 53 69 53H83C83.5523 53 84 52.5523 84 52V45C84 44.4477 83.5523 44 83 44H69ZM76 35C74.9391 35 73.922 35.4217 73.1719 36.1719C72.4217 36.922 72 37.9391 72 39V42H80V39C80 37.9391 79.5783 36.922 78.8281 36.1719C78.078 35.4217 77.0609 35 76 35Z"/></svg><h3>Your data is never sold</h3><p>It’s encrypted and only used to run your account.</p></li>
+        <li data-rise><svg class="s-icon" viewBox="320 128 24 24" aria-hidden="true"><path d="M332 129C333.313 129 334.614 129.258 335.827 129.761C337.04 130.263 338.143 131 339.071 131.929C340 132.857 340.737 133.96 341.239 135.173C341.742 136.386 342 137.687 342 139V146C342 147.326 341.473 148.597 340.535 149.535C339.597 150.473 338.326 151 337 151H332C331.448 151 331 150.552 331 150C331 149.448 331.448 149 332 149H337C337.796 149 338.558 148.684 339.121 148.121C339.473 147.769 339.728 147.338 339.87 146.87C339.59 146.955 339.298 147 339 147H338C337.204 147 336.442 146.684 335.879 146.121C335.316 145.558 335 144.796 335 144V141C335 140.204 335.316 139.442 335.879 138.879C336.442 138.316 337.204 138 338 138H339.935C339.845 137.293 339.664 136.599 339.391 135.938C338.989 134.968 338.4 134.086 337.657 133.343C336.914 132.6 336.032 132.011 335.062 131.609C334.091 131.207 333.051 131 332 131C330.949 131 329.909 131.207 328.938 131.609C327.968 132.011 327.086 132.6 326.343 133.343C325.6 134.086 325.011 134.968 324.609 135.938C324.336 136.599 324.155 137.293 324.065 138H326C326.796 138 327.558 138.316 328.121 138.879C328.684 139.442 329 140.204 329 141V144C329 144.796 328.684 145.558 328.121 146.121C327.558 146.684 326.796 147 326 147H325C324.204 147 323.442 146.684 322.879 146.121C322.316 145.558 322 144.796 322 144V139C322 137.687 322.258 136.386 322.761 135.173C323.263 133.96 324 132.857 324.929 131.929C325.857 131 326.96 130.263 328.173 129.761C329.386 129.258 330.687 129 332 129ZM324 144C324 144.265 324.105 144.519 324.293 144.707C324.481 144.895 324.735 145 325 145H326C326.265 145 326.519 144.895 326.707 144.707C326.895 144.519 327 144.265 327 144V141C327 140.735 326.895 140.481 326.707 140.293C326.519 140.105 326.265 140 326 140H324V144ZM338 140C337.735 140 337.481 140.105 337.293 140.293C337.105 140.481 337 140.735 337 141V144C337 144.265 337.105 144.519 337.293 144.707C337.481 144.895 337.735 145 338 145H339C339.265 145 339.519 144.895 339.707 144.707C339.895 144.519 340 144.265 340 144V140H338Z"/></svg><h3>Real people to help</h3><p>Chat with our team, 8&nbsp;AM&nbsp;–&#8288;&nbsp;8&nbsp;PM.</p></li>
+      </ul>
+      <div class="s-scam" data-rise>
+        <div>
+          <h3 class="s-h3">If they ask for your code, it isn’t us</h3>
+          <p>PocoCash will never ask for your one-time code or password, by chat, call or text. And we never ask you to pay outside the app.</p>
+        </div>
+        <img src="../shared/cs-ui/assets/art/scams.webp" width="520" height="520" alt="" loading="lazy" decoding="async">
+      </div>
+    </section>
+
+    <section class="s-wrap s-faqs" id="faqs" aria-labelledby="t-faqs">
+      <div class="s-faqs__head">
+        <h2 class="s-h2" id="t-faqs" data-split>FAQs</h2>
+        <p data-rise>Still need help? Our team is here 8&nbsp;AM&nbsp;–&#8288;&nbsp;8&nbsp;PM, in the app’s chat.</p>
+      </div>
+      <div class="s-faqs__list">
+          <details name="faq">
+            <summary>Who can borrow?<svg class="s-icon" viewBox="128 0 24 24" aria-hidden="true"><path d="M145.293 8.29297C145.683 7.90244 146.316 7.90244 146.707 8.29297C147.097 8.6835 147.097 9.31653 146.707 9.70703L140.707 15.707C140.316 16.0975 139.683 16.0975 139.293 15.707L133.293 9.70703C132.902 9.31651 132.902 8.68349 133.293 8.29297C133.683 7.90244 134.316 7.90244 134.707 8.29297L140 13.5859L145.293 8.29297Z"/></svg></summary>
+            <p>Filipino citizens over 18. You need one valid ID and an e-&#8288;wallet or bank account for the money.</p>
+          </details>
+          <details name="faq">
+            <summary>How much can I borrow?<svg class="s-icon" viewBox="128 0 24 24" aria-hidden="true"><path d="M145.293 8.29297C145.683 7.90244 146.316 7.90244 146.707 8.29297C147.097 8.6835 147.097 9.31653 146.707 9.70703L140.707 15.707C140.316 16.0975 139.683 16.0975 139.293 15.707L133.293 9.70703C132.902 9.31651 132.902 8.68349 133.293 8.29297C133.683 7.90244 134.316 7.90244 134.707 8.29297L140 13.5859L145.293 8.29297Z"/></svg></summary>
+            <p>Any amount from ₱500, in steps of ₱100, up to ₱40,000. The app shows your own maximum once you’re approved. Pay on time to borrow a bigger amount next time.</p>
+          </details>
+          <details name="faq">
+            <summary>How fast do I get the money?<svg class="s-icon" viewBox="128 0 24 24" aria-hidden="true"><path d="M145.293 8.29297C145.683 7.90244 146.316 7.90244 146.707 8.29297C147.097 8.6835 147.097 9.31653 146.707 9.70703L140.707 15.707C140.316 16.0975 139.683 16.0975 139.293 15.707L133.293 9.70703C132.902 9.31651 132.902 8.68349 133.293 8.29297C133.683 7.90244 134.316 7.90244 134.707 8.29297L140 13.5859L145.293 8.29297Z"/></svg></summary>
+            <p>Most loans are reviewed and sent within 2 hours, 8&nbsp;AM&nbsp;–&#8288;&nbsp;8&nbsp;PM. We text you when it’s on the way.</p>
+          </details>
+          <details name="faq">
+            <summary>What will it cost?<svg class="s-icon" viewBox="128 0 24 24" aria-hidden="true"><path d="M145.293 8.29297C145.683 7.90244 146.316 7.90244 146.707 8.29297C147.097 8.6835 147.097 9.31653 146.707 9.70703L140.707 15.707C140.316 16.0975 139.683 16.0975 139.293 15.707L133.293 9.70703C132.902 9.31651 132.902 8.68349 133.293 8.29297C133.683 7.90244 134.316 7.90244 134.707 8.29297L140 13.5859L145.293 8.29297Z"/></svg></summary>
+            <p>It depends on the amount and the number of payments you choose. The app shows all interest and fees, the total and every payment before you confirm.</p>
+          </details>
+          <details name="faq">
+            <summary>Will you call my contacts?<svg class="s-icon" viewBox="128 0 24 24" aria-hidden="true"><path d="M145.293 8.29297C145.683 7.90244 146.316 7.90244 146.707 8.29297C147.097 8.6835 147.097 9.31653 146.707 9.70703L140.707 15.707C140.316 16.0975 139.683 16.0975 139.293 15.707L133.293 9.70703C132.902 9.31651 132.902 8.68349 133.293 8.29297C133.683 7.90244 134.316 7.90244 134.707 8.29297L140 13.5859L145.293 8.29297Z"/></svg></summary>
+            <p>SEC rules ask us for emergency contacts, so you add two people you trust. We’ll only contact them if we can’t reach you, and we never share your loan details with them. If you choose from your phone, we only see the contact you pick.</p>
+          </details>
+          <details name="faq">
+            <summary>What if I pay late?<svg class="s-icon" viewBox="128 0 24 24" aria-hidden="true"><path d="M145.293 8.29297C145.683 7.90244 146.316 7.90244 146.707 8.29297C147.097 8.6835 147.097 9.31653 146.707 9.70703L140.707 15.707C140.316 16.0975 139.683 16.0975 139.293 15.707L133.293 9.70703C132.902 9.31651 132.902 8.68349 133.293 8.29297C133.683 7.90244 134.316 7.90244 134.707 8.29297L140 13.5859L145.293 8.29297Z"/></svg></summary>
+            <p>There’s no late fee for the first 3 days. From day 4 a late fee is added each day, and borrowing may be paused until you pay.</p>
+          </details>
+          <details name="faq">
+            <summary>Can I pay early?<svg class="s-icon" viewBox="128 0 24 24" aria-hidden="true"><path d="M145.293 8.29297C145.683 7.90244 146.316 7.90244 146.707 8.29297C147.097 8.6835 147.097 9.31653 146.707 9.70703L140.707 15.707C140.316 16.0975 139.683 16.0975 139.293 15.707L133.293 9.70703C132.902 9.31651 132.902 8.68349 133.293 8.29297C133.683 7.90244 134.316 7.90244 134.707 8.29297L140 13.5859L145.293 8.29297Z"/></svg></summary>
+            <p>Yes. You can make your next payment early, or pay off the whole loan at any time. You only pay interest for the days you actually borrowed, and when you settle early we waive the final payment’s interest and fees.</p>
+          </details>
+          <details name="faq">
+            <summary>How do I delete my account?<svg class="s-icon" viewBox="128 0 24 24" aria-hidden="true"><path d="M145.293 8.29297C145.683 7.90244 146.316 7.90244 146.707 8.29297C147.097 8.6835 147.097 9.31653 146.707 9.70703L140.707 15.707C140.316 16.0975 139.683 16.0975 139.293 15.707L133.293 9.70703C132.902 9.31651 132.902 8.68349 133.293 8.29297C133.683 7.90244 134.316 7.90244 134.707 8.29297L140 13.5859L145.293 8.29297Z"/></svg></summary>
+            <p>In the app, go to Account → Manage account → Delete my account. You can delete it once you have no loan to pay off and no application in progress.</p>
+          </details>
+      </div>
+    </section>
+  </div>
+
+  <section class="s-get" id="get" aria-labelledby="t-get">
+    <div class="s-wrap s-get__in">
+      <h2 class="s-display" id="t-get" data-split><span class="s-line">Need <span class="s-lime">a little</span></span> <span class="s-line">cash?</span></h2>
+      <p class="s-lead" data-rise>Apply in about 5 minutes with one valid ID.</p>
+      <div class="s-actions" data-rise><a class="s-btn s-btn--lime" data-get href="../app/">Get the app</a></div>
+    </div>
+    <div class="s-scene s-scene--door"><img src="../shared/cs-ui/assets/art/hero-welcome.webp" width="1440" height="800" alt="" loading="lazy" decoding="async"></div>
+  </section>
+</main>
+
+<footer class="s-foot">
+  <div class="s-wrap">
+    <div class="s-foot__top">
+      <img src="../shared/cs-ui/assets/brand/pococash-horizontal-color-on-ink.svg" alt="PocoCash" width="148" height="38" loading="lazy">
+      <nav aria-label="Footer">
+        <a href="#how">How it works</a>
+        <a href="#payments">Payments</a>
+        <a href="#safety">Safety</a>
+        <a href="#faqs">FAQs</a>
+        <a href="mailto:help@pococash.ph">help@pococash.ph</a>
+      </nav>
+    </div>
+    <div class="s-foot__legal">
+      <p>PocoCash is operated by Copperstone Lending Inc. · <span>SEC Registration No. 2021050012959-04</span> · <span>Certificate of Authority No. 3454</span> · <span>BIR RSN 044RC20250000010797</span></p>
+      <p>Unit 1907, The Trade and Financial Tower, 7th Avenue corner 32nd Street, Bonifacio Global City, Taguig, Metro Manila 1635, Philippines</p>
+      <p>All interest and fees are shown before you confirm a loan. Every loan is subject to review. For Filipino citizens over 18.</p>
+      <p>© 2026 Copperstone Lending Inc.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="bits.js" defer></script>
+<script src="site.js" defer></script>
+</body>
+</html>

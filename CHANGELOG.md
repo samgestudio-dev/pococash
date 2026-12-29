@@ -12,6 +12,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-29 · PocoCash
 
+- website (new, not part of the app): one page in `site/`, with the app’s tokens, font, logos, illustrations and `CS.LicenceCard` (`hover`); animations adapted from React Bits; `node tools/site.mjs --check` holds its numbers against `app/data.js`. Nothing changes in the app. Change #83
 - website only: the licence card has a new prop `hover`: the mouse turns the card and its light goes along (`CS.LicenceCard`, `CS.HoloGlow`, `MT.HOLO.HAND…`). Off by default, nothing changes in the app. Change #82
 - home, pay, account: the tab bar has solid icons, black (white in Dark), and a green capsule (88 × 52, `--cs-tab-w`, `--cs-tab-h`) behind the open tab’s icon and label, black on it in both themes; Pay is a bill instead of a wallet; no motion any more (`CS.BottomNav`; `MT.TAB` and its CSS variables are gone). 64 high again (was 56), so pages are 8 shorter and Pay’s calendar shows the whole month from 788 high. Takes back #75. **Breaking**. Change #81
 - account: the three social logos at its foot are hidden for now: `CS.AccountFoot` shows them only with the new prop `social` (Tune → Social accounts). Change #78
