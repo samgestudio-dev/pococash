@@ -101,9 +101,6 @@
     /* ROUTE (owner 2026-12-28): the light on the money's way (CS.TransferRoute): LOOP, s for one round (the run, the ring, a rest); EASE, how it speeds up and slows down on
        its run. When it leaves, arrives and goes out within the round: the keyframes cs-route-run and cs-route-ring in cs-ui.css */
     ROUTE: { LOOP: 3.6, EASE: [0.4, 0, 0.2, 1] },
-    /* TAB (ms, owner 2026-12-29): the tab bar's icons (CS.BottomNav). The solid icon shows through a circle that opens from the middle of its lit piece (OPEN, on EASE: with the white sheet's
-       own move, SWAP.MOVE) and closes into it again when the tab is left (CLOSE, on EASE_SOFT); the piece settles into its size over LIT from LIT_AT, a hair past it and back (POP), a second one STEP after the first */
-    TAB: { OPEN: 340, CLOSE: 200, EASE: [0.4, 0, 0.2, 1], LIT: 360, LIT_AT: 50, STEP: 40, POP: [0.34, 1.6, 0.64, 1] },
     THEME_FADE: { duration: 0.36, ease: EASE_SOFT },          /* … while the whole page fades from Light to Dark or back under it (CS.themeFade) */
     KEYBOARD: { duration: 0.25, ease: EASE },                 /* the bottom bar and an open sheet going up and down with the phone's keyboard (keyboard.js) */
     PULSE: { duration: 1.2 }                                  /* the face check breathing, loops */
@@ -120,9 +117,7 @@
       'dur-morph-color': ms(MT.MORPH_COLOR.duration), 'dur-rows': ms(MT.MORPH_ROWS.duration), 'rows-at': ms(MT.MORPH_ROWS.delay), 'rows-step': ms(MT.MORPH_ROWS.step),
       'dur-press': MT.PRESS.OUT + 'ms', 'press-layer': MT.PRESS.LAYER, 'press-layer-fill': MT.PRESS.LAYER_FILL,
       'dur-pick': ms(MT.PICK.duration), 'dur-ticker': ms(MT.TICKER.duration), 'dur-theme': ms(MT.THEME_FADE.duration * MT.SLOW), 'dur-pulse': ms(MT.PULSE.duration), 'dur-holo': ms(MT.HOLO.IN),
-      'dur-route': ms(MT.ROUTE.LOOP), 'ease-route': CS.bezier(MT.ROUTE.EASE),
-      'dur-tab': MT.TAB.OPEN * MT.SLOW + 'ms', 'dur-tab-close': MT.TAB.CLOSE * MT.SLOW + 'ms', 'ease-tab': CS.bezier(MT.TAB.EASE),
-      'dur-tab-lit': MT.TAB.LIT * MT.SLOW + 'ms', 'tab-lit-at': MT.TAB.LIT_AT * MT.SLOW + 'ms', 'tab-step': MT.TAB.STEP * MT.SLOW + 'ms', 'ease-tab-pop': CS.bezier(MT.TAB.POP) };
+      'dur-route': ms(MT.ROUTE.LOOP), 'ease-route': CS.bezier(MT.ROUTE.EASE) };
     Object.keys(v).forEach(function (k) { s.setProperty('--cs-' + k, v[k]); });
   })();
   /* themeFade(change): Light ↔ Dark is never a cut (owner 2026-12-23). change() switches the theme at once; the phone keeps a picture of the page

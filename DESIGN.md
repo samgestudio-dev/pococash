@@ -191,8 +191,8 @@ Every gap and padding is a scale token — zeros too. The page margin is 16 (`sc
 | `scale1000` | `--space-1000` | 40 | Circle buttons on dark tops |
 | `scale1100` | `--space-1100` | 44 | — |
 | `scale1200` | `--space-1200` | 48 | Large pills, big gaps |
-| `scale1400` | `--space-1400` | 56 | Buttons, list rows, nav bar, tab bar; full sheets sit 56 from the top |
-| `scale1600` | `--space-1600` | 64 | Sheet header |
+| `scale1400` | `--space-1400` | 56 | Buttons, list rows, nav bar; full sheets sit 56 from the top |
+| `scale1600` | `--space-1600` | 64 | Sheet header, tab bar |
 | `scale2400` | `--space-2400` | 96 | Illustrations |
 | `scale2800` | `--space-2800` | 112 | — |
 | `scale3200` | `--space-3200` | 128 | Board margins (Figma docs) |
@@ -206,7 +206,7 @@ Every gap and padding is a scale token — zeros too. The page margin is 16 (`sc
 | Handle row · Sheet header | 20 · 64 | Every sheet: the handle on top, then the header; handle → title / × is 28. |
 | List row · Button | 56 | Rows and the primary button share the 56 rhythm; icons 24, logos 32. |
 | Bottom bar | 88 | One full-width button with 16 around it. Consent footers (Borrow "Confirm"): 12 / 12 / 12. |
-| Tab bar | 56 | Home · Pay · Account: icon 24, 4, label 16 (`Label/XSmall`), 6 above and below; a hairline on top; the gesture bar (24) under it. No pill (owner, 2026-12-29): a closed tab is a line icon in `contentTertiary`, the open one the same outline, solid, over a bold label. Lime is only in one piece of it (the door, the clasp, the person); in Dark the icon is Lime and the piece cut out, a little larger. Held: a layer of 64 × 48 round icon and label. |
+| Tab bar | 64 | Home · Pay · Account (owner, 2026-12-29). In the middle of each third a capsule of 88 × 52 (`radiusFull`), 6 above and below: 6, icon 24, 2, label 16 (`Label/XSmall`), 4. A hairline on top; the gesture bar (24) under it. Every icon is solid, one piece with one thing cut out of it (the door, the bill’s two lines, the person), in `contentPrimary`: black, white in Dark with a slightly larger cut-out. The open tab: the capsule in `backgroundBrand`, icon and bold label in `contentOnBrand`, black in both themes. Held: the grey layer in the capsule’s shape. No motion when the tab changes. |
 | Dark top + sheet | −16 overlap | Home / Borrow: the top stays put; the sheet overlaps it by 16 and rises to 8 under the app bar. In Dark the sheet (Home, Pay, Account, Borrow, with its bottom bar and the tab bar) is #212121, a step lighter than a plain page, so it comes off the #0A0A0A top; grounds and lines on it go one step up with it (owner, 2026-12-28). |
 | Full sheets | 56 from the top | Searchable lists (banks, payment methods, city) are fixed height, so a search never shrinks them. |
 
@@ -324,7 +324,6 @@ caret) are named in cs-ui.css; the splash keeps its own set at the top of splash
 | `THEME` (GSAP) | sun → moon 0.52 s: rays in 0.12 s, the disc grows 0.3 s from 0.08 s, the bite slides over it 0.38 s from 0.14 s · moon → sun 0.6 s: bite out 0.22 s, the disc shrinks 0.34 s, rays out 0.28 s each from 0.2 s, 0.018 s apart, clockwise · power3.out, power1.in, back.out(2) for the rays | Account's theme switch (`CS.ThemeToggle`): one drawing that turns from one icon into the other. The only place GSAP is used |
 | `ROUTE` | loops every 3.6 s · the light runs 1.8 s, `[0.4, 0, 0.2, 1]` · the ring comes as it arrives (from 1.13 s, 0.2 s) and fades by 2.9 s, then a rest | The money's way on Home (`CS.TransferRoute`). Transform and opacity only; it waits while another page is over Home; reduced motion: a still light on the line |
 | `THEME_FADE` | 0.36 s EASE_SOFT | Light ↔ Dark: the whole page fades over (`CS.themeFade`, View Transitions, opacity only); a browser without it eases the backgrounds and borders; reduced motion: at once |
-| `TAB` | a circle opens in 0.34 s `[0.4, 0, 0.2, 1]`, closes in 0.2 s EASE_SOFT · the lit piece settles 0.36 s from 0.05 s, `[0.34, 1.6, 0.64, 1]`, a hair past its size and back; a second part 0.04 s later | A change of tab (`CS.BottomNav`): the outline stays as it is and the solid icon shows through a circle that opens in the middle of its lit piece, first the light, then the ink that runs out from it, in the time the white sheet moves (`SWAP`); the tab that is left closes into its piece again. Edges stay sharp, nothing fades through grey. The circle is a clip-path, so a 24 × 24 square repaints; the rest is transform. Reduced motion: at once |
 | `PICK` | 0.24 s EASE | A picked calendar day grows to its size, no bounce |
 | `COLOR` / `STEP` | 0.15 s / 0.3 s | A colour or border that changes state / a progress step filling |
 | `TICKER` | 0.4 s EASE | The Borrow page's offers sliding up |

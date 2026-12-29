@@ -15,6 +15,7 @@
   --cs-sysbars: calc(var(--cs-status) + var(--space-800));   /* status bar 32 + gesture bar 24: drawn in Figma's 800 frame, not on the demo's screen (.cs-center) */
   --cs-bottombar-h: calc(var(--space-1400) + 2 * var(--space-600));   /* Bottom bar with one button, 88 (30:250) */
   --cs-pay-row: 4.5rem;                         /* Payment row, a fixed 72 (39:332): no scale token */
+  --cs-tab-w: 5.5rem; --cs-tab-h: 3.25rem;      /* the capsule of a tab in the bottom nav, a fixed 88 x 52 (owner 2026-12-29): no scale tokens */
   --cs-holo-1: #6f8f3a; --cs-holo-2: #1b2c4a;   /* the licence card's glow without WebGL: lime falls off into deep blue (owner 2026-12-28) */
   --cs-licence-track: 0.04em;   /* its numbers, spaced like a card's */
   --cs-mini-paper: var(--color-white); --cs-mini-shadow: rgba(0, 0, 0, 0.1);   /* the paper of the small pictures in Why PocoCash and its soft shadow (owner 2026-12-28) */
@@ -335,24 +336,15 @@ img { display: block; }
 .cs-bottombar__total-k { color: var(--content-secondary); }
 .cs-bottombar__total-v { color: var(--content-primary); }
 .cs-bottombar__row > .cs-btn { flex: none; width: var(--space-3200); }   /* 128, scale3200 (owner 2026-11-23: narrower) */
-/* Bottom nav (owner, 2026-12-29): 56 high = 6, icon 24, 4, label 16, 6. Held: a layer of 64 x 48 round the two, not the whole third of the bar. Dark: Lime and the bar's ground change places */
-.cs-bnav { --cs-bnav-lit: var(--bg-brand); display: flex; flex: none; height: var(--space-1400); background: var(--bg-primary); box-shadow: inset 0 var(--border-width-100) 0 var(--border-opaque); }
-[data-theme="dark"] .cs-bnav { --cs-bnav-lit: var(--bg-primary); }
-.cs-bnav__item { --cs-press-inset: var(--space-100) calc(50% - var(--space-1600) / 2); display: flex; flex: 1 1 0; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-100); min-width: 0; border-radius: var(--radius-400); color: var(--content-tertiary); text-align: center; transition: color var(--cs-dur-color); }
-.cs-bnav__item.is-on { color: var(--content-primary); }
-.cs-bnav__item.is-on .cs-bnav__label { font-weight: var(--font-weight-bold); }
-/* The change of tab (MT.TAB): the line icon stays as it is, and over it the solid one shows through a circle that opens in the middle of its lit piece: first the light, then the ink that runs
-   out from it to the outline, while the piece settles into its size. The tab that is left closes into its piece again, faster. Nothing fades. (The circle is a clip-path: what repaints is this
-   24 × 24 square.) */
-.cs-bnav__icon { position: relative; flex: none; width: var(--space-800); height: var(--space-800); }
-.cs-bnav__icon > svg { position: absolute; top: 0; left: 0; display: block; width: 100%; height: 100%; }
-.cs-bnav__line { fill: none; stroke: var(--content-tertiary); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.is-on > .cs-bnav__icon > .cs-bnav__line { opacity: 0; transition: opacity 0s var(--cs-dur-tab); }   /* covered by then: no grey left at the solid icon's edge */
-.cs-bnav__solid { fill: var(--content-brand); clip-path: circle(0% at var(--cs-tab-at)); transition: clip-path var(--cs-dur-tab-close) var(--cs-ease-soft); }
-.is-on > .cs-bnav__icon > .cs-bnav__solid { clip-path: circle(var(--cs-tab-r) at var(--cs-tab-at)); transition: clip-path var(--cs-dur-tab) var(--cs-ease-tab); }
-.cs-bnav__solid > g { opacity: 0.999; }   /* the drawing is one picture before the circle cuts it: otherwise the ink shines through at the edge of the piece */
-.cs-bnav__lit { fill: var(--cs-bnav-lit); transform: var(--cs-tab-from); transform-box: fill-box; transition: transform 0s var(--cs-dur-tab-close); }
-.is-on > .cs-bnav__icon .cs-bnav__lit { transform: none; transition: transform var(--cs-dur-tab-lit) var(--cs-ease-tab-pop) calc(var(--cs-tab-lit-at) + var(--cs-tab-i) * var(--cs-tab-step)); }
+/* Bottom nav (owner, 2026-12-29): 64 high (56 was too tight: owner). In the middle of each third a capsule, 88 x 52 = 6, icon 24, 2, label 16, 4: green on the open tab, on the others only seen while
+   they are held. Icons and labels are black (white in Dark), on the green black in both themes. A change of tab has no motion */
+.cs-bnav { display: flex; flex: none; height: var(--space-1600); background: var(--bg-primary); box-shadow: inset 0 var(--border-width-100) 0 var(--border-opaque); }
+.cs-bnav__item { --cs-press-inset: calc((var(--space-1600) - var(--cs-tab-h)) / 2) max(0rem, 50% - var(--cs-tab-w) / 2); display: flex; flex: 1 1 0; align-items: center; justify-content: center; min-width: 0; border-radius: var(--radius-full); color: var(--content-primary); text-align: center; }
+.cs-bnav__item.is-on { --cs-art-light: block; --cs-art-dark: none; color: var(--content-on-brand); }   /* a black icon in Dark too, so it takes the drawing for black icons */
+.cs-bnav__ground { display: flex; flex: none; flex-direction: column; align-items: center; gap: calc(var(--space-100) / 2); width: var(--cs-tab-w); max-width: 100%; height: var(--cs-tab-h); padding-top: calc(var(--space-500) / 2); border-radius: var(--radius-full); }
+.is-on > .cs-bnav__ground { background: var(--bg-brand); }
+.is-on > .cs-bnav__ground > .cs-bnav__label { font-weight: var(--font-weight-bold); }
+.cs-bnav__icon { display: block; flex: none; width: var(--space-800); height: var(--space-800); fill: currentColor; }
 .cs-gesture { display: grid; place-items: center; height: var(--space-800); background: var(--bg-primary); flex: none; }
 .cs-gesture i { display: block; width: 6.75rem; height: var(--space-100); border-radius: var(--radius-full); background: var(--content-primary); }
 
@@ -844,8 +836,8 @@ body { isolation: isolate; }
 .cs-center { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center;
   padding: var(--space-600) 0 calc(var(--space-800) + var(--cs-sysbars)); }
 .cs-page:not(:has(> .cs-bottombar, > .cs-bnav)) .cs-center { padding-bottom: calc(var(--space-800) + var(--cs-sysbars) + var(--cs-bottombar-h)); }
-/* a tab page (the bottom nav, 56, is outside its scroller): the same middle, so the rest of the 88 (48:2591 Pay · empty, 48:2497 logged out) */
-.cs-tabs-page .cs-page:not(:has(> .cs-bottombar)) .cs-center { padding-bottom: calc(var(--space-800) + var(--cs-sysbars) + var(--cs-bottombar-h) - var(--space-1400)); }
+/* a tab page (the bottom nav, 64, is outside its scroller): the same middle, so the rest of the 88 (48:2591 Pay · empty, 48:2497 logged out) */
+.cs-tabs-page .cs-page:not(:has(> .cs-bottombar)) .cs-center { padding-bottom: calc(var(--space-800) + var(--cs-sysbars) + var(--cs-bottombar-h) - var(--space-1600)); }
 /* inside a white sheet (Pay with nothing to pay, logged out): the middle of the sheet, not of the page */
 .cs-hstage__body > div:has(> .cs-pay-sheet > .cs-center) { flex: 1 0 auto; display: flex; flex-direction: column; }
 .cs-tabs-page .cs-page:not(:has(> .cs-bottombar)) .cs-pay-sheet > .cs-center { padding-bottom: var(--space-1200); }

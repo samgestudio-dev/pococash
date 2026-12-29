@@ -12,6 +12,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-29 · PocoCash
 
+- home, pay, account: the tab bar has solid icons, black (white in Dark), and a green capsule (88 × 52, `--cs-tab-w`, `--cs-tab-h`) behind the open tab’s icon and label, black on it in both themes; Pay is a bill instead of a wallet; no motion any more (`CS.BottomNav`; `MT.TAB` and its CSS variables are gone). 64 high again (was 56), so pages are 8 shorter and Pay’s calendar shows the whole month from 788 high. Takes back #75. **Breaking**. Change #81
 - account: the three social logos at its foot are hidden for now: `CS.AccountFoot` shows them only with the new prop `social` (Tune → Social accounts). Change #78
 - account: no Permissions row any more. Its page is archived: the code stays, nothing opens it (`account`, `app-permissions`); Account no longer uses T3 and T4, Tune loses Notifications / Location on the phone. **Breaking**. Change #77
 - log in: the permissions page has four rows, Location, SMS, App usage and Camera, all required, the app can’t be used without them: Calendar, every “Optional” and “Not now” are gone (`permission`); T4 is for this page. **Breaking**. Change #76

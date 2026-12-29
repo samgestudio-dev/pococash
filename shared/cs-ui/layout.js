@@ -234,37 +234,29 @@
       p.note ? h(T, { t: 'paragraph-xsmall', className: 'cs-bottombar__note' }, p.note) : null);
   };
   /* BottomNav (30:213): the three tabs (owner: Home, Pay, Account) · on: home | repay | account · onChange(tab)
-     Redesigned (owner, 2026-12-29, option A: refined and simple). No pill: a tab that isn't open is a line icon, the open one the very same outline, solid, over a bold label. Green is
-     only in the one piece of it that is lit (the door, the clasp, the person); in Dark it is the other way round, the icon Lime and the piece cut out. Each icon is one drawing in a 24 box:
-     line (icons/house.svg, icons/wallet.svg; the person in a ring, so that it weighs as much as the two beside it) · solid · from: the middle of its lit piece and how far a circle around it has to
-     open to show all of the icon · lit: what the piece is made of, each part as [Light, Dark, how it stands before it settles, the point it settles from]. In Dark it is a little larger, because a dark
-     hole in a bright icon looks smaller than a bright spot on a dark one (both sizes are the owner's pick). The colours and the change are in cs-ui.css, its times in MT.TAB. */
+     Redesigned (owner, 2026-12-29): every icon is solid and black (white in Dark), open or not. The open tab has a green ground, a capsule round icon and label (88 x 52), both black on it in either
+     theme, the label bold. No motion. The icons are one set in a 24 box, each one solid piece with one thing cut out of it: the house and its door, the bill and its two lines, the person in a disc.
+     The bill, because icons/receipt.svg stands for payments all over the app (the wallet is the account a loan goes to). [body, what is cut out of a black icon, what is cut out of a white one]: the
+     second is a little larger, because a dark hole in a bright icon looks smaller than a bright one in a dark icon (the owner's pick, from pictures). */
   var TAB_ICON = {
-    home: { line: 'M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
-      solid: 'M2 10a3 3 0 0 1 1.063-2.292l7-5.999a3 3 0 0 1 3.874 0l7 5.999A3 3 0 0 1 22 10v9a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z', from: [12, 17.5, 17.6],
-      lit: [['M9.5 22v-7.5A1.5 1.5 0 0 1 11 13h2a1.5 1.5 0 0 1 1.5 1.5V22z', 'M9 22v-8a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v8z', 'scale(.8, .72)', 'bottom']] },
-    repay: { line: 'M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4',
-      solid: 'M5 2h13a2 2 0 0 1 2 2v2a2 2 0 0 1 2 2v3.27a2 2 0 0 1 1 1.73v2a2 2 0 0 1-1 1.73V20a2 2 0 0 1-2 2H5a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3zm0 2a1 1 0 0 0 0 2h13V4z', from: [18.6, 14, 20.8],
-      lit: [['M17.5 12.25h2.25a1.75 1.75 0 0 1 0 3.5H17.5a1.75 1.75 0 0 1 0-3.5z', 'M17.25 11.75h2a2.25 2.25 0 0 1 0 4.5h-2a2.25 2.25 0 0 1 0-4.5z', 'translateX(.6px) scale(.72)', 'center']] },
-    account: { line: 'M2.5 12a9.5 9.5 0 0 1 19 0 9.5 9.5 0 0 1-19 0zM9 10a3 3 0 0 1 6 0 3 3 0 0 1-6 0zM6.6 19.5a6 6 0 0 1 10.8 0',
-      solid: 'M1.5 12a10.5 10.5 0 0 1 21 0 10.5 10.5 0 0 1-21 0z', from: [12, 9.5, 13.4],
-      lit: [['M9.25 9.5a2.75 2.75 0 0 1 5.5 0 2.75 2.75 0 0 1-5.5 0z', 'M8.75 9.5a3.25 3.25 0 0 1 6.5 0 3.25 3.25 0 0 1-6.5 0z', 'translateY(1.2px) scale(.76)', 'center'],
-        ['M6.9 17.4a5.9 5.9 0 0 1 10.2 0A7.4 7.4 0 0 1 12 19.4a7.4 7.4 0 0 1-5.1-2z', 'M6.12 18.14a6.25 6.25 0 0 1 11.76 0 8.5 8.5 0 0 1-11.76 0z', 'translateY(1.6px)', 'bottom']] }
+    home: ['M2 10a3 3 0 0 1 1.063-2.292l7-5.999a3 3 0 0 1 3.874 0l7 5.999A3 3 0 0 1 22 10v9a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z',
+      'M9.5 22v-7.5A1.5 1.5 0 0 1 11 13h2a1.5 1.5 0 0 1 1.5 1.5V22z', 'M9 22v-8a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v8z'],
+    repay: ['M3 5a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v16.32a.9.9 0 0 1-1.4.75l-2.21-1.48a1.6 1.6 0 0 0-1.78 0l-2.72 1.82a1.6 1.6 0 0 1-1.78 0l-2.72-1.82a1.6 1.6 0 0 0-1.78 0L4.4 22.07A.9.9 0 0 1 3 21.32z',
+      'M8 7h8a1 1 0 0 1 0 2H8a1 1 0 0 1 0-2zM8 12h4a1 1 0 0 1 0 2H8a1 1 0 0 1 0-2z', 'M7.75 6.5h8.5a1.25 1.25 0 0 1 0 2.5h-8.5a1.25 1.25 0 0 1 0-2.5zM7.75 11.5h4a1.25 1.25 0 0 1 0 2.5h-4a1.25 1.25 0 0 1 0-2.5z'],
+    account: ['M1.5 12a10.5 10.5 0 0 1 21 0 10.5 10.5 0 0 1-21 0z',
+      'M9.25 9.25a2.75 2.75 0 0 1 5.5 0 2.75 2.75 0 0 1-5.5 0zM12 14.1c-2.35 0-4.15 1-5 2.45-.28.47-.17 1.02.27 1.34A7.9 7.9 0 0 0 12 19.4a7.9 7.9 0 0 0 4.73-1.51c.44-.32.55-.87.27-1.34-.85-1.45-2.65-2.45-5-2.45z',
+      'M8.75 9a3.25 3.25 0 0 1 6.5 0 3.25 3.25 0 0 1-6.5 0zM12 13.8c-2.8 0-4.95 1.2-5.95 2.95-.27.48-.15 1.05.28 1.37A9.3 9.3 0 0 0 12 20.1a9.3 9.3 0 0 0 5.67-1.98c.43-.32.55-.89.28-1.37-1-1.75-3.15-2.95-5.95-2.95z']
   }, TABS;
   tx.each(function () { TABS = [['home', tx('ui.home')], ['repay', tx('common.pay')], ['account', tx('common.account')]]; });
   function tabIcon(d) {
-    var pc = function (n) { return Math.round(n / 24 * 1e4) / 100 + '%'; }, f = d.from;
-    return h('span', { className: 'cs-bnav__icon', 'aria-hidden': true, style: { '--cs-tab-at': pc(f[0]) + ' ' + pc(f[1]), '--cs-tab-r': pc(f[2]) } },
-      h('svg', { className: 'cs-bnav__line', viewBox: '0 0 24 24' }, h('path', { d: d.line })),
-      h('svg', { className: 'cs-bnav__solid', viewBox: '0 0 24 24' }, h('g', null, h('path', { d: d.solid, fillRule: 'evenodd' }), d.lit.map(function (l, i) {
-        return h('g', { key: i, className: 'cs-bnav__lit', style: { '--cs-tab-from': l[2], transformOrigin: l[3], '--cs-tab-i': i } }, h('path', { className: 'cs-art--light', d: l[0] }), h('path', { className: 'cs-art--dark', d: l[1] }));
-      }))));
+    return h('svg', { className: 'cs-bnav__icon', viewBox: '0 0 24 24', 'aria-hidden': true },
+      h('path', { className: 'cs-art--light', fillRule: 'evenodd', d: d[0] + d[1] }), h('path', { className: 'cs-art--dark', fillRule: 'evenodd', d: d[0] + d[2] }));
   }
   CS.BottomNav = function BottomNav(p) {
     return h('nav', { className: CS.cx('cs-bnav', p.className) }, TABS.map(function (t) {
       var on = t[0] === p.on;
       return h('button', Object.assign({ key: t[0], type: 'button', className: CS.cx('cs-bnav__item', on && 'is-on'), 'aria-current': on ? 'page' : undefined, onClick: function () { if (p.onChange) p.onChange(t[0]); } }, CS.press()),
-        tabIcon(TAB_ICON[t[0]]), h(T, { t: 'label-xsmall', className: 'cs-bnav__label' }, t[1]));
+        h('span', { className: 'cs-bnav__ground' }, tabIcon(TAB_ICON[t[0]]), h(T, { t: 'label-xsmall', className: 'cs-bnav__label' }, t[1])));
     }));
   };
   /* Tabs (26:161): items [label…] · on (index) · onChange(i). The underline is one bar for the whole row: the tabs are equal width, so

@@ -288,10 +288,9 @@ back to an older Figma frame. A Figma comparison or layout review checks this li
   black text in Light and black (`color/black`) with white text in Dark — token `backgroundBrandSurface` / `--bg-brand-surface`; Home's
   CTA ("Pay now", "Borrow" …) is the primary button (black; white in Dark). Borrow's top too (`CS.HomeOrderHeader`, Home header · dark
   317:674): the amount slider and term chips in ink (white rail and chips, black fill, knob and chosen chip; Dark flips).
-- Tab bar (owner 2026-12-29, option A of three: refined and simple): 56 high, no pill. A closed tab is a line icon, the open one the same outline, solid, over a bold label. Lime is only in one piece of it (the door,
-  the clasp, the person); in Dark the icon is Lime and the piece cut out, a little larger: both sizes are the owner's pick from pictures, don't even them out. A change of tab (`MT.TAB`): the outline stays, the solid icon
-  shows through a circle that opens from its lit piece and closes into it again. Edges stay sharp: never a fade through grey or a piece that only scales up (owner: "太糙"). The circle is a clip-path, an exception to "only
-  `transform` and `opacity`": it repaints a 24 × 24 square and nothing else (a phone six times slower than a Mac: under 1 ms a frame).
+- Tab bar (owner 2026-12-29, the second design of that day; the line icons and their circle are gone): 64 high (56 was too tight: owner), every icon solid and black (white in Dark), a green capsule (88 × 52) behind the open tab's icon and
+  label, both black on it in either theme. The ground takes in the label too, and it is round, never a square block (owner: "太方了"). **No motion** when the tab changes. Pay is a bill, not a wallet (owner: another icon; a bill stands for
+  payments in the whole app, a wallet for the account a loan goes to). What is cut out of an icon is a little larger in a white one: the owner's pick from pictures, don't even them out.
 - Top right of the three tabs (owner 2026-12-23): plain white icons, no circle (`CS.CircleButton` look `onbrand`, 24 in a 48 tap area, stroke 2). Home and
   Pay always have Contact us (headset) at the edge, logged out too; Pay's calendar sits left of it, Lime when on. Home has no bell. Account has the theme switch, which never swaps icons: the moon turns into the sun and back (`CS.ThemeToggle`, a GSAP timeline, `CS.MT.THEME`),
   and the page never cuts: the new theme fades in over the old (`CS.themeFade`, `MT.THEME_FADE`; `APP.setTheme` calls it).
