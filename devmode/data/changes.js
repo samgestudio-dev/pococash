@@ -36,7 +36,7 @@ window.DM_CHANGES = {
       title: { zh: '我的页底部的三个社媒 logo 先隐藏', en: 'Account: the three social logos at its foot are hidden for now' },
       type: 'removal', areas: ['account'],
       scope: ['shared/cs-ui/cards.js', 'shared/cs-ui/cs-ui.css', 'shared/cs-ui/README.md', 'shared/gallery.js', 'app/app.js', 'app/screens-account.js', 'API.md', 'CLAUDE.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-29', commits: ['248e379'],
       why: { zh: '负责人 2026-12-29：社媒 3 个 logo 先隐藏。以后可能还要用，所以没有删：Instagram、Facebook、YouTube 还在组件里，默认不显示；Tune → Social accounts 打开就回来。',
         en: 'The owner, 2026-12-29: hide the three social logos for now. They may come back, so nothing is deleted: Instagram, Facebook and YouTube are still in the component, not shown by default; Tune → Social accounts brings them back.' },
       verify: [
@@ -49,7 +49,7 @@ window.DM_CHANGES = {
       title: { zh: '我的页没有 Permissions 了：权限设置归档，代码留在仓库里', en: 'Account has no Permissions any more: the settings page is archived, its code stays' },
       type: 'removal', areas: ['account'],
       scope: ['app/screens-account.js', 'app/screens-more.js', 'app/app.js', 'shared/strings/en.js', 'shared/strings/tl.js', 'tools/strings.mjs', 'API.md', 'CLAUDE.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-29', commits: ['6f397cb'],
       why: { zh: '负责人 2026-12-29：Account 里的 Permissions 归档，不要出现在 demo，但是仓库里保留。做法和借款估算（#49）一样：我的页那一行、Tune 里只为它服务的两个开关、它的场景都去掉，免得开发以为要做；页面本身留在代码里，App 里没有入口。第一次打开时的权限页是另一页，不受影响。',
         en: 'The owner, 2026-12-29: archive Permissions in Account; it must not be in the demo, but stays in the repository. Done as with the loan estimate (#49): its row on Account, the two Tune switches made only for it and its scenario are gone, so that no developer thinks it has to be built. The page itself stays in the code, and nothing in the app opens it. The permissions page of the first opening is another page and is not touched.' },
       verify: [
@@ -63,7 +63,7 @@ window.DM_CHANGES = {
       title: { zh: '权限页：四项权限都是必须的，去掉 Calendar、“Optional” 和 “Not now”', en: 'Permissions: all four are required; no Calendar, no “Optional”, no “Not now”' },
       type: 'removal', areas: ['login'],
       scope: ['app/screens-auth.js', 'shared/strings/en.js', 'shared/strings/tl.js', 'API.md', 'CLAUDE.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-29', commits: ['342aedd', '351e474', '344f67f'],
       why: { zh: '负责人 2026-12-29：权限页删掉 Calendar，去掉所有 optional，因为都是必须的，不开用不了。原来的清单来自 028 字段表：Location、Calendar 必须，SMS、App usage、Camera 前面写着 “Optional”。现在只有四项：Location、SMS、App usage、Camera，每项下面只写用来做什么。“Not now” 不授权也能往下走，和“不开用不了”矛盾，也去掉，只剩 “Agree and continue”。',
         en: 'The owner, 2026-12-29: delete Calendar from the permissions page, and every “optional”, because all of them are required: the app can’t be used without them. The old list came from field list 028: Location and Calendar were needed, SMS, App usage and Camera had “Optional” in front. Now there are four, Location, SMS, App usage and Camera, each with only what it is for. “Not now” went on without them, so it is gone too; “Agree and continue” is the only button.' },
       verify: [
