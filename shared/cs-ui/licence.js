@@ -7,10 +7,11 @@
    Which way everything leans is in two maps, made once on the phone's own graphics chip. It has to run on the cheapest phones (owner, 2026-12-28): the light is worked out small and laid on
    the metal (3 and 4 below), 30 pictures a second at most, none while the light stands still, and nothing at all runs while nobody can see the card: out of view, something over it, the app
    not in front. The light follows the phone as it is turned from the way it was held when the card opened, or drifts by itself where the phone can't
-   tell; a finger or the mouse never moves it, the card answers only a tap (owner, 2026-12-29). Reduced motion: one still picture. No WebGL: a still CSS glow. Every time is MT.HOLO. */
+   tell; a finger or the mouse never moves it, the card answers only a tap (owner, 2026-12-29). Reduced motion: one still picture. No WebGL: a still CSS glow. Every time is MT.HOLO.
+   One exception, off unless asked for: hover, for the website (owner, 2026-12-29), where no sheet lies under the card. There the mouse turns the card itself (hold, below). */
 (function () {
   'use strict';
-  var R = window.React, CS = window.CS, h = CS.h, T = CS.Text, MT = CS.MT;
+  var R = window.React, M = window.Motion, CS = window.CS, h = CS.h, T = CS.Text, MT = CS.MT;
 
   var FINE = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n';
   var VERT = 'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}';   /* v: 0–1 across and down */
@@ -74,7 +75,33 @@
     var s = document.createElement('span'); s.style.color = css; document.body.appendChild(s);
     var m = getComputedStyle(s).color.match(/[\d.]+/g) || [0, 0, 0]; s.remove(); return [0, 1, 2].map(function (i) { return Math.pow(m[i] / 255, 2.2); });
   }
-  function start(cv, box, mark) {
+  /* hover: the mouse has the card in its hand. The side under it comes nearer, on the spring of everything that slides, and the light goes to that side by the rule it follows for a phone (goal,
+     below): hand.turn is the card's turn, as a phone would tell it. What listens is the flat place the card lies in, so the card never turns away from under the mouse. A finger doesn't take it: it scrolls */
+  function hold(box) {
+    var H = MT.HOLO, S = MT.spring('noWobble'), place = box.parentNode, rect = null, hand = { turn: null, moved: null };
+    var at = [0, 0, 0].map(function () { return M.springValue(0, S); });   /* degrees about the short side and the long side, and how far it is lifted, 0–1 */
+    function pose() {
+      var x = at[0].get(), y = at[1].get(), up = at[2].get(), rest = !rect && !at.some(function (v) { return v.isAnimating(); });
+      box.style.transform = rest ? '' : 'perspective(' + H.HAND_FAR + 'rem) translateZ(' + up * H.HAND_LIFT + 'rem) rotateX(' + x + 'deg) rotateY(' + y + 'deg)';
+      hand.turn = rest ? null : [-x * H.HAND_LIGHT, y * H.HAND_LIGHT, 0]; if (hand.moved) hand.moved();
+    }
+    function next() { M.frame.render(pose); }
+    function to(x, y, up) { [x, y, up].forEach(function (v, i) { at[i].set(v); }); }
+    /* measured once, when the mouse comes, on the page and not on the screen: a scroll changes nothing */
+    function take(e) {
+      if (e.pointerType === 'touch') return;
+      if (!rect) { var r = place.getBoundingClientRect(); rect = [r.left + window.scrollX, r.top + window.scrollY, r.width, r.height]; }
+      var side = function (v) { return Math.max(-1, Math.min(1, v * 2 - 1)); };
+      to(side((e.pageY - rect[1]) / rect[3]) * H.HAND[0], -side((e.pageX - rect[0]) / rect[2]) * H.HAND[1], 1);
+    }
+    function leave() { if (rect) { rect = null; to(0, 0, 0); } }
+    var on = { pointerenter: take, pointermove: take, pointerleave: leave, pointercancel: leave };
+    at.forEach(function (v) { v.on('change', next); v.on('animationComplete', next); });
+    Object.keys(on).forEach(function (k) { place.addEventListener(k, on[k], { passive: true }); });
+    hand.stop = function () { Object.keys(on).forEach(function (k) { place.removeEventListener(k, on[k]); }); at.forEach(function (v) { v.destroy(); }); M.cancelFrame(pose); };
+    return hand;
+  }
+  function start(cv, box, mark, hand) {
     var gl = cv.getContext('webgl', { alpha: false, antialias: false, depth: false, powerPreference: 'low-power' }); if (!gl) return null;
     var H = MT.HOLO, N = 256, all = [], beside = gl.getExtension('KHR_parallel_shader_compile');
     function program(fs, names) {
@@ -161,20 +188,21 @@
     function feel(on) { felt = since = away = 0; late = 1; turn = held = down = null; window.removeEventListener('devicemotion', turned); if (on) window.addEventListener('devicemotion', turned); }
     /* how far the light goes for a turn: ever less, never out of an oval around its place, so it stays on the symbol and off the words */
     function reach(x, y) { var r = H.REACH, m = Math.hypot(x / r[x < 0 ? 0 : 1], y / r[y < 0 ? 2 : 3]), k = m ? Math.tanh(m) / m : 1; return [x * k, y * k]; }
-    /* where the light is going: where the phone's turn takes it, or where it drifts to */
+    /* where the light is going: where the mouse's hand turns the card (hover), where the phone's turn takes it, or where it drifts to */
     function goal() {
-      if (!turn) return H.REST.map(function (v, i) { return v + H.SWAY[i] * Math.sin(clock * [0.8, 0.55, 0.35, 0.7][i]); });
-      var far = reach(-turn[1] * H.TILT, -turn[0] * H.TILT); return [H.REST[0] + far[0] * 0.631, H.REST[1] + far[1], H.REST[2] - H.LEAN * Math.tanh(turn[2] / H.LEAN), H.REST[3]];
+      var by = hand && hand.turn || turn;
+      if (!by) return H.REST.map(function (v, i) { return v + H.SWAY[i] * Math.sin(clock * [0.8, 0.55, 0.35, 0.7][i]); });
+      var far = reach(-by[1] * H.TILT, -by[0] * H.TILT); return [H.REST[0] + far[0] * 0.631, H.REST[1] + far[1], H.REST[2] - H.LEAN * Math.tanh(by[2] / H.LEAN), H.REST[3]];
     }
     function apart(a, b) { return Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]), Math.abs(a[2] - b[2]) / 60, Math.abs(a[3] - b[3]) / 4); }   /* about as far as it looks, in card heights */
     /* One picture, then nothing until the next is due: the page isn't woken in between. The light is where it goes, and nothing but a turn can move it: that was the last one */
     function tick(now) {
       raf = 0; if (!live) return;
-      var dt = last ? Math.min((now - last) / 1000, 0.1) : 1 / H.FPS, lag = H.BACK; last = now;
-      if (turn) { late *= Math.exp(-dt / H.BACK); lag = H.FEEL + (H.BACK - H.FEEL) * late; } else clock += dt * H.DRIFT;
-      var g = goal(), still = turn && apart(light, g) < H.STILL; light = still ? g : light.map(function (v, i) { return v + (g[i] - v) * (1 - Math.exp(-dt / lag)); });
+      var dt = last ? Math.min((now - last) / 1000, 0.1) : 1 / H.FPS, lag = H.BACK, taken = hand && hand.turn; last = now;
+      if (taken) { lag = H.FEEL; late = 1; } else if (turn) { late *= Math.exp(-dt / H.BACK); lag = H.FEEL + (H.BACK - H.FEEL) * late; } else clock += dt * H.DRIFT;
+      var g = goal(), still = (taken || turn) && apart(light, g) < H.STILL; light = still ? g : light.map(function (v, i) { return v + (g[i] - v) * (1 - Math.exp(-dt / lag)); });
       if (!drawn.length || still || apart(light, drawn) > H.STILL) draw();
-      if (still) last = 0; else pace = setTimeout(function () { pace = 0; go(); }, 1000 / H.FPS - 7);   /* 7 ms early: it still has to wait for the screen, at 60, 90 or 120 pictures a second */
+      if (still) last = 0; else if (taken) go(); else pace = setTimeout(function () { pace = 0; go(); }, 1000 / H.FPS - 7);   /* 7 ms early: it still has to wait for the screen, at 60, 90 or 120 pictures a second */
     }
     function go() { if (live && !raf && !pace) raf = requestAnimationFrame(tick); }
     /* Nobody looks at it: then nothing of this runs, no pictures and no gyroscope. In view is what the browser says (seen); whether something is over it, a page, a sheet or the tab bar, or the
@@ -187,7 +215,7 @@
     var ro = null, io = null;
     /* Safari on an iPhone tells its turns only after the person said yes, and only a tap may ask: the first one on the card. A yes from before counts at once. In the real app the native side
        says yes for them, no question (API.md, Native bridge) */
-    var DM = window.DeviceMotionEvent, ask = DM && DM.requestPermission ? function () { DM.requestPermission().then(function () { if (live) feel(true); }, function () {}); } : null;
+    var DM = window.DeviceMotionEvent, ask = !hand && DM && DM.requestPermission ? function () { DM.requestPermission().then(function () { if (live) feel(true); }, function () {}); } : null;
     /* everything is there: the maps, the first picture, and from now on it follows the hand. The programs are built beside the page's own work where the browser can do that, so nothing waits for them */
     function open() {
       if (lost) return; if (beside && !all.every(function (u) { return gl.getProgramParameter(u.pr, beside.COMPLETION_STATUS_KHR); })) { timer = setTimeout(open, 30); return; }
@@ -198,6 +226,7 @@
       gl.useProgram(M.pr); ['grain', 'cut', '', 'lamp', 'streak'].forEach(function (k, i) { if (k) gl.uniform1i(M[k], i); });
       size(); cv.dataset.on = ''; if (window.ResizeObserver) { ro = new ResizeObserver(size); [box].concat(words).forEach(function (el) { ro.observe(el); }); }
       if (CS.reduce) return;
+      if (hand) hand.moved = go;
       io = new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; clearTimeout(timer); timer = seen ? setInterval(look, H.LOOK * 1000) : 0; look(); }); io.observe(box);
       document.addEventListener('visibilitychange', look); if (ask) { ask(); box.addEventListener('click', ask, { once: true }); }
     }
@@ -210,25 +239,27 @@
     };
   }
   /* HoloGlow: the lit metal, behind the content of a black surface that is position: relative with its own radius and padding · mark (the app's symbol cut into its
-     top right corner) */
+     top right corner) · hover (the website's: the surface is the only child of a flat place that takes the mouse, and turns over it) */
   CS.HoloGlow = function HoloGlow(p) {
     var cv = R.useRef(null);
     /* nothing is made until the card comes into view (most people never scroll to it), and then not in the middle of the scroll that brought it */
     R.useEffect(function () {
-      var box = cv.current.parentNode.parentNode, stop = null, gone = false, idle = window.requestIdleCallback || function (f) { setTimeout(f, 100); };
-      var io = new IntersectionObserver(function (e) { if (!e[e.length - 1].isIntersecting) return; io.disconnect(); idle(function () { if (!gone) stop = start(cv.current, box, p.mark); }, { timeout: 400 }); });
-      io.observe(box); return function () { gone = true; io.disconnect(); if (stop) stop(); };
+      var box = cv.current.parentNode.parentNode, hand = p.hover && !CS.reduce ? hold(box) : null, stop = null, gone = false, idle = window.requestIdleCallback || function (f) { setTimeout(f, 100); };
+      var io = new IntersectionObserver(function (e) { if (!e[e.length - 1].isIntersecting) return; io.disconnect(); idle(function () { if (!gone) stop = start(cv.current, box, p.mark, hand); }, { timeout: 400 }); });
+      io.observe(box); return function () { gone = true; io.disconnect(); if (stop) stop(); if (hand) hand.stop(); };
     }, []);
     return h('span', { className: 'cs-holo', 'aria-hidden': true }, h('canvas', { ref: cv, className: 'cs-holo__light' }));
   };
-  /* LicenceCard (Home for new and logged-out people): the licence as a bank card, the same in Light and Dark · title · company · main [label, number] · side [label, number] · onClick */
+  /* LicenceCard (Home for new and logged-out people): the licence as a bank card, the same in Light and Dark · title · company · main [label, number] · side [label, number] · onClick ·
+     hover (off: only the website has it; the mouse turns the card and the light goes along, a finger doesn't) */
   CS.LicenceCard = function LicenceCard(p) {
     var pair = function (r) { return h('span', { className: 'cs-licence__pair' }, h(T, { t: 'paragraph-xsmall', className: 'cs-licence__soft' }, r[0]), h(T, { t: 'label-xsmall', className: 'cs-licence__no' }, r[1])); };
-    return h(p.onClick ? CS.m.button : 'div', Object.assign({ className: CS.cx('cs-licence', p.className) }, p.onClick ? Object.assign({ type: 'button', onClick: p.onClick }, CS.press()) : {}),
-      h(CS.HoloGlow, { mark: true }),
+    var card = h(p.onClick ? CS.m.button : 'div', Object.assign({ className: CS.cx('cs-licence', p.className) }, p.onClick ? Object.assign({ type: 'button', onClick: p.onClick }, CS.press()) : {}),
+      h(CS.HoloGlow, { mark: true, hover: p.hover }),
       h(CS.BrandLogo, { className: 'cs-licence__logo', h: 'var(--space-900)' }),
       h('span', { className: 'cs-licence__title' }, h(T, { t: 'label-large' }, p.title), p.onClick ? h(CS.Icon, { name: 'chevron-right', size: 16, className: 'cs-licence__soft' }) : null),
       h(T, { t: 'paragraph-small', className: 'cs-licence__soft' }, p.company),
       h('span', { className: 'cs-licence__foot' }, pair(p.main), pair(p.side)));
+    return p.hover ? h('div', { className: 'cs-licenceplace' }, card) : card;
   };
 })();

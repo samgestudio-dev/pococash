@@ -886,6 +886,8 @@ body { isolation: isolate; }
 .cs-holo { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; background: radial-gradient(60% 52% at 104% -4%, var(--bg-brand) 0%, var(--cs-holo-1) 42%, var(--cs-holo-2) 72%, transparent 100%); }
 .cs-holo__light { position: absolute; top: 0; left: 0; opacity: 0; transition: opacity var(--cs-dur-holo) var(--cs-ease-soft); }
 .cs-holo__light[data-on] { opacity: 1; }
+/* in the mouse's hand (hover, the website's; owner 2026-12-29): the metal is cut along the card's outline as well, because Chrome drops the round corners of a picture that is lifted and lies flat */
+.cs-licenceplace .cs-holo { clip-path: inset(0 round var(--radius-300)); }
 .cs-howto__dot { flex: none; width: var(--space-300); height: var(--space-300); margin-top: var(--space-300); border-radius: var(--radius-full); background: var(--content-primary); }
 .cs-qr { display: flex; flex-direction: column; align-items: center; gap: var(--space-600); padding: var(--space-800); border-radius: var(--radius-400); border: var(--border-width-100) solid var(--border-opaque); background: var(--bg-primary); }
 .cs-qr__code { width: 12.5rem; height: 12.5rem; fill: #000; }

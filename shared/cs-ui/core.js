@@ -96,8 +96,11 @@
     /* HOLO (owner 2026-12-28): the light on the licence card (CS.HoloGlow): pictures a second · how fast it drifts by itself · where it rests: its lamp (0–1 across, 0–1 down), the way it
        runs (degrees), how it bends · how far it drifts from there · s to get to where it is going · the phone in the hand: how far the light goes for a degree, and at most to the left, right, up
        and down (card heights), how many degrees its way turns at most, s to follow a turn, s to steady which way is down, s for it to put the gyroscope right, s until a turn it can't tell is forgotten, s until the way it is held counts as its default, and a new one when it is held
-       so many degrees away from it for so many s · a way too short to be seen (card heights): no new picture for it · s between two looks at whether anything is over the card · s to appear */
-    HOLO: { FPS: 30, DRIFT: 0.45, REST: [0.98, 0.07, 32, 1.6], SWAY: [0.09, 0.07, 4, 0.5], BACK: 0.7, TILT: 0.035, REACH: [0.36, 0.2, 0.14, 0.32], LEAN: 12, FEEL: 0.1, STEADY: 0.15, TRUST: 1.5, LEVEL: 30, HOLD: 0.6, FAR: 15, STAY: 3, STILL: 0.0008, LOOK: 0.5, IN: 0.4 },
+       so many degrees away from it for so many s · a way too short to be seen (card heights): no new picture for it · s between two looks at whether anything is over the card · s to appear.
+       HAND (owner 2026-12-29: hover, the website's): the card in the mouse's hand: how many degrees it turns at most about its short side and its long side · how far the eye is (rem) · how far it is
+       lifted (rem) · the light goes as for a phone turned so many times as far */
+    HOLO: { FPS: 30, DRIFT: 0.45, REST: [0.98, 0.07, 32, 1.6], SWAY: [0.09, 0.07, 4, 0.5], BACK: 0.7, TILT: 0.035, REACH: [0.36, 0.2, 0.14, 0.32], LEAN: 12, FEEL: 0.1, STEADY: 0.15, TRUST: 1.5, LEVEL: 30, HOLD: 0.6, FAR: 15, STAY: 3, STILL: 0.0008, LOOK: 0.5, IN: 0.4,
+      HAND: [8, 10], HAND_FAR: 70, HAND_LIFT: 1.5, HAND_LIGHT: 2 },
     /* ROUTE (owner 2026-12-28): the light on the money's way (CS.TransferRoute): LOOP, s for one round (the run, the ring, a rest); EASE, how it speeds up and slows down on
        its run. When it leaves, arrives and goes out within the round: the keyframes cs-route-run and cs-route-ring in cs-ui.css */
     ROUTE: { LOOP: 3.6, EASE: [0.4, 0, 0.2, 1] },
