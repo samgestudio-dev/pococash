@@ -77,7 +77,7 @@
       steps: [
         { id: 'acc', page: 'account', state: 'Logged in', cost: { inputs: 0 } },
         { id: 'sheet', page: 'logout', cost: { inputs: 0 }, action: tap('Log out', '（页面最下面单独一段的那一行）', ' (the lone row at the end of the page)'),
-          notes: [dev('我的页只放常用功能，看一次就够的信息页不单独占一行（负责人 2026-12-23）：Where we send your loan、Permissions、Language、Contact us、Help、About PocoCash，隔一条 band 是 Log out（没有箭头），再隔一条 band 是一排社媒标志、公司名和版本号。', 'Account holds only the functions people come back for; a page read once gets no row (owner, 2026-12-23): Where we send your loan, Permissions, Language, Contact us, Help, About PocoCash, a band, Log out (no chevron), a band, then one row of social logos with the company and version.')] },
+          notes: [dev('我的页只放常用功能，看一次就够的信息页不单独占一行（负责人 2026-12-23）：Where we send your loan、Language、Contact us、Help、About PocoCash，隔一条 band 是 Log out（没有箭头），再隔一条 band 是一排社媒标志、公司名和版本号。', 'Account holds only the functions people come back for; a page read once gets no row (owner, 2026-12-23): Where we send your loan, Language, Contact us, Help, About PocoCash, a band, Log out (no chevron), a band, then one row of social logos with the company and version.')] },
         { id: 'out', page: 'account', state: 'Logged out', cost: { inputs: 0 },
           action: tap('Log out', '（留在我的页，提示 “You’re logged out.”）', ' (stays on Account, with “You’re logged out.”)'),
           notes: [dev('正式 App 调 A4 结束会话；演示只把用户换成未登录（Tune 里的借款状态不变）。', 'The real app sends A4 and ends the session; the demo only switches the user to logged out (the loan state in Tune stays).')] },
@@ -248,23 +248,6 @@
           notes: [dev('这一行变成红字 "Transfer failed. Change account"。从这里换账户和首页卡片一样会重新放款（fix：F3 之后发 F4）。', 'The row turns to a red "Transfer failed. Change account". A change from here also sends the loan again, as Home’s card does (fix: F4 after F3).')] },
         { id: 'fix', page: 'borrow-method', state: 'Form', cost: { inputs: 2 }, action: tap('Where we send your loan') }] },
 
-    { id: 'app-permissions', group: 'account',
-      title: t('查看通知和定位权限', 'Check the notification and location permissions'),
-      who: t('登录了的用户', 'A logged-in user'),
-      goal: t('看到两个权限开没开；没开的，去手机系统设置打开', 'See whether both permissions are on, and turn on a missing one in the phone’s settings'),
-      na: [{ exception: 'empty', why: t('开关固定两个，没有可能为空的列表。', 'There are always two switches; no list could be empty.') },
-        { exception: 'declined', why: t('看权限不需要任何批准，不会被拒。', 'Looking at permissions needs no approval, so nothing can be declined.') }],
-      steps: [
-        { id: 'acc', page: 'account', state: 'Logged in', cost: { inputs: 0 } },
-        { id: 'on', page: 'app-permissions', state: 'Both on', cost: { inputs: 0 }, action: tap('Permissions'),
-          notes: [dev('通知只有一个开关，不分还款和营销；两个开关只显示手机系统的权限（T3），开着时锁住，App 里不能关（负责人 2026-12-23）。', 'One switch for all notifications, not split into payments and offers. Both switches only show the phone’s permission (T3); when on they are locked and can’t be turned off in the app (owner, 2026-12-23).')] },
-        { id: 'acc-off', page: 'account', state: 'Permission off', cost: { inputs: 0 },
-          action: t('手机系统里关掉了 PocoCash 的通知或定位', 'PocoCash’s notifications or location are off in the phone’s settings') },
-        { id: 'push-off', page: 'app-permissions', state: 'Notifications off', cost: { inputs: 0 }, action: tap('Permissions'),
-          notes: [dev('点关着的开关用 T4 打开系统设置（从没问过就先弹系统授权）；回到 App 再读一次 T3。', 'Tapping a switch that is off opens the phone’s settings with T4 (never asked before: the system prompt first); back in the app, read T3 again.'),
-            ask('用户在系统里关掉通知后，逾期这类重要消息还发短信吗？', 'When the person blocks notifications on the phone, do must-reach messages such as an overdue payment still go out by SMS?')] },
-        { id: 'loc-off', page: 'app-permissions', state: 'Location off', from: 'acc-off', cost: { inputs: 0 }, action: tap('Permissions') }] },
-
     { id: 'change-language', group: 'account',
       title: t('切换语言', 'Change the language'),
       who: t('想用 Taglish 或换回英文的人，没登录也可以', 'Someone who wants Taglish, or English again; also when logged out'),
@@ -354,6 +337,11 @@
         { id: 'bad', page: 'rating', state: 'Bad', from: 'done', cost: { inputs: 0 }, action: tap('No') },
         { id: 'contact', page: 'contact', cost: { inputs: 0 }, action: tap('Contact us'), notes: [NC.contactDemo] },
         { id: 'bad-later', page: 'borrow-done', from: 'bad', cost: { inputs: 0 }, action: tap('Not now') }] });
+
+  /* Permissions in Account: archived (owner, 2026-12-29) */
+  ['Both on', 'Notifications off', 'Location off'].forEach(function (s) {
+    unreachable.push({ page: 'app-permissions', state: s, why: t('已归档（负责人 2026-12-29）：我的页没有 Permissions 这一行了，App 里没有入口；代码留着，不用开发。', 'Archived (owner, 2026-12-29): Account has no Permissions row any more and nothing in the app opens the page. The code is kept; don’t build it.') });
+  });
 
   /* page states no user can reach on their own. system-error and system-offline are drawn as exception steps elsewhere (the real app shows
      them on a failed call / no connection; the demo only opens them from the address) */

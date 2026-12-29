@@ -135,7 +135,6 @@ window.DM_PAGES = (function () {
         { name: '借款审核中', en: 'Loan in review', q: 'loan=sending' },
         { name: '放款失败', en: 'Transfer failed', q: 'user=approved&loan=failed' },
         { name: '收款账户停用', en: 'Account not supported', q: 'payout=unsupported' },
-        { name: '有权限没开', en: 'Permission off', q: A + '&push=off' },
         { name: '深色', en: 'Dark', q: A + '&theme=dark' },
         { name: '加载中', en: 'Loading', q: A + '&net=hold' }] },
       { id: 'logout', name: '退出登录', en: 'Log out', kind: 'sheet', tab: 'account', js: sheet('logout') },
@@ -245,8 +244,6 @@ window.DM_PAGES = (function () {
         { name: '服务条款', en: 'Terms', params: { doc: 'terms' } }, { name: '隐私政策', en: 'Privacy', params: { doc: 'privacy' } },
         { name: '借款协议', en: 'Loan Agreement', params: { doc: 'agreement' } }, { name: '借款披露', en: 'Disclosure', params: { doc: 'disclosure' } },
         { name: '加载中', en: 'Loading', q: 'net=hold', params: { doc: 'terms' } }] },
-      { id: 'app-permissions', name: '权限设置', en: 'Permissions (settings)', page: 'app-permissions', states: [
-        { name: '都已打开', en: 'Both on' }, { name: '通知已关', en: 'Notifications off', q: 'push=off' }, { name: '定位已关', en: 'Location off', q: 'locate=off' }] },
       { id: 'app-language', name: '语言', en: 'Language', page: 'app-language', states: [
         { name: 'English', en: 'English' }, { name: 'Taglish', en: 'Taglish', q: 'lang=tl' }] },
       { id: 'manage', name: '账户管理', en: 'Manage account', page: 'manage', states: [
@@ -265,7 +262,9 @@ window.DM_PAGES = (function () {
         { name: '失败', en: 'Failed', params: { state: 'failed' } }] },
       { id: 'phone-new', name: '换手机号 · 新号码', en: 'Change phone · new number', page: 'phone-new', states: [
         { name: '输入', en: 'Enter' }, { name: '和旧号码一样', en: 'Same number', q: 'auto=0', js: then(type('.cs-page input', '9171236789'), NEXT) }, { name: '验证码', en: 'Code', q: 'auto=0', params: { code: true } }] },
-      { id: 'phone-done', name: '换手机号 · 已完成', en: 'Change phone · done', page: 'phone-done', params: { masked: '0917 ••• 1234' } }] },
+      { id: 'phone-done', name: '换手机号 · 已完成', en: 'Change phone · done', page: 'phone-done', params: { masked: '0917 ••• 1234' } },
+      { id: 'app-permissions', name: '权限设置（已归档，不上线）', en: 'Permissions in Account (archived, not shipping)', page: 'app-permissions', note: '我的页没有这一行了，App 里没有入口，只在这里留底', noteEn: 'Account has no row for it any more: nothing in the app opens it, it is only kept here', states: [
+        { name: '都已打开', en: 'Both on' }, { name: '通知已关', en: 'Notifications off', params: { off: 'push' } }, { name: '定位已关', en: 'Location off', params: { off: 'locate' } }] }] },
     { id: 'system', name: '系统', en: 'System', pages: [
       { id: 'splash', name: '启动页', en: 'Splash', page: 'splash', params: { stay: 1 }, states: [
         { name: '打开', en: 'Opening' }, { name: '还在加载', en: 'Still loading', params: { stay: 1, loading: 1 } }] },

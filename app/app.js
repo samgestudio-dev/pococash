@@ -48,8 +48,6 @@
     first: !!firstOn,   /* still on the first opening, not logged in yet: Log in has nothing to go back to */
     sheet: q.get('sheet') ? { name: q.get('sheet'), params: parse(q.get('sheetParams')) } : null,
     toasts: [], theme: APP.themeOf(T.theme || 'light'), lang: I18N.lang,
-    // MOCK(T3): whether the phone lets the app notify and read the location comes from the bridge
-    allowed: { push: T.push !== 'off', locate: T.locate !== 'off' },
     order: { amount: window.CSD.defaultAmount, agreed: false, nudge: false }
   };
   var setRef = null;

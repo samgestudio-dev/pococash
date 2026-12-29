@@ -198,8 +198,8 @@ The pages are web pages inside the native app. What is below is drawn or done by
 | T1 | `toast.show` | `{ id, message, icon (default circle-check), action: { label }\|null, durationMs: 2600 }` → nothing; when the action is tapped the app calls back `toast.action { id }` | every page and sheet (`APP.toast`) | Action |
 
 | T2 | `browser.open` | `{ url }` → nothing; opens the phone's own browser, once, with the url unchanged (no preloading: opening it is what counts as the click) | home, not approved (a tap on an offer) | Action |
-| T3 | `permissions.status` | — → `{ notifications: { allowed, asked }, location: { allowed, asked } }`, the phone's own permissions | account (the row says which is off), app-permissions | Open, app back in front |
-| T4 | `permissions.open` | `{ permission: notifications\|location }` → nothing; never asked: the system prompt; else the app's page in the phone's settings | app-permissions (a switch that is off) | Action, then T3 again |
+| T3 | `permissions.status` | — → `{ notifications: { allowed, asked }, location: { allowed, asked } }`, the phone's own permissions | No page now: `app-permissions` in Account is archived (owner, 2026-12-29) | — |
+| T4 | `permissions.open` | `{ permission: notifications\|location }` → nothing; never asked: the system prompt; else the app's page in the phone's settings | No page now: `app-permissions` in Account is archived (owner, 2026-12-29) | — |
 | T5 | `device.languages` | — → `["fil-PH", "en-PH"]`, the phone's preferred languages in order | language (Tagalog or Filipino first: Taglish is ticked) | First opening |
 
 **Languages** (owner, 2026-12-23; [decision 0017](docs/decisions/0017-languages.md)). The app's texts are string resources (`shared/strings`). Every call carries `Accept-Language: en` or `fil-PH`; what the server writes itself (help articles, legal documents, cancel and delete reasons, notices, errors, SMS, push) comes back in it, in English when there is no translation. iOS and Android can also set the language per app in the phone's settings: declare both languages and follow a change made there.
@@ -351,7 +351,7 @@ static, with some server data or one call; "No" = nothing from the server.
 | `sec` SEC registration | Yes | M2: SEC no., Certificate of Authority no., company, head office, SEC check URL | — | Copy, open browser |
 | `bir` BIR registration | Yes | M2: company name, RSN (`birSealNo`), its picture (`birSealImageUrl`), BIR URL (the link in the picture's QR code); the TIN isn't shown | — | Open browser |
 | `legal` (title = document) | Yes | M1, or E2 / G4 for a loan's own documents | — | — |
-| `app-permissions` Permissions | No | — | — | The phone's permissions (T3): on is locked, off opens the phone's settings (T4) |
+| `app-permissions` Permissions in Account | No | — | — | Archived (owner, 2026-12-29): Account has no row for it and nothing opens it, don't build it |
 | `app-language` Language | No | — | A6 with the new language | Changes the app at once, kept on the device |
 | `manage` Manage account | Partly | Masked phone (B1) | — | Links |
 | `delete-account` Delete my account | Partly | Reasons (I1) | O1 check (Continue) | Reason pick, note ≤500 |
@@ -422,6 +422,7 @@ Payment methods, Payment result, Inbox. Device or demo only: Theme, Location, Ne
 8. **Payments:** which gateway (QR Ph merchant "Payso")? Does "Open GCash" use a checkout link? Is the 15-minute hold real?
 9. **Chat:** built in-house or a third-party support tool? Polling or a socket?
 10. **Reviews on Home** (hidden since 2026-12-22): real Google Play reviews or picked ones? Should the thumbs votes be saved (Q2)? iOS: App Store as well as Google Play?
-11. **Notifications:** inbox messages and payment results by push as well? (Needs the push token in A6.)
+11. **Notifications:** inbox messages and payment results by push as well? (Needs the push token in A6.) With notifications off, overdue
+    reminders go out by SMS from the system (owner, 2026-12-29). Nothing in the app asks for the phone's notification permission: who does, and when?
 12. **Face check when ordering** (owner, 2026-12-28: after more than 30 days, in place of the code): are the 30 days counted from the last face check, the last loan or the last log in? Does a face check just
     passed to change the account count? What happens after several failed tries?

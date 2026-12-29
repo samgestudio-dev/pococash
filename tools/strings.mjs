@@ -76,12 +76,12 @@ const COLLECT = `(function(){
   document.querySelectorAll('#root [aria-label],#root [placeholder],#root [alt],#root [title]').forEach(function(e){['aria-label','placeholder','alt','title'].forEach(function(a){var v=e.getAttribute(a);if(v)add(v,e,e.getBoundingClientRect(),a!=='placeholder');});});
   Object.keys(ids).sort(function(a,b){return pos[a]-pos[b];}).forEach(function(id,i){pos[id]=i;});
   return JSON.stringify({ids:ids,pos:pos,plain:plain,cut:cut,err:window.__err||null});})()`;
-/* places that are no state of their own in pages.js but show texts of their own: every help article, the Account's other values */
+/* places that are no state of their own in pages.js but show texts of their own: every help article, the Account with Messages on */
 function extras(P) {
   const x = {}, add = (page, st) => { if (P.byId[page]) x['x' + Object.keys(x).length] = { page, ...st }; };
   const w = { CS_I18N: { tx: Object.assign(id => T.en[id] || id, { n: id => id, each: f => f() }) } }; try { vm.runInNewContext(read('app/data.js'), { window: w, console, Date, Math, Intl }); } catch (e) { console.log('data.js: ' + e.message); }
   ((w.CSD || {}).help || []).forEach(t => t.articles.forEach(a => add('faq', { en: 'Article ' + a.id, params: { id: a.id } })));
-  [['Both off', 'push=off&locate=off'], ['Location off', 'locate=off'], ['Messages on', 'messages=on']].forEach(([en, q]) => add('account', { en, q }));
+  add('account', { en: 'Messages on', q: 'messages=on' });
   add('borrow-method', { en: 'Number not valid', js: "var e=document.querySelector('.cs-page input');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,'12');e.dispatchEvent(new Event('input',{bubbles:true}));setTimeout(function(){document.querySelector('.cs-page .cs-bottombar .cs-btn').click()},300)" });
   add('inbox', { en: 'All read, Unread tab', q: 'messages=on&inbox=read', js: "setTimeout(function(){[].filter.call(document.querySelectorAll('.cs-page button'),function(e){return /^Unread/.test(CS_I18N.source(e.textContent))})[0].click()},300)" });
   add('inbox', { en: 'Read tab', q: 'messages=on&inbox=unread', js: "setTimeout(function(){[].filter.call(document.querySelectorAll('.cs-page button'),function(e){return CS_I18N.source(e.textContent)==='Read'})[0].click()},300)" });

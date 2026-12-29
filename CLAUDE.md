@@ -103,7 +103,7 @@ app/screens-borrow.js   the Borrow page (Home B's order page as its own page) �
 app/screens-repay.js    the Repay tab: payments to tick, detail, scam tips, how to pay, paying (app / QR / transfer / return), a failed payment
 app/screens-account.js  the Account tab (theme switch in the header), log out, inbox, message
 app/screens-more.js     Loans (history, a loan's record, cancel), Help (FAQs, search, topic, article, chat), Settings (about, SEC, BIR, legal,
-                        manage account, delete account), System (splash, error, offline, page missing, rating sheets)
+                        manage account, delete account; `app-permissions` is archived, never opened: owner, 2026-12-29), System (splash, error, offline, page missing, rating sheets)
 app/screens-apply.js    applying, 5 steps (`kyc-estimate` is an archived draft, never opened: owner, 2026-12-25): email + marital status → ID + camera, check details → selfie guide → selfie → two trusted contacts → account; the face check for a changed account; change phone number
 app/ph-places.js        the Philippines' regions → provinces → cities (PSA PSGC), for the place picker
 shared/cs-ui/           components: core.js (atoms, motion tokens CS.MT), layout.js (pages, bars, sheets, toasts), form.js, keyboard.js, cards.js,
@@ -237,10 +237,10 @@ back to an older Figma frame. A Figma comparison or layout review checks this li
 - Account (owner 2026-12-23, replaces the 2026-12-21 profile card): a tab, so no back button. The same black top and white sheet as Home and Pay
   (`CS.BrandHeader` + `CS.HomeStage`). **Only the functions people come back for**; a page read once never gets a row here (owner). Top
   (`CS.AccountHead`): logo, theme switch; the masked number → Manage account, nothing else. Sheet: plain icon rows
-  (`CS.LinkSection`), no cards, no titles: Where we send your loan (hidden until they have applied), Permissions (owner 2026-12-23: notifications, one switch for all, and location; they only show what the phone allows: on is locked, off opens the phone's settings), Language (owner 2026-12-23: the row shows the one on; English or Taglish, changes at once), Contact us, Help, About PocoCash · Log out alone, no chevron · a band ·
+  (`CS.LinkSection`), no cards, no titles: Where we send your loan (hidden until they have applied), Language (owner 2026-12-23: the row shows the one on; English or Taglish, changes at once), Contact us, Help, About PocoCash · Log out alone, no chevron · a band ·
   `CS.AccountFoot` (three social logos in one row, then the company and version). FAQs and "How to borrow more" are inside Help, scam tips
   on Pay; the documents, SEC and BIR only on the About page. After a failed transfer the payout row says "Transfer failed. Change account" and opens
-  with `fix`, so the loan is sent again.
+  with `fix`, so the loan is sent again. No Permissions here any more (owner 2026-12-29): archived, only the page's code stays (`app-permissions`), no row, no Tune switch.
 - Permissions, the page of the first opening (owner 2026-12-29): Location, SMS, App usage and Camera, all required, so nothing is marked as optional; no Calendar (field list 028 had both).
 - Home's payment card and the "Your payments" arrow open the Pay tab's list; "Pay now" opens Choose how to pay, then the method's pay page (2026-11-20).
 - Loan history (history, a loan's record, cancel → return → cancelled) may not ship: kept, parked on its own Figma page, off in the demo

@@ -198,14 +198,16 @@
     if (!ready) return h(CS.Page, { top: h(CS.NavBar, { title: d.title, onBack: APP.back }) }, h(CS.SkArticle, { titleLines: 0, sections: 3, gap: 600 }));
     return h(CS.Page, { top: h(CS.NavBar, { title: d.title, onBack: APP.back }) }, h(CS.Article, { meta: tx('more.lastUpdated', { date: d.updated }), sections: d.sections, gap: 600, quiet: true }));
   };
-  /* Permissions (owner, 2026-12-23), from Account: notifications (one switch for all of them) and location. They only show what the phone allows:
-     on can't be turned off here, off opens the phone's settings. (The first opening's list is APP.screens.permission.) */
+  /* Permissions in Account: ARCHIVED (owner, 2026-12-29), kept for the record only. Nothing in the app opens it; look at it with ?page=app-permissions or in Dev Mode. Don't build it.
+     What it was (owner, 2026-12-23): notifications (one switch for all of them) and location. They only show what the phone allows: on can't be turned off here, off opens
+     the phone's settings. Account had a row for it under "Where we send your loan", with what was off as its value. (The first opening's list is another page, APP.screens.permission.) */
   var ALLOW;
   tx.each(function () { ALLOW = [['push', 'bell', tx('more.notifications'), tx('more.yourPaymentsLoanUpdates')], ['locate', 'map-pin', tx('common.location'), tx('common.confirmYourePhilippines')]]; });
   APP.screens['app-permissions'] = function AppPermissions(p) {
-    var ok = p.s.allowed;
+    // MOCK(T3): the bridge says what the phone allows; here params.off is the one that is off ('push' | 'locate')
+    var st = R.useState({ push: p.params.off !== 'push', locate: p.params.off !== 'locate' }), ok = st[0];
     // MOCK(T4): the bridge opens the phone's settings and the page reads T3 again when the person is back; the demo takes it as turned on there
-    function open(k) { return function () { APP.toast(tx('more.thisOpensYourPhonesSettings')); APP.set(function (s) { var n = Object.assign({}, s.allowed); n[k] = true; return { allowed: n }; }); }; }
+    function open(k) { return function () { APP.toast(tx('more.thisOpensYourPhonesSettings')); st[1](function (s) { var n = Object.assign({}, s); n[k] = true; return n; }); }; }
     return h(CS.Page, { top: h(CS.NavBar, { title: tx('common.permissions'), onBack: APP.back }) },
       h('div', { style: { paddingTop: 'var(--space-300)' } }, ALLOW.map(function (x, i) {
         return h(CS.ListRow, { key: x[0], icon: x[1], title: x[2], sub: ok[x[0]] ? x[3] : tx('more.turnYourPhonesSettings'), trailing: 'toggle', on: ok[x[0]], locked: ok[x[0]], onToggle: open(x[0]), divider: i < ALLOW.length - 1 }); })));

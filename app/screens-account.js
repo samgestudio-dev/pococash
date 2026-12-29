@@ -38,11 +38,11 @@
   }
   /* Account (owner 2026-12-23, "A": the same black top and white sheet as Home and Pay — a tab, so no back button). Top: the logo and the theme
      switch, the masked number (→ Manage account). Sheet: a few plain rows, no titles — where the loan is sent (only
-     once they have applied), Permissions, Language, Contact us, Help, About · Log out · the social accounts, the company and the version, split by grey bands (one above and one under Log out — owner).
-     Logged out: a welcome with Log in; no payout account, Permissions or Log out. Messages (the inbox) isn't built yet: its row shows only with Tune → Messages on (APP.hasMessages). */
+     once they have applied), Language, Contact us, Help, About · Log out · the social accounts, the company and the version, split by grey bands (one above and one under Log out — owner).
+     Logged out: a welcome with Log in; no payout account and no Log out. Messages (the inbox) isn't built yet: its row shows only with Tune → Messages on (APP.hasMessages). */
   APP.tabs.account = function Account(p) {
     // MOCK(delay): the masked number and the payout account are a skeleton until B1 returns
-    var s = p.s, dark = s.theme === 'dark', ready = APP.useLoad('account'), guest = s.user === 'guest', ok = s.allowed, unread = !guest && APP.hasMessages() ? APP.unread() : 0;
+    var s = p.s, dark = s.theme === 'dark', ready = APP.useLoad('account'), guest = s.user === 'guest', unread = !guest && APP.hasMessages() ? APP.unread() : 0;
     var go = function (id, params) { return function () { APP.go(id, params); }; };
     var head = guest ? h(CS.AccountHead, { title: tx('account.welcomePococash') }, h(CS.Button, { variant: 'onbrand', label: tx('common.logIn'), onClick: go('login') }))
       : h(CS.AccountHead, { loading: !ready, title: s.phoneMasked || D.phoneMasked, sub: tx('common.manageAccount'), onClick: go('manage') });
@@ -51,7 +51,6 @@
     var rows = [!guest && s.user !== 'new' ? (ready ? payout() : { icon: 'wallet', title: tx('common.whereWeSendYourLoan'), loading: true }) : null,
       !guest && s.user !== 'new' && APP.hasHistory() ? { icon: 'history', title: tx('common.loanHistory'), onClick: go('history') } : null,
       !guest && APP.hasMessages() ? { icon: 'mail', title: tx('account.messages'), value: unread ? tx('account.new', { n: unread }) : null, onClick: go('inbox') } : null,
-      guest ? null : { icon: 'shield-check', title: tx('common.permissions'), value: ok.push && ok.locate ? null : !ok.push && !ok.locate ? tx('account.off', { n: 2 }) : ok.push ? tx('account.locationOff') : tx('account.notificationsOff'), onClick: go('app-permissions') },   /* owner, 2026-12-23 */
       { icon: 'globe', title: tx('common.language'), value: (window.CS_I18N.LANGS.filter(function (l) { return l.id === s.lang; })[0] || {}).name, onClick: go('app-language') },   /* owner, 2026-12-23 */
       { icon: 'headset', title: tx('common.contactUs'), onClick: go('contact') },
       { icon: 'circle-help', title: tx('common.help'), onClick: go('faqs') }, { icon: 'info', title: tx('common.aboutPococash'), onClick: go('about') }].filter(Boolean);

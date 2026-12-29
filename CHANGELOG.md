@@ -12,6 +12,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-29 · PocoCash
 
+- account: no Permissions row any more. Its page is archived: the code stays, nothing opens it (`account`, `app-permissions`); Account no longer uses T3 and T4, Tune loses Notifications / Location on the phone. **Breaking**. Change #77
 - log in: the permissions page has four rows, Location, SMS, App usage and Camera, all required: Calendar and every “Optional” are gone (`permission`). Change #76
 - home, pay, account: the tab bar is 56 high (was 64) and has no pill: the open tab is its own line icon turned solid, with one Lime piece (door, clasp, person) and a bold label; in Dark the icon is Lime and the piece cut out. The solid icon opens in a circle from that piece and closes into it (`CS.BottomNav`, `MT.TAB` new). Pages are 8 taller, so Pay’s calendar shows the whole month from 780 high (was 788). Change #75
 - home, borrow, pay, account: the white sheet answers every drag, from words, buttons and the licence card alike, slanting too, with a mouse as with a finger, and a drag never ends in a tap; words on it can’t be selected any more (`CS.HomeStage`). Change #73
