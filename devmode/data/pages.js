@@ -136,7 +136,8 @@ window.DM_PAGES = (function () {
         { name: '放款失败', en: 'Transfer failed', q: 'user=approved&loan=failed' },
         { name: '收款账户停用', en: 'Account not supported', q: 'payout=unsupported' },
         { name: '深色', en: 'Dark', q: A + '&theme=dark' },
-        { name: '加载中', en: 'Loading', q: A + '&net=hold' }] },
+        { name: '加载中', en: 'Loading', q: A + '&net=hold' },
+        { name: '社媒 logo（先隐藏）', en: 'Social accounts (hidden for now)', q: A + '&social=on' }] },
       { id: 'logout', name: '退出登录', en: 'Log out', kind: 'sheet', tab: 'account', js: sheet('logout') },
       { id: 'inbox', name: '消息（未上线）', en: 'Inbox (off: not built yet)', page: 'inbox', states: [
         { name: '未读', en: 'Unread', q: 'messages=on&inbox=unread' },

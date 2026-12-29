@@ -154,7 +154,7 @@ The unread count is in B1 (the Messages row on Account, when on). The message no
 | Id | Method + path | Accepts → returns (key fields) | Screens | When |
 |---|---|---|---|---|
 | M1 | `GET /legal/documents/{terms\|privacy\|agreement\|disclosure}` *public* | `{ title, version, updatedAt, sections: [[heading, text]] }` (general versions; loan-specific ones are E2 / G4) | legal, about, login and permission links | Open |
-| M2 | `GET /company` *public* | `{ name, headOffice, product, secRegNo, certificateNo, licensedUnder: "RA 9474", tin, birSealNo, birSealImageUrl, secCheckUrl, birUrl, legalLine, support: { hours, hotline, email, whatsapp }, social: [{ icon, url }] }` | sec, bir, about, splash, contact, home (legal note, "Why CashSaya"), borrow (legal note) | Cache |
+| M2 | `GET /company` *public* | `{ name, headOffice, product, secRegNo, certificateNo, licensedUnder: "RA 9474", tin, birSealNo, birSealImageUrl, secCheckUrl, birUrl, legalLine, support: { hours, hotline, email, whatsapp }, social: [{ icon, url }] }`; `social` isn't used for now: the logos are hidden (owner, 2026-12-29) | sec, bir, about, splash, contact, home (legal note, "Why CashSaya"), borrow (legal note) | Cache |
 
 ### N · Phone change
 
@@ -261,7 +261,7 @@ static, with some server data or one call; "No" = nothing from the server.
 |---|---|---|---|---|
 | `home` Home | Yes | B2: user state and the top for each (how much can be borrowed; the open or pending loan's amount; declined reapply date; expired date); the one payment card, or "No payments due"; the pending loan with its account (name, logo) and how long it usually takes (`review` / `failed`; `review` from the order until the money has arrived, with no state of its own for the sending, and again after a changed account: "Loan in review", in other words than the application's review, owner 2026-12-28); banners (P2); legal line (M2) | — | Two fixed parts: borrowing on top, "Your payments" in the sheet, under a "Questions about …" notice when there is one (not before the application is sent, while it is in review, nor when a first application is declined), for new and logged-out people "Why PocoCash", "How it works" and "Safe with us" (only the numbers of payments, C1 terms, and the licence numbers, M2, are data), bell → inbox |
 | `repay` Pay | Yes | H1: overdue and upcoming payments of the open loans, late fees, due dates; guest state from B1; with nothing to pay, B2's pendingLoan decides the line | — (opens pay-methods with the ticked items) | Ticking in order, the running total (shown only), skeleton, scam notice |
-| `account` Account | Partly | B1: masked number (unread count only when messages are on); the payout account (F1 / F2) and whether the last transfer failed (B2) | — | Theme switch (saved on the phone), Help, app version (from the build), social logos (links from M2) |
+| `account` Account | Partly | B1: masked number (unread count only when messages are on); the payout account (F1 / F2) and whether the last transfer failed (B2) | — | Theme switch (saved on the phone), Help, app version (from the build); the social logos (links from M2) are hidden for now |
 
 ### Start, log in, system
 

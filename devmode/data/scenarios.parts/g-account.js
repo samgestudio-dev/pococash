@@ -77,7 +77,7 @@
       steps: [
         { id: 'acc', page: 'account', state: 'Logged in', cost: { inputs: 0 } },
         { id: 'sheet', page: 'logout', cost: { inputs: 0 }, action: tap('Log out', '（页面最下面单独一段的那一行）', ' (the lone row at the end of the page)'),
-          notes: [dev('我的页只放常用功能，看一次就够的信息页不单独占一行（负责人 2026-12-23）：Where we send your loan、Language、Contact us、Help、About PocoCash，隔一条 band 是 Log out（没有箭头），再隔一条 band 是一排社媒标志、公司名和版本号。', 'Account holds only the functions people come back for; a page read once gets no row (owner, 2026-12-23): Where we send your loan, Language, Contact us, Help, About PocoCash, a band, Log out (no chevron), a band, then one row of social logos with the company and version.')] },
+          notes: [dev('我的页只放常用功能，看一次就够的信息页不单独占一行（负责人 2026-12-23）：Where we send your loan、Language、Contact us、Help、About PocoCash，隔一条 band 是 Log out（没有箭头），再隔一条 band 是公司名和版本号；社媒标志先隐藏（负责人 2026-12-29）。', 'Account holds only the functions people come back for; a page read once gets no row (owner, 2026-12-23): Where we send your loan, Language, Contact us, Help, About PocoCash, a band, Log out (no chevron), a band, then the company and version; the social logos are hidden for now (owner, 2026-12-29).')] },
         { id: 'out', page: 'account', state: 'Logged out', cost: { inputs: 0 },
           action: tap('Log out', '（留在我的页，提示 “You’re logged out.”）', ' (stays on Account, with “You’re logged out.”)'),
           notes: [dev('正式 App 调 A4 结束会话；演示只把用户换成未登录（Tune 里的借款状态不变）。', 'The real app sends A4 and ends the session; the demo only switches the user to logged out (the loan state in Tune stays).')] },
@@ -158,8 +158,8 @@
       na: [{ exception: 'declined', why: t('看帮助和联系客服不需要任何批准，不会被拒。', 'Reading help and contacting us need no approval, so nothing can be declined.') }],
       steps: [
         { id: 'acc', page: 'account', state: 'Logged out', cost: { inputs: 0 },
-          notes: [dev('未登录的我的页：黑顶是欢迎标题和 "Log in"；白卡里只有 Contact us、Help、About PocoCash 和最底部的社媒，没有收款账户和 Log out（负责人 2026-12-23）。',
-            'Account logged out: the black top has the welcome title and "Log in"; the sheet has only Contact us, Help, About PocoCash and the foot (social), with no payout account or Log out (owner, 2026-12-23).')] },
+          notes: [dev('未登录的我的页：黑顶是欢迎标题和 "Log in"；白卡里只有 Contact us、Help、About PocoCash 和最底部的公司名，没有收款账户和 Log out（负责人 2026-12-23）。',
+            'Account logged out: the black top has the welcome title and "Log in"; the sheet has only Contact us, Help, About PocoCash and the company at the foot, with no payout account or Log out (owner, 2026-12-23).')] },
         { id: 'faqs', page: 'faqs', state: 'Topics', cost: { inputs: 0 }, action: tap('Help') },
         { id: 'topic', page: 'help-topic', cost: { inputs: 0 }, action: t('点主题 "Your account"', 'Tap the topic "Your account"') },
         { id: 'article', page: 'faq', state: 'Default', cost: { inputs: 0 }, action: tap('How do I change my phone number?'), notes: [NC.faqPhone] },
@@ -177,7 +177,7 @@
       steps: [
         { id: 'acc', page: 'account', state: 'Logged in', cost: { inputs: 0 } },
         { id: 'about', page: 'about', cost: { inputs: 0 }, action: tap('About PocoCash', '（Help 下面）', ' (under Help)'),
-          notes: [dev('SEC、BIR 和协议只在 About 页，不直接放在我的页（负责人 2026-12-23）；社媒在我的页最底部。', 'SEC, BIR and the documents are only on About, not on Account itself (owner, 2026-12-23); the social accounts are at Account’s foot.'),
+          notes: [dev('SEC、BIR 和协议只在 About 页，不直接放在我的页（负责人 2026-12-23）。', 'SEC, BIR and the documents are only on About, not on Account itself (owner, 2026-12-23).'),
             opp(1, '这里有借款协议，却没有借款披露（Loan Disclosure Statement），只能在下单页的勾选框里打开。', 'It lists the Loan Agreement but not the Loan Disclosure Statement, which only opens from the order page’s tick box.')] },
         { id: 'terms', page: 'legal', state: 'Terms', cost: { inputs: 0 }, action: tap('Terms of Service'),
           notes: [dev('文件全文和 "Last updated" 来自 M1；演示是几段示例。登录页勾选框里的两个链接也打开服务条款和隐私政策。', 'The full text and "Last updated" come from M1; the demo shows a few sample sections. The two links in log in’s tick box open the terms and the privacy policy too.')] },
@@ -346,5 +346,6 @@
   /* page states no user can reach on their own. system-error and system-offline are drawn as exception steps elsewhere (the real app shows
      them on a failed call / no connection; the demo only opens them from the address) */
   unreachable.push(
+    { page: 'account', state: 'Social accounts (hidden for now)', why: t('先隐藏（负责人 2026-12-29）：Tune → Social accounts 打开才有，以后可能还要用。', 'Hidden for now (owner, 2026-12-29): only with Tune → Social accounts on; it may come back.') },
     { page: 'system-missing', why: t('占位页：只在页面栈里出现一个不存在的页面名时显示（app.js 的 Missing），或借款记录找不到那笔借款时（借款记录默认关着，id 都来自同一份数据）。App 里每个打开页面的地方都指向已有的页面，所以用户走不到。API.md 把它和 P1 minVersion 的 "更新 App" 联系在一起，但 App 不检查版本。',
       'Placeholder: shows only when the page stack names a page that doesn’t exist (Missing in app.js), or when a loan record can’t find its loan (loan history is off by default and its ids come from the same data). Every way to open a page in the app points to a real one, so no user gets here. API.md ties it to P1 minVersion ("update the app"), but the app never checks the version.') });

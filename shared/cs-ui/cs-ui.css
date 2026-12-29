@@ -1215,6 +1215,7 @@ body { isolation: isolate; }
 .cs-acctlist { display: flex; flex-direction: column; }
 .cs-acctlist > .cs-links:first-child { padding-top: var(--space-100); }   /* right under the sheet's handle */
 .cs-acctfoot { display: flex; flex-direction: column; align-items: center; gap: var(--space-100); padding: var(--space-300) var(--cs-page-x) var(--space-800); }
+.cs-acctfoot--text { padding-top: var(--space-800); }   /* no logos: as much above the text as under it */
 .cs-acctfoot__social { display: flex; gap: var(--space-300); }
 .cs-acctfoot__link { display: grid; place-items: center; width: var(--space-1200); height: var(--space-1200); border-radius: var(--radius-full); }
 .cs-acctfoot__text { color: var(--content-tertiary); text-align: center; }

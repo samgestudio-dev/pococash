@@ -38,8 +38,9 @@
   }
   /* Account (owner 2026-12-23, "A": the same black top and white sheet as Home and Pay — a tab, so no back button). Top: the logo and the theme
      switch, the masked number (→ Manage account). Sheet: a few plain rows, no titles — where the loan is sent (only
-     once they have applied), Language, Contact us, Help, About · Log out · the social accounts, the company and the version, split by grey bands (one above and one under Log out — owner).
-     Logged out: a welcome with Log in; no payout account and no Log out. Messages (the inbox) isn't built yet: its row shows only with Tune → Messages on (APP.hasMessages). */
+     once they have applied), Language, Contact us, Help, About · Log out · the company and the version, split by grey bands (one above and one under Log out — owner).
+     Logged out: a welcome with Log in; no payout account and no Log out. Messages (the inbox) isn't built yet: its row shows only with Tune → Messages on (APP.hasMessages).
+     The social accounts above the company are hidden for now: Tune → Social accounts (APP.hasSocial). */
   APP.tabs.account = function Account(p) {
     // MOCK(delay): the masked number and the payout account are a skeleton until B1 returns
     var s = p.s, dark = s.theme === 'dark', ready = APP.useLoad('account'), guest = s.user === 'guest', unread = !guest && APP.hasMessages() ? APP.unread() : 0;
@@ -56,7 +57,7 @@
       { icon: 'circle-help', title: tx('common.help'), onClick: go('faqs') }, { icon: 'info', title: tx('common.aboutPococash'), onClick: go('about') }].filter(Boolean);
     var list = [h(CS.LinkSection, { key: 'do', rows: rows }),
       guest ? null : h(CS.LinkSection, { key: 'out', rows: [{ icon: 'log-out', title: tx('account.logOut'), trailing: 'none', onClick: function () { APP.open('logout'); } }] }),
-      h(CS.AccountFoot, { key: 'foot', text: D.COMPANY.name + ' · v1.0.0', onSocial: function (x) { APP.toast(tx('common.thisOpens', { app: x.label })); } })].filter(Boolean);
+      h(CS.AccountFoot, { key: 'foot', text: D.COMPANY.name + ' · v1.0.0', social: APP.hasSocial(), onSocial: function (x) { APP.toast(tx('common.thisOpens', { app: x.label })); } })].filter(Boolean);
     return h(CS.Page, { bg: 'brand', className: 'cs-home', still: true, scrollStyle: { overflow: 'hidden' } },
       h(CS.HomeStage, { header: h(CS.BrandHeader, { appName: 'PocoCash', title: tx('common.account'), action: h(CS.ThemeToggle, { dark: dark, onChange: function (d) { APP.setTheme(d ? 'dark' : 'light'); } }) }, head) },
         h('div', { className: 'cs-acctlist' }, list.reduce(function (out, k, i) { return out.concat(i ? [h(CS.Band, { key: 'b' + i }), k] : [k]); }, []))));

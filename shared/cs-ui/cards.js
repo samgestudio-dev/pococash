@@ -49,14 +49,14 @@
   };
   /* The social accounts (owner 2026-11-20: Instagram, Facebook, YouTube) */
   CS.SOCIAL = [{ logo: 'instagram', label: 'Instagram' }, { logo: 'facebook', label: 'Facebook' }, { logo: 'youtube', label: 'YouTube' }];
-  /* AccountFoot: the end of Account (owner 2026-12-23) — the social accounts as one row of logos (24 in a 48 tap area), then the company and
-     the app version · onSocial(item) · text */
+  /* AccountFoot: the end of Account (owner 2026-12-23) — the company and the app version · text · social (true: the social accounts above it, one row
+     of logos, 24 in a 48 tap area; hidden for now: owner 2026-12-29) · onSocial(item) */
   CS.AccountFoot = function AccountFoot(p) {
-    return h('footer', { className: CS.cx('cs-acctfoot', p.className) },
-      h('div', { className: 'cs-acctfoot__social' }, CS.SOCIAL.map(function (x) {
+    return h('footer', { className: CS.cx('cs-acctfoot', !p.social && 'cs-acctfoot--text', p.className) },
+      p.social ? h('div', { className: 'cs-acctfoot__social' }, CS.SOCIAL.map(function (x) {
         return h(CS.m.button, Object.assign({ key: x.logo, type: 'button', className: 'cs-acctfoot__link', 'aria-label': tx('ui.pococashOn', { app: x.label }), onClick: function () { p.onSocial && p.onSocial(x); } }, CS.press(true)),
           h(CS.Logo, { name: x.logo, className: 'cs-logo--24' }));
-      })),
+      })) : null,
       p.text ? h(T, { t: 'paragraph-xsmall', className: 'cs-acctfoot__text' }, p.text) : null);
   };
 

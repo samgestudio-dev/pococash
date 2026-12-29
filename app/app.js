@@ -84,6 +84,9 @@
   /* Messages (inbox, a message) isn't built yet (owner, 2026-12-23): kept, but off unless Tune → Messages is on. Off, nothing opens it. */
   // MOCK(tune): whether messages ship is a product decision (or P1 features.messages), not a Tune switch
   APP.hasMessages = function () { return T.messages === 'on'; };
+  /* The social accounts at Account's foot are hidden for now (owner, 2026-12-29): kept, but off unless Tune → Social accounts is on. */
+  // MOCK(tune): whether they show is a product decision, not a Tune switch
+  APP.hasSocial = function () { return T.social === 'on'; };
   APP.wait = function (ms) { return new Promise(function (r) { setTimeout(r, (ms || 900) * (T.net === 'slow' ? 3 : 1)); }); };
 
   /* a page's first data: a content-shaped skeleton the first time it opens in this visit (Tune → Network: slow makes it longer; "Stuck loading"

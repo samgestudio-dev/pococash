@@ -238,7 +238,7 @@ back to an older Figma frame. A Figma comparison or layout review checks this li
   (`CS.BrandHeader` + `CS.HomeStage`). **Only the functions people come back for**; a page read once never gets a row here (owner). Top
   (`CS.AccountHead`): logo, theme switch; the masked number → Manage account, nothing else. Sheet: plain icon rows
   (`CS.LinkSection`), no cards, no titles: Where we send your loan (hidden until they have applied), Language (owner 2026-12-23: the row shows the one on; English or Taglish, changes at once), Contact us, Help, About PocoCash · Log out alone, no chevron · a band ·
-  `CS.AccountFoot` (three social logos in one row, then the company and version). FAQs and "How to borrow more" are inside Help, scam tips
+  `CS.AccountFoot` (the company and version; the three social logos are hidden for now, owner 2026-12-29: `APP.hasSocial()`, Tune → Social accounts). FAQs and "How to borrow more" are inside Help, scam tips
   on Pay; the documents, SEC and BIR only on the About page. After a failed transfer the payout row says "Transfer failed. Change account" and opens
   with `fix`, so the loan is sent again. No Permissions here any more (owner 2026-12-29): archived, only the page's code stays (`app-permissions`), no row, no Tune switch.
 - Permissions, the page of the first opening (owner 2026-12-29): Location, SMS, App usage and Camera, all required, the app can't be used without them: nothing is marked as optional, no "Not now", no Calendar.
