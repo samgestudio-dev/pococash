@@ -91,8 +91,8 @@
   /* Permissions (43:1567): the second page of the first opening (owner, 2026-12-23), so no back arrow; then Log in */
   APP.screens.permission = function Permission(p) {
     var c = R.useState(true), on = c[0];
-    /* what the app asks for (owner's field list 028, 2026-12-22): location and calendar are needed, the rest can be left off */
-    var rows = [['map-pin', tx('common.location'), tx('common.confirmYourePhilippines'), 1], ['calendar', tx('login.calendar'), tx('login.addYourPaymentDates'), 1], ['message-circle', tx('common.sms'), tx('login.checkYourActivityPreventFraud')],
+    /* what the app asks for: all of it is required, so nothing is marked as optional (owner, 2026-12-29: also no calendar; field list 028 of 2026-12-22 had both) */
+    var rows = [['map-pin', tx('common.location'), tx('common.confirmYourePhilippines')], ['message-circle', tx('common.sms'), tx('login.checkYourActivityPreventFraud')],
       ['smartphone', tx('login.appUsage'), tx('login.checkFraudRisksYouTurn')], ['camera', tx('login.camera'), tx('login.takePhotosYourIdSelfie')]];
     // MOCK(A5, A6): nobody is logged in yet: production keeps the answer on the phone and sends it once A2 has succeeded; "Agree and continue" opens the system's prompts
     function done() { APP.opened('asked'); APP.set({ first: true }); APP.reset('login'); }
@@ -101,7 +101,7 @@
         h(CS.Consent, { on: on, onChange: c[1] }, tx('login.iAgreeAllowPococashUse', { privacy: h('a', { className: 'cs-link' }, tx('common.privacyDataCollectionPolicy')) }))) },
       h(CS.Art, { name: 'hero-permissions', className: 'cs-hero__art' }),
       h(CS.Stack, { gap: 300, style: { padding: 'var(--space-800) 0 var(--space-300)' } }, h(CS.PageHead, { title: tx('login.permissionsWeNeed'), sub: tx('login.weOnlyUseThemReasons') })),
-      rows.map(function (r) { return h(CS.ListRow, { key: r[1], icon: r[0], title: r[1], sub: r[3] ? r[2] : tx('login.optional', { reason: r[2] }), trailing: 'none' }); }));
+      rows.map(function (r) { return h(CS.ListRow, { key: r[1], icon: r[0], title: r[1], sub: r[2], trailing: 'none' }); }));
   };
   /* Contact us (61:6065) — WhatsApp shows its own logo, at icon size so the rows line up (owner 2026-11-20) */
   APP.screens.contact = function Contact() {

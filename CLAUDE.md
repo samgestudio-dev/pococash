@@ -241,6 +241,7 @@ back to an older Figma frame. A Figma comparison or layout review checks this li
   `CS.AccountFoot` (three social logos in one row, then the company and version). FAQs and "How to borrow more" are inside Help, scam tips
   on Pay; the documents, SEC and BIR only on the About page. After a failed transfer the payout row says "Transfer failed. Change account" and opens
   with `fix`, so the loan is sent again.
+- Permissions, the page of the first opening (owner 2026-12-29): Location, SMS, App usage and Camera, all required, so nothing is marked as optional; no Calendar (field list 028 had both).
 - Home's payment card and the "Your payments" arrow open the Pay tab's list; "Pay now" opens Choose how to pay, then the method's pay page (2026-11-20).
 - Loan history (history, a loan's record, cancel → return → cancelled) may not ship: kept, parked on its own Figma page, off in the demo
   unless Tune → Loan history is on (`APP.hasHistory()`); with it off nothing links to it (2026-11-20).

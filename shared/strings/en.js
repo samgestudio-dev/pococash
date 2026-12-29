@@ -91,10 +91,8 @@ window.CS_I18N.add('en', {
   "app.loanRequestSentWellUpdate": "Loan request sent. We’ll update you within 2 hours.",
 
   /* login */
-  "login.addYourPaymentDates": "To add your payment dates",
   "login.agreeContinue": "Agree and continue",
   "login.appUsage": "App usage",
-  "login.calendar": "Calendar",
   "login.calling": "Calling {number}…",
   "login.camera": "Camera",
   "login.changeLanguageAnytime": "You can change it anytime in Account.",
@@ -111,7 +109,6 @@ window.CS_I18N.add('en', {
   "login.iAgreeAllowPococashUse": "I agree to the {privacy} and allow PocoCash to use these permissions.",
   "login.noLongerHaveAccessYour": "No longer have access to your number?",
   "login.opening": "Opening {app}…",
-  "login.optional": "Optional · {reason}",
   "login.permissionsWeNeed": "Permissions we need",
   "login.sendingYourCode": "Sending your code…",
   "login.takePhotosYourIdSelfie": "To take photos of your ID and a selfie",

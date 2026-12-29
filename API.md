@@ -271,7 +271,7 @@ static, with some server data or one call; "No" = nothing from the server.
 | `sending` Sending your code | Yes | Result of A1 | (waits for A1) | Animation; show the error if A1 fails |
 | `otp` Verification code | Yes | `resendIn`, tries left, lock time | A2 verify; A1 Resend / other channel | 6 boxes, countdown display |
 | `language` Choose a language | No | — | The choice goes with A6 after A2, and in `Accept-Language` from the first call | First opening only, right after the splash, then Permissions: remember it on the device. The phone's own language (T5) is ticked to begin with |
-| `permission` Permissions | Partly | — | A5 (permissions consent), A6 device snapshot — both sent after A2 | First opening only, right after the language, then Log in: remember on the device that it was asked. OS permission prompts, the list of reasons |
+| `permission` Permissions | Partly | — | A5 (permissions consent), A6 device snapshot — both sent after A2 | First opening only, right after the language, then Log in: remember on the device that it was asked. OS permission prompts for location, SMS, app usage and camera, all four required (owner, 2026-12-29; no calendar); the list of reasons |
 | `contact` Contact us | Partly | Hours, hotline, email, WhatsApp (M2) | — | Call, copy, open WhatsApp |
 | `splash` Splash | Partly | P1 (force update, maintenance) | — | Logo. Then: no language chosen → `language`; permissions never asked → `permission`; no session → `login`; else Home |
 | `system-error` Something went wrong | No | — | "Try again" repeats the call that failed | Static |
@@ -414,8 +414,8 @@ Payment methods, Payment result, Inbox. Device or demo only: Theme, Location, Ne
 3. **From PRODUCT.md, not decided:** can someone apply while a loan is in review? What does Home show when a loan is declined after its review? Do open loans lower the next offer (C1 `max`)?
 4. **An approval that expires:** the app says "Approval expired", never "limit" (owner, 2026-12-23). Does the backend have an expiry date
    for it, and what should the field be called?
-5. **Device data:** the permission screen lists device info, installed apps, location and SMS. What is collected, when (A6), and is it
-   allowed by Google Play and the NPC?
+5. **Device data:** the permission screen lists location, SMS, app usage and camera, all of them required (owner, 2026-12-29). What is
+   collected, when (A6), and is it allowed by Google Play and the NPC?
 6. **Phone change:** only when logged in (Account), or also for people who lost their number? Today "No longer have access to your
    number?" on log in goes to Contact us, while phone-old asks for the "previous number".
 7. **Withdrawal accounts:** one saved account, or a list to pick from? Can each loan go to a different account?

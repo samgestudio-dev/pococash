@@ -92,10 +92,8 @@ window.CS_I18N.add('tl', {
   "app.loanRequestSentWellUpdate": "Na-send na ang loan request mo. Babalitaan ka namin within 2 hours.",
 
   /* login */
-  "login.addYourPaymentDates": "Para mailagay ang mga payment date mo",
   "login.agreeContinue": "Pumayag at magpatuloy",
   "login.appUsage": "App usage",
-  "login.calendar": "Calendar",
   "login.calling": "Tinatawagan ang {number}…",
   "login.camera": "Camera",
   "login.changeLanguageAnytime": "Puwede mo itong palitan anytime sa Account.",
@@ -112,7 +110,6 @@ window.CS_I18N.add('tl', {
   "login.iAgreeAllowPococashUse": "Pumapayag ako sa {privacy} at pinapayagan ko ang PocoCash na gamitin ang permissions na ito.",
   "login.noLongerHaveAccessYour": "Wala na sa iyo ang number mo?",
   "login.opening": "Binubuksan ang {app}…",
-  "login.optional": "Optional · {reason}",
   "login.permissionsWeNeed": "Mga permission na kailangan namin",
   "login.sendingYourCode": "Sine-send ang code mo…",
   "login.takePhotosYourIdSelfie": "Para makunan ng photo ang ID mo at makapag-selfie",
