@@ -156,7 +156,7 @@ tools/                  build-tokens.py, devmode-index.py, devmode-live.mjs (wha
   `preventScroll`, never React's `autoFocus`. See it on a computer: Tune → Keyboard (`?keyboard=on`). Real phones only: how closely the bar follows the keyboard.
 - **Motion** (owner: direct and clean, like Trading 212): Motion (`vendor/motion@14.4.0`, `LazyMotion` + `m`, strict) with the values in
   `CS.MT` (core.js) — page push 0.28 s tween; springs are react-motion's presets (owner, 2026-11-18: noWobble 170/26 for sheets and
-  sliding indicators, stiff 210/20 for toasts; `CS.MT.spring(name)`; Tune → Springs compares them), press = a layer of colour, never a scale (`MT.PRESS`; owner, 2026-12-23: shrinking felt cheap), content rises in (`CS.Rise`). A sliding selection (side rail, segmented, bottom nav) is a `CS.MaskTrack`: a clipped copy
+  sliding indicators, stiff 210/20 for toasts; `CS.MT.spring(name)`; Tune → Springs compares them), press = a layer of colour, never a scale (`MT.PRESS`; owner, 2026-12-23: shrinking felt cheap), content rises in (`CS.Rise`). A sliding selection (side rail, segmented) is a `CS.MaskTrack`: a clipped copy
   in the selected colours slides like a mask, so a label never changes colour before the box reaches it (owner, 2026-11-19). Use the tokens, don't
   invent new curves in a page. **One look for the same effect** (owner, 2026-12-22): every time and curve is in `CS.MT`, nowhere else — core.js writes them
   to CSS as `--cs-*`; never type a duration or a curve in cs-ui.css, a component or a page, add a token. Every page change is the same push
@@ -283,6 +283,10 @@ back to an older Figma frame. A Figma comparison or layout review checks this li
   black text in Light and black (`color/black`) with white text in Dark — token `backgroundBrandSurface` / `--bg-brand-surface`; Home's
   CTA ("Pay now", "Borrow" …) is the primary button (black; white in Dark). Borrow's top too (`CS.HomeOrderHeader`, Home header · dark
   317:674): the amount slider and term chips in ink (white rail and chips, black fill, knob and chosen chip; Dark flips).
+- Tab bar (owner 2026-12-29, option A of three: refined and simple): 56 high, no pill. A closed tab is a line icon, the open one the same outline, solid, over a bold label. Lime is only in one piece of it (the door,
+  the clasp, the person); in Dark the icon is Lime and the piece cut out, a little larger: both sizes are the owner's pick from pictures, don't even them out. A change of tab (`MT.TAB`): the outline stays, the solid icon
+  shows through a circle that opens from its lit piece and closes into it again. Edges stay sharp: never a fade through grey or a piece that only scales up (owner: "太糙"). The circle is a clip-path, an exception to "only
+  `transform` and `opacity`": it repaints a 24 × 24 square and nothing else (a phone six times slower than a Mac: under 1 ms a frame).
 - Top right of the three tabs (owner 2026-12-23): plain white icons, no circle (`CS.CircleButton` look `onbrand`, 24 in a 48 tap area, stroke 2). Home and
   Pay always have Contact us (headset) at the edge, logged out too; Pay's calendar sits left of it, Lime when on. Home has no bell. Account has the theme switch, which never swaps icons: the moon turns into the sun and back (`CS.ThemeToggle`, a GSAP timeline, `CS.MT.THEME`),
   and the page never cuts: the new theme fades in over the old (`CS.themeFade`, `MT.THEME_FADE`; `APP.setTheme` calls it).

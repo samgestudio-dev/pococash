@@ -26,7 +26,7 @@ Generated 2026-11-19 from `shared/gallery.js` and the doc comments; 115 componen
 | `CS.PillButton` | Pill button for in-content actions, small 36 or large 48. | `PillButton` (Basics) | `10:73` |
 | `CS.CircleButton` | Round icon button, 36 / 48 / 56; `onbrand`: a plain white icon on the brand top, no circle. | `CircleButton` (Basics) | `10:110` |
 | `CS.Badge` | Small status label (Overdue, Due in n days, Recommended). | `Badge` (Basics) | `18:126` |
-| `CS.MaskTrack` | Sliding selection drawn as a mask, so a label never changes colour early; used by SideRail, Segmented, BottomNav. | — | — |
+| `CS.MaskTrack` | Sliding selection drawn as a mask, so a label never changes colour early; used by SideRail, Segmented. | — | — |
 | `CS.Chip` | Selectable chip; On is yellow on dark, ink on light. | `Chip` (Basics) | `18:115` |
 | `CS.Toggle` | On / off switch. | `Toggle · Radio · Check` (Basics) | `18:131` |
 | `CS.Radio` | Single-choice radio. | `Toggle · Radio · Check` (Basics) | `18:135` |
@@ -51,7 +51,7 @@ Generated 2026-11-19 from `shared/gallery.js` and the doc comments; 115 componen
 | `CS.SheetHeader` | A sheet's header: title and close. | `SheetHeader` (Bars and sheets) | `30:231` |
 | `CS.SectionHeader` | A section's title with an optional action. | `SectionHeader` (Bars and sheets) | `26:136` |
 | `CS.BottomBar` | The page's bottom actions (one primary button, optional note). | `BottomBar` (Bars and sheets) | `30:250` |
-| `CS.BottomNav` | The three tabs: Home, Pay, Account. | `BottomNav` (Bars and sheets) | `30:213` |
+| `CS.BottomNav` | The three tabs: Home, Pay, Account. The open one is its line icon turned solid, with one Lime piece. | `BottomNav` (Bars and sheets) | `30:213` |
 | `CS.Tabs` | Tabs with one underline; labels wrap to two lines at most. | `Segmented · Tabs` (Forms) | `26:161` |
 | `CS.Segmented` | Segmented control (2 or 3 options); the pill slides and can be dragged. | `Segmented · Tabs` (Forms) | `26:193` |
 | `CS.Sheet` | Bottom sheet: Handle row, header, body, bottom bar, drag to close; sizes auto / tall / full. | `Sheet · Handle row` (Bars and sheets) | `331:24553` |

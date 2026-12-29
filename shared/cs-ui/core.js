@@ -73,7 +73,7 @@
        after a tap and this close to it is the rest of a double tap when what was tapped is no longer there */
     PRESS: { OUT: 220, HOLD: 90, WAIT: 60, LAYER: 0.08, LAYER_FILL: 0.14, TWICE: 400, NEAR: 48 },
     TOAST: rm('stiff'),
-    LAYOUT: rm('noWobble'),                                   /* indicators that move between options (tab bar, segments) */
+    LAYOUT: rm('noWobble'),                                   /* a toggle's thumb going across */
     COLOR: { duration: 0.15 },                                /* a colour or border that changes state (buttons, chips, fields, dots) */
     STEP: { duration: 0.3 },                                  /* a progress step filling (submitting, confirming a payment) */
     /* CROSS (ms): CS.CrossFade, content that changes in place with a direction (the calendar's month and day): old out, new in from AT; EASE */
@@ -101,6 +101,9 @@
     /* ROUTE (owner 2026-12-28): the light on the money's way (CS.TransferRoute): LOOP, s for one round (the run, the ring, a rest); EASE, how it speeds up and slows down on
        its run. When it leaves, arrives and goes out within the round: the keyframes cs-route-run and cs-route-ring in cs-ui.css */
     ROUTE: { LOOP: 3.6, EASE: [0.4, 0, 0.2, 1] },
+    /* TAB (ms, owner 2026-12-29): the tab bar's icons (CS.BottomNav). The solid icon shows through a circle that opens from the middle of its lit piece (OPEN, on EASE: with the white sheet's
+       own move, SWAP.MOVE) and closes into it again when the tab is left (CLOSE, on EASE_SOFT); the piece settles into its size over LIT from LIT_AT, a hair past it and back (POP), a second one STEP after the first */
+    TAB: { OPEN: 340, CLOSE: 200, EASE: [0.4, 0, 0.2, 1], LIT: 360, LIT_AT: 50, STEP: 40, POP: [0.34, 1.6, 0.64, 1] },
     THEME_FADE: { duration: 0.36, ease: EASE_SOFT },          /* … while the whole page fades from Light to Dark or back under it (CS.themeFade) */
     KEYBOARD: { duration: 0.25, ease: EASE },                 /* the bottom bar and an open sheet going up and down with the phone's keyboard (keyboard.js) */
     PULSE: { duration: 1.2 }                                  /* the face check breathing, loops */
@@ -117,7 +120,9 @@
       'dur-morph-color': ms(MT.MORPH_COLOR.duration), 'dur-rows': ms(MT.MORPH_ROWS.duration), 'rows-at': ms(MT.MORPH_ROWS.delay), 'rows-step': ms(MT.MORPH_ROWS.step),
       'dur-press': MT.PRESS.OUT + 'ms', 'press-layer': MT.PRESS.LAYER, 'press-layer-fill': MT.PRESS.LAYER_FILL,
       'dur-pick': ms(MT.PICK.duration), 'dur-ticker': ms(MT.TICKER.duration), 'dur-theme': ms(MT.THEME_FADE.duration * MT.SLOW), 'dur-pulse': ms(MT.PULSE.duration), 'dur-holo': ms(MT.HOLO.IN),
-      'dur-route': ms(MT.ROUTE.LOOP), 'ease-route': CS.bezier(MT.ROUTE.EASE) };
+      'dur-route': ms(MT.ROUTE.LOOP), 'ease-route': CS.bezier(MT.ROUTE.EASE),
+      'dur-tab': MT.TAB.OPEN * MT.SLOW + 'ms', 'dur-tab-close': MT.TAB.CLOSE * MT.SLOW + 'ms', 'ease-tab': CS.bezier(MT.TAB.EASE),
+      'dur-tab-lit': MT.TAB.LIT * MT.SLOW + 'ms', 'tab-lit-at': MT.TAB.LIT_AT * MT.SLOW + 'ms', 'tab-step': MT.TAB.STEP * MT.SLOW + 'ms', 'ease-tab-pop': CS.bezier(MT.TAB.POP) };
     Object.keys(v).forEach(function (k) { s.setProperty('--cs-' + k, v[k]); });
   })();
   /* themeFade(change): Light ↔ Dark is never a cut (owner 2026-12-23). change() switches the theme at once; the phone keeps a picture of the page
@@ -315,14 +320,14 @@
   CS.Badge = function Badge(p) {
     return h('span', { className: CS.cx('cs-badge', p.tone && p.tone !== 'neutral' && 'cs-badge--' + p.tone, 'cs-t-label-xsmall', p.className) }, p.label || p.children);
   };
-  /* MaskTrack (owner, 2026-11-19): the sliding selection of a group of options — Side rail, Segmented, Bottom nav. The options are drawn twice:
+  /* MaskTrack (owner, 2026-11-19): the sliding selection of a group of options — Side rail, Segmented. The options are drawn twice:
      the track in the unselected colours, and a copy in the selected colours inside a window (its fill: layerClass) that sits on the selected
      option — a mask: while it moves, what is inside is in the selected colours and the rest stays unselected, so a label never turns white before
      the box reaches it. Light on purpose (owner: it dropped frames): only transforms move — the window one way, the copy inside it the other —
      so the compositor does the work; a tap is a CSS transition (0.28 s, MT.EASE — no JS per frame), a drag writes one transform per animation
      frame and never re-renders React. With drag, the box can be held and moved with a finger; let go and it settles on the nearest option.
      items · on (index) · onChange(i) · render(item, i, copy) → an option's content · itemClass(item, i) · disabled(item, i) · box (a selector inside
-     an option for the box, e.g. the Bottom nav's icon pill; default the whole option) · axis: y | x · drag · className (the outer box) ·
+     an option for the box; default the whole option) · axis: y | x · drag · className (the outer box) ·
      trackClass (the options' row / column — on the track and on the copy, so they line up) · layerClass (the window: fill, colours; give it a
      border-radius) · role · itemRole (tab) · label */
   CS.MaskTrack = function MaskTrack(p) {
