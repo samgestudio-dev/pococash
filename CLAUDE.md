@@ -241,7 +241,7 @@ back to an older Figma frame. A Figma comparison or layout review checks this li
   `CS.AccountFoot` (the company and version; the three social logos are hidden for now, owner 2026-12-29: `APP.hasSocial()`, Tune → Social accounts). FAQs and "How to borrow more" are inside Help, scam tips
   on Pay; the documents, SEC and BIR only on the About page. After a failed transfer the payout row says "Transfer failed. Change account" and opens
   with `fix`, so the loan is sent again. No Permissions here any more (owner 2026-12-29): archived, only the page's code stays (`app-permissions`), no row, no Tune switch.
-- Permissions, the page of the first opening (owner 2026-12-29): Location, SMS, App usage and Camera, all required, the app can't be used without them: nothing is marked as optional, no "Not now", no Calendar.
+- Permissions, the page of the first opening (owner 2026-12-29): Location, SMS, App usage and Camera, all required, the app can't be used without them: nothing is marked as optional, no "Not now", no Calendar. One that isn't allowed yet is asked for again later by the system: nothing to do in the UI.
 - Home's payment card and the "Your payments" arrow open the Pay tab's list; "Pay now" opens Choose how to pay, then the method's pay page (2026-11-20).
 - Loan history (history, a loan's record, cancel → return → cancelled) may not ship: kept, parked on its own Figma page, off in the demo
   unless Tune → Loan history is on (`APP.hasHistory()`); with it off nothing links to it (2026-11-20).

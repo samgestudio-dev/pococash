@@ -73,7 +73,7 @@ window.DM_CHANGES = {
         { zh: '语言选 Taglish 再看一次：同样四行，没有 “Optional”，只有一个按钮', en: 'The same with Taglish: the same four rows, no “Optional”, one button' },
         { zh: '320 宽的屏幕：往下滚，四行都完整，最后一行是 Camera', en: 'A screen 320 wide: scroll down; all four rows are whole and Camera is the last' }],
       pages: ['permission'], components: [], scenarios: ['pc-first-open-log-in'], related: [19],
-      api: { zh: '原生不再申请日历权限，A6 里也没有日历。Location、SMS、App usage、Camera 四项都是必须的，不开用不了：T4 弹系统授权或打开系统设置，T3 说四项都开了才进登录页', en: 'Native no longer asks for the calendar, and A6 doesn’t have it. Location, SMS, App usage and Camera are all required, the app can’t be used without them: T4 opens the system’s prompts or its settings, and Log in comes only once T3 says that all four are allowed' } },
+      api: { zh: '原生不再申请日历权限，A6 里也没有日历。Location、SMS、App usage、Camera 四项都是必须的，不开用不了：T4 弹系统授权；没开的以后系统会再弹，界面上不用处理', en: 'Native no longer asks for the calendar, and A6 doesn’t have it. Location, SMS, App usage and Camera are all required, the app can’t be used without them: T4 opens the system’s prompts, and one that isn’t allowed is asked for again later, with nothing to do in the UI' } },
     { id: 75,
       title: { zh: '底部 tab bar 重新设计：没有绿色胶囊了，选中的图标变实心，只亮一小块绿，栏矮了 8', en: 'The tab bar, redesigned: no green pill, the open tab’s icon turns solid with one small green piece, and the bar is 8 lower' },
       type: 'improvement', areas: ['home', 'pay', 'account'],

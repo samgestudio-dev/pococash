@@ -1,4 +1,4 @@
-/* @handoff reference (behaviour) · mock (data) — data from API A1, A2, A5, A6, M1, M2, T3, T4 */
+/* @handoff reference (behaviour) · mock (data) — data from API A1, A2, A5, A6, M1, M2, T4 */
 /* CashSaya app — logging in (Figma "Auth": log in, sending, code, too many tries, permissions) and contact. The flow (owner, 2026-12-23): the first opening →
    permissions → Log in → sending → code → a new user: applying, step 1 · a returning user: Home. Tune → Verification code picks what the code does, Tune → Who logs in, who it is. */
 (function () {
@@ -95,7 +95,7 @@
        (no calendar either; field list 028 of 2026-12-22 had it) */
     var rows = [['map-pin', tx('common.location'), tx('common.confirmYourePhilippines')], ['message-circle', tx('common.sms'), tx('login.checkYourActivityPreventFraud')],
       ['smartphone', tx('login.appUsage'), tx('login.checkFraudRisksYouTurn')], ['camera', tx('login.camera'), tx('login.takePhotosYourIdSelfie')]];
-    // MOCK(A5, A6, T3, T4): nobody is logged in yet: production keeps the answer on the phone and sends it once A2 has succeeded; "Agree and continue" opens the system's prompts (T4), and Log in comes only once all four are allowed (T3)
+    // MOCK(A5, A6, T4): nobody is logged in yet: production keeps the answer on the phone and sends it once A2 has succeeded; "Agree and continue" opens the system's prompts (T4); one that isn't allowed is asked for again later, with nothing to show here (owner, 2026-12-29)
     function done() { APP.opened('asked'); APP.set({ first: true }); APP.reset('login'); }
     return h(CS.Page, { top: h(CS.NavBar, { title: tx('common.permissions'), onBack: false }),
       bottom: h(CS.BottomBar, { buttons: [{ label: tx('login.agreeContinue'), disabled: !on, onClick: done }] },
