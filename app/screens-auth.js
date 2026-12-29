@@ -1,4 +1,4 @@
-/* @handoff reference (behaviour) · mock (data) — data from API A1, A2, A5, A6, M1, M2 */
+/* @handoff reference (behaviour) · mock (data) — data from API A1, A2, A5, A6, M1, M2, T3, T4 */
 /* CashSaya app — logging in (Figma "Auth": log in, sending, code, too many tries, permissions) and contact. The flow (owner, 2026-12-23): the first opening →
    permissions → Log in → sending → code → a new user: applying, step 1 · a returning user: Home. Tune → Verification code picks what the code does, Tune → Who logs in, who it is. */
 (function () {
@@ -91,13 +91,14 @@
   /* Permissions (43:1567): the second page of the first opening (owner, 2026-12-23), so no back arrow; then Log in */
   APP.screens.permission = function Permission(p) {
     var c = R.useState(true), on = c[0];
-    /* what the app asks for: all of it is required, so nothing is marked as optional (owner, 2026-12-29: also no calendar; field list 028 of 2026-12-22 had both) */
+    /* what the app asks for: all four are required, the app can't be used without them (owner, 2026-12-29), so nothing is marked as optional and there is no "Not now"
+       (no calendar either; field list 028 of 2026-12-22 had it) */
     var rows = [['map-pin', tx('common.location'), tx('common.confirmYourePhilippines')], ['message-circle', tx('common.sms'), tx('login.checkYourActivityPreventFraud')],
       ['smartphone', tx('login.appUsage'), tx('login.checkFraudRisksYouTurn')], ['camera', tx('login.camera'), tx('login.takePhotosYourIdSelfie')]];
-    // MOCK(A5, A6): nobody is logged in yet: production keeps the answer on the phone and sends it once A2 has succeeded; "Agree and continue" opens the system's prompts
+    // MOCK(A5, A6, T3, T4): nobody is logged in yet: production keeps the answer on the phone and sends it once A2 has succeeded; "Agree and continue" opens the system's prompts (T4), and Log in comes only once all four are allowed (T3)
     function done() { APP.opened('asked'); APP.set({ first: true }); APP.reset('login'); }
     return h(CS.Page, { top: h(CS.NavBar, { title: tx('common.permissions'), onBack: false }),
-      bottom: h(CS.BottomBar, { buttons: [{ label: tx('login.agreeContinue'), disabled: !on, onClick: done }, { label: tx('common.notNow'), variant: 'tertiary', onClick: done }] },
+      bottom: h(CS.BottomBar, { buttons: [{ label: tx('login.agreeContinue'), disabled: !on, onClick: done }] },
         h(CS.Consent, { on: on, onChange: c[1] }, tx('login.iAgreeAllowPococashUse', { privacy: h('a', { className: 'cs-link' }, tx('common.privacyDataCollectionPolicy')) }))) },
       h(CS.Art, { name: 'hero-permissions', className: 'cs-hero__art' }),
       h(CS.Stack, { gap: 300, style: { padding: 'var(--space-800) 0 var(--space-300)' } }, h(CS.PageHead, { title: tx('login.permissionsWeNeed'), sub: tx('login.weOnlyUseThemReasons') })),

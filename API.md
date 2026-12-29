@@ -198,8 +198,8 @@ The pages are web pages inside the native app. What is below is drawn or done by
 | T1 | `toast.show` | `{ id, message, icon (default circle-check), action: { label }\|null, durationMs: 2600 }` → nothing; when the action is tapped the app calls back `toast.action { id }` | every page and sheet (`APP.toast`) | Action |
 
 | T2 | `browser.open` | `{ url }` → nothing; opens the phone's own browser, once, with the url unchanged (no preloading: opening it is what counts as the click) | home, not approved (a tap on an offer) | Action |
-| T3 | `permissions.status` | — → `{ notifications: { allowed, asked }, location: { allowed, asked } }`, the phone's own permissions | No page now: `app-permissions` in Account is archived (owner, 2026-12-29) | — |
-| T4 | `permissions.open` | `{ permission: notifications\|location }` → nothing; never asked: the system prompt; else the app's page in the phone's settings | No page now: `app-permissions` in Account is archived (owner, 2026-12-29) | — |
+| T3 | `permissions.status` | — → `{ location, sms, appUsage, camera }`, each `{ allowed, asked }`: the phone's own permissions | permission (Log in comes only once all four are allowed) | Open, app back in front |
+| T4 | `permissions.open` | `{ permission: location\|sms\|appUsage\|camera }` → nothing; never asked: the system prompt; else the app's page in the phone's settings | permission ("Agree and continue") | Action, then T3 again |
 | T5 | `device.languages` | — → `["fil-PH", "en-PH"]`, the phone's preferred languages in order | language (Tagalog or Filipino first: Taglish is ticked) | First opening |
 
 **Languages** (owner, 2026-12-23; [decision 0017](docs/decisions/0017-languages.md)). The app's texts are string resources (`shared/strings`). Every call carries `Accept-Language: en` or `fil-PH`; what the server writes itself (help articles, legal documents, cancel and delete reasons, notices, errors, SMS, push) comes back in it, in English when there is no translation. iOS and Android can also set the language per app in the phone's settings: declare both languages and follow a change made there.
@@ -271,7 +271,7 @@ static, with some server data or one call; "No" = nothing from the server.
 | `sending` Sending your code | Yes | Result of A1 | (waits for A1) | Animation; show the error if A1 fails |
 | `otp` Verification code | Yes | `resendIn`, tries left, lock time | A2 verify; A1 Resend / other channel | 6 boxes, countdown display |
 | `language` Choose a language | No | — | The choice goes with A6 after A2, and in `Accept-Language` from the first call | First opening only, right after the splash, then Permissions: remember it on the device. The phone's own language (T5) is ticked to begin with |
-| `permission` Permissions | Partly | — | A5 (permissions consent), A6 device snapshot — both sent after A2 | First opening only, right after the language, then Log in: remember on the device that it was asked. OS permission prompts for location, SMS, app usage and camera, all four required (owner, 2026-12-29; no calendar); the list of reasons |
+| `permission` Permissions | Partly | — | A5 (permissions consent), A6 device snapshot — both sent after A2 | First opening only, right after the language, then Log in: remember on the device that it was asked. The system's prompts (T4) for location, SMS, app usage and camera, all four required: the app can't be used without them (owner, 2026-12-29), so there is no "Not now", and Log in comes only once all four are allowed (T3). No calendar. The list of reasons |
 | `contact` Contact us | Partly | Hours, hotline, email, WhatsApp (M2) | — | Call, copy, open WhatsApp |
 | `splash` Splash | Partly | P1 (force update, maintenance) | — | Logo. Then: no language chosen → `language`; permissions never asked → `permission`; no session → `login`; else Home |
 | `system-error` Something went wrong | No | — | "Try again" repeats the call that failed | Static |
@@ -414,8 +414,8 @@ Payment methods, Payment result, Inbox. Device or demo only: Theme, Location, Ne
 3. **From PRODUCT.md, not decided:** can someone apply while a loan is in review? What does Home show when a loan is declined after its review? Do open loans lower the next offer (C1 `max`)?
 4. **An approval that expires:** the app says "Approval expired", never "limit" (owner, 2026-12-23). Does the backend have an expiry date
    for it, and what should the field be called?
-5. **Device data:** the permission screen lists location, SMS, app usage and camera, all of them required (owner, 2026-12-29). What is
-   collected, when (A6), and is it allowed by Google Play and the NPC?
+5. **Device data:** the permission screen lists location, SMS, app usage and camera, all of them required: the app can't be used without them (owner,
+   2026-12-29). What does it show when a person refuses one, or turns one off later (not designed yet)? What is collected, when (A6), and is it allowed by Google Play and the NPC?
 6. **Phone change:** only when logged in (Account), or also for people who lost their number? Today "No longer have access to your
    number?" on log in goes to Contact us, while phone-old asks for the "previous number".
 7. **Withdrawal accounts:** one saved account, or a list to pick from? Can each loan go to a different account?
