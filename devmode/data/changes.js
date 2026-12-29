@@ -32,6 +32,17 @@ window.DM_CHANGES = {
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   undone: { 28: [21, 22, 23, 24, 25, 26, 27], 68: [50] },
   items: [
+    { id: 80,
+      title: { zh: 'Dev Mode：经过隐藏页面的场景也归档，不再排在场景列表里', en: 'Dev Mode: scenarios that lead through hidden pages are archived too, no longer in the list of scenarios' },
+      type: 'improvement', areas: ['devmode'],
+      scope: ['CLAUDE.md'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-29：借款记录的 4 个场景和看消息的 1 个，跟着隐藏的页面一起归档。平台自己判断：主流程要经过归档页面的场景就归档，页面放回，它也回来，这里不用标。看消息不在「账户与帮助」这一组里了，所以组名去掉“消息暂未上线”。App 没有改。',
+        en: 'The owner, 2026-12-29: the four scenarios of loan history and the one of the messages are archived along with the hidden pages. The platform finds them by itself: a scenario whose main path leads through an archived page is archived, and it is back when the page is; nothing is marked here. The messages are no longer in the group Account & help, so its name doesn’t say “messages not built yet” any more. The app is as it was.' },
+      verify: [
+        { zh: 'Dev Mode → 设计 → 归档：页面下面有 5 个场景，点开是流程图，写着从哪天起不显示', en: 'Dev Mode → Design → Archive: five scenarios under the pages; one opens its map, which says since when it isn’t shown' },
+        { zh: 'Dev Mode → 场景：没有“借款记录”这一组，5 个场景在最后折叠的「归档」里；“账户与帮助”后面没有括号', en: 'Dev Mode → Scenarios: no group Loan history; the five are in the folded Archive at the end; Account & help has no brackets after it' }],
+      pages: [], components: [], scenarios: ['browse-history', 'cancel-from-history', 'history-in-review', 'history-empty', 'inbox-messages'], related: [79] },
     { id: 79,
       title: { zh: 'Dev Mode：隐藏的页面放进「归档」，不再排在页面列表里', en: 'Dev Mode: hidden pages are in the Archive, no longer in the list of pages' },
       type: 'feature', areas: ['devmode'],

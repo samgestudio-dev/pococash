@@ -38,7 +38,8 @@ Dev Mode → Changes (改动) reads `devmode/data/changes.js` (fields and rules 
   `NOT_PAGES`, `NOT_STATES` in `pages.js`, `unreachable` and `notWords` in `scenarios.parts/_tail.js`. These files go with any change: they need no place in a scope.
 - **Hidden for now = archived** (owner, 2026-12-29: the hidden pages have a tab of their own in Dev Mode, to look at and to use as they are when the feature ships; they don't belong in the list of pages). A page, or one state of
   it, that the app no longer shows and whose code stays gets `archived: AWAY.<function>` in `devmode/data/pages.js`, in the change that hides it: since when, why, how it comes back. Dev Mode → Design → Archive lists it, and AIs
-  are told not to build it. The owner says a feature ships: do what its `back` says, take its `archived` off, and switch it on in `BASE` if it has a switch.
+  are told not to build it. The scenarios whose main path leads through it go along by themselves (owner, 2026-12-29) and come back with it: keep them up to date, mark nothing. The owner says a feature ships: do what its
+  `back` says, take its `archived` off, and switch it on in `BASE` if it has a switch.
 - **What a change really does to the pages** (owner, 2026-12-25): `node tools/devmode-moves.mjs` opens every state of every page and component as it is on `origin/main` and as it is here (Chrome, about two minutes) and
   lists every element that is another one, by its cause, and every page that doesn't open. **Run it before `merge`**: a page in it that you didn't mean to change is a neighbour you broke; put it right, or name it in the entry.
   After every push the workflow *Dev Mode moves* does the same and puts it on the branch `devmode-moves`; Dev Mode → Changes and its MCP show it. Its files in `devmode/` are the platform's, copied.

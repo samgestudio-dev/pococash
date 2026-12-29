@@ -64,7 +64,7 @@ window.DM_SCENARIOS = (function () {
     { id: 'declined', name: t('被拒与审批过期', 'Declined & approval expired') },
     { id: 'repay', name: t('还款中 / 逾期', 'Paying / overdue') },
     { id: 'loans', name: t('借款记录（暂停中，可能不上线）', 'Loan history (parked, may not ship)') },
-    { id: 'account', name: t('账户与帮助（消息暂未上线）', 'Account & help (messages not built yet)') },
+    { id: 'account', name: t('账户与帮助', 'Account & help') },
     { id: 'any', name: t('断网和出错（任何页面）', 'Offline and errors (any page)') }];
 
   var scenarios = [], unreachable = [];
