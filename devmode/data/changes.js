@@ -36,7 +36,7 @@ window.DM_CHANGES = {
       title: { zh: 'Dev Mode：经过隐藏页面的场景也归档，不再排在场景列表里', en: 'Dev Mode: scenarios that lead through hidden pages are archived too, no longer in the list of scenarios' },
       type: 'improvement', areas: ['devmode'],
       scope: ['CLAUDE.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-29', commits: ['e08fd8a'],
       why: { zh: '负责人 2026-12-29：借款记录的 4 个场景和看消息的 1 个，跟着隐藏的页面一起归档。平台自己判断：主流程要经过归档页面的场景就归档，页面放回，它也回来，这里不用标。看消息不在「账户与帮助」这一组里了，所以组名去掉“消息暂未上线”。App 没有改。',
         en: 'The owner, 2026-12-29: the four scenarios of loan history and the one of the messages are archived along with the hidden pages. The platform finds them by itself: a scenario whose main path leads through an archived page is archived, and it is back when the page is; nothing is marked here. The messages are no longer in the group Account & help, so its name doesn’t say “messages not built yet” any more. The app is as it was.' },
       verify: [
