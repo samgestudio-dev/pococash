@@ -32,6 +32,18 @@ window.DM_CHANGES = {
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   undone: { 28: [21, 22, 23, 24, 25, 26, 27], 68: [50] },
   items: [
+    { id: 79,
+      title: { zh: 'Dev Mode：隐藏的页面放进「归档」，不再排在页面列表里', en: 'Dev Mode: hidden pages are in the Archive, no longer in the list of pages' },
+      type: 'feature', areas: ['devmode'],
+      scope: ['CLAUDE.md', 'docs/decisions/0012-loan-estimate-off-by-default.md'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-29：Dev 里需要一个隐藏页面（归档）的标签让我查看，后续功能上线可以拿来直接用，隐藏的就不用放在页面列表里了。这里标明哪些页面和状态算归档、从哪天起、上线时怎么放回；「归档」这个标签在平台里。取消借款和借款已取消两页是在用的，从“借款记录”挪到“还款”。App 没有变化。',
+        en: 'The owner, 2026-12-29: Dev Mode needs a tab for the hidden (archived) pages, to look at them and to use them as they are when the feature ships; hidden ones don’t have to be in the list of pages. Here stands which pages and states are archived, since when, and how each comes back; the Archive tab is in the platform. Cancel my loan and Loan cancelled are in use, so they move from Loans to Pay. The app is as it was.' },
+      verify: [
+        { zh: 'Dev Mode → 设计 → 归档：权限设置、社媒账号、借款估算、消息两页、手动填写、借款记录两页，点开都和以前一样能看', en: 'Dev Mode → Design → Archive: Permissions in Account, Social accounts, Loan estimate, the two pages of Messages, Manual, the two pages of Loan history; each opens and looks as before' },
+        { zh: 'Dev Mode → 设计 → 页面：列表里没有这些了；取消借款、借款已取消在“还款”里', en: 'Dev Mode → Design → Pages: none of them is in the list; Cancel my loan and Loan cancelled are under Pay' },
+        { zh: '以前复制的归档页面链接照样能打开，左边停在「归档」', en: 'A link to an archived page copied earlier still opens, with Archive chosen on the left' }],
+      pages: [], components: [], scenarios: [], related: [49, 77, 78] },
     { id: 78,
       title: { zh: '我的页底部的三个社媒 logo 先隐藏', en: 'Account: the three social logos at its foot are hidden for now' },
       type: 'removal', areas: ['account'],

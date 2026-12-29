@@ -20,4 +20,4 @@ estimate first. The Figma screen stays.
 ## Changed 2026-12-25
 The owner: the estimate is not shown while applying; it is a draft, kept for the record only. So there is no switch any more, neither Tune →
 "Loan estimate" nor `P1 features.loanEstimate`, and C2 is not needed. Nothing in the app opens `kyc-estimate`; the page stays in the code
-and in Dev Mode → Pages, marked as archived (`?page=kyc-estimate`). The text above is how it was before.
+and in Dev Mode → Design → Archive (`?page=kyc-estimate`). The text above is how it was before.

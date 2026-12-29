@@ -1,12 +1,29 @@
 /* PocoCash Dev Mode — the app's pages: how each one is opened in the canvas, grouped like the Figma sections.
    q: Tune / URL settings for the app (added to BASE) · page: a screen opened by ?page= · tab: home | repay | account
-   params: the page's params (?params=) · js: run in the app once it has started (opens a sheet, a state) · states: other states of the page.
+   params: the page's params (?params=) · js: run in the app once it has started (opens a sheet, a state) · states: other states of the page ·
+   archived: hidden for now, on a page or on one of its states (AWAY, below).
    The component list, file, lines and Figma nodes of each page come from devmode/data/index.js (tools/devmode-index.py).
    Figma is not final (owner): add a page here when it is built, but no iteration is recorded for changes yet.
    A page, a sheet or a setting of the app that is missing here stops the merge (node tools/devmode-live.mjs --check). What is none on purpose is said in notPages and notStates. */
 window.DM_PAGES = (function () {
-  var BASE = 'tune=0&fast=1&user=approved&loan=none&theme=light&otp=ok&kyc=pass&selfie=pass&inbox=unread&net=normal&pay=ok&history=off&messages=off&lang=en';
+  var BASE = 'tune=0&fast=1&user=approved&loan=none&theme=light&otp=ok&kyc=pass&selfie=pass&inbox=unread&net=normal&pay=ok&history=off&messages=off&social=off&lang=en';
   var A = 'user=approved&loan=active', O = 'user=approved&loan=overdue';
+  /* What is hidden for now and kept in the code (owner, 2026-12-29): Dev Mode lists it under Design → Archive, not with the pages. since: the day it was hidden · why: what the owner said, if he did ·
+     back: what brings it back. When it ships: do that, take its `archived` off below; one with a switch (history, messages, social) is on in BASE then, too. */
+  var AWAY = {
+    history: { id: 'history', name: '借款记录', en: 'Loan history', since: '2026-11-20', why: { zh: '可能不上线。', en: 'It may not ship.' },
+      back: { zh: '把 Tune 的 Loan history 默认改成 On，我的页就有这一行。', en: 'Make On the default of Tune → Loan history: Account then has its row.' } },
+    messages: { id: 'messages', name: '消息', en: 'Messages', since: '2026-12-23', why: { zh: '还没有站内信功能。', en: 'There is no messages function yet.' },
+      back: { zh: '把 Tune 的 Messages 默认改成 On，我的页就有这一行。', en: 'Make On the default of Tune → Messages: Account then has its row.' } },
+    social: { id: 'social', name: '社媒账号', en: 'Social accounts', since: '2026-12-29',
+      back: { zh: '把 Tune 的 Social accounts 默认改成 On，三个 logo 就回到我的页最底部。', en: 'Make On the default of Tune → Social accounts: the three logos are back at the foot of Account.' } },
+    permissions: { id: 'permissions', name: '权限设置', en: 'Permissions in Account', since: '2026-12-29',
+      back: { zh: '在我的页加回 Permissions 这一行（#77 去掉的）。', en: 'Put the Permissions row back on Account (#77 took it away).' } },
+    estimate: { id: 'estimate', name: '借款估算', en: 'Loan estimate', since: '2026-12-25', why: { zh: '草稿，只存档。', en: 'A draft, only kept.' },
+      back: { zh: '“Get started” 和新用户登录后先打开这一页，再进第 1 步（#49 去掉的）。', en: '“Get started” and a new user’s log in open it before step 1 (#49 took that away).' } },
+    manual: { id: 'manual', name: '手动填写证件信息', en: 'ID details by hand', since: '2026-12-18', why: { zh: '证件核对失败的弹窗只留 “Retake photos”。', en: 'The ID failed pop-up only has “Retake photos”.' },
+      back: { zh: '在证件核对失败的弹窗里加回 “Enter details myself”。', en: 'Put “Enter details myself” back on the ID failed pop-up.' } }
+  };
   function sheet(name, params) { return "APP.open('" + name + "'" + (params ? ', ' + JSON.stringify(params) : '') + ')'; }
   /* what a person types or taps to reach a state: run in the app, each part once the one before has been drawn */
   function type(sel, text, n) { return "var e=document.querySelectorAll('" + sel + "')[" + (n || 0) + "];Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,'" + text + "');e.dispatchEvent(new Event('input',{bubbles:true}));"; }
@@ -126,7 +143,9 @@ window.DM_PAGES = (function () {
         { name: '加载中 · App', en: 'Loading · App', q: O + '&net=hold', params: { kind: 'app', method: 'GCash app', amount: 3726, n: 2 } },
         { name: '加载中 · 二维码', en: 'Loading · QR code', q: O + '&net=hold', params: { kind: 'qr', method: 'QR Ph', amount: 3726, n: 2 } },
         { name: '加载中 · 转账', en: 'Loading · Transfer', q: O + '&net=hold', params: { kind: 'transfer', method: 'BDO Online', amount: 3726, n: 2 } }] },
-      { id: 'pay-result', name: '还款失败', en: 'Payment failed', q: A + '&pay=fail', page: 'pay-result' }] },
+      { id: 'pay-result', name: '还款失败', en: 'Payment failed', q: A + '&pay=fail', page: 'pay-result' },
+      { id: 'cancel-loan', name: '取消借款', en: 'Cancel my loan', q: A, page: 'cancel-loan', params: { id: 'current' } },
+      { id: 'loan-cancelled', name: '借款已取消', en: 'Loan cancelled', page: 'loan-cancelled', params: { amount: 5000 } }] },
     { id: 'account', name: '我的', en: 'Account', pages: [
       { id: 'account', name: '我的', en: 'Account', tab: 'account', states: [
         { name: '已登录', en: 'Logged in', q: A },
@@ -137,14 +156,14 @@ window.DM_PAGES = (function () {
         { name: '收款账户停用', en: 'Account not supported', q: 'payout=unsupported' },
         { name: '深色', en: 'Dark', q: A + '&theme=dark' },
         { name: '加载中', en: 'Loading', q: A + '&net=hold' },
-        { name: '社媒 logo（先隐藏）', en: 'Social accounts (hidden for now)', q: A + '&social=on' }] },
+        { name: '社媒账号', en: 'Social accounts', q: A + '&social=on', archived: AWAY.social }] },
       { id: 'logout', name: '退出登录', en: 'Log out', kind: 'sheet', tab: 'account', js: sheet('logout') },
-      { id: 'inbox', name: '消息（未上线）', en: 'Inbox (off: not built yet)', page: 'inbox', states: [
+      { id: 'inbox', name: '消息', en: 'Inbox', page: 'inbox', archived: AWAY.messages, states: [
         { name: '未读', en: 'Unread', q: 'messages=on&inbox=unread' },
         { name: '已读', en: 'All read', q: 'messages=on&inbox=read' },
         { name: '无消息', en: 'No messages', q: 'messages=on&inbox=empty' },
         { name: '加载中', en: 'Loading', q: 'messages=on&net=hold' }] },
-      { id: 'message', name: '消息详情', en: 'Message', page: 'message', params: { id: 'approved' }, states: [
+      { id: 'message', name: '消息详情', en: 'Message', page: 'message', params: { id: 'approved' }, archived: AWAY.messages, states: [
         { name: '有操作', en: 'With action', q: 'messages=on', params: { id: 'approved' } },
         { name: '无操作', en: 'No action', q: A + '&messages=on', params: { id: 'due' } },
         { name: '逾期 · 暂停借款', en: 'Overdue · borrowing paused', q: O + '&messages=on', params: { id: 'approved' } },
@@ -187,7 +206,7 @@ window.DM_PAGES = (function () {
       { id: 'kyc-details', name: '核对证件信息', en: 'Check the details', q: 'user=new', page: 'kyc-details', states: [
         { name: '已识别', en: 'Read from ID', q: 'user=new' },
         { name: '有错误', en: 'Errors', q: 'user=new', js: "APP.set({kyc:{idType:'PhilSys National ID',idNo:'12',gender:'Female',dob:new Date(2012,4,8)}});" + then(NEXT) },
-        { name: '手动填写', en: 'Manual', q: 'user=new', params: { manual: true } }] },
+        { name: '手动填写', en: 'Manual', q: 'user=new', params: { manual: true }, archived: AWAY.manual }] },
       { id: 'kyc-selfie-guide', name: '自拍引导 · 第 3 步', en: 'Selfie guide · step 3', q: 'user=new', page: 'kyc-selfie-guide' },
       { id: 'kyc-selfie', name: '自拍相机 · 第 3 步', en: 'Selfie camera · step 3', q: 'user=new', page: 'kyc-selfie', states: [
         { name: '拍摄', en: 'Take', q: 'user=new' },
@@ -208,22 +227,20 @@ window.DM_PAGES = (function () {
         { name: '第 1 步', en: 'Step 1', js: reward(1, 'detailsAdded') },
         { name: '第 5 步 · 圆环合拢', en: 'Step 5', js: reward(5, 'all5StepsDone') },
         { name: '已提交', en: 'Submitted', js: reward(5, 'all5StepsDone', true) }] },
-      { id: 'kyc-estimate', name: '借款估算（草稿 · 仅存档，不上线）', en: 'Your loan estimate (draft · archived, not shipping)', q: 'user=new', page: 'kyc-estimate', note: '填资里没有这一页，App 里没有入口，只在这里留底', noteEn: 'Not part of applying: nothing in the app opens it, it is only kept here' }] },
-    { id: 'loans', name: '借款记录（搁置 · 可能不上，Tune 默认关）', en: 'Loans (parked · may not ship; off in Tune by default)', pages: [
-      { id: 'history', name: '借款记录', en: 'Loan history', q: 'history=on', page: 'history', states: [
+      { id: 'kyc-estimate', name: '借款估算', en: 'Your loan estimate', q: 'user=new', page: 'kyc-estimate', archived: AWAY.estimate }] },
+    { id: 'loans', name: '借款记录', en: 'Loan history', pages: [
+      { id: 'history', name: '借款记录', en: 'Loan history', q: 'history=on', page: 'history', archived: AWAY.history, states: [
         { name: '有记录', en: 'With loans', q: A + '&history=on' },
         { name: '借款审核中', en: 'Loan in review', q: 'loan=sending&history=on' },
         { name: '空', en: 'Empty', q: 'user=new&history=on' }] },
-      { id: 'loan-record', name: '单笔借款记录', en: 'Loan record', page: 'loan-record', q: A + '&history=on', params: { id: 'current' }, states: [
+      { id: 'loan-record', name: '单笔借款记录', en: 'Loan record', page: 'loan-record', q: A + '&history=on', params: { id: 'current' }, archived: AWAY.history, states: [
         { name: '借款审核中', en: 'Loan in review', q: 'loan=sending&history=on', params: { id: 'current' } },
         { name: '还款中', en: 'Active', q: A + '&history=on', params: { id: 'current' } },
         { name: '逾期', en: 'Overdue', q: O + '&history=on', params: { id: 'current' } },
         { name: '已还清', en: 'Paid off', q: 'history=on', params: { id: 'oct02' } },
         { name: '已取消', en: 'Cancelled', q: 'history=on', params: { id: 'sep14' } },
         { name: '未通过', en: 'Not approved', q: 'history=on', params: { id: 'oct25' } },
-        { name: '加载中', en: 'Loading', q: A + '&history=on&net=hold', params: { id: 'current' } }] },
-      { id: 'cancel-loan', name: '取消借款', en: 'Cancel my loan', q: A + '&history=on', page: 'cancel-loan', params: { id: 'current' } },
-      { id: 'loan-cancelled', name: '借款已取消', en: 'Loan cancelled', q: 'history=on', page: 'loan-cancelled', params: { amount: 5000 } }] },
+        { name: '加载中', en: 'Loading', q: A + '&history=on&net=hold', params: { id: 'current' } }] }] },
     { id: 'help', name: '帮助', en: 'Help', pages: [
       { id: 'faqs', name: '帮助中心', en: 'Help centre', page: 'faqs', states: [
         { name: '首页', en: 'Topics' },
@@ -264,7 +281,7 @@ window.DM_PAGES = (function () {
       { id: 'phone-new', name: '换手机号 · 新号码', en: 'Change phone · new number', page: 'phone-new', states: [
         { name: '输入', en: 'Enter' }, { name: '和旧号码一样', en: 'Same number', q: 'auto=0', js: then(type('.cs-page input', '9171236789'), NEXT) }, { name: '验证码', en: 'Code', q: 'auto=0', params: { code: true } }] },
       { id: 'phone-done', name: '换手机号 · 已完成', en: 'Change phone · done', page: 'phone-done', params: { masked: '0917 ••• 1234' } },
-      { id: 'app-permissions', name: '权限设置（已归档，不上线）', en: 'Permissions in Account (archived, not shipping)', page: 'app-permissions', note: '我的页没有这一行了，App 里没有入口，只在这里留底', noteEn: 'Account has no row for it any more: nothing in the app opens it, it is only kept here', states: [
+      { id: 'app-permissions', name: '权限设置', en: 'Permissions in Account', page: 'app-permissions', archived: AWAY.permissions, states: [
         { name: '都已打开', en: 'Both on' }, { name: '通知已关', en: 'Notifications off', params: { off: 'push' } }, { name: '定位已关', en: 'Location off', params: { off: 'locate' } }] }] },
     { id: 'system', name: '系统', en: 'System', pages: [
       { id: 'splash', name: '启动页', en: 'Splash', page: 'splash', params: { stay: 1 }, states: [

@@ -1360,7 +1360,7 @@ window.DM_SCENARIOS = (function () {
   /* page states no user can reach on their own. system-error and system-offline are drawn as exception steps elsewhere (the real app shows
      them on a failed call / no connection; the demo only opens them from the address) */
   unreachable.push(
-    { page: 'account', state: 'Social accounts (hidden for now)', why: t('先隐藏（负责人 2026-12-29）：Tune → Social accounts 打开才有，以后可能还要用。', 'Hidden for now (owner, 2026-12-29): only with Tune → Social accounts on; it may come back.') },
+    { page: 'account', state: 'Social accounts', why: t('先隐藏（负责人 2026-12-29）：Tune → Social accounts 打开才有，以后可能还要用。', 'Hidden for now (owner, 2026-12-29): only with Tune → Social accounts on; it may come back.') },
     { page: 'system-missing', why: t('占位页：只在页面栈里出现一个不存在的页面名时显示（app.js 的 Missing），或借款记录找不到那笔借款时（借款记录默认关着，id 都来自同一份数据）。App 里每个打开页面的地方都指向已有的页面，所以用户走不到。API.md 把它和 P1 minVersion 的 "更新 App" 联系在一起，但 App 不检查版本。',
       'Placeholder: shows only when the page stack names a page that doesn’t exist (Missing in app.js), or when a loan record can’t find its loan (loan history is off by default and its ids come from the same data). Every way to open a page in the app points to a real one, so no user gets here. API.md ties it to P1 minVersion ("update the app"), but the app never checks the version.') });
 
