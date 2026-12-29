@@ -36,7 +36,7 @@ window.DM_CHANGES = {
       title: { zh: 'Dev Mode：隐藏的页面放进「归档」，不再排在页面列表里', en: 'Dev Mode: hidden pages are in the Archive, no longer in the list of pages' },
       type: 'feature', areas: ['devmode'],
       scope: ['CLAUDE.md', 'docs/decisions/0012-loan-estimate-off-by-default.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-29', commits: ['8401f45'],
       why: { zh: '负责人 2026-12-29：Dev 里需要一个隐藏页面（归档）的标签让我查看，后续功能上线可以拿来直接用，隐藏的就不用放在页面列表里了。这里标明哪些页面和状态算归档、从哪天起、上线时怎么放回；「归档」这个标签在平台里。取消借款和借款已取消两页是在用的，从“借款记录”挪到“还款”。App 没有变化。',
         en: 'The owner, 2026-12-29: Dev Mode needs a tab for the hidden (archived) pages, to look at them and to use them as they are when the feature ships; hidden ones don’t have to be in the list of pages. Here stands which pages and states are archived, since when, and how each comes back; the Archive tab is in the platform. Cancel my loan and Loan cancelled are in use, so they move from Loans to Pay. The app is as it was.' },
       verify: [
