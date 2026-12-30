@@ -10,7 +10,6 @@
      edge     Border Glow      a light on a card's edge under the mouse, which reaches the next card too
      hold     Curtain          the first view stands still and the white sheet goes over it
      stack    Scroll Stack     cards that stay and lie down on each other; in them turn, from Tilted Card: the phones stand in space, turn to the reader and lean to the mouse
-     open     Scroll Expand    a photo starts as a window and opens until it fills its part
      pull     Magnet           a button comes to the mouse when it is near
      spark    Click Spark      pieces of the logo's ring fly off
      masked   Masked Heading   the wordmark is a window, and behind it
@@ -127,11 +126,6 @@
     }, y => { const over = stay.map(s => (on ? clamp((y - s + high) / high) : 0)); turns.forEach((set, i) => set(clamp((y - stay[i]) / innerHeight + 1), on ? clamp((y - stay[i]) / high) : 0)); cards.forEach((c, i) => { let deep = 0; for (let j = i + 1; j < cards.length; j++) deep += over[j]; deep = Math.round(deep * 500) / 500;
       if (deep === was[i]) return; was[i] = deep; c.style.transform = deep ? `scale(${1 - deep * 0.04})` : ''; c.style.setProperty('--dim', deep * 0.05); }); });
   });
-
-  /* a photo starts as a window and opens until it fills its part of the page, with the scroll (site.css: --open) */
-  B.open = q => { if (!reduce) each(q, el => {
-    const pic = el.querySelector('picture'); let from = 0, way = 1, was; follow(pic, () => { const r = pic.getBoundingClientRect(); from = r.top + window.scrollY - innerHeight * 0.8; way = Math.min(r.height, innerHeight) * 0.8; }, y => { const t = Math.round(B.soft(clamp((y - from) / way)) * 500) / 500; if (t !== was) { was = t; el.style.setProperty('--open', t); } });
-  }); };
 
   /* Pixel Blast, drawn into box: small squares of one colour, box's own, in clouds that change and pass by. An 8 × 8 pattern says which square of a cell comes first, so a cloud is full in its middle and thins out to
      dots; the thinnest places keep a quarter of them, and where a ring has just been an eighth, or the letters would have holes. Two steps a frame: the clouds, one value for each cell, then the squares. The mouse (or a finger) fills them and clears a ring

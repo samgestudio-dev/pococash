@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const B = window.BITS, $ = q => document.querySelector(q);
-  B.split('[data-split]'); B.rise('[data-rise]'); B.drift('[data-drift]'); B.dock('[data-drift] ul'); B.say('[data-say]'); B.edge('[data-edge]'); B.stack('[data-stack]'); B.hold('[data-hold]'); B.open('[data-open]'); B.masked('[data-masked]'); B.pull('.s-actions [data-get]');
+  B.split('[data-split]'); B.rise('[data-rise]'); B.drift('[data-drift]'); B.dock('[data-drift] ul'); B.say('[data-say]'); B.edge('[data-edge]'); B.stack('[data-stack]'); B.hold('[data-hold]'); B.masked('[data-masked]'); B.pull('.s-actions [data-get]');
 
   /* the message in the first view and the pieces beside the four phones (Animated List): once, when they can be seen; in the first view after the headline has come in */
   const live = document.querySelectorAll('[data-live]'); live.forEach(e => e.classList.toggle('is-off', !B.reduce));

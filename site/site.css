@@ -174,7 +174,7 @@ html:not(.js) .s-nav { --go: 0px; } html:not(.js) .s-nav__bar::before { opacity:
 .s-photo { position: relative; flex: 1 0 auto; min-height: max(27rem, 90vw); margin-top: calc(var(--space-1600) * -1); overflow: hidden; pointer-events: none;   /* the one at the end: on a phone it follows the words, and starts under the last of them */
   --top: linear-gradient(var(--color-ink) 6%, var(--color-inkAlpha0) 24%), linear-gradient(var(--color-ink), var(--color-inkAlpha0) 32%); --shade: var(--top); }
 .s-photo img, .s-photo video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--at); clip-path: inset(1px 0); }   /* inset: no hairline of the photo beside its shade */
-.s-photo::after { content: ''; position: absolute; inset: 0 0 -1px; background: var(--shade); }   /* one pixel further than the photo, for the same reason while it opens (B.open makes the photo larger) */
+.s-photo::after { content: ''; position: absolute; inset: 0 0 -1px; background: var(--shade); }   /* one pixel further than the photo, for the same reason */
 /* --words: how high the words stand, from the part's foot to the headline (--more: on a narrow phone they take more lines). --pic: the film's height: the whole part; on a low screen so much less that a face still ends above the headline (a chin is at 38% of the film), but never
    narrower than the screen (--least). The veil: black at the very top, where the browser's own bar begins, so the film isn't cut off there; 55% from the foot up to the headline, more under the small words, black where the film ends */
 .s-photo--hero { position: absolute; inset: 0; min-height: 0; margin: 0; --at: 50% 0%; --least: 112.5vw; --words: calc(17.5rem + var(--more, 0rem) + var(--under, 0rem) + 3.12 * var(--s-display)); --pic: clamp(var(--least), 2.5 * (var(--tall) + var(--under, 0rem) + var(--s-round) - var(--words)), 100%);
@@ -509,9 +509,6 @@ html:not(.js) .s-nav { --go: 0px; } html:not(.js) .s-nav__bar::before { opacity:
 .s-get .s-lead { max-width: 30rem; margin-top: var(--space-800); color: var(--color-gray300); }
 .s-photo--end { --at: 50% 20%; --shade: var(--top), linear-gradient(0deg, var(--color-ink), var(--color-inkAlpha0) 32%); }   /* and into the black foot */
 @media (min-width: 40rem) { .s-photo--end { --at: 76% 20%; } }
-/* it starts as a window with her in it and opens until it fills the part (bits.js: open). --c: how far it is still closed */
-[data-open] .s-photo { --c: calc(1 - var(--open, 1)); clip-path: inset(calc(var(--c) * 16%) calc(var(--c) * 12%) calc(var(--c) * 12%) round calc(var(--c) * 3rem)); } [data-open] img { scale: calc(1 + var(--c) * 0.3); transform-origin: var(--at); }
-@media (min-width: 60rem) { [data-open] .s-photo { clip-path: inset(calc(var(--c) * 14%) calc(var(--c) * 7%) calc(var(--c) * 14%) calc(var(--c) * 56%) round calc(var(--c) * 3rem)); } }
 @media (min-width: 60rem) {
   .s-get { min-height: 50rem; justify-content: center; }
   .s-get__in { padding-bottom: calc(var(--s-y) + var(--space-900)); }
