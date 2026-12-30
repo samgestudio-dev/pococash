@@ -33,6 +33,16 @@ window.DM_CHANGES = {
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   undone: { 28: [21, 22, 23, 24, 25, 26, 27], 68: [50], 81: [75] },
   items: [
+    { id: 84,
+      title: { zh: '项目里登记 React Bits 的组件来源，AI 可以直接在里面搜索和查看动画', en: 'React Bits is registered as a source in this project, so an AI can search its animations and read them' },
+      type: 'feature', areas: ['site'],
+      scope: ['components.json', 'README.md'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-30：连接 React Bits 的 MCP。它用的是 shadcn 的 MCP 服务器，服务器要在项目根目录的 components.json 里找到 React Bits 的地址才认识它。网页不读这个文件，也没有引入任何包：动画还是照着改写成 site/bits.js 里的几行。', en: 'The owner, 2026-12-30: connect React Bits’ MCP. It is shadcn’s MCP server, and that one only knows React Bits when its address stands in components.json at the root of the project. No page reads this file and no package comes with it: an animation is still rewritten as a few lines of site/bits.js.' },
+      verify: [
+        { zh: '在这个项目里开一个新的 Claude Code 对话，输入 /mcp：shadcn 显示已连接；让它「在 React Bits 里找数字滚动的动画」，它能列出组件', en: 'Start a new Claude Code session in this project and type /mcp: shadcn is connected; ask it to “find a rolling number in React Bits” and it lists the components' },
+        { zh: 'app 和官网都和以前一样：没有页面读 components.json', en: 'The app and the website are as before: no page reads components.json' }],
+      pages: [], components: [], related: [83] },
     { id: 83,
       title: { zh: 'PocoCash 官网第一版', en: 'The PocoCash website, first version' },
       type: 'feature', areas: ['site'],

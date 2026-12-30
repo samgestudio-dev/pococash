@@ -129,6 +129,7 @@ reviews/             dated audits (e.g. audit-as-perf-eng.md)
 .github/workflows/   devmode-live.yml: on every push to main makes what Dev Mode shows of the code and publishes it on the branch devmode-mcp;
                      devmode-moves.yml: what the push really changed on the pages, on the branch devmode-moves
 index.html           redirects /cashsaya/ to app/
+components.json      only for AI tools: tells shadcn's MCP server where React Bits is (`claude mcp add shadcn -- npx -y shadcn@latest mcp`); no page reads it
 ```
 
 Code ids such as `repay` / `screens-repay.js` are only names; everything the user sees says **Pay**.
