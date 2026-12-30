@@ -203,14 +203,11 @@ html:not(.js) .s-nav { --go: 0px; } html:not(.js) .s-nav__bar::before { opacity:
 @media (min-width: 60rem) and (min-height: 45rem) { .s-hero { --peek: 4.5rem; } }   /* the sheet's first line is in the first view: where the money goes, and how fast */
 @media (min-width: 60rem) and (max-height: 49rem) { .s-hero__in { padding-top: var(--space-600); } .s-trust { margin-top: var(--space-700); } }
 
-/* the message about the loan, as a phone shows it (Animated List): on a computer only, comes last, once. Never an amount in it */
-.s-note { display: flex; align-items: center; gap: var(--space-500); padding: var(--space-500) var(--space-800) var(--space-500) var(--space-500); border-radius: var(--radius-500); background: var(--color-white); color: var(--color-ink); box-shadow: 0 var(--space-300) var(--space-900) var(--color-shadowAlpha48); transition: opacity var(--s-t-quick) var(--s-soft) var(--late, 0.3s), transform var(--s-t-spring) var(--s-spring) var(--late, 0.3s); }
-.js .s-note.is-off { opacity: 0; transform: translateY(var(--space-900)) scale(0.94); transition: none; }   /* from the first moment on, or it would be there and go away again (.js: without a script it simply stands there) */
+/* a message as a phone shows it (Animated List): the one beside the second of the four phones. Never an amount in it */
+.s-note { display: flex; align-items: center; gap: var(--space-500); padding: var(--space-500) var(--space-800) var(--space-500) var(--space-500); border-radius: var(--radius-500); background: var(--color-white); color: var(--color-ink); box-shadow: 0 var(--space-300) var(--space-900) var(--color-shadowAlpha48); transition: opacity var(--s-t-quick) var(--s-soft) 0.3s, transform var(--s-t-spring) var(--s-spring) 0.3s; }
 .s-note img { border-radius: var(--radius-300); }
 .s-note p { font-size: var(--font-size-14); line-height: 1.4; } .s-note b { display: block; font-size: var(--font-size-16); font-weight: var(--font-weight-bold); }
 @media (max-height: 30rem) and (min-width: 40rem) { .s-hero__in { padding-block: var(--space-300) var(--space-800); } .s-hero .s-lead { max-width: none; margin-top: var(--space-500); color: var(--color-white); } .s-hero .s-actions { margin-top: var(--space-600); } }   /* a phone on its side: the button is in the first view, and the words are white: on a small one their end stands on light clothes */
-.s-hero .s-note { position: absolute; z-index: 1; right: max(var(--s-x), calc((100vw - var(--s-page)) / 2)); bottom: calc(var(--s-round) + var(--space-900)); pointer-events: none; }
-@media (max-width: 59.99rem) { .s-hero .s-note { display: none; } }   /* no room for it there but on a face */
 
 /* ------------------------------------------------------------------ the white sheet over the black, as in the app */
 .s-sheet { position: relative; z-index: 1; margin-top: calc(var(--s-round) * -1); padding-bottom: var(--s-y); border-radius: var(--s-round); background: var(--bg-primary); }
@@ -317,7 +314,7 @@ html:not(.js) .s-nav { --go: 0px; } html:not(.js) .s-nav__bar::before { opacity:
   .s-part { width: 3.5rem; height: 3.5rem; }
 }
 /* one piece of what is on the phone, as if under a glass: large enough to read, and it moves. It comes in once, with its card (Animated List) */
-.s-live { position: absolute; z-index: 1; inset-inline: 0; max-width: 18.5rem; margin-inline: auto; padding: var(--space-700) var(--space-800); border-radius: var(--radius-500); background: var(--color-gray900); color: var(--color-paper); box-shadow: inset 0 0 0 1px var(--color-whiteAlpha10), 0 var(--space-600) var(--space-1200) var(--color-shadowAlpha48); transition: opacity var(--s-t-quick) var(--s-soft) var(--late, 0.3s), transform var(--s-t-spring) var(--s-spring) var(--late, 0.3s); }
+.s-live { position: absolute; z-index: 1; inset-inline: 0; max-width: 18.5rem; margin-inline: auto; padding: var(--space-700) var(--space-800); border-radius: var(--radius-500); background: var(--color-gray900); color: var(--color-paper); box-shadow: inset 0 0 0 1px var(--color-whiteAlpha10), 0 var(--space-600) var(--space-1200) var(--color-shadowAlpha48); transition: opacity var(--s-t-quick) var(--s-soft) 0.3s, transform var(--s-t-spring) var(--s-spring) 0.3s; }
 .s-live.is-off { opacity: 0; transform: translateY(var(--space-900)) scale(0.94); transition: none; }
 .s-live > p { font-weight: var(--font-weight-bold); }
 .s-phone__screen { position: relative; min-height: 100%; overflow: hidden; border-radius: 2rem 2rem 0 0; background: var(--color-ink); }

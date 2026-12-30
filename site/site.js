@@ -4,9 +4,9 @@
   const B = window.BITS, $ = q => document.querySelector(q);
   B.split('[data-split]'); B.rise('[data-rise]'); B.drift('[data-drift]'); B.dock('[data-drift] ul'); B.say('[data-say]'); B.edge('[data-edge]'); B.stack('[data-stack]'); B.hold('[data-hold]'); B.masked('[data-masked]'); B.pull('.s-actions [data-get]');
 
-  /* the message in the first view and the pieces beside the four phones (Animated List): once, when they can be seen; in the first view after the headline has come in */
+  /* the pieces beside the four phones (Animated List): once, when they can be seen */
   const live = document.querySelectorAll('[data-live]'); live.forEach(e => e.classList.toggle('is-off', !B.reduce));
-  if (!B.reduce) B.seen(live, e => { if (performance.now() < 2000) e.style.setProperty('--late', '1.3s'); e.classList.remove('is-off'); }, '0px 0px -40px 0px');
+  if (!B.reduce) B.seen(live, e => e.classList.remove('is-off'), '0px 0px -40px 0px');
 
   /* The bar at the top: open on the first view, a pill further down (is-down); its button turns Lime when no other "Get the app" is in view (is-cta); a dot goes along to the part you are in, a
      light to the link under the mouse; on a phone the links are a panel. Watched, never measured while scrolling */
