@@ -50,7 +50,7 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
-- **2026-12-30 · The most to borrow is ₱50,000** (owner: "最高额度50000，把40000的改掉", change #85; it was ₱40,000 from 2026-12-22 on). Already in the demo. **Figma to change** (every Home and Borrow frame with the amount, Light and Dark): "You can borrow up to ₱50,000", the slider’s right end ₱50,000, Enter amount "Borrow ₱500 – ₱50,000".
+- **2026-12-30 · The most to borrow is ₱50,000** (owner: "最高额度50000，把40000的改掉", change #85; it was ₱40,000 from 2026-12-22 on). Already in the demo. **Nothing to change in Figma** (looked through “Full flow” and “Components” on 2026-12-30): its maximum was never changed to ₱40,000 and is ₱50,000 everywhere. The ₱40,000 still there are ₱50,000 less an open loan of ₱10,000, in old frames.
 
 - **2026-12-28 · Home, "Frozen for 30 days" is gone** (owner: "主页冷冻30天这个状态删掉", change #58). Already in the demo. **Figma to change** (Light and Dark): delete Home’s frozen frames (first drawn as Limit paused), with nothing to pay and while paying.
 
