@@ -1,4 +1,4 @@
-The animations in bits.js are adapted from React Bits (https://reactbits.dev): Split Text, Counter, Logo Loop, Scroll Reveal, Border Glow and Scroll Stack.
+The animations in bits.js, site.js and site.css are adapted from React Bits (https://reactbits.dev). Which ones: at the top of bits.js.
 The SEC card's tilt under the mouse (../shared/cs-ui/licence.js, hover) follows its Tilted Card.
 This is its licence (https://github.com/DavidHDev/react-bits/blob/main/LICENSE.md). It has to stay with them.
 
