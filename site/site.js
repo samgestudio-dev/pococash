@@ -143,29 +143,53 @@
     build(); B.seen([box], () => { seen = true; scene.classList.remove('is-off'); light = B.light(canvas); }, '0px 0px -6% 0px'); B.seen([box], () => { setTimeout(() => { if (!told && !mine) play(); told = true; }, B.reduce ? 0 : 200); }, '0px 0px -48% 0px');
   }
 
-  /* The film in the first view: four people on an ordinary day, without a sound. It is fetched when everything else is there, whole, so it never stops on a slow line; until then, with reduced motion, and for
-     somebody who saves data or has a slow line, the photo stands there. It rests while the white sheet covers it. A phone has its own, cut for a narrow screen */
-  const film = $('[data-film]'), line = navigator.connection || {}, narrow = matchMedia('(max-width: 39.99rem)');
-  if (film && !B.reduce && !line.saveData && !/2g/.test(line.effectiveType)) addEventListener('load', () => {
-    let near = true; const files = {}, go = () => { if (near) film.play().catch(() => {}); else film.pause(); };   /* a phone that saves its battery says no: the photo stays */
-    const take = async first => {
-      const name = narrow.matches ? film.dataset.phone : film.dataset.src; film.classList.remove('is-on'); film.pause(); film.removeAttribute('src');   /* or the other way's cut would come back with the next scroll */
-      if (!files[name]) {
-        if (!first && matchMedia('(pointer: coarse)').matches) return;   /* a phone turned on its side: the photo is enough, no second film on its data */
-        try { const file = await fetch(name); if (!file.ok) return; files[name] = URL.createObjectURL(new Blob([await file.arrayBuffer()], { type: 'video/mp4' })); } catch (e) { return; }   /* Safari plays an address only when its server can send parts of a file; this way it always can */
-        if (name !== (narrow.matches ? film.dataset.phone : film.dataset.src)) return;
-      }
-      film.src = files[name]; go();
+  /* The film in the first view: four people on an ordinary day, without a sound. Made for a slow line (owner, 2026-12-30): each shot is a file of its own, in two weights (img/film: tall for a phone, wide for the rest,
+     -light a third of the data). They come one by one when everything else is there. A piece is only played when all of it has come, so the film never stops to wait: it starts with the first one, and the others join
+     in when they are there. No film with reduced motion, for somebody who saves data, on a very slow line, or when the phone says no (a low battery): the photo, its first picture, stays */
+  const stage = $('[data-film]'), line = navigator.connection || {}, narrow = matchMedia('(max-width: 39.99rem)'), touch = matchMedia('(pointer: coarse)');
+  let speed = 0;   /* of this line, in kbit/s, 0: not known. Measured by what the page itself has just brought, all of it together or its fastest larger file. So little can't show how fast a fast line is: above 1000 the browser's own guess counts too (only Chrome has one) */
+  addEventListener('load', () => {
+    const came = performance.getEntriesByType('resource').filter(e => e.transferSize > 1000), rate = l => l.reduce((n, e) => n + e.transferSize * 8, 0) / Math.max(1, Math.max(...l.map(e => e.responseEnd)) - Math.min(...l.map(e => e.responseStart)));   /* 1000 bytes: less is only the answer that a file hasn't changed */
+    const own = came.reduce((n, e) => n + e.transferSize, 0) < 5e4 ? 0 : Math.max(rate(came), ...came.filter(e => e.transferSize > 2e4).map(e => rate([e]))); speed = own && own < 1000 ? own : Math.max(own, (line.downlink || 0) * 1000);
+  }, { once: true });
+  if (stage && !B.reduce && !line.saveData && !/2g/.test(line.effectiveType)) addEventListener('load', () => {
+    if (speed && speed < 300) return;
+    const two = Array.from(stage.querySelectorAll('video')), fade = parseFloat(getComputedStyle(two[1]).transitionDuration) * 1000, kept = {}, shape = () => narrow.matches ? stage.dataset.phone : stage.dataset.film, first = shape();
+    let on = -1, coming = -1, piece = -1, near = true, busy = false, failed = 0, timer = 0;   /* on: which of the two videos is seen. coming: which one is about to take over. piece: the number of the shot that is seen */
+    const next = () => { const have = kept[shape()]; piece = (piece + 1) % have.length; coming = on ? 0 : 1; two[coming].src = have[piece]; two[coming].play().catch(() => {}); };
+    /* the upper video fades in over the lower one, or out again so the lower one is seen: the photo never shines through */
+    two.forEach((v, k) => v.addEventListener('playing', () => {
+      if (k === coming) { on = k; coming = -1; two[0].classList.add('is-on'); two[1].classList.toggle('is-on', k === 1); }
+      if (k === on) { clearTimeout(timer); timer = setTimeout(next, Math.max(0, (v.duration - v.currentTime) * 1000 - fade - 100)); more(); }   /* 100: about what it takes to open the next piece */
+    }));
+    const more = async () => {
+      const name = shape(), have = kept[name] = kept[name] || [], n = have.length;
+      if (busy || failed > 3 || n >= +stage.dataset.clips || n && on < 0 || !near || document.hidden || name !== first && touch.matches) return;   /* the second one only when the first one really runs. A phone turned on its side: the photo is enough, no second film on its data */
+      busy = true;
+      try {
+        const file = await fetch(`${name}-${n + 1}${speed < (narrow.matches ? 2700 : n ? 3300 : 5200) ? '-light' : ''}.mp4`, { priority: 'low' }); if (!file.ok) throw 0;   /* the better one where it comes in about a second and a half; on a computer the later ones only have to be there in time */
+        const from = performance.now(), data = await file.arrayBuffer(), took = performance.now() - from; if (took > 8) speed = data.byteLength * 8 / took;   /* less: it was in the browser's own store, that says nothing */
+        failed = 0; have.push(URL.createObjectURL(new Blob([data], { type: 'video/mp4' })));   /* Safari plays an address only when its server can send parts of a file; this way it always can */
+      } catch (e) { if (failed++ < 3) setTimeout(go, 4000); }
+      busy = false; if (have.length > n) go();
     };
-    film.addEventListener('playing', () => film.classList.add('is-on')); take(true); narrow.addEventListener('change', () => take(false));
-    const back = () => { if (film.src && !document.hidden) go(); }; addEventListener('pageshow', back); document.addEventListener('visibilitychange', back);   /* after "Get the app" and Back it goes on */
-    new IntersectionObserver(l => { near = !l[l.length - 1].isIntersecting; if (film.src) go(); }, { rootMargin: '9999% 0px -99% 0px' }).observe($('.s-sheet'));   /* the sheet has reached the top of the screen, or lies above it: at the page's end the black part covers the film */
+    const go = () => {
+      if (!near || document.hidden) { clearTimeout(timer); two.forEach(v => v.pause()); return; }
+      if (on < 0 && coming < 0) { if ((kept[shape()] || []).length) next(); } else two[coming < 0 ? on : coming].play().catch(() => {});
+      more();
+    };
+    narrow.addEventListener('change', () => { clearTimeout(timer); two.forEach(v => { v.classList.remove('is-on'); v.pause(); v.removeAttribute('src'); }); on = coming = piece = -1; go(); });   /* no src: or the other way's cut would come back with the next scroll */
+    addEventListener('pageshow', go); document.addEventListener('visibilitychange', go); addEventListener('online', () => { failed = 0; go(); });   /* after "Get the app" and Back it goes on */
+    new IntersectionObserver(l => { near = !l[l.length - 1].isIntersecting; go(); }, { rootMargin: '9999% 0px -99% 0px' }).observe($('.s-sheet'));   /* the sheet has reached the top of the screen, or lies above it: at the page's end the black part covers the film */
   }, { once: true });
 
-  /* The SEC card is the app's own component, with hover: what is changed there is changed here. React and Motion come only for it, so not before somebody gets near, and not for somebody who saves
+  B.seen('[data-licence], .cs-route', () => appStyles(), '1200px 0px');   /* the app's styles, for the SEC card and the picture of step 4 (index.html, in the head) */
+
+  /* The SEC card is the app's own component, with hover: what is changed there is changed here. React and Motion come only for it, so not before somebody gets near, and not on a slow line or for somebody who saves
      data. They run while the page stands still, never while it is scrolled; until then, and if they don't come, the same card stands there without the moving light */
   const place = $('[data-licence]'), load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
-  if (place && !(navigator.connection || {}).saveData) B.seen([place], async () => {
+  if (place && !line.saveData) B.seen([place], async () => {
+    if (speed && speed < 700 || !await appStyles()) return;   /* 130 KB for a moving light: not on a slow line. And never without its styles: it would grow and grow */
     let busy = 0; addEventListener('scroll', () => { busy = performance.now() + 200; }, { passive: true });
     const files = ['vendor/react@18.3.1/react.production.min.js', 'vendor/react-dom@18.3.1/react-dom.production.min.js', 'vendor/motion@14.4.0/motion-react.js', 'shared/strings/i18n.js', 'shared/cs-ui/core.js', 'shared/cs-ui/licence.js'].map(f => '../' + f);
     files.forEach(f => { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = f; document.head.append(l); });

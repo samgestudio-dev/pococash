@@ -16,21 +16,30 @@
 <link rel="apple-touch-icon" href="../app/icons/apple-touch-icon.png">
 <!-- PocoCash's website: one page, no build step; every fact is there without JavaScript. Look: site.css (the app's tokens). Animations: bits.js (from React Bits, licence-react-bits.txt). The rest: site.js.
      From the app: the tokens, the font, the logos, one illustration, the SEC card itself (CS.LicenceCard with hover) and the four phone pictures (node tools/site.mjs takes them again, and checks what it can: its first lines say what).
-     Its own: the film in the first view (img/film-hero*: four shots cut into one loop, without a sound), its first picture (img/photo-hero*) and the photo at the end (img/photo-end*), each a second time for
-     phones. They are generated: the people in them don't exist. The gradient over them is CSS, never in the file.
+     Its own: the film in the first view (img/film: four shots without a sound, each a file, tall ones for a phone, light ones for a slow line), its first picture (img/photo-hero*) and the photo at the end
+     (img/photo-end*). They are generated: the people in them don't exist. The gradient over them is CSS, never in the file.
      Before it goes public:
        · every "Get the app" (data-get, three of them) opens the demo: put the Google Play address there
        · Terms and Privacy pages don't exist yet (footer) · help@pococash.ph is the demo's address · a picture for shared links (og:image) needs the site's own address
      Words: PRODUCT.md. Never an example of what a loan costs, never "credit limit", "pay" and never "repay" -->
-<script>document.documentElement.classList.add('js')</script>
+<script>
+const html = document.documentElement; html.classList.add('js');
+/* a weak line loses a file now and then, and a browser doesn't ask for it again. Here a stylesheet and a picture are: after a second, and once more after four */
+const again = (l, n = 0) => new Promise(ok => { if (n > 1) return ok(false); setTimeout(() => { const x = l.cloneNode(); x.onload = () => ok(true); x.onerror = () => again(x, n + 1).then(ok); l.replaceWith(x); }, n ? 4000 : 1000); });
+addEventListener('error', e => { const t = e.target, n = t.nodeName === 'IMG' ? +(t.dataset.again || 0) : 2; if (n > 1) return; t.dataset.again = n + 1; setTimeout(() => { t.src = t.getAttribute('src'); }, n ? 4000 : 1000); }, true);
+/* the app's components (cs-ui.css), only for the SEC card and the picture of step 4, both far down. They wait in the <noscript> below, so on a slow line they don't stand in the way of the photo and the film. They come when somebody gets near
+   (site.js), four seconds after the rest, or at once when a script doesn't come. The answer: whether they are there */
+let styles; const appStyles = () => styles = styles || new Promise(ok => { const n = document.querySelector('head noscript'), l = document.createElement('link'); l.rel = 'stylesheet'; l.href = /href=.([^"]+)/.exec(n.textContent)[1]; l.onload = () => ok(true); l.onerror = () => again(l).then(ok); n.after(l); }).then(there => { html.classList.add(there ? 'has-app' : 'no-app'); return there; });
+const plain = () => { html.classList.remove('js'); appStyles(); };
+addEventListener('load', () => setTimeout(appStyles, 4000));
+</script>
 <link rel="preload" href="../assets/fonts/nunito-sans-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="img/photo-hero.webp" as="image" media="(min-width: 40rem)" fetchpriority="high">
 <link rel="preload" href="img/photo-hero-phone.webp" as="image" media="(max-width: 39.99rem)" fetchpriority="high">
-<link rel="stylesheet" href="../tokens/tokens.css">
-<!-- the app's components, only for the SEC card and the picture of step 4, both far down: it doesn't hold up the page. Before site.css, so that has the last word -->
-<link rel="stylesheet" href="../shared/cs-ui/cs-ui.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../tokens/tokens.css" onerror="again(this)">
+<!-- before site.css, so that has the last word -->
 <noscript><link rel="stylesheet" href="../shared/cs-ui/cs-ui.css"></noscript>
-<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="site.css" onerror="again(this)">
 </head>
 <body>
 <!-- drawn once, used by name: a quarter of the logo’s ring, and the app’s icons (shared/cs-ui/assets/icons) -->
@@ -51,7 +60,7 @@
 
 <header class="s-nav">
   <div class="s-nav__bar">
-    <a class="s-nav__logo" href="#top"><img src="../shared/cs-ui/assets/brand/pococash-horizontal-color-on-ink.svg" alt="PocoCash" width="124" height="32"></a>
+    <a class="s-nav__logo" href="#top"><img src="../shared/cs-ui/assets/brand/pococash-horizontal-color-on-ink.svg" alt="PocoCash" width="124" height="32" fetchpriority="high"></a>
     <button class="s-nav__menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"></button>
     <nav class="s-nav__links" id="menu" aria-label="On this page">
       <a href="#safety" style="--i:0">Safety</a>
@@ -81,8 +90,8 @@
         <li><a href="#contacts"><svg class="s-icon" aria-hidden="true"><use href="#i-users"/></svg>Your contacts stay private</a></li>
       </ul>
     </div>
-    <!-- the photo is the film’s first picture: it is what stands there until the film runs, and where it never does (site.js) -->
-    <div class="s-photo s-photo--hero"><picture><source media="(max-width: 39.99rem)" srcset="img/photo-hero-phone.webp"><img src="img/photo-hero.webp" width="1920" height="1080" alt="" fetchpriority="high"></picture><video data-film data-src="img/film-hero.mp4" data-phone="img/film-hero-phone.mp4" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"></video></div>
+    <!-- the photo is the film’s first picture: it is what stands there until the film runs, and where it never does. Two videos, so one shot can turn into the next (site.js) -->
+    <div class="s-photo s-photo--hero" data-film="img/film/wide" data-phone="img/film/tall" data-clips="4"><picture><source media="(max-width: 39.99rem)" srcset="img/photo-hero-phone.webp"><img src="img/photo-hero.webp" width="1920" height="1080" alt="" fetchpriority="high"></picture><video muted playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"></video><video muted playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"></video></div>
   </section>
 
   <div class="s-sheet">
@@ -379,7 +388,7 @@
   </div>
 </footer>
 
-<script src="bits.js" defer onerror="document.documentElement.classList.remove('js')"></script>
-<script src="site.js" defer onerror="document.documentElement.classList.remove('js')"></script>
+<script src="bits.js" defer onerror="plain()"></script>
+<script src="site.js" defer onerror="plain()"></script>
 </body>
 </html>
