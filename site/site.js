@@ -155,12 +155,14 @@
   if (stage && !B.reduce && !line.saveData && !/2g/.test(line.effectiveType)) addEventListener('load', () => {
     if (speed && speed < 300) return;
     const two = Array.from(stage.querySelectorAll('video')), fade = parseFloat(getComputedStyle(two[1]).transitionDuration) * 1000, kept = {}, shape = () => narrow.matches ? stage.dataset.phone : stage.dataset.film, first = shape();
-    let on = -1, coming = -1, piece = -1, near = true, busy = false, failed = 0, timer = 0;   /* on: which of the two videos is seen. coming: which one is about to take over. piece: the number of the shot that is seen */
-    const next = () => { const have = kept[shape()]; piece = (piece + 1) % have.length; coming = on ? 0 : 1; two[coming].src = have[piece]; two[coming].play().catch(() => {}); };
+    let on = -1, coming = -1, piece = -1, going = false, near = true, busy = false, failed = 0, timer = 0;   /* on: which of the two videos is seen. coming: which one has the next shot. going: it has been told to play. piece: the number of the newest of the two */
+    const open = () => { const have = kept[shape()]; piece = (piece + 1) % have.length; coming = on ? 0 : 1; two[coming].src = have[piece]; }, start = () => { going = true; two[coming].play().catch(() => {}); };
     /* the upper video fades in over the lower one, or out again so the lower one is seen: the photo never shines through */
     two.forEach((v, k) => v.addEventListener('playing', () => {
-      if (k === coming) { on = k; coming = -1; two[0].classList.add('is-on'); two[1].classList.toggle('is-on', k === 1); }
-      if (k === on) { clearTimeout(timer); timer = setTimeout(next, Math.max(0, (v.duration - v.currentTime) * 1000 - fade - 100)); more(); }   /* 100: about what it takes to open the next piece */
+      if (k === coming && going) { on = k; coming = -1; going = false; two[0].classList.add('is-on'); two[1].classList.toggle('is-on', k === 1); }
+      if (k !== on || going) return;
+      const left = Math.max(0, (v.duration - v.currentTime) * 1000 - fade - 100), ahead = Math.min(left, 1000);   /* the next shot is opened a second before its turn, so it starts at once; 100: where a browser only opens it when it plays */
+      clearTimeout(timer); timer = setTimeout(() => { if (coming < 0) open(); timer = setTimeout(start, ahead); }, left - ahead); more();
     }));
     const more = async () => {
       const name = shape(), have = kept[name] = kept[name] || [], n = have.length;
@@ -175,10 +177,10 @@
     };
     const go = () => {
       if (!near || document.hidden) { clearTimeout(timer); two.forEach(v => v.pause()); return; }
-      if (on < 0 && coming < 0) { if ((kept[shape()] || []).length) next(); } else two[coming < 0 ? on : coming].play().catch(() => {});
+      if (on < 0 && coming < 0) { if ((kept[shape()] || []).length) { open(); start(); } } else two[on < 0 || going ? coming : on].play().catch(() => {});
       more();
     };
-    narrow.addEventListener('change', () => { clearTimeout(timer); two.forEach(v => { v.classList.remove('is-on'); v.pause(); v.removeAttribute('src'); }); on = coming = piece = -1; go(); });   /* no src: or the other way's cut would come back with the next scroll */
+    narrow.addEventListener('change', () => { clearTimeout(timer); two.forEach(v => { v.classList.remove('is-on'); v.pause(); v.removeAttribute('src'); }); on = coming = piece = -1; going = false; go(); });   /* no src: or the other way's cut would come back with the next scroll */
     addEventListener('pageshow', go); document.addEventListener('visibilitychange', go); addEventListener('online', () => { failed = 0; go(); });   /* after "Get the app" and Back it goes on */
     new IntersectionObserver(l => { near = !l[l.length - 1].isIntersecting; go(); }, { rootMargin: '9999% 0px -99% 0px' }).observe($('.s-sheet'));   /* the sheet has reached the top of the screen, or lies above it: at the page's end the black part covers the film */
   }, { once: true });
