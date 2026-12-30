@@ -82,7 +82,7 @@
 
   /* the most a person can borrow, what is on loan, what is left (never called a limit in the app: owner, 2026-12-23). No temporary credit (owner, 2026-12-22): TEMP is 0 */
   // MOCK(C1): min, max and step come from C1, and so does what is available
-  D.LIMIT = 40000; D.TEMP = 0;
+  D.LIMIT = 50000; D.TEMP = 0;   /* owner 2026-12-30: ₱50,000 at most (it was ₱40,000 from 2026-12-22 on) */
   D.MIN = 500; D.STEP = 100;   /* owner 2026-12-23: loans go up in steps of ₱100 (₱12,200, never ₱12,222) */
   // MOCK(I2): what each finished applying step adds (owner, 2026-12-22: ₱500, from ₱0); the server sends the amounts
   D.STEP_ADD = 500;

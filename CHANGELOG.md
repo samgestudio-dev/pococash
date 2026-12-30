@@ -10,6 +10,10 @@ Each entry links to the commit. Page specs are in Dev Mode (https://samge.studio
 How to add an entry: one line under today's date, `area: what changed (pages · components)`, commit id at the end; mark **Breaking** when
 it applies; when a `ready` page changes, also set it to `changed` in `devmode/data/status.js`.
 
+## 2026-12-30 · PocoCash
+
+- home, borrow: the most to borrow is ₱50,000, it was ₱40,000 (`home`, `borrow`, `amount`; `CSD.LIMIT`). Change #85
+
 ## 2026-12-29 · PocoCash
 
 - website (new, not part of the app): one page in `site/`, with the app’s tokens, font, logos and `CS.LicenceCard` (`hover`), a film and a photo of its own and animations adapted from React Bits, some of them heavier than the app may have (owner, 2026-12-30); `node tools/site.mjs --check` holds its numbers against `app/data.js`. Nothing changes in the app. Change #83

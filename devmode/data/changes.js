@@ -33,6 +33,17 @@ window.DM_CHANGES = {
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   undone: { 28: [21, 22, 23, 24, 25, 26, 27], 68: [50], 81: [75] },
   items: [
+    { id: 85,
+      title: { zh: '最高可借 ₱50,000（原来是 ₱40,000）', en: 'The most anyone can borrow is ₱50,000 (it was ₱40,000)' },
+      type: 'improvement', areas: ['home', 'borrow'],
+      scope: ['app/data.js', 'shared/gallery.js', 'shared/strings/i18n.js', 'tools/strings.mjs', 'API.md', 'PRODUCT.md', 'docs/decisions/0015-one-loan-at-a-time.md'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-30：最高额度是 ₱50,000。金额只写在 app/data.js 一处，首页、借款页、修改金额的弹层都跟着它。Coins.ph 的说明是「支持 ₱50,000 及以上的贷款」，以前永远用不上，现在借满最高金额时用得上，要不要保留还是一个待定的问题。', en: 'The owner, 2026-12-30: the maximum is ₱50,000. The amount stands in one place, app/data.js; Home, Borrow and the sheet for the amount follow it. Coins.ph says it “supports loans of ₱50,000 and up”: that could never be used, now it can for a loan of the full amount; whether to keep it is still an open question.' },
+      verify: [
+        { zh: '首页（没有借款）：You can borrow up to ₱50,000 · Any amount from ₱500；没登录时：Borrow up to ₱50,000', en: 'Home (no loan): You can borrow up to ₱50,000 · Any amount from ₱500; logged out: Borrow up to ₱50,000' },
+        { zh: '借款页：滑块右端是 ₱50,000，能拖到头；点铅笔，弹层写 Borrow ₱500 – ₱50,000，点 Max 填入 ₱50,000，输入 ₱60,000 会报错、Confirm 不能点', en: 'Borrow: the slider ends at ₱50,000 and goes all the way; the pencil opens the sheet with “Borrow ₱500 – ₱50,000”, Max fills in ₱50,000, and ₱60,000 shows an error with Confirm off' }],
+      pages: ['home', 'borrow', 'amount'], components: ['HomeHeader'],
+      api: { zh: 'C1 的 amount.max 最高是 5000000（单位是分）', en: 'C1: amount.max goes up to 5000000 (centavos)' }, related: [83] },
     { id: 84,
       title: { zh: '项目里登记 React Bits 的组件来源，AI 可以直接在里面搜索和查看动画', en: 'React Bits is registered as a source in this project, so an AI can search its animations and read them' },
       type: 'feature', areas: ['site'],

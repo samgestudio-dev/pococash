@@ -304,7 +304,7 @@
     ] },
     { id: 'home', title: 'Home', items: [
       { name: 'HomeHeader', desc: 'Home A’s brand top (161:618): Ink with Paper text in Light, near-black in Dark (bgBrandSurface), the PocoCash lockup in the App bar; the CTA is Lime with Ink text (onbrand).', props: 'type offer | status | welcome · steps · label · amount · meta · metaIcon · title · body · cta · ctaDisabled · onCta · route ({ name, kind, note }: a TransferRoute instead of the button) · onContact · loading',
-        states: [['Offer', function () { return full(h(CS.HomeHeader, { type: 'offer', amount: '₱40,000', meta: 'Any amount from ₱500', metaIcon: false, cta: 'Borrow' })); }],
+        states: [['Offer', function () { return full(h(CS.HomeHeader, { type: 'offer', amount: '₱50,000', meta: 'Any amount from ₱500', metaIcon: false, cta: 'Borrow' })); }],
           ['Loan open', function () { return full(h(CS.HomeHeader, { type: 'offer', label: 'Amount borrowed', amount: '₱5,000', meta: 'Pay off this loan to borrow again.', metaIcon: false, cta: 'Borrow', ctaDisabled: true })); }],
           ['Loan in review', function () { return full(h(CS.HomeHeader, { type: 'offer', label: 'Loan in review', amount: '₱10,000', meta: 'We’ll send it to Maya ••• 2201', metaIcon: false, route: { name: 'Maya', note: 'Usually within 2 hours' } })); }],
           ['Transfer failed', function () { return full(h(CS.HomeHeader, { type: 'status', label: 'Transfer failed', title: 'We couldn’t send your money', body: '₱10,000 to GCash didn’t go through. Change your account and we’ll send it again.', cta: 'Change account' })); }],

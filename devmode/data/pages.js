@@ -73,10 +73,10 @@ window.DM_PAGES = (function () {
       { id: 'schedule', name: '还款计划', en: 'Payment schedule', kind: 'sheet', page: 'borrow', js: sheet('schedule', { amount: 10000 }), states: [
         { name: '3 期', en: '3 payments', js: sheet('schedule', { amount: 10000 }) },
         { name: '8 期', en: '8 payments', js: sheet('schedule', { amount: 10000, term: 2 }) }] },
-      { id: 'amount', name: '修改金额', en: 'Change amount', kind: 'sheet', page: 'borrow', js: sheet('amount', { max: 40000 }), states: [
+      { id: 'amount', name: '修改金额', en: 'Change amount', kind: 'sheet', page: 'borrow', js: sheet('amount', { max: 50000 }), states: [
         { name: '默认', en: 'Default' },
-        { name: '超出范围', en: 'Out of range', js: sheet('amount', { max: 40000 }) + ';' + then(type('.cs-sheet input', '50000')) },
-        { name: '不是 ₱100 的倍数', en: 'Not in ₱100 steps', js: sheet('amount', { max: 40000 }) + ';' + then(type('.cs-sheet input', '12222')) }] },
+        { name: '超出范围', en: 'Out of range', js: sheet('amount', { max: 50000 }) + ';' + then(type('.cs-sheet input', '60000')) },
+        { name: '不是 ₱100 的倍数', en: 'Not in ₱100 steps', js: sheet('amount', { max: 50000 }) + ';' + then(type('.cs-sheet input', '12222')) }] },
       { id: 'payout', name: '先换收款账户', en: 'Choose a new account first', kind: 'sheet', q: 'payout=unsupported', page: 'borrow', js: sheet('payout') },
       { id: 'verify', name: '验证身份', en: 'Verify it’s you', kind: 'sheet', page: 'borrow', js: sheet('verify', { amount: 10000 }), states: [
         { name: '短信验证码', en: 'Default', js: sheet('verify', { amount: 10000 }) },
@@ -583,7 +583,7 @@ window.DM_PAGES = (function () {
       a11y: ['As Withdrawal method.'],
       boundary: ['Mock: APP.wait(1200) then APP.set({user: "review"}) — replace with F3 and I8.', 'Production-ready: APP.useMethodForm (shared with Withdrawal method), StepBar, BottomBar.'],
       accept: ['Step bar shows Step 5 of 5.', 'A bad number, no bank, or a short account number shows its error and Submit does not leave.', 'A valid account opens no sheet: Submit ends on Your application is in, and Done lands on Home in review; a double tap submits once.', 'The same account shows on Borrow later.', 'Light and Dark match.'],
-      questions: ['The submitted page promises "within 2 hours"; Home in review says "a few minutes". Which?', 'Coins.ph says "Supports loans of ₱50,000 and up", above the ₱40,000 maximum. Hide it?'] },
+      questions: ['The submitted page promises "within 2 hours"; Home in review says "a few minutes". Which?', 'Coins.ph says "Supports loans of ₱50,000 and up", and ₱50,000 is the maximum: it can only take a loan of the full amount. Keep it?'] },
 
     /* ——— Change phone number ——— */
     'phone-old': {
@@ -660,7 +660,7 @@ window.DM_PAGES = (function () {
       entry: ['Home → Borrow (offered only with no loan open or on its way (owner, 2026-12-22: one at a time))'],
       exits: ['"Get ₱x" (agreement ticked) → Verify sheet', 'Pencil → Enter amount sheet', '"Payment schedule" → schedule sheet', '"Send money to" row → Withdrawal method', 'Loan Agreement / Loan Disclosure Statement links → Legal', 'Back arrow → Home'],
       rules: [
-        'The dark top stays put: back bar "Borrow", "Disbursement amount", the amount with a pencil, the slider (₱500 to max, step ₱100), the term chips, and the ends of the slider (₱500 and the max, ₱40,000).',
+        'The dark top stays put: back bar "Borrow", "Disbursement amount", the amount with a pencil, the slider (₱500 to max, step ₱100), the term chips, and the ends of the slider (₱500 and the max, ₱50,000).',
         'The sheet rises over it: Order details, the promo box, Send money to (wallet · masked number), the legal line (owner 2026-12-23). No tabs.',
         'Perks (owner 2026-11-21, every term): one box of fixed height (48, 2 lines, centred) where "Pay on time to borrow a bigger amount next time." shows first and "Settle early and we waive 100% of the final payment’s interest & fees." slides up after 3.5 s, looping; nothing below moves.',
         'Order details, the same rows on every term (owner 2026-11-21, 2026-12-23): Loan term 180 days and First payment (its date), then "View payment schedule", where the amount of each payment is. No first payment amount, no final payment, no loan amount, no Daily fee, no "Every 15 days".',
@@ -669,7 +669,7 @@ window.DM_PAGES = (function () {
         'Button "Get ₱x". Agreement not ticked: tapping it shows "Please tick the box to agree first." under the box; ticking removes it.'],
       states: [['Default', '?page=borrow'], ['Agreement nudge', 'tap Get without ticking'], ['6 / 8 payments', 'tap the term chips'], ['Account no longer supported', TUNE + 'payout=unsupported'], ['Dark', TUNE + 'theme=dark']],
       data: ['C1 GET /offer (min, max, step, default, terms, canBorrow) · D1 POST /quotes on each amount / term change, after the finger lifts · F2 default account · M2 legal line · E2 documents behind the links.'],
-      edge: ['D1 slow: keep the old rows, mark them updating; "Get" never uses a stale quote (QUOTE_EXPIRED → re-quote).', 'C1 canBorrow false (a loan open or on its way, account state): do not show the order; show the reason (to design).', 'Offer max below the saved amount: clamp to max.', '₱40,000 and long wallet names fit at 360 px.'],
+      edge: ['D1 slow: keep the old rows, mark them updating; "Get" never uses a stale quote (QUOTE_EXPIRED → re-quote).', 'C1 canBorrow false (a loan open or on its way, account state): do not show the order; show the reason (to design).', 'Offer max below the saved amount: clamp to max.', '₱50,000 and long wallet names fit at 360 px.'],
       content: ['Fixed: labels, the nudge, the two promo lines. Server: amounts, dates, max, legal line.', '"Pay", never "repay"; no credit-line words (see questions).'],
       a11y: ['The slider has role slider, min, max and the value read as pesos, and works with a keyboard.', 'The tick box is a checkbox labelled by the sentence; the two links inside are separate links.', 'Term chips are a single-choice group.'],
       motion: ['The dark top stays still, except a pull down on it: the sheet and the top\'s content move down together with a give and spring back; the App bar never moves. A pull on the white sheet moves only the sheet (owner 2026-11-20). The sheet and its blocks rise in (CS.Rise). While dragging only this page re-draws (perf rule).'],
@@ -699,7 +699,7 @@ window.DM_PAGES = (function () {
       rules: ['"How much do you need?" with ₱, digits only, starting with the current amount; the keyboard opens.',
         'Helper "Borrow ₱500 – ₱x"; out of range the field turns red with "Enter an amount from ₱500 to ₱x." and Confirm is disabled.',
         'Chips ₱5,000 · ₱10,000 · ₱20,000 (only those up to the max) and Max; the chip equal to the value is on.'],
-      states: [['Default', 'APP.open("amount", {max: 40000})'], ['Out of range', 'type 100']],
+      states: [['Default', 'APP.open("amount", {max: 50000})'], ['Out of range', 'type 100']],
       data: ['C1 min / max / step / chips. Nothing is sent on Confirm; Borrow re-quotes (D1).'],
       edge: ['Empty field: no red, but Confirm disabled.', 'The keyboard must not cover Confirm.', 'Pasted "₱5,000": digits kept.'],
       boundary: ['Production-ready: TextField, Chip.'],
@@ -782,7 +782,7 @@ window.DM_PAGES = (function () {
       a11y: ['The segmented control is a tab list; wallets are a radio group.'],
       boundary: ['Mock: WALLETS / BANKS lists; Save writes APP.S.order.method (kept in sessionStorage for the demo, MOCK F3); APP._bank global.', 'Production-ready: Segmented (MaskTrack), ListRow, TextField.'],
       accept: ['Switching tabs clears errors.', 'A bad number, no bank, or a short account number each show their error; Save does not leave.', 'A valid Save opens the sheet with the same name and number; Edit keeps what was typed; Confirm opens the selfie guide; a passed check opens Your account is changed (normal / fix).', 'Fix: back on Home the failed transfer gives way to "Loan in review" with the new account.', 'Every state matches Dev Mode; Light and Dark match.'],
-      questions: ['One saved account or a list (API.md Q7)? Does Save change the default or only this loan?', 'Coins.ph says "loans of ₱50,000 and up", above the ₱40,000 maximum. Hide it?'] },
+      questions: ['One saved account or a list (API.md Q7)? Does Save change the default or only this loan?', 'Coins.ph says "loans of ₱50,000 and up", and ₱50,000 is the maximum: it can only take a loan of the full amount. Keep it?'] },
     'method-selfie-guide': {
       purpose: 'Changing the withdrawal account: why a selfie is needed, before the camera opens.',
       entry: ['Withdrawal method → Save → "Is this account correct?" → "Confirm"'],

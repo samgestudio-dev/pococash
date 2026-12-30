@@ -1,7 +1,7 @@
 /* @handoff reference (behaviour) — every text a person reads is a string with an id; port the tables (en.js, tl.js), the fallback and the rules, use the platform's own string resources */
 /* The app's languages (owner, 2026-12-23: English and Taglish). Loaded before every component and page.
      tx('pay.total')                                   the text in the language on screen; none there = the English one
-     tx('home.borrowUp', { amount: '₱40,000' })        a whole sentence with {variables}, never joined from pieces: the word order is the translator's.
+     tx('home.borrowUp', { amount: '₱50,000' })        a whole sentence with {variables}, never joined from pieces: the word order is the translator's.
                                                        A variable may be an element (a link): the result is then a fragment
      tx.n('common.days', n, vars)                      common.days_one / common.days_other, {n} is the number
      tx.each(fn)                                       runs fn now and again when the language changes: for tables built once (var TABS = [tx(…)])

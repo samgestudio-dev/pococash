@@ -50,6 +50,8 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **2026-12-30 · The most to borrow is ₱50,000** (owner: "最高额度50000，把40000的改掉", change #85; it was ₱40,000 from 2026-12-22 on). Already in the demo. **Figma to change** (every Home and Borrow frame with the amount, Light and Dark): "You can borrow up to ₱50,000", the slider’s right end ₱50,000, Enter amount "Borrow ₱500 – ₱50,000".
+
 - **2026-12-28 · Home, "Frozen for 30 days" is gone** (owner: "主页冷冻30天这个状态删掉", change #58). Already in the demo. **Figma to change** (Light and Dark): delete Home’s frozen frames (first drawn as Limit paused), with nothing to pay and while paying.
 
 - **2026-12-28 · Your ID, one photo at a time** (owner: "需要上传一张后回到页面然后手动点下一个上传第二个", change #56). Already in the demo. **Figma to change** (KYC · ID, Light and Dark): a frame with the front in and the back still empty, Next off, between chosen (476:30521) and added (59:4161); the ID camera's front (59:4437) leads back to it, and the back (461:31242) opens from its "Back side" tile. The tiles and the camera look the same. Pushed 2026-12-28 in 991aa11.

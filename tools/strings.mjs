@@ -11,7 +11,7 @@ import fs from 'node:fs'; import http from 'node:http'; import path from 'node:p
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..') + '/', OUT = 'devmode/data/strings.js', META = 'devmode/data/strings.meta.json', DIR = 'shared/strings/', TEXTS = 'devmode/texts/';
 const LANGS = [{ id: 'en', name: 'English' }, { id: 'tl', name: 'Taglish' }];
 /* what a variable looks like on screen: an example for the person who reviews the texts */
-const VARS = { n: '3', amount: '₱1,234.00', min: '₱2,000', max: '₱40,000', step: '₱100', total: '₱11,200.00', date: 'Nov 27, 2026', day: 'Friday', month: 'November', time: '0:58', account: 'GCash ••• 4057', app: 'GCash', wallet: 'GCash', way: 'Viber', number: '(02) 8000 0000', phone: '+63 ••• ••• 6789', payments: '3 payments', of: '5', value: '₱10,000',
+const VARS = { n: '3', amount: '₱1,234.00', min: '₱2,000', max: '₱50,000', step: '₱100', total: '₱11,200.00', date: 'Nov 27, 2026', day: 'Friday', month: 'November', time: '0:58', account: 'GCash ••• 4057', app: 'GCash', wallet: 'GCash', way: 'Viber', number: '(02) 8000 0000', phone: '+63 ••• ••• 6789', payments: '3 payments', of: '5', value: '₱10,000',
   company: 'Copperstone Lending Inc.', sec: '2021050012959-04', ca: '3454', version: '1.0.0', terms: 'Terms of Service', privacy: 'Privacy & Data Collection Policy', agreement: 'Loan Agreement', disclosure: 'Disclosure Statement' };
 const LIVE = process.argv.includes('--live'), read = f => fs.readFileSync(ROOT + f, 'utf8');
 const table = l => { let t = {}; vm.runInNewContext(read(DIR + l + '.js'), { window: { CS_I18N: { add: (_, x) => { t = JSON.parse(JSON.stringify(x)); } } } }); return t; };

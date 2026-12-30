@@ -61,6 +61,6 @@ A text with no translation shows in English, never blank. The legal documents st
 
 ## Changed (2026-12-23)
 
-- All credit limit wording is gone (change #32): Home "You can borrow up to ₱40,000 · Any amount from ₱500", new user "See how much you can borrow" · "Get started", "Approval expired";
+- All credit limit wording is gone (change #32): Home "You can borrow up to ₱50,000 · Any amount from ₱500", new user "See how much you can borrow" · "Get started", "Approval expired";
   Help topic "Borrowing"; Cancel my loan "You can borrow again once we receive your payment."; delete "Your loan history and data are removed."
   In the code `D.LIMIT` is only the most a person can borrow; it never shows as a limit.
