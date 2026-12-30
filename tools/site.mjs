@@ -63,7 +63,7 @@ function check() {
   want('the company', C.name); want('the SEC registration', C.sec); want('the certificate', C.ca); want('the address', C.address); want('the BIR number', C.rsn); want('the SEC list', C.secUrl, html); want('the BIR page', C.birUrl.replace(/&/g, '&amp;'), html);
   want('the late fee', w.CS_I18N.tx('help.theresNoLateFeeFirst').replace(/\s+/g, ' '));
   /* the ring of payments */
-  want('the ring', `EVERY = ${D.EVERY}, LAST = ${D.TERM_DAYS}`, fs.readFileSync(path.join(SITE, 'site.js'), 'utf8')); for (const n of D.TERM_N) want('a choice of the ring', `name="n" value="${n}"`, html);
+  want('the ring', `EVERY = ${D.EVERY},`, fs.readFileSync(path.join(SITE, 'site.js'), 'utf8')); for (const n of D.TERM_N) want('a choice of the ring', `name="n" value="${n}"`, html);
   /* no other peso amount than these three: never an example of what a loan costs */
   const ok = [D.LIMIT, D.MIN, D.STEP].map(peso); for (const m of text.match(/₱\s?[\d,.]*\d/g) || []) if (!ok.includes(m)) bad.push(`${m} is a peso amount that is not in the list: the site shows no example of what a loan costs`);
   for (const m of text.match(/\brepay\w*|\bcredit (?:limit|line)|\bavailable credit/gi) || []) bad.push(`“${m}”: PRODUCT.md says not to`);

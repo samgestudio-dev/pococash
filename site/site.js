@@ -49,7 +49,7 @@
   const gets = document.querySelectorAll('[data-get]'), idle = () => gets.forEach(a => a.classList.remove('is-busy'));
   gets.forEach(a => {
     a.innerHTML = `<span class="s-btn__t">${a.innerHTML}</span><svg class="s-busy" viewBox="0 0 172 172" aria-hidden="true">${[0, 90, 180, 270].map(q => `<use href="#s-quarter" transform="rotate(${q} 86 86)"/>`).join('')}</svg>`;
-    a.addEventListener('click', e => { if (e.detail && a.closest('.s-actions')) B.spark(e.clientX, e.clientY); if (e.metaKey || e.ctrlKey || e.shiftKey) return; a.classList.add('is-busy'); setTimeout(idle, 8000); });
+    a.addEventListener('click', e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; a.classList.add('is-busy'); setTimeout(idle, 8000); });
   });
   addEventListener('pageshow', idle); document.addEventListener('visibilitychange', idle);
   const isOpen = () => nav.classList.contains('is-open'), open = v => { nav.classList.toggle('is-open', v); menu.setAttribute('aria-expanded', v); };
@@ -58,13 +58,13 @@
   nav.addEventListener('focusout', e => { if (isOpen() && e.relatedTarget && !nav.contains(e.relatedTarget)) open(false); });
   document.addEventListener('pointerdown', e => { if (isOpen() && !nav.contains(e.target)) open(false); });
 
-  /* The ring: the bowl of the logo's p, which is a loan cut into its payments (the logo kit), here into 3, 6 or 8 and the small last one. Clockwise from 12. This payment is Lime, the paid
-     ones are white. When it comes into view, and when another number is chosen, it says three things: the first payment, every 15 days one more, the last day. Then the mouse or a finger on a piece shows its day. Never an amount: that would be an example of
-     what a loan costs. The days are the app's (data.js EVERY, TERM_DAYS). It stands in space: it gets up with the scroll, leans to the mouse, and a light goes round it from payment to payment (Comet Dial) */
-  const EVERY = 15, LAST = 180, R = 86, r = 48, GAP = 10, CORNER = 3.5, SMALL = 27, NS = 'http://www.w3.org/2000/svg';   /* the logo's own measures, a little more room in the middle for the words; SMALL: degrees of the last piece */
+  /* The ring: the bowl of the logo's p, which is a loan cut into its payments (the logo kit), here into 3, 6 or 8. Clockwise from 12. This payment is Lime, the paid
+     ones are a light green (owner). When it comes into view, and when another number is chosen, a light goes round it once: it lights the payments one after the other, and the day in the middle counts with it. Then the mouse or a finger on a piece shows its day. Never an amount: that would be an example of
+     what a loan costs. The days are the app's (data.js EVERY). The small final payment on day 180 is not in it, and the 180 days are only the very small note under it (index.html; owner). It stands in space: it gets up with the scroll, leans to the mouse, and the light goes round it (Comet Dial) */
+  const EVERY = 15, R = 86, r = 48, GAP = 10, CORNER = 3.5, NS = 'http://www.w3.org/2000/svg';   /* the logo's own measures, a little more room in the middle for the words */
   const xy = (q, a) => `${(q * Math.sin(a)).toFixed(2)} ${(-q * Math.cos(a)).toFixed(2)}`;
   /* a piece of the ring between two cuts (radians). The cuts are as wide outside as inside, as in the logo */
-  const piece = (a, b) => {
+  const shape = (a, b) => {
     const off = q => Math.asin(GAP / 2 / q), A = q => a + off(q), Z = q => b - off(q), c = CORNER;
     return `M${xy(R - c, A(R - c))}Q${xy(R, A(R))} ${xy(R, A(R) + c / R)}A${R} ${R} 0 ${Z(R) - A(R) > Math.PI ? 1 : 0} 1 ${xy(R, Z(R) - c / R)}Q${xy(R, Z(R))} ${xy(R - c, Z(R - c))}L${xy(r + c, Z(r + c))}Q${xy(r, Z(r))} ${xy(r, Z(r) - c / r)}A${r} ${r} 0 ${Z(r) - A(r) > Math.PI ? 1 : 0} 0 ${xy(r, A(r) + c / r)}Q${xy(r, A(r))} ${xy(r + c, A(r + c))}Z`;
   };
@@ -73,34 +73,61 @@
     const make = (tag, cls, where) => { const e = document.createElement(tag); e.className = cls; where.append(e); return e; };
     const chart = make('div', 's-ring__chart', box); box.prepend(chart); chart.setAttribute('aria-hidden', 'true');
     const scene = make('div', 's-ring__scene', chart), draw = cls => { const e = document.createElementNS(NS, 'svg'); e.setAttribute('viewBox', '-88 -88 176 176'); e.setAttribute('class', cls); scene.append(e); return e; };
-    const sides = Array.from({ length: B.reduce ? 0 : 9 }, (_, i) => { const e = draw('s-ring__side'); e.style.setProperty('--z', 1 - i / 9); return e; }), svg = draw('s-ring__top'), comet = make('i', 's-ring__comet', scene);
-    const mid = make('div', 's-ring__mid', scene); const over = make('span', 's-ring__day', mid), no = make('span', 's-ring__no', mid), set = B.digits(no, 3), what = make('span', 's-ring__what', mid);
+    const sides = Array.from({ length: B.reduce ? 0 : 9 }, (_, i) => { const e = draw('s-ring__side'); e.style.setProperty('--z', 1 - i / 9); return e; }), svg = draw('s-ring__top'), canvas = make('canvas', 's-ring__light', scene);
+    const mid = make('div', 's-ring__mid', scene); make('span', 's-ring__day', mid).textContent = 'Day'; const no = make('span', 's-ring__no', mid), what = make('span', 's-ring__what', mid); B.digits(no, 3); const which = make('b', '', what), many = document.createTextNode(''); what.prepend('Payment '); what.append(many); B.digits(which, 1);
     const win = make('div', 's-terms__win', terms), all = make('div', '', win), radios = Array.from(terms.querySelectorAll('input')); win.setAttribute('aria-hidden', 'true'); radios.forEach(i => all.append(i.nextElementSibling.cloneNode(true)));
-    const date = d => { const x = new Date(); x.setDate(x.getDate() + d); return x.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };   /* the day the money comes + 15, 30 …, + 180, as in the app */
-    let n = 3, pieces = [], mids = [], turn = 0, seen = false, dark = 0; const dayOf = k => (k === n ? LAST : EVERY * (k + 1));
-    const paint = k => [svg, ...sides].forEach(e => Array.from(e.children).forEach((p, i) => p.setAttribute('class', i < k ? 'is-paid' : i === k ? 'is-now' : ''))), say = (top, day, foot) => { over.textContent = top; set(day); no.classList.toggle('is-two', day < 100); what.textContent = foot; };
-    const show = k => { paint(k); say('Day', dayOf(k), k === n ? 'Final payment' : `Payment ${k + 1} of ${n}`); };
-    /* the light goes to the middle of payment k and is gone when it has been there a moment */
-    const light = (k, ms, ease = 'cubic-bezier(0.3, 0, 0.2, 1)') => { if (B.reduce) return; comet.style.transition = `transform ${ms}ms ${ease}, opacity var(--s-t-change)`; comet.style.transform = `rotate(${mids[k]}deg)`; comet.classList.add('is-lit'); clearTimeout(dark); dark = setTimeout(() => comet.classList.remove('is-lit'), ms + 350); };
-    const later = ms => { const me = ++turn; return new Promise(ok => setTimeout(() => ok(me === turn), ms)); };   /* false: something else was asked for in the meantime */
-    const play = async () => {
-      if (B.reduce) return show(n);
-      comet.style.transition = 'none'; comet.style.transform = 'none'; void comet.offsetWidth; show(0); light(0, 700); if (!await later(1100)) return;
-      const step = Math.max(190, 1000 / (n - 1)); say('Every', EVERY, 'days'); for (let k = 1; k < n; k++) { paint(k); light(k, step, n === 2 ? 'ease-in-out' : k === 1 ? 'cubic-bezier(0.4, 0, 0.6, 0.6)' : k === n - 1 ? 'cubic-bezier(0.4, 0.4, 0.6, 1)' : 'linear'); if (!await later(step)) return; }
-      show(n - 1); if (!await later(900)) return; light(n, 500); if (!await later(380)) return; show(n); if (!await later(120)) return;
-      const at = pieces[n].getBoundingClientRect(); if (at.top > 0 && at.bottom < innerHeight) B.spark(at.left + at.width / 2, at.top + at.height * 0.3, 18, Math.min(150, innerWidth * 0.3), true);
+    const date = d => { const x = new Date(); x.setDate(x.getDate() + d); return x.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };   /* the day the money comes + 15, 30 …, as in the app */
+    let n = 3, one = 120, piece = -1, seen = false, told = false, mine = false; const dayOf = k => EVERY * (k + 1);   /* one: degrees a payment takes; told: the light has set off for the first time; mine: a person has chosen a piece: a mouse stands on it, or a finger has tapped it */
+    const paint = k => { if (k !== piece) [svg, ...sides].forEach(e => Array.from(e.children).forEach((p, i) => p.setAttribute('class', i < k ? 'is-paid' : i === k ? 'is-now' : ''))); piece = k; };
+    /* The day and the payment stand on wheels. a: where on the ring the number is, in degrees from 12 o'clock, clockwise: the top is day 0, at the end of each piece that payment's 15 days are over, and once round, back at
+       the top, is the last payment. The last wheel is the day itself. It takes the tens along while it goes from 9 to 0, as in a car, and the tens the hundred; where that would be over in a blink they begin earlier, a
+       sixth of a second before. The payment's wheel turns in the first 24 degrees after a cut. A wheel that is fast is blurred. ms: since the last time; none: at once */
+    const wheels = [...no.children, ...which.children].map(el => ({ el, at: 0 })), clip = v => Math.min(1, Math.max(0, v)), soft = v => B.soft(clip(v)), over = a => Math.min(n - 1, Math.max(0, Math.ceil(a / one - 0.001) - 1));
+    const put = (a, ms) => {
+      const p = Math.max(0, a / one), k = over(a), day = EVERY * p, fast = ms ? Math.abs(day - wheels[2].at) / ms : 0;
+      const along = u => { const x = day / u, whole = Math.floor(x + 1e-6); return whole + soft(1 - (whole + 1 - x) * u / Math.min(u, Math.max(1, fast * 160))); }, places = [along(100), along(10), day, k + (k ? soft((p - k) * one / 24) : 1)];
+      wheels.forEach((w, j) => { const blur = ms ? Math.min(1, Math.abs(places[j] - w.at) / ms * 10) : 0; w.at = places[j]; w.el.style.setProperty('--d', (w.at % 10).toFixed(3)); w.el.style.setProperty('--b', blur.toFixed(3)); w.el.classList.toggle('is-fast', blur > 0.03); w.el.classList.toggle('is-empty', j < 2 && w.at < 1); });
+      no.style.transform = `translateX(${(-100 / 6 * (2 - clip(places[0]) - clip(places[1]))).toFixed(3)}%)`;   /* the empty places of the hundreds and the tens, taken out of the middle */
     };
+    /* The light. It goes round once, from the top (owner), on one curve: it sets off softly, is fastest after a third of the way and takes long to arrive; the last piece answers with a ring of light, and the light goes out.
+       A piece that is chosen is lit at once, with its ring of light, and both stay for as long as it is chosen; the light comes to the middle of its outer edge, clockwise or the other way, whichever is nearer, and stays there too
+       (owner). It goes there on a spring that doesn't swing, with the speed it has. When the mouse has left, it goes to the top, again the nearer way, and out. Its tail is what it has just passed: as long as it is fast.
+       The number has a weight (owner). In the story the light turns it: it sets off with it and is as fast as it is. To a piece it goes at the same time and on the same curve as the light, by the days between the two. When it has
+       lost more than half of its speed the wheels run on by themselves, slowed down evenly as by friction, and stand on their day as the light gets there: no digit creeps, and none turns at a speed of its own.
+       at, num: where the light and the number are, v, w: how fast; free: since when the number runs by itself; tale: the story is the last thing that was asked for */
+    const LAP = 2800, S = 0.0095, end = k => (k + 1) * one, rad = a => a * Math.PI / 180, spring = (x, v, to, ms) => { const c = v + S * (x - to), e = Math.exp(-S * ms); return [to + (x - to + c * ms) * e, (v - S * c * ms) * e]; };
+    let goal = 0, at = 0, v = 0, tail = 0, num = 0, w = 0, top = 0, free = null, trip = 0, came = 0, lit = 0, edge = [], tale = false, raf = 0, then = 0, wait = 0, light = null;
+    const near = () => { const a = mine ? (goal + 0.5) * one : 0; return a + 360 * Math.round((at - a) / 360 + 0.003 * Math.sign(end(goal) - num)); };   /* the place the light has to go to, by the nearer way; when both are as long, clockwise to a later day and back to an earlier one */
+    const shine = () => { if (light) { const u = chart.clientWidth / 176; light({ at: rad(at), tail: rad(at - tail), lit: soft(lit), ring: Array.from({ length: 8 }, (_, i) => soft(edge[i] || 0)), one: rad(one), way: 92 * u, form: [r * u, R * u, GAP / 2 * u, CORNER * u], big: Math.min(1.25, Math.max(1, u / 2.2)) }); } };
+    const still = () => { trip = v = w = 0; free = null; at = tail = near(); num = end(goal); lit = mine ? 1 : 0; edge = edge.map((_, i) => (mine && i === goal ? 1 : 0)); shine(); paint(goal); put(num); };   /* everything at its end, at once */
+    const move = now => {
+      const ms = Math.min(40, Math.max(1, now - then)), ramp = (x, by) => clip(x + ms / by), days = end(goal); let k = goal, to = 360; then = now;
+      if (trip) { const t = clip((now - trip) / LAP); at = 360 * t ** 3 * (35 - t * (105 - t * (126 - t * (70 - t * 15)))); v = 360 * 105 * t * t * (1 - t) ** 4 / LAP; k = over(at); if (t === 1) trip = 0; }
+      else { to = near(); [at, v] = spring(at, v, to, ms); }
+      if (free) { const u = clip(1 - (now - free.start) / free.ms); num = days + free.way * u * u; w = -2 * free.way * u / free.ms; }
+      else {
+        if (trip) { num = at; w = v; } else [num, w] = spring(num, w, days, ms);
+        const pace = w * Math.sign(days - num); top = pace > 0 ? Math.max(top, pace) : 0; if (pace > 0 && pace < 0.42 * top) free = { way: num - days, start: now, ms: 2 * Math.abs(num - days) / pace };
+      }
+      tail += (at - tail) * (1 - Math.exp(-ms / 320)); if (!came && Math.abs(to - at) < 2) came = now;
+      lit = ramp(lit, mine || !came || now - came < 120 ? 160 : -500); edge = edge.map((e, i) => ramp(e, i === goal && mine ? 90 : i === goal && tale && came && now - came < 500 ? 160 : tale ? -1260 : -300));
+      shine(); paint(k); put(num, ms);   /* the light first: it reads how large it is before anything here is written */
+      if (trip || Math.abs(to - at) > 0.02 || Math.abs(at - tail) > 0.3 || Math.abs(days - num) > 0.01 || lit !== (mine ? 1 : 0) || edge.some((e, i) => e !== (mine && i === goal ? 1 : 0))) raf = requestAnimationFrame(move); else { raf = 0; still(); }
+    };
+    const wake = () => { clearTimeout(wait); came = top = 0; free = null; if (!raf) { then = performance.now(); raf = requestAnimationFrame(move); } };
+    const go = (k, own) => { goal = k; mine = own; tale = false; if (B.reduce) return still(); trip = 0; paint(k); wake(); };
+    const play = () => { goal = n - 1; mine = false; told = tale = true; if (B.reduce) return still(); at = v = tail = num = w = lit = 0; trip = performance.now(); paint(0); put(0); wake(); };
     const build = () => {
-      const last = SMALL * Math.PI / 180, one = (2 * Math.PI - last) / n; [svg, ...sides].forEach(e => e.replaceChildren()); scene.classList.add('is-off'); mids = []; terms.style.setProperty('--at', radios.findIndex(i => +i.value === n));
-      pieces = Array.from({ length: n + 1 }, (_, i) => {
-        const a = i * one, b = i === n ? 2 * Math.PI : a + one, m = (a + b) / 2, g = document.createElementNS(NS, 'g'), put = (tag, set, words) => { const e = document.createElementNS(NS, tag); for (const k in set) e.setAttribute(k, set[k]); if (words) e.textContent = words; g.append(e); };
-        put('path', { d: piece(a, b) }); mids.push(m * 180 / Math.PI); sides.forEach(e => e.append(g.firstChild.cloneNode())); const x = (R + r) / 2 * Math.sin(m), y = (R + r) / -2 * Math.cos(m), [month, day] = date(dayOf(i)).split(' '); put('text', { x, y: y - 2.5 }, month); put('text', { x, y: y + 7.5 }, day);
+      cancelAnimationFrame(raf); raf = trip = at = num = 0; edge = Array(n).fill(0); one = 360 / n; piece = -1; many.textContent = ` of ${n}`; [svg, ...sides].forEach(e => e.replaceChildren()); scene.classList.add('is-off'); terms.style.setProperty('--at', radios.findIndex(i => +i.value === n));
+      for (let i = 0; i < n; i++) {
+        const a = rad(i * one), b = rad((i + 1) * one), m = (a + b) / 2, g = document.createElementNS(NS, 'g'), put = (tag, set, words) => { const e = document.createElementNS(NS, tag); for (const k in set) e.setAttribute(k, set[k]); if (words) e.textContent = words; g.append(e); };
+        put('path', { d: shape(a, b) }); sides.forEach(e => e.append(g.firstChild.cloneNode())); const x = (R + r) / 2 * Math.sin(m), y = (R + r) / -2 * Math.cos(m), [month, day] = date(dayOf(i)).split(' '); put('text', { x, y: y - 2.5 }, month); put('text', { x, y: y + 7.5 }, day);
         g.style.setProperty('--k', i); g.style.setProperty('--x', -10 * Math.sin(m) + 'px'); g.style.setProperty('--y', 10 * Math.cos(m) + 'px');
-        const here = () => { if (seen) { turn++; show(i); light(i, 350); } }; g.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') here(); }); g.addEventListener('click', here);   /* a finger that only scrolls over it changes nothing */ svg.append(g); return g;
-      });
-      $('[data-days]').innerHTML = `<span>${n} payments, from day&nbsp;${EVERY} to day&nbsp;${EVERY * n}.</span> <span>Final payment on day&nbsp;${LAST}.</span>`;
-      $('[data-ring-text]').textContent = `If you get your money today: ${n} payments, on ${Array.from({ length: n }, (_, i) => date(dayOf(i))).join(', ')}, then a small final payment on ${date(LAST)}.`;
-      show(0); void svg.getBoundingClientRect(); if (seen) scene.classList.remove('is-off');
+        g.addEventListener('pointermove', e => { if (seen && e.pointerType === 'mouse' && (e.movementX || e.movementY) && !(mine && goal === i)) go(i, true); }); g.addEventListener('click', () => go(i, true)); svg.append(g);   /* only a mouse that is moved: the ring that comes under it with the scroll keeps its story, and a finger that scrolls over it changes nothing */
+      }
+      $('[data-days]').innerHTML = `${n} payments, from day&nbsp;${EVERY} to day&nbsp;${EVERY * n}.*`;
+      $('[data-ring-text]').textContent = `If you get your money today: ${n} payments, on ${Array.from({ length: n }, (_, i) => date(dayOf(i))).join(', ')}.`;
+      paint(0); put(0); void svg.getBoundingClientRect(); if (seen) scene.classList.remove('is-off');
     };
     /* lying on its side when it comes in, up when its middle is a little under the middle of the screen */
     if (!B.reduce) {
@@ -108,12 +135,12 @@
       B.follow(chart, () => { const r = chart.getBoundingClientRect(); from = r.top + scrollY - innerHeight * 0.95; way = innerHeight * 0.38 + r.height / 2; }, at => { up = B.soft(Math.min(1, Math.max(0, (at - from) / way))); if (up !== was) { was = up; stand(); } });
       B.lean($('.s-pay'), (a, b) => { x = a; y = b; stand(); });
     }
-    svg.addEventListener('pointerleave', async e => { if (seen && e.pointerType === 'mouse' && await later(500)) show(n); });
-    radios.forEach(i => { i.addEventListener('click', e => { if (e.detail) B.spark(e.clientX, e.clientY, 7, 46); }); i.addEventListener('change', () => { n = +i.value; build(); play(); }); if (i.checked) n = +i.value; });   /* a reload keeps what was chosen */
+    svg.addEventListener('pointerenter', () => clearTimeout(wait)); svg.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && mine) wait = setTimeout(() => go(n - 1, false), 500); });
+    radios.forEach(i => { i.addEventListener('change', () => { n = +i.value; build(); play(); }); if (i.checked) n = +i.value; });   /* a reload keeps what was chosen */
     /* a tab left open until another day, or a page the browser brings back with another choice: the days and the choice are the ones on the screen */
-    let day = new Date().toDateString(); const again = () => { const now = new Date().toDateString(), is = +radios.find(i => i.checked).value; if (now === day && is === n) return; day = now; n = is; turn++; build(); show(n); };
+    let day = new Date().toDateString(); const again = () => { const now = new Date().toDateString(), is = +radios.find(i => i.checked).value; if (now === day && is === n) return; day = now; n = is; mine = false; build(); if (told) { goal = n - 1; still(); } };
     addEventListener('pageshow', again); document.addEventListener('visibilitychange', again);
-    build(); B.seen([box], () => { seen = true; scene.classList.remove('is-off'); }, '0px 0px -6% 0px'); B.seen([box], async () => { if (await later(B.reduce ? 0 : 200)) play(); }, '0px 0px -48% 0px');
+    build(); B.seen([box], () => { seen = true; scene.classList.remove('is-off'); light = B.light(canvas); }, '0px 0px -6% 0px'); B.seen([box], () => { setTimeout(() => { if (!told && !mine) play(); told = true; }, B.reduce ? 0 : 200); }, '0px 0px -48% 0px');
   }
 
   /* The film in the first view: four people on an ordinary day, without a sound. It is fetched when everything else is there, whole, so it never stops on a slow line; until then, with reduced motion, and for

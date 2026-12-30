@@ -11,11 +11,11 @@
      hold     Curtain          the first view stands still and the white sheet goes over it
      stack    Scroll Stack     cards that stay and lie down on each other; in them turn, from Tilted Card: the phones stand in space, turn to the reader and lean to the mouse
      pull     Magnet           a button comes to the mouse when it is near
-     spark    Click Spark      pieces of the logo's ring fly off
      masked   Masked Heading   the wordmark is a window (without their entrance: owner), and behind it
      blast    Pixel Blast      squares in one green. A background at React Bits, here only inside the letters (owner)
+     light    (the app's own)  the light on its way to the wallet, here round the ring of payments (the idea: Comet Dial)
    In site.js and site.css: Pill Nav and Card Nav (the bar), Animated List (the pieces beside the phones), Stepper, Decrypted Text (your data), Rubber Segment (3, 6 or 8), Status Mark (the checks),
-   Glare Hover, Shiny Text (the green words), Comet Dial (the light round the ring). Tilted Card once more is the SEC card's (shared/cs-ui/licence.js, hover). */
+   Glare Hover, Shiny Text (the green words). Tilted Card once more is the SEC card's (shared/cs-ui/licence.js, hover). */
 (() => {
   'use strict';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, B = window.BITS = { reduce }, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -153,10 +153,10 @@
       vec2 p = (gl_FragCoord.xy - floor(size * .5)) / side, id = floor(p), q = abs(p - id - .5); ivec2 k = ivec2(mod(id, 8.)); float v = texture(cells, (p / 8. - vec2(from)) / vec2(many)).r * 2. - .5;
       float reach = .5 * sqrt(smoothstep(-.07, .07, v + ORDER[k.y * 8 + k.x] - 1.)), edge = .5 / side; o = vec4(color, 1.) * (reach > 0. ? 1. - smoothstep(-edge, edge, max(q.x, q.y) - reach) : 0.);
     }`;
+  const program = (gl, code) => { const p = gl.createProgram(), at = {}; [[gl.VERTEX_SHADER, CORNERS], [gl.FRAGMENT_SHADER, code]].forEach(([kind, text]) => { const s = gl.createShader(kind); gl.shaderSource(s, text); gl.compileShader(s); gl.attachShader(p, s); }); gl.linkProgram(p); return { p, at: k => at[k] || (at[k] = gl.getUniformLocation(p, k)) }; };
   const blast = async box => {
     const canvas = document.createElement('canvas'), gl = canvas.getContext('webgl2', { antialias: false, depth: false }); if (!gl) return null;
-    const program = code => { const p = gl.createProgram(), at = {}; [[gl.VERTEX_SHADER, CORNERS], [gl.FRAGMENT_SHADER, code]].forEach(([kind, text]) => { const s = gl.createShader(kind); gl.shaderSource(s, text); gl.compileShader(s); gl.attachShader(p, s); }); gl.linkProgram(p); return { p, at: k => at[k] || (at[k] = gl.getUniformLocation(p, k)) }; };
-    const clouds = program(CLOUDS), squares = program(SQUARES), both = ask => gl.getProgramParameter(clouds.p, ask) && gl.getProgramParameter(squares.p, ask), beside = gl.getExtension('KHR_parallel_shader_compile');
+    const clouds = program(gl, CLOUDS), squares = program(gl, SQUARES), both = ask => gl.getProgramParameter(clouds.p, ask) && gl.getProgramParameter(squares.p, ask), beside = gl.getExtension('KHR_parallel_shader_compile');
     if (beside) while (!both(beside.COMPLETION_STATUS_KHR) && !gl.isContextLost()) await new Promise(requestAnimationFrame);   /* the first time they take a sixth of a second: asked for the result any earlier, the page would stand still for it */
     if (!both(gl.LINK_STATUS)) return null;
     const set = (to, kind, all) => Object.keys(all).forEach(k => gl['uniform' + kind](to.at(k), ...[].concat(all[k]))), draw = (target, size, map) => { gl.bindFramebuffer(gl.FRAMEBUFFER, target); gl.viewport(0, 0, ...size); gl.bindTexture(gl.TEXTURE_2D, map); gl.drawArrays(gl.TRIANGLES, 0, 3); };
@@ -186,6 +186,38 @@
     const place = e => { const r = at(); return [e.clientX - r.left, e.clientY - r.top]; }; ['pointerenter', 'pointermove'].forEach(k => el.addEventListener(k, e => fill.over(place(e)))); ['pointerleave', 'pointercancel'].forEach(k => el.addEventListener(k, () => fill.over(null))); el.addEventListener('pointerdown', e => fill.tap(...place(e)));
   }, '150% 0px'); };
 
+  /* The light on the app's way to the wallet (CS.TransferRoute, cs-route in cs-ui.css: its greens, its sizes, how it falls off), here on a circle: a faint line, a green halo, a beam, a bright point, and a ring round
+     a piece. The beam is as long as it is told, behind the point whichever way that goes. Returns draw(what to show): lengths in px of the page, angles in radians clockwise from 12 o'clock. Null without WebGL 2 */
+  const LIGHT = `#version 300 es
+    precision highp float; uniform vec2 size; uniform vec4 form, ring[2]; uniform float side, big, way, at, tail, lit, one; out vec4 o;
+    const float TURN = 6.2831853; const vec3 GREEN = vec3(150., 236., 0.) / 255., LIME = vec3(205., 241., 49.) / 255., HOT = vec3(246., 255., 208.) / 255., EDGE = vec3(224., 255., 125.) / 255.;
+    void put(vec3 c, float a) { o = vec4(c, 1.) * a + o * (1. - a); }
+    float fall(vec2 d) { float q = min(dot(d, d), 1.); return (1. - q) / (1. + 17.4 * q); }
+    float glow(vec2 d, float r, float l) { return fall(d / vec2(d.x > 0. ? max(r, l) : r, r)); }   /* a comet: long behind the point, round before it */
+    float shade(float d, float s) { return 1. - smoothstep(-2. * s, 2. * s, d); }
+    void main() {
+      vec2 p = (gl_FragCoord.xy - .5 * size + .01) * vec2(1., -1.) / side; float q = length(p), a = atan(p.x, -p.y), turn = mod((tail < 0. ? -1. : 1.) * (at - a), TURN); o = vec4(0.);
+      vec2 d = vec2((turn > TURN - .5 ? turn - TURN : turn) * way, q - way) / big; float l = abs(tail) * way / big, t = d.x / max(l, 1.), dot = length(d) / 4.;   /* d: how far behind the point, how far beside its way */
+      put(vec3(1.), .1 * lit * clamp(.5 + (.75 * big - abs(q - way)) * side, 0., 1.));
+      put(GREEN, lit * (1. - (1. - .08 * glow(d, 48., 1.14 * l)) * (1. - .3 * glow(d, 16., 1.14 * l)) * (1. - .26 * fall(d / 32.))));
+      if (t > 0. && t < 1.) put(mix(HOT, LIME, smoothstep(0., .2, t)), lit * exp(-5. * t * t) * smoothstep(0., 20., l) * clamp(.5 + (mix(1., .4, t) - abs(d.y)) * big * side, 0., 1.));
+      put(mix(HOT, LIME, smoothstep(.34, .6, dot)), lit * exp(-11. * pow(max(dot - .34, 0.), 2.)) * step(dot, 1.2));
+      for (int i = 0; i < 8; i++) { float on = ring[i / 4][i % 4]; if (on <= 0.) continue;   /* z: how far outside the ring round piece i, which leaves 3 px free as the one round the logo does */
+        vec2 e = vec2(max(form.x - q, q - form.y), form.z - q * min(sin(a - float(i) * one), sin(float(i + 1) * one - a))) + form.w; float z = min(max(e.x, e.y), 0.) + length(max(e, 0.)) - form.w - 3.;
+        put(GREEN, on * (z > 0. ? 1. - (1. - .5 * shade(z - 1.5, 2.5)) * (1. - .2 * shade(z - 3., 7.)) * (1. - .08 * shade(z - 6., 15.)) : 0.)); put(EDGE, on * clamp(.5 + (.75 - abs(z - .75)) * side, 0., 1.));
+      }
+      o += (fract(52.9829 * fract(gl_FragCoord.x * .06711 + gl_FragCoord.y * .005837)) - .5) / 255. * step(.004, o.a);   /* a grain nobody sees, so that the soft green has no steps */
+    }`;
+  B.light = canvas => {
+    const gl = canvas.getContext('webgl2', { antialias: false, depth: false }); if (!gl) return null;
+    const it = program(gl, LIGHT), beside = gl.getExtension('KHR_parallel_shader_compile'); let ok; gl.useProgram(it.p);
+    return show => {
+      if (ok === undefined) { if (beside && !gl.getProgramParameter(it.p, beside.COMPLETION_STATUS_KHR)) return; ok = gl.getProgramParameter(it.p, gl.LINK_STATUS); if (ok) gl.useProgram(it.p); } if (!ok) return;   /* not made yet: the page doesn't wait for it */
+      const side = Math.min(devicePixelRatio || 1, 3), size = [canvas.clientWidth, canvas.clientHeight].map(v => Math.round(v * side)); if (canvas.width !== size[0] || canvas.height !== size[1]) [canvas.width, canvas.height] = size;
+      gl.viewport(0, 0, ...size); Object.entries({ ...show, size, side }).forEach(([k, v]) => { const all = [].concat(v); if (all.length > 4) gl.uniform4fv(it.at(k), all); else gl[`uniform${all.length}f`](it.at(k), ...all); }); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+  };
+
   /* a row that grows under the mouse: the piece under it most, its neighbours less, and all of them make room */
   B.dock = els => { if (mouse && !reduce) each(els, row => {
     const MORE = 0.32, REACH = 300, li = Array.from(row.children), at = placed(row); let rest = [], here = 0;
@@ -204,14 +236,4 @@
     const NEAR = 72, zone = a.closest('section'), at = placed(a), go = spring((x, y) => { a.style.translate = `${(x * 14).toFixed(2)}px ${(y * 10).toFixed(2)}px`; a.style.setProperty('--px', (x * 6).toFixed(2) + 'px'); a.style.setProperty('--py', (y * 4).toFixed(2) + 'px'); }, 170, 14);
     zone.addEventListener('pointermove', e => { const r = at(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2, on = Math.abs(x) < r.width / 2 + NEAR && Math.abs(y) < r.height / 2 + NEAR; go(on ? x / (r.width / 2 + NEAR) : 0, on ? y / (r.height / 2 + NEAR) : 0); }); zone.addEventListener('pointerleave', () => go(0, 0));
   }); };
-
-  /* small pieces of the logo's ring fly off from a place on the screen, turn and fall; up: all of them upwards, like a cork */
-  B.spark = (x, y, n = 9, far = 70, up = false) => {
-    if (reduce || !document.body.animate) return; const box = span('s-sparks', ''), start = Math.random() * 6.3, any = (a, b) => a + (b - a) * Math.random(); box.setAttribute('aria-hidden', 'true'); box.style.left = x + 'px'; box.style.top = y + 'px';
-    box.innerHTML = Array.from({ length: n }, () => '<svg viewBox="86 0 86 86"><use href="#s-quarter"/></svg>').join(''); document.body.append(box);
-    Promise.all(Array.from(box.children, (s, i) => {
-      const a = up ? any(-2.75, -0.4) : start + i / n * 6.28, d = far * any(0.6, 1.2), turn = any(0, 360), spin = any(-280, 280), size = any(0.6, 1.1);
-      return s.animate(Array.from({ length: 13 }, (_, k) => { const t = k / 12, go = 1 - (1 - t) ** 3; return { transform: `translate(${(Math.cos(a) * d * go).toFixed(1)}px, ${(Math.sin(a) * d * go + far * 0.9 * t * t).toFixed(1)}px) rotate(${(turn + spin * go).toFixed(0)}deg) scale(${(size * Math.min(1, 0.3 + t * 6)).toFixed(2)})`, opacity: Math.min(1, (1 - t) / 0.45) }; }), { duration: any(850, 1250), fill: 'both' }).finished;
-    })).catch(() => {}).then(() => box.remove());
-  };
 })();
