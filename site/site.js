@@ -104,7 +104,7 @@
     };
     /* lying on its side when it comes in, up when its middle is a little under the middle of the screen */
     if (!B.reduce) {
-      let up = 0, x = 0, y = 0, from = 0, way = 1, was; const stand = () => { const down = 1 - up; scene.style.transform = `rotateX(${(12 + 56 * down - y * 9).toFixed(2)}deg) rotateY(${(-13 * up + x * 12).toFixed(2)}deg) rotateZ(${(-70 * down).toFixed(2)}deg) scale(${(1 - 0.16 * down).toFixed(3)})`; mid.style.transform = `translateZ(${(3 * up).toFixed(2)}rem)`; };   /* the number comes forward only as the ring gets up: over a ring that lies down it would stand on the piece behind it */
+      let up = 0, x = 0, y = 0, from = 0, way = 1, was; const stand = () => { const down = 1 - up; scene.style.transform = `rotateX(${(12 + 56 * down - y * 9).toFixed(2)}deg) rotateY(${(-13 * up + x * 12).toFixed(2)}deg) rotateZ(${(-70 * down).toFixed(2)}deg) scale(${(1 - 0.16 * down).toFixed(3)})`; mid.style.transform = `translate3d(${(0.85 * up * up).toFixed(3)}rem, ${(0.98 * up * up).toFixed(3)}rem, ${(3 * up).toFixed(2)}rem)`; };   /* the number comes forward only as the ring gets up: over a ring that lies down it would stand on the piece behind it. And it goes to the right and down, by what the ring's turn takes away from something that hangs in front of it (3 × the sine of 13° and of 12°) and a little for the sides of the pieces, which show at the left and at the top: so it stands in the middle of the dark a person sees */
       B.follow(chart, () => { const r = chart.getBoundingClientRect(); from = r.top + scrollY - innerHeight * 0.95; way = innerHeight * 0.38 + r.height / 2; }, at => { up = B.soft(Math.min(1, Math.max(0, (at - from) / way))); if (up !== was) { was = up; stand(); } });
       B.lean($('.s-pay'), (a, b) => { x = a; y = b; stand(); });
     }
@@ -122,13 +122,13 @@
   if (film && !B.reduce && !line.saveData && !/2g/.test(line.effectiveType)) addEventListener('load', () => {
     let near = true; const files = {}, go = () => { if (near) film.play().catch(() => {}); else film.pause(); };   /* a phone that saves its battery says no: the photo stays */
     const take = async first => {
-      const name = narrow.matches ? film.dataset.phone : film.dataset.src; film.classList.remove('is-on'); film.pause();
+      const name = narrow.matches ? film.dataset.phone : film.dataset.src; film.classList.remove('is-on'); film.pause(); film.removeAttribute('src');   /* or the other way's cut would come back with the next scroll */
       if (!files[name]) {
         if (!first && matchMedia('(pointer: coarse)').matches) return;   /* a phone turned on its side: the photo is enough, no second film on its data */
         try { const file = await fetch(name); if (!file.ok) return; files[name] = URL.createObjectURL(new Blob([await file.arrayBuffer()], { type: 'video/mp4' })); } catch (e) { return; }   /* Safari plays an address only when its server can send parts of a file; this way it always can */
         if (name !== (narrow.matches ? film.dataset.phone : film.dataset.src)) return;
       }
-      if (film.getAttribute('src') !== files[name]) film.src = files[name]; go();
+      film.src = files[name]; go();
     };
     film.addEventListener('playing', () => film.classList.add('is-on')); take(true); narrow.addEventListener('change', () => take(false));
     const back = () => { if (film.src && !document.hidden) go(); }; addEventListener('pageshow', back); document.addEventListener('visibilitychange', back);   /* after "Get the app" and Back it goes on */

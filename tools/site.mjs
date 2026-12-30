@@ -68,6 +68,7 @@ function check() {
   const ok = [D.LIMIT, D.MIN, D.STEP].map(peso); for (const m of text.match(/₱\s?[\d,.]*\d/g) || []) if (!ok.includes(m)) bad.push(`${m} is a peso amount that is not in the list: the site shows no example of what a loan costs`);
   for (const m of text.match(/\brepay\w*|\bcredit (?:limit|line)|\bavailable credit/gi) || []) bad.push(`“${m}”: PRODUCT.md says not to`);
   for (const m of html.matchAll(/\b(?:src|srcset|href|data-src|data-phone)="([^"#?]+)/g)) if (!/^[a-z]+:/i.test(m[1]) && !fs.existsSync(path.resolve(SITE, m[1]))) bad.push(`${m[1]} is not there`);
+  for (const m of fs.readFileSync(path.join(SITE, 'site.js'), 'utf8').matchAll(/'((?:vendor|shared)\/[^']+)'/g)) if (!fs.existsSync(path.join(ROOT, m[1]))) bad.push(`${m[1]} (site.js) is not there`);   // the SEC card's: with a version in their paths
   if (bad.length) { console.error(bad.map(x => 'ERROR ' + x).join('\n')); process.exitCode = 1; } else console.log('site/index.html: the amounts, days, company facts and files are right. Look at the times yourself.');
 }
 

@@ -12,7 +12,7 @@
      stack    Scroll Stack     cards that stay and lie down on each other; in them turn, from Tilted Card: the phones stand in space, turn to the reader and lean to the mouse
      pull     Magnet           a button comes to the mouse when it is near
      spark    Click Spark      pieces of the logo's ring fly off
-     masked   Masked Heading   the wordmark is a window, and behind it
+     masked   Masked Heading   the wordmark is a window (without their entrance: owner), and behind it
      blast    Pixel Blast      squares in one green. A background at React Bits, here only inside the letters (owner)
    In site.js and site.css: Pill Nav and Card Nav (the bar), Animated List (the pieces beside the phones), Stepper, Decrypted Text (your data), Rubber Segment (3, 6 or 8), Status Mark (the checks),
    Glare Hover, Shiny Text (the green words), Comet Dial (the light round the ring). Tilted Card once more is the SEC card's (shared/cs-ui/licence.js, hover). */
@@ -129,10 +129,10 @@
 
   /* Pixel Blast, drawn into box: small squares of one colour, box's own, in clouds that change and pass by. An 8 × 8 pattern says which square of a cell comes first, so a cloud is full in its middle and thins out to
      dots; the thinnest places keep a quarter of them, and where a ring has just been an eighth, or the letters would have holes. Two steps a frame: the clouds, one value for each cell, then the squares. The mouse (or a finger) fills them and clears a ring
-     around itself, a tap sends a ring out, now and then one goes by itself; at the start, blown from 0 to 1, they come from the middle. Null without WebGL 2 */
+     around itself, a tap sends a ring out, now and then one goes by itself. The first picture is drawn at once. Null without WebGL 2 */
   const TAPS = 6, CORNERS = '#version 300 es\nvoid main() { gl_Position = vec4(vec2(gl_VertexID << 1 & 2, gl_VertexID & 2) * 2. - 1., 0., 1.); }', two = (x, y) => (Math.floor(x) / 2 + Math.floor(y) ** 2 * 0.75) % 1, order = (x, y) => (two(x / 4, y / 4) / 4 + two(x / 2, y / 2)) / 4 + two(x, y);
   const CLOUDS = `#version 300 es
-    precision highp float; uniform vec2 size, way, at; uniform float time, cell, wide, on, blown, keep; uniform vec3 taps[${TAPS}]; uniform ivec2 from; uniform sampler2D was; out vec4 o;
+    precision highp float; uniform vec2 size, way, at; uniform float time, cell, wide, on, keep; uniform vec3 taps[${TAPS}]; uniform ivec2 from; uniform sampler2D was; out vec4 o;
     float hash(float n) { return fract(sin(n) * 43758.5453); }
     float noise(vec3 p) {
       vec3 i = floor(p), f = fract(p), w = f * f * f * (f * (f * 6. - 15.) + 10.); float n = dot(i, vec3(1., 57., 113.));
@@ -144,7 +144,6 @@
       for (int i = 0; i < 5; i++) { v += .5 * noise(vec3((p + way) * 2., time) * f); f *= 1.25; } v = max(v, .25);
       for (int i = 0; i < ${TAPS}; i++) if (taps[i].z >= 0.) { float r = distance(p, taps[i].xy), t = taps[i].z, e = r - .9 * t; v += exp(-1.1 * t - .5 * r) * (1.3 * ring(e, .1) - 1.9 * ring(e + .24, .14)); }
       float a = max(max(exp(-dot(d, d)) * on, texelFetch(was, id, 0).g * keep - 1. / 255.), 0.); v = max(v + 1.4 * smoothstep(.3, .7, a) - .5 * smoothstep(.02, .25, a), .12);
-      if (blown < 1.) { float r = length(p), e = r - (1. - pow(1. - blown, 2.4)) * (length(size / size.y) * .5 + .2); v = max(mix(-1., v, smoothstep(.04, -.06, e)), ring(e, .07) * (1. - blown) * 1.4); }
       o = vec4(clamp(v * .5 + .25, 0., 1.), a, 0., 1.);
     }`;
   const SQUARES = `#version 300 es
@@ -162,32 +161,28 @@
     if (!both(gl.LINK_STATUS)) return null;
     const set = (to, kind, all) => Object.keys(all).forEach(k => gl['uniform' + kind](to.at(k), ...[].concat(all[k]))), draw = (target, size, map) => { gl.bindFramebuffer(gl.FRAMEBUFFER, target); gl.viewport(0, 0, ...size); gl.bindTexture(gl.TEXTURE_2D, map); gl.drawArrays(gl.TRIANGLES, 0, 3); };
     const maps = [0, 1].map(() => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(a => gl.texParameteri(gl.TEXTURE_2D, ...a)); return [t, gl.createFramebuffer()]; });
-    const color = getComputedStyle(box).color.match(/[\d.]+/g).slice(0, 3).map(v => v / 255), taps = new Float32Array(TAPS * 3).fill(-1); let w, h, r, size, side, from, many, now = 0, clock = 0, tapped = 0, next = 2.5, on = 0, over = null, x = 0, y = 0, out = 0;
+    const color = getComputedStyle(box).color.match(/[\d.]+/g).slice(0, 3).map(v => v / 255), taps = new Float32Array(TAPS * 3).fill(-1); let w, h, r, size, side, from, many, now = 0, clock = 0, tapped = 0, next = 2.5, on = 0, over = null, x = 0, y = 0;
     const tap = (a, b) => { taps.set([(a - w / 2) / h, (h / 2 - b) / h, 0], tapped * 3); tapped = (tapped + 1) % TAPS; };
-    const paint = (dt, blown) => {
-      clock += dt; out = blown; for (let i = 2; i < taps.length; i += 3) if (taps[i] >= 0 && (taps[i] += dt) > 5) taps[i] = -1;
-      if (blown === 1 && !over && (next -= dt) < 0) { next = 3 + Math.random() * 2; tap(w * (0.15 + Math.random() * 0.7), h * (0.3 + Math.random() * 0.4)); }
+    const paint = dt => {
+      clock += dt; for (let i = 2; i < taps.length; i += 3) if (taps[i] >= 0 && (taps[i] += dt) > 5) taps[i] = -1;
+      if (!over && (next -= dt) < 0) { next = 3 + Math.random() * 2; tap(w * (0.15 + Math.random() * 0.7), h * (0.3 + Math.random() * 0.4)); }
       if (over) { const go = on < 0.02 ? 1 : 1 - Math.exp(-dt / 0.08); x += (over[0] * r - x) * go; y += (size[1] - over[1] * r - y) * go; } on += ((over ? 1 : 0) - on) * (1 - Math.exp(-dt / 0.2));
-      gl.useProgram(clouds.p); set(clouds, '2f', { size, way: [clock * 0.03, clock * 0.017], at: [x, y] }); set(clouds, '1f', { time: 5.4 + clock * 0.06, cell: 8 * side, wide: Math.max(56, w * 0.1) * r, on, blown, keep: Math.exp(-dt / 0.45) }); set(clouds, '2i', { from }); gl.uniform3fv(clouds.at('taps'), taps);
+      gl.useProgram(clouds.p); set(clouds, '2f', { size, way: [clock * 0.03, clock * 0.017], at: [x, y] }); set(clouds, '1f', { time: 5.4 + clock * 0.06, cell: 8 * side, wide: Math.max(56, w * 0.1) * r, on, keep: Math.exp(-dt / 0.45) }); set(clouds, '2i', { from }); gl.uniform3fv(clouds.at('taps'), taps);
       draw(maps[1 - now][1], many, maps[now][0]); now = 1 - now; gl.useProgram(squares.p); set(squares, '3f', { color }); set(squares, '2f', { size }); set(squares, '1f', { side }); set(squares, '2i', { from, many }); draw(null, size, maps[now][0]);
     };
     const fit = () => {
       w = box.clientWidth; h = box.clientHeight; r = Math.min(devicePixelRatio || 1, 3); size = [w, h].map(v => Math.round(v * r)); [canvas.width, canvas.height] = size; canvas.style.cssText = `width: ${size[0] / r}px; height: ${size[1] / r}px`; side = Math.round(Math.max(2, w / 330) * r);   /* whole pixels of the screen, so the squares are sharp */
       from = size.map(v => Math.floor(-v / 16 / side) - 1); many = size.map((v, i) => Math.floor(v / 16 / side) + 2 - from[i]);
-      maps.forEach(([t, f]) => { gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, ...many, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); }); paint(0, out);
+      maps.forEach(([t, f]) => { gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, ...many, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); }); paint(0);
     };
     box.append(canvas); fit(); new ResizeObserver(fit).observe(box); return { canvas, paint, tap, over: p => { over = p; } };
   };
 
-  /* the wordmark is a window on it: the letters grow in from the middle outwards while the first ring of squares goes through them, once. Made when the foot of the page is near, and it runs only while it is in view */
+  /* the wordmark is a window on it. Its letters are simply there, with no entrance (owner, 2026-12-30): in plain Lime until the squares are made, which is when the foot of the page is near. They move only while it is in view */
   B.masked = q => { if (!window.WebGL2RenderingContext) return; each(q, el => el.classList.add('is-lit')); B.seen(q, async el => {
-    const fill = await blast(el.querySelector('div')); if (!fill) return el.classList.remove('is-lit'); fill.canvas.addEventListener('webglcontextlost', () => el.classList.remove('is-lit')); if (reduce) return fill.paint(0, 1);   /* one still picture of them */
-    const IN = 1300, NEXT = 190, RING = 1800, at = placed(el), letters = [...el.querySelectorAll('use')].map((u, i, all) => { const b = document.querySelector(u.getAttribute('href')).getBBox(); return [u, b.x + b.width / 2, (Math.abs(i - (all.length - 1) / 2) - 0.5) * NEXT]; });
-    const grow = t => letters.forEach(([u, mid, wait]) => { const p = clamp((t - wait) / IN), less = p < 1 ? 2 ** (-10 * p) : 0; u.setAttribute('transform', less ? `translate(${(mid * less).toFixed(2)} ${(94 * less).toFixed(2)}) scale(${Math.max(1 - less, 0.0001).toFixed(4)})` : 'scale(1)'); });   /* 94 is the middle of a small letter */
-    let raf = 0, last = 0, start = 0, whole = false, near = false;
-    const frame = now => { raf = 0; const dt = last ? Math.min(0.05, (now - last) / 1000) : 0, t = start ? now - start : 0; last = now; if (!whole) { grow(t); whole = t > letters[0][2] + IN; } fill.paint(dt, clamp(t / RING)); if (near) raf = requestAnimationFrame(frame); };
-    grow(0);
-    new IntersectionObserver(l => { const e = l[l.length - 1]; near = e.isIntersecting; if (e.intersectionRatio >= 0.6 && !start) start = performance.now(); if (near && !raf) { last = 0; raf = requestAnimationFrame(frame); } }, { threshold: [0, 0.6] }).observe(el);
+    const fill = await blast(el.querySelector('div')); if (!fill) return el.classList.remove('is-lit'); el.classList.add('is-on'); fill.canvas.addEventListener('webglcontextlost', () => el.classList.remove('is-lit', 'is-on')); if (reduce) return;   /* one still picture of them */
+    const at = placed(el); let raf = 0, last = 0, near = false; const frame = now => { raf = 0; fill.paint(last ? Math.min(0.05, (now - last) / 1000) : 0); last = now; if (near) raf = requestAnimationFrame(frame); };
+    new IntersectionObserver(l => { near = l[l.length - 1].isIntersecting; if (near && !raf) { last = 0; raf = requestAnimationFrame(frame); } }).observe(el);
     const place = e => { const r = at(); return [e.clientX - r.left, e.clientY - r.top]; }; ['pointerenter', 'pointermove'].forEach(k => el.addEventListener(k, e => fill.over(place(e)))); ['pointerleave', 'pointercancel'].forEach(k => el.addEventListener(k, () => fill.over(null))); el.addEventListener('pointerdown', e => fill.tap(...place(e)));
   }, '150% 0px'); };
 
