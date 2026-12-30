@@ -20,13 +20,15 @@
      (img/photo-end*). They are generated: the people in them don't exist. The gradient over them is CSS, never in the file.
      Before it goes public:
        · every "Get the app" (data-get, three of them) opens the demo: put the Google Play address there
-       · Terms and Privacy pages don't exist yet (footer) · help@pococash.ph is the demo's address · a picture for shared links (og:image) needs the site's own address
-     Words: PRODUCT.md. Never an example of what a loan costs, never "credit limit", "pay" and never "repay" -->
+       · Terms and Privacy pages don't exist yet (footer) · help@pococash.ph is the demo's address · the site's own address goes into canonical and og:url, a picture for shared links (og:image) needs it too
+       · look the company up in the SEC's list once more · Legal reads the page · test it on a real iPhone and a real Android phone
+     Words: PRODUCT.md and CLAUDE.md -->
 <script>
 const html = document.documentElement; html.classList.add('js');
 /* a weak line loses a file now and then, and a browser doesn't ask for it again. Here a stylesheet and a picture are: after a second, and once more after four */
 const again = (l, n = 0) => new Promise(ok => { if (n > 1) return ok(false); setTimeout(() => { const x = l.cloneNode(); x.onload = () => ok(true); x.onerror = () => again(x, n + 1).then(ok); l.replaceWith(x); }, n ? 4000 : 1000); });
 addEventListener('error', e => { const t = e.target, n = t.nodeName === 'IMG' ? +(t.dataset.again || 0) : 2; if (n > 1) return; t.dataset.again = n + 1; setTimeout(() => { t.src = t.getAttribute('src'); }, n ? 4000 : 1000); }, true);
+addEventListener('online', () => { for (const i of document.images) if (i.complete && !i.naturalWidth) { i.dataset.again = 0; i.src = i.getAttribute('src'); } });   /* the line was away for longer: what is still missing, once more */
 /* the app's components (cs-ui.css), only for the SEC card and the picture of step 4, both far down. They wait in the <noscript> below, so on a slow line they don't stand in the way of the photo and the film. They come when somebody gets near
    (site.js), four seconds after the rest, or at once when a script doesn't come. The answer: whether they are there */
 let styles; const appStyles = () => styles = styles || new Promise(ok => { const n = document.querySelector('head noscript'), l = document.createElement('link'); l.rel = 'stylesheet'; l.href = /href=.([^"]+)/.exec(n.textContent)[1]; l.onload = () => ok(true); l.onerror = () => again(l).then(ok); n.after(l); }).then(there => { html.classList.add(there ? 'has-app' : 'no-app'); return there; });
@@ -166,8 +168,8 @@ addEventListener('load', () => setTimeout(appStyles, 4000));
           <div class="cs-licence"><span class="cs-holo" aria-hidden="true"></span><img class="cs-brandlogo cs-licence__logo" src="../shared/cs-ui/assets/brand/pococash-horizontal-color-on-ink.svg" alt="PocoCash" style="height:var(--space-900)"><span class="cs-licence__title"><span class="cs-t-label-large">Licensed by the SEC</span></span><span class="cs-t-paragraph-small cs-licence__soft">Copperstone Lending Inc.</span><span class="cs-licence__foot"><span class="cs-licence__pair"><span class="cs-t-paragraph-xsmall cs-licence__soft">SEC Registration No.</span><span class="cs-t-label-xsmall cs-licence__no">2021050012959-04</span></span><span class="cs-licence__pair"><span class="cs-t-paragraph-xsmall cs-licence__soft">Certificate of Authority No.</span><span class="cs-t-label-xsmall cs-licence__no">3454</span></span></span></div>
         </div>
       </div>
-      <div class="s-cards" data-edge>
-        <div class="s-card s-mine" id="contacts" data-rise>
+      <div class="s-cards" id="contacts" data-edge>
+        <div class="s-card s-mine" data-rise>
           <div class="s-card__text">
             <h3 class="s-h3">Your contacts stay private</h3>
             <p>SEC rules ask us for emergency contacts, so you pick two people you trust.</p>
@@ -281,7 +283,7 @@ addEventListener('load', () => setTimeout(appStyles, 4000));
         <dl class="s-facts" data-rise>
           <div><dt>How to pay</dt><dd>By e-&#8288;wallet, QR, bill payment, bank transfer or over the counter. You always start in the app.</dd></div>
           <div><dt>Pay early</dt><dd>You only pay interest for the days you actually borrowed.</dd></div>
-          <div><dt>Settle early</dt><dd>Pay off the whole loan early and we waive 100% of the final payment’s interest and fees.</dd></div>
+          <div><dt>Settle early</dt><dd>Pay off the whole loan early and we waive part of its interest and fees.</dd></div>
           <div><dt>If you pay late</dt><dd>No late fee for the first 3&nbsp;days. From day&nbsp;4, a late fee is added each day, and borrowing may be paused.</dd></div>
         </dl>
       </div>

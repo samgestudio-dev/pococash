@@ -59,8 +59,8 @@
   document.addEventListener('pointerdown', e => { if (isOpen() && !nav.contains(e.target)) open(false); });
 
   /* The ring: the bowl of the logo's p, which is a loan cut into its payments (the logo kit), here into 3, 6 or 8. Clockwise from 12. This payment is Lime, the paid
-     ones are a light green (owner). When it comes into view, and when another number is chosen, a light goes round it once: it lights the payments one after the other, and the day in the middle counts with it. Then the mouse or a finger on a piece shows its day. Never an amount: that would be an example of
-     what a loan costs. The days are the app's (data.js EVERY). The small final payment on day 180 is not in it, and the 180 days are only the very small note under it (index.html; owner). It stands in space: it gets up with the scroll, leans to the mouse, and the light goes round it (Comet Dial) */
+     ones are a light green (owner). When it comes into view, and when another number is chosen, a light goes round it once: it lights the payments one after the other, and the day in the middle counts with it. Then the mouse or a finger on a piece shows its day. Never an amount.
+     The days are the app's (data.js EVERY); the 180 days of the loan are the small note under it (index.html; owner). It stands in space: it gets up with the scroll, leans to the mouse, and the light goes round it (Comet Dial) */
   const EVERY = 15, R = 86, r = 48, GAP = 10, CORNER = 3.5, NS = 'http://www.w3.org/2000/svg';   /* the logo's own measures, a little more room in the middle for the words */
   const xy = (q, a) => `${(q * Math.sin(a)).toFixed(2)} ${(-q * Math.cos(a)).toFixed(2)}`;
   /* a piece of the ring between two cuts (radians). The cuts are as wide outside as inside, as in the logo */
@@ -140,13 +140,14 @@
     /* a tab left open until another day, or a page the browser brings back with another choice: the days and the choice are the ones on the screen */
     let day = new Date().toDateString(); const again = () => { const now = new Date().toDateString(), is = +radios.find(i => i.checked).value; if (now === day && is === n) return; day = now; n = is; mine = false; build(); if (told) { goal = n - 1; still(); } };
     addEventListener('pageshow', again); document.addEventListener('visibilitychange', again);
-    build(); B.seen([box], () => { seen = true; scene.classList.remove('is-off'); light = B.light(canvas); }, '0px 0px -6% 0px'); B.seen([box], () => { setTimeout(() => { if (!told && !mine) play(); told = true; }, B.reduce ? 0 : 200); }, '0px 0px -48% 0px');
+    build(); if (B.reduce) play();   /* nothing moves: its end stands there from the start */
+    B.seen([box], () => { seen = true; scene.classList.remove('is-off'); light = B.light(canvas); }, '0px 0px -6% 0px'); B.seen([box], () => { setTimeout(() => { if (!told && !mine) play(); told = true; }, B.reduce ? 0 : 200); }, '0px 0px -48% 0px');
   }
 
   /* The film in the first view: four people on an ordinary day, without a sound. Made for a slow line (owner, 2026-12-30): each shot is a file of its own, in two weights (img/film: tall for a phone, wide for the rest,
      -light a third of the data). They come one by one when everything else is there. A piece is only played when all of it has come, so the film never stops to wait: it starts with the first one, and the others join
      in when they are there. No film with reduced motion, for somebody who saves data, on a very slow line, or when the phone says no (a low battery): the photo, its first picture, stays */
-  const stage = $('[data-film]'), line = navigator.connection || {}, narrow = matchMedia('(max-width: 39.99rem)'), touch = matchMedia('(pointer: coarse)');
+  const stage = $('[data-film]'), line = navigator.connection || {}, narrow = matchMedia(stage ? $('[data-film] source').media : 'all'), touch = matchMedia('(pointer: coarse)');
   let speed = 0;   /* of this line, in kbit/s, 0: not known. Measured by what the page itself has just brought, all of it together or its fastest larger file. So little can't show how fast a fast line is: above 1000 the browser's own guess counts too (only Chrome has one) */
   addEventListener('load', () => {
     const came = performance.getEntriesByType('resource').filter(e => e.transferSize > 1000), rate = l => l.reduce((n, e) => n + e.transferSize * 8, 0) / Math.max(1, Math.max(...l.map(e => e.responseEnd)) - Math.min(...l.map(e => e.responseStart)));   /* 1000 bytes: less is only the answer that a file hasn't changed */
@@ -154,25 +155,28 @@
   }, { once: true });
   if (stage && !B.reduce && !line.saveData && !/2g/.test(line.effectiveType)) addEventListener('load', () => {
     if (speed && speed < 300) return;
-    const two = Array.from(stage.querySelectorAll('video')), fade = parseFloat(getComputedStyle(two[1]).transitionDuration) * 1000, kept = {}, shape = () => narrow.matches ? stage.dataset.phone : stage.dataset.film, first = shape();
-    let on = -1, coming = -1, piece = -1, going = false, near = true, busy = false, failed = 0, timer = 0;   /* on: which of the two videos is seen. coming: which one has the next shot. going: it has been told to play. piece: the number of the newest of the two */
+    const two = Array.from(stage.querySelectorAll('video')), fade = () => parseFloat(getComputedStyle(two[1]).transitionDuration) * 1000, kept = {}, shape = () => narrow.matches ? stage.dataset.phone : stage.dataset.film, first = shape();
+    let on = -1, coming = -1, piece = -1, going = false, near = true, busy = false, failed = 0, later = 0, bad = 0, timer = 0;   /* on: which of the two videos is seen. coming: which one has the next shot. going: it has been told to play. piece: the number of the newest of the two */
     const open = () => { const have = kept[shape()]; piece = (piece + 1) % have.length; coming = on ? 0 : 1; two[coming].src = have[piece]; }, start = () => { going = true; two[coming].play().catch(() => {}); };
     /* the upper video fades in over the lower one, or out again so the lower one is seen: the photo never shines through */
     two.forEach((v, k) => v.addEventListener('playing', () => {
-      if (k === coming && going) { on = k; coming = -1; going = false; two[0].classList.add('is-on'); two[1].classList.toggle('is-on', k === 1); }
+      if (k === coming && going) { on = k; coming = -1; going = false; bad = 0; two[0].classList.add('is-on'); two[1].classList.toggle('is-on', k === 1); }
       if (k !== on || going) return;
-      const left = Math.max(0, (v.duration - v.currentTime) * 1000 - fade - 100), ahead = Math.min(left, 1000);   /* the next shot is opened a second before its turn, so it starts at once; 100: where a browser only opens it when it plays */
-      clearTimeout(timer); timer = setTimeout(() => { if (coming < 0) open(); timer = setTimeout(start, ahead); }, left - ahead); more();
+      const left = () => (v.duration - v.currentTime) * 1000 - fade() - 100;   /* the next shot is opened a second before its turn, so it starts at once; 100: where a browser only opens it when it plays */
+      clearTimeout(timer); timer = setTimeout(() => { if (coming < 0) open(); timer = setTimeout(start, left()); }, left() - 1000); more();
     }));
+    /* a shot that can't be played (a damaged file): the one after it takes its place. When none can, the last picture stands */
+    two.forEach((v, k) => v.addEventListener('error', () => { if (k !== coming || on < 0 || ++bad > stage.dataset.clips) return; const now = going; open(); if (now) start(); }));
     const more = async () => {
       const name = shape(), have = kept[name] = kept[name] || [], n = have.length;
-      if (busy || failed > 3 || n >= +stage.dataset.clips || n && on < 0 || !near || document.hidden || name !== first && touch.matches) return;   /* the second one only when the first one really runs. A phone turned on its side: the photo is enough, no second film on its data */
+      if (busy || failed > 3 || performance.now() < later || n >= +stage.dataset.clips || n && on < 0 || !near || document.hidden || name !== first && touch.matches) return;   /* the second one only when the first one really runs. A phone turned on its side: the photo is enough, no second film on its data */
       busy = true;
       try {
-        const file = await fetch(`${name}-${n + 1}${speed < (narrow.matches ? 2700 : n ? 3300 : 5200) ? '-light' : ''}.mp4`, { priority: 'low' }); if (!file.ok) throw 0;   /* the better one where it comes in about a second and a half; on a computer the later ones only have to be there in time */
-        const from = performance.now(), data = await file.arrayBuffer(), took = performance.now() - from; if (took > 8) speed = data.byteLength * 8 / took;   /* less: it was in the browser's own store, that says nothing */
+        const good = `${name}-${n + 1}.mp4`, light = speed < (narrow.matches ? 2700 : n ? 3300 : 5200); let file = !speed && await fetch(good, { cache: 'only-if-cached', mode: 'same-origin' }).catch(() => 0);   /* a second visit in Safari: nothing to measure, but the better one may still be in the browser's own store */
+        if (!file || !file.ok) file = await fetch(light ? good.replace('.mp4', '-light.mp4') : good, { priority: 'low' }); if (!file.ok) throw 0;   /* the better one where it comes in about a second and a half; on a computer the later ones only have to be there in time */
+        const from = performance.now(), data = await file.arrayBuffer(), took = performance.now() - from, note = performance.getEntriesByName(file.url).pop(); if (took > 8 && !(note && note.transferSize === 0)) speed = data.byteLength * 8 / took;   /* 0: it was in the browser's own store, that says nothing about the line */
         failed = 0; have.push(URL.createObjectURL(new Blob([data], { type: 'video/mp4' })));   /* Safari plays an address only when its server can send parts of a file; this way it always can */
-      } catch (e) { if (failed++ < 3) setTimeout(go, 4000); }
+      } catch (e) { const wait = [4e3, 15e3, 6e4][failed++]; if (wait) { later = performance.now() + wait; setTimeout(go, wait + 50); } }   /* three more tries, further and further apart */
       busy = false; if (have.length > n) go();
     };
     const go = () => {
@@ -181,7 +185,7 @@
       more();
     };
     narrow.addEventListener('change', () => { clearTimeout(timer); two.forEach(v => { v.classList.remove('is-on'); v.pause(); v.removeAttribute('src'); }); on = coming = piece = -1; going = false; go(); });   /* no src: or the other way's cut would come back with the next scroll */
-    addEventListener('pageshow', go); document.addEventListener('visibilitychange', go); addEventListener('online', () => { failed = 0; go(); });   /* after "Get the app" and Back it goes on */
+    addEventListener('pageshow', go); document.addEventListener('visibilitychange', go); addEventListener('online', () => { failed = later = 0; go(); });   /* after "Get the app" and Back it goes on */
     new IntersectionObserver(l => { near = !l[l.length - 1].isIntersecting; go(); }, { rootMargin: '9999% 0px -99% 0px' }).observe($('.s-sheet'));   /* the sheet has reached the top of the screen, or lies above it: at the page's end the black part covers the film */
   }, { once: true });
 
