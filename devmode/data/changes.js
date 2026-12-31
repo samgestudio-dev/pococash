@@ -37,7 +37,7 @@ window.DM_CHANGES = {
       title: { zh: '官网：手机导航栏的 “Get the app” 快速渐隐渐显', en: 'Website: “Get the app” in the bar on a phone fades in and out, quickly' },
       type: 'improvement', areas: ['site'],
       scope: ['site/site.css'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-31', commits: ['7170345', '1756471'],
       why: { zh: '负责人 2026-12-31：Get the app 的出现和消失动画需要重新设计，更精致；看过圆点展开、升起、逐字和填色几版后，选了单纯的渐隐渐显，速度快一点。以前是灰底淡入再变绿，同时整块平移。现在按钮一开始就是绿色，只在 0.2 秒里淡入，消失一样，不移动也不变形。宽度不到 360 的手机上，logo 的文字用同样的时间收起、展开，不再突然消失。电脑上不变。', en: 'The owner, 2026-12-31: the way “Get the app” comes and goes needs a new design, finer; after seeing a drop, a rise, letters and a fill he chose a plain fade, and quicker. It faded in on grey, turned lime and slid as a block. Now it is lime from the start and only fades in, in 0.2 s, and out the same way: it doesn’t move or change its shape. On phones narrower than 360 the name in the logo folds up and opens in the same time, instead of being gone at once. Nothing changes on a computer.' },
       verify: [
         { zh: '手机上往下滑到首屏的 “Get the app” 看不见：导航栏里的按钮很快淡入，一直是绿色，位置不动；滑回去时同样淡出', en: 'On a phone, scroll down until the “Get the app” of the first view is out of sight: the one in the bar fades in quickly, lime all the way, in its place; scroll back and it fades out the same way' },
@@ -47,7 +47,7 @@ window.DM_CHANGES = {
       title: { zh: '官网：手机顶部导航栏的黑底柔和地出现，消失是它的倒放，菜单按钮和 logo 对称移动', en: 'Website: the black of the bar on a phone comes softly and goes the same way back, the menu button moves like the logo' },
       type: 'improvement', areas: ['site'],
       scope: ['site/site.css'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-31', commits: ['9991924', 'c5bbb6f'],
       why: { zh: '负责人 2026-12-31：手机端顶部导航栏黑色背景的出现、消失动画很生硬，要精细；看过几版后选了保留原来“粘稠”感觉的这一版，消失的效果要和出现一样。原因：黑底 0.2 秒就出现或消失，头 50 毫秒已经变了大半，看上去像闪一下，两侧的收拢几乎看不到。现在黑底和两侧收拢、logo 滑动用同样的 0.5 秒；消失时反过来：两侧拉开，黑底同时慢慢淡掉。右边的菜单按钮也跟着动：logo 从左边往里移多少，它就从右边往里移多少，消失时一起回去。点菜单时仍然马上出现。电脑上不变。同一天他又看到状态栏后面出现黑边：Safari 会找贴在屏幕顶端的固定元素取颜色，导航栏的盒子从最顶端开始（上面只是留白），黑底渐显时有时就被取中。现在盒子从黑底的位置开始，不再贴着屏幕边，外观位置不变。', en: 'The owner, 2026-12-31: on a phone the black of the bar at the top comes and goes harshly, make it finer; after seeing several versions he chose the one that keeps the “sticky” feel it had, and going has to look like coming. Why: the black was there, or gone, in 0.2 s, most of it in the first 50 ms, like a cut, so its ends coming in were hardly seen. Now the black takes the same 0.5 s as its ends and the logo; going is the other way round: the ends open while the black slowly fades. The menu button moves too: as far in from the right as the logo from the left, and back with it. With a tap on the menu it is still there at once. Nothing changes on a computer. The same day he saw a black band behind the clock: Safari looks for a fixed box at the top edge of the screen and takes its colour, and the bar’s box began there (with only room above it), so now and then it took the black as it faded in. The box now begins where the black does, off the edge; everything stands where it stood.' },
       verify: [
         { zh: '手机上在官网顶部往下滑一点、再滑回去：黑底从两侧收拢着浮现；回到顶部时两侧拉开、慢慢淡掉，像倒放；在中途来回滑也接得上', en: 'On a phone, at the top of the website, scroll down a little and back: the black comes up while its ends come in; at the top the ends open and it fades, like the same played backwards; back and forth halfway it goes on from where it was' },
@@ -59,7 +59,7 @@ window.DM_CHANGES = {
       title: { zh: '官网：顶部 logo 的文字往下移，和图形居中对齐', en: 'Website: the name in the logo at the top goes down, to the middle of the symbol' },
       type: 'fix', areas: ['site'],
       scope: ['site/img/logo.svg', 'site/index.html', 'site/site.css'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-31', commits: ['7bd96a5'],
       why: { zh: '负责人 2026-12-31：logo 的图和文字，文字需要往下去点，目前中心不对。原因：原文件里文字对着 p 的圆环居中，没有算上 p 往下伸的那一竖，所以文字比整个图形的中心高约 2.6 像素。现在文字的中心、图形的中心和导航栏的中心是同一条线。官网用自己的一份 logo 文件（img/logo.svg），App 里和 SEC 卡片上的 logo 没有动。', en: 'The owner, 2026-12-31: in the logo the text has to go down a little, its middle is wrong. Why: in the file the name stands on the middle of the p’s ring, without the foot of the p, so it was about 2.6 px higher than the middle of the whole symbol. Now the middle of the name, of the symbol and of the bar is one line. The website has a file of its own for it (img/logo.svg); the logo in the app and on the SEC card is as it was.' },
       verify: [
         { zh: '官网顶部（手机和电脑，滚动前和滚动后）：文字和左边的 p 图形上下居中，两者也在黑色导航栏的正中', en: 'The top of the website (phone and computer, before and after scrolling): the name is level with the middle of the p, and both stand in the middle of the black bar' }],
@@ -68,7 +68,7 @@ window.DM_CHANGES = {
       title: { zh: '官网：两排钱包和银行标志在 Safari 里滚动不再卡顿', en: 'Website: the two rows of wallets and banks scroll without a stutter in Safari' },
       type: 'fix', areas: ['site'],
       scope: ['site/site.css', 'site/bits.js'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-31', commits: ['4d93d12'],
       why: { zh: '负责人 2026-12-31：class="s-logos" 在 Safari 里卡顿，Chrome 不卡。原因（负责人在 iPhone 上的录屏逐帧量过）：快速滑动时 Safari 自己推动页面，每秒只告诉脚本约 10 次，所以标志停六七帧、再一次跳几十个像素；另外每帧都要重画全部标志和两边的渐隐蒙版。现在由浏览器自己把标志和滚动绑在一起，不再经过脚本；每排是一个只移动不重画的图层，两边的渐隐改成白色渐变盖在上面。样子和移动的距离不变。iPhone 和 iPad 上早于 26.4 的 Safari 做不到这样平稳，标志在那里不再左右移动，也就不会卡。', en: 'The owner, 2026-12-31: class="s-logos" stutters in Safari, not in Chrome. Why (measured frame by frame in the owner’s recording from an iPhone): in a quick swipe Safari moves the page by itself and tells the script only about ten times a second, so the rows stood still for six or seven frames and then jumped by dozens of pixels; and it drew every logo and the fading mask again each time. Now the browser itself ties the rows to the scroll, without the script; each row is a layer that is only moved, and the fade is a white gradient on top. The look and how far the rows go stay the same. Safari before 26.4 on an iPhone or iPad can’t do that smoothly: there the rows no longer go left and right, so nothing stutters.' },
       verify: [
         { zh: '在 iPhone 和 Mac 的 Safari 里来回滚过「Money in your e-wallet or bank」：两排标志平稳地左右移动，不跳不顿；屏幕左右两边仍然渐渐淡出；手机上仍可以用手指左右推', en: 'In Safari on an iPhone and a Mac, scroll back and forth past “Money in your e-wallet or bank”: the two rows go left and right evenly, without a jump; they still fade out at both edges of the screen; on a phone they can still be pushed with a finger' },
