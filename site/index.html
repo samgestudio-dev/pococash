@@ -36,8 +36,8 @@ const plain = () => { html.classList.remove('js'); appStyles(); };
 addEventListener('load', () => setTimeout(appStyles, 4000));
 </script>
 <link rel="preload" href="../assets/fonts/nunito-sans-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="img/photo-hero.webp" as="image" media="(min-width: 40rem)" fetchpriority="high">
-<link rel="preload" href="img/photo-hero-phone.webp" as="image" media="(max-width: 39.99rem)" fetchpriority="high">
+<link rel="preload" href="img/photo-hero.webp" as="image" media="(min-width: 60rem), (min-width: 40rem) and (min-aspect-ratio: 1001/1000)" fetchpriority="high">
+<link rel="preload" href="img/photo-hero-phone.webp" as="image" media="(max-width: 39.99rem), (max-width: 59.99rem) and (max-aspect-ratio: 1/1)" fetchpriority="high">
 <link rel="stylesheet" href="../tokens/tokens.css" onerror="again(this)">
 <!-- before site.css, so that has the last word -->
 <noscript><link rel="stylesheet" href="../shared/cs-ui/cs-ui.css"></noscript>
@@ -93,7 +93,7 @@ addEventListener('load', () => setTimeout(appStyles, 4000));
       </ul>
     </div>
     <!-- the photo is the film’s first picture: it is what stands there until the film runs, and where it never does. Two videos, so one shot can turn into the next (site.js) -->
-    <div class="s-photo s-photo--hero" data-film="img/film/wide" data-phone="img/film/tall" data-clips="4"><picture><source media="(max-width: 39.99rem)" srcset="img/photo-hero-phone.webp"><img src="img/photo-hero.webp" width="1920" height="1080" alt="" fetchpriority="high"></picture><video muted playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"></video><video muted playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"></video></div>
+    <div class="s-photo s-photo--hero" data-film="img/film/wide" data-phone="img/film/tall" data-clips="4"><picture><source media="(max-width: 39.99rem), (max-width: 59.99rem) and (max-aspect-ratio: 1/1)" srcset="img/photo-hero-phone.webp"><img src="img/photo-hero.webp" width="1920" height="1080" alt="" fetchpriority="high"></picture><video muted playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"></video><video muted playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"></video></div>
   </section>
 
   <div class="s-sheet">

@@ -144,7 +144,7 @@
     B.seen([box], () => { seen = true; scene.classList.remove('is-off'); light = B.light(canvas); }, '0px 0px -6% 0px'); B.seen([box], () => { setTimeout(() => { if (!told && !mine) play(); told = true; }, B.reduce ? 0 : 200); }, '0px 0px -48% 0px');
   }
 
-  /* The film in the first view: four people on an ordinary day, without a sound. Made for a slow line (owner, 2026-12-30): each shot is a file of its own, in two weights (img/film: tall for a phone, wide for the rest,
+  /* The film in the first view: three people with their phone and, in one, the real app, without a sound. Made for a slow line (owner, 2026-12-30): each shot is a file of its own, in two weights (img/film: tall for a phone, wide for the rest,
      -light a third of the data). They come one by one when everything else is there. A piece is only played when all of it has come, so the film never stops to wait: it starts with the first one, and the others join
      in when they are there. No film with reduced motion, for somebody who saves data, on a very slow line, or when the phone says no (a low battery): the photo, its first picture, stays */
   const stage = $('[data-film]'), line = navigator.connection || {}, narrow = matchMedia(stage ? $('[data-film] source').media : 'all'), touch = matchMedia('(pointer: coarse)');
