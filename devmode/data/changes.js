@@ -37,7 +37,7 @@ window.DM_CHANGES = {
       title: { zh: 'Coins.ph 没有最低借款金额：删掉「₱50,000 及以上」的说明', en: 'Coins.ph has no smallest loan: the line “₱50,000 and up” is gone' },
       type: 'fix', areas: ['borrow', 'apply'],
       scope: ['app/screens-borrow.js', 'shared/strings/en.js', 'shared/strings/tl.js', 'API.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-31', commits: ['011b5e6'],
       why: { zh: '负责人 2026-12-31：Coins.ph 没有必须 ₱50,000 以上的规则。', en: 'The owner, 2026-12-31: Coins.ph has no rule that a loan must be ₱50,000 or more.' },
       verify: [
         { zh: '借款页 → Send money to，和填资第 5 步：Coins.ph 只有名字，和其他电子钱包一样高，能选、能保存', en: 'Borrow → Send money to, and step 5 of applying: Coins.ph is only its name, as high as the other e-wallets, and can be chosen and saved' }],
@@ -47,7 +47,7 @@ window.DM_CHANGES = {
       title: { zh: '提交申请后写「几分钟内」告诉结果（原来是 2 小时内）', en: 'After applying, the answer comes “in a few minutes” (it said within 2 hours)' },
       type: 'fix', areas: ['apply'],
       scope: ['shared/strings/en.js', 'shared/strings/tl.js', 'shared/gallery.js', 'API.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-31', commits: ['4856730'],
       why: { zh: '负责人 2026-12-31：审核时间是几分钟。提交后的完成页写 “within 2 hours”，审核中的首页写 “a few minutes”，两处不一致。借款到账的「2 小时内」是另一件事，不变。', en: 'The owner, 2026-12-31: an application is reviewed in a few minutes. The page after submitting said “within 2 hours”, Home in review “a few minutes”. “Within 2 hours” for the money of a loan is something else and stays.' },
       verify: [
         { zh: '填资第 5 步点 Submit application：圆环变成对勾后写 “Your application is in” · “We’ll let you know in a few minutes”；Taglish：“Sasabihan ka namin sa loob ng ilang minuto”', en: 'Step 5 of applying, Submit application: once the ring turns into the check it says “Your application is in” · “We’ll let you know in a few minutes”; Taglish: “Sasabihan ka namin sa loob ng ilang minuto”' },
@@ -57,7 +57,7 @@ window.DM_CHANGES = {
       title: { zh: '最高可借 ₱50,000（原来是 ₱40,000）', en: 'The most anyone can borrow is ₱50,000 (it was ₱40,000)' },
       type: 'improvement', areas: ['home', 'borrow'],
       scope: ['app/data.js', 'shared/gallery.js', 'shared/strings/i18n.js', 'tools/strings.mjs', 'API.md', 'PRODUCT.md', 'docs/decisions/0015-one-loan-at-a-time.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-31', commits: ['5616747', '125bad4'],
       why: { zh: '负责人 2026-12-30：最高额度是 ₱50,000。金额只写在 app/data.js 一处，首页、借款页、修改金额的弹层都跟着它。', en: 'The owner, 2026-12-30: the maximum is ₱50,000. The amount stands in one place, app/data.js; Home, Borrow and the sheet for the amount follow it.' },
       verify: [
         { zh: '首页（没有借款）：You can borrow up to ₱50,000 · Any amount from ₱500；没登录时：Borrow up to ₱50,000', en: 'Home (no loan): You can borrow up to ₱50,000 · Any amount from ₱500; logged out: Borrow up to ₱50,000' },
@@ -68,7 +68,7 @@ window.DM_CHANGES = {
       title: { zh: '项目里登记 React Bits 的组件来源，AI 可以直接在里面搜索和查看动画', en: 'React Bits is registered as a source in this project, so an AI can search its animations and read them' },
       type: 'feature', areas: ['site'],
       scope: ['components.json', 'README.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-31', commits: ['92ca28a'],
       why: { zh: '负责人 2026-12-30：连接 React Bits 的 MCP。它用的是 shadcn 的 MCP 服务器，服务器要在项目根目录的 components.json 里找到 React Bits 的地址才认识它。网页不读这个文件，也没有引入任何包：动画还是照着改写成 site/bits.js 里的几行。', en: 'The owner, 2026-12-30: connect React Bits’ MCP. It is shadcn’s MCP server, and that one only knows React Bits when its address stands in components.json at the root of the project. No page reads this file and no package comes with it: an animation is still rewritten as a few lines of site/bits.js.' },
       verify: [
         { zh: '在这个项目里开一个新的 Claude Code 对话，输入 /mcp：shadcn 显示已连接；让它「在 React Bits 里找数字滚动的动画」，它能列出组件', en: 'Start a new Claude Code session in this project and type /mcp: shadcn is connected; ask it to “find a rolling number in React Bits” and it lists the components' },
@@ -78,7 +78,7 @@ window.DM_CHANGES = {
       title: { zh: 'PocoCash 官网第一版', en: 'The PocoCash website, first version' },
       type: 'feature', areas: ['site'],
       scope: ['site/', 'tools/site.mjs', 'README.md', 'CLAUDE.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-31', commits: ['c1e479e', '4eab33f', '769731d', 'fc5fcda', 'ea88cde', 'a95a78f', '3f146c7', '8f30b3f', '6e50fda', '2cfd9db', '295dd01'],
       why: { zh: '负责人 2026-12-29：参考 perasure.ph 的大致文案，给 PocoCash 做一个官网；从 React Bits 里挑合适的动画改一改放进去，不要背景动画；SEC 卡片直接复用，要有鼠标悬停的交互。2026-12-30：页尾是菲律宾真人照片（smart casual，负责人自己生成），首屏是一段无声的真人视频（负责人 2026-12-31 选定的 B 版：三个人用手机，中间一个镜头是真实 app 提交申请的画面；用负责人的视频接口生成），渐变都用 CSS 叠加；手机上视频铺满首屏，文字压在黑色蒙版上，不要上下结构；视频上不放暂停按钮；页尾的照片不要进入动画；手机上不问动作权限（app 不动）；iPhone 的 Safari 上下不能有黑边，顶部不能被状态栏裁掉；用 UI/UX Pro Max 把文案、布局和 UI 重新优化；动效可以秀一点，官网不用像 app 那样省资源；页脚大字用 Masked Heading，里面填 Pixel Blast，只用品牌绿、不勾边，也不要进入动画；正文各板块的间距在电脑上拉大、在手机上收小，手机上「Still need help?」下面的留白也收小；「What you need」的图标不垫白底；两排 logo 悬停时阴影不能被另一排遮住，也不能被裁切；「Borrow with no surprises」的两张卡片一样大；「Pay a little at a time」不提那笔小尾款，180 天只留一句很小的注释，不要彩带；绕圆环的光和「On its way to you」一样处理，从最顶端出发、不匀速；中间的数字翻动要有惯性；指到某一期，立刻勾边并一直保留，光走最近的方向，停在那一块外圈的正中；已经过的期数用很浅的绿，不用白色；菲律宾当地网速可能不太好，要针对慢网深度优化，尤其是首屏的视频。', en: 'The owner, 2026-12-29: make a website for PocoCash, with the copy of perasure.ph as a rough guide; pick fitting animations from React Bits and adapt them, no background animations; reuse the SEC card as it is, and let it answer the mouse. 2026-12-30: Filipino people in smart casual: a photo at the end (he made it himself) and a silent film in the first view (version B, the owner’s choice of 2026-12-31: three people with their phone and, in one shot, the real app sending the application; made with his video API), the gradient over both is CSS; on a phone the film is the ground of the whole first view and the words stand on it over a black veil, not above it; no pause button on it; the photo at the end has no animation of its own; a phone is never asked for its movement (the app stays as it is); in Safari on an iPhone no black edge, and nothing cut off by the status bar; go over the words, the layout and the UI once more with UI/UX Pro Max; the animations may show off a little, the website needn’t be as light as the app; the wordmark in the footer is a Masked Heading filled with Pixel Blast, the brand’s green only, with no outline and no animation as it comes in; more room between the parts of the page on a computer, less on a phone, there also less under “Still need help?”; no white ground behind the icons of “What you need”; the shadow of a logo under the mouse must not be covered by the other row, nor cut off; the two cards of “Borrow with no surprises” are the same size; “Pay a little at a time” doesn’t mention the small final payment, the 180 days are only one very small note, no confetti; the light round the ring looks as in “On its way to you”, sets off at the very top and never goes at one speed; the number in the middle turns with inertia; a piece somebody points at has its ring of light at once and keeps it, the light goes there the nearer way and stops at the middle of its outer edge; the pieces already paid are a very light green, not white; the network in the Philippines may be slow, so make the page fit for that, above all the film.' },
       verify: [
         { zh: '打开 site/（推送后是 https://samge.studio/pococash/site/，要登录），电脑和手机各看一遍：首屏标题逐词升起，先是照片，随后照片动起来：办公楼前的女士、手机里提交申请、咖啡店老板、电脑前的女士，四个镜头依次淡入淡出，循环处看不出接缝，画面上没有暂停按钮。电脑上人在文字右边，上面没有任何弹出的消息；手机上影片铺满首屏，文字压在黑色蒙版上，不挡脸。往下滑，每一段都正常，各板块之间的间距一样大（手机上是 64），页面不能左右拖动。比较高的窗口（竖着拿的 iPad Pro、半个屏幕）里，三个人的脸和那部手机也都完整；手机看到一半横过来，首屏变回照片，转回来影片继续', en: 'Open site/ (after the push https://samge.studio/pococash/site/, behind the sign-in) on a computer and on a phone: the headline comes up word by word; first a photo, which then starts to move: a woman outside an office, an application being sent on a phone, a café owner, a woman at her laptop, one dissolving into the next, with no seam where it starts again and no pause button on it. On a computer they stand right of the words, and no message pops up on them; on a phone the film fills the first view, the words stand on it over a black veil and cover no face. Further down every part is there, the room between them is the same everywhere (64 on a phone), and the page can’t be dragged sideways. In a window higher than wide (an iPad Pro held upright, half a screen) the three faces and the phone are whole too; a phone turned on its side while the film plays shows the photo, turned back the film goes on' },
@@ -97,7 +97,7 @@ window.DM_CHANGES = {
       title: { zh: 'SEC 牌照卡片多一个鼠标悬停的选项，给官网用：卡片跟着鼠标倾斜，光也跟过去；app 里不变', en: 'The SEC licence card can be held by the mouse, for the website: it turns towards it and the light goes along; the app stays as it is' },
       type: 'feature', areas: ['site'],
       scope: ['shared/cs-ui/licence.js', 'shared/cs-ui/core.js', 'shared/cs-ui/cs-ui.css', 'shared/gallery.js', 'shared/cs-ui/README.md', 'DESIGN.md', 'CLAUDE.md'],
-      state: 'open',
+      state: 'merged', merged: '2026-12-31', commits: ['93cf573'],
       why: { zh: '负责人 2026-12-29：官网直接复用 SEC 卡片，要有鼠标悬停的交互。app 里的规则不变（#74：卡片不动，只响应点击，因为它压在能拖的白色弹层上），官网没有弹层，所以做成组件的一个选项 hover，默认关。鼠标移上去，靠近鼠标的那一边抬起来，最多 10°，用 app 自己的弹簧；光往抬起来的那边走，和手机转动时是同一条规则。手指不触发，只会滚动页面。',
         en: 'The owner, 2026-12-29: the website reuses the SEC card as it is, and it has to answer the mouse. The rule in the app stays (#74: the card is still and answers only a tap, because it lies on a white sheet that can be dragged); the website has no sheet, so this is an option of the component, hover, off by default. The side under the mouse comes nearer, 10° at most, on the app’s own spring, and the light goes to that side by the same rule as when a phone is turned. A finger doesn’t do it, it scrolls the page.' },
       verify: [
