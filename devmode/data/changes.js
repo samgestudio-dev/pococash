@@ -33,6 +33,18 @@ window.DM_CHANGES = {
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   undone: { 28: [21, 22, 23, 24, 25, 26, 27], 68: [50], 81: [75] },
   items: [
+    { id: 90,
+      title: { zh: '官网：手机顶部导航栏的黑底柔和地出现，消失是它的倒放，菜单按钮和 logo 对称移动', en: 'Website: the black of the bar on a phone comes softly and goes the same way back, the menu button moves like the logo' },
+      type: 'improvement', areas: ['site'],
+      scope: ['site/site.css'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-31：手机端顶部导航栏黑色背景的出现、消失动画很生硬，要精细；看过几版后选了保留原来“粘稠”感觉的这一版，消失的效果要和出现一样。原因：黑底 0.2 秒就出现或消失，头 50 毫秒已经变了大半，看上去像闪一下，两侧的收拢几乎看不到。现在黑底和两侧收拢、logo 滑动用同样的 0.5 秒；消失时反过来：两侧拉开，黑底同时慢慢淡掉。右边的菜单按钮也跟着动：logo 从左边往里移多少，它就从右边往里移多少，消失时一起回去。点菜单时仍然马上出现。电脑上不变。', en: 'The owner, 2026-12-31: on a phone the black of the bar at the top comes and goes harshly, make it finer; after seeing several versions he chose the one that keeps the “sticky” feel it had, and going has to look like coming. Why: the black was there, or gone, in 0.2 s, most of it in the first 50 ms, like a cut, so its ends coming in were hardly seen. Now the black takes the same 0.5 s as its ends and the logo; going is the other way round: the ends open while the black slowly fades. The menu button moves too: as far in from the right as the logo from the left, and back with it. With a tap on the menu it is still there at once. Nothing changes on a computer.' },
+      verify: [
+        { zh: '手机上在官网顶部往下滑一点、再滑回去：黑底从两侧收拢着浮现；回到顶部时两侧拉开、慢慢淡掉，像倒放；在中途来回滑也接得上', en: 'On a phone, at the top of the website, scroll down a little and back: the black comes up while its ends come in; at the top the ends open and it fades, like the same played backwards; back and forth halfway it goes on from where it was' },
+        { zh: '黑底出现时，左边的 logo 往右、右边的菜单按钮往左移同样的距离，消失时一起回去；“Get the app” 出现时两边都不挤', en: 'As the black comes, the logo goes to the right and the menu button as far to the left, and back as it goes; with “Get the app” between them nothing touches' },
+        { zh: 'iPhone 的 Safari：往下滑时，页面仍然从状态栏后面透过去，没有黑带', en: 'Safari on an iPhone: scrolled down, the page still shows behind the clock, no black strip' },
+        { zh: '在顶部点菜单：黑底和菜单一起马上出现', en: 'A tap on the menu at the top: the black is there at once, with the panel' }],
+      related: [83] },
     { id: 89,
       title: { zh: '官网：顶部 logo 的文字往下移，和图形居中对齐', en: 'Website: the name in the logo at the top goes down, to the middle of the symbol' },
       type: 'fix', areas: ['site'],

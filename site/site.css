@@ -26,7 +26,7 @@
   --s-shadow-paper: rgba(0, 0, 0, 0.09); --s-shadow-edge: rgba(0, 0, 0, 0.12); --s-shadow-phone: rgba(0, 0, 0, 0.28); --s-shadow-card: rgba(0, 0, 0, 0.42);
   --s-white-clear: rgba(255, 255, 255, 0);   /* --bg-primary, seen through: what a fade to it starts from */
   /* motion: the app's two curves (CS.MT EASE and EASE_SOFT). A page read once may take longer than the app does */
-  --s-ease: cubic-bezier(0.2, 0, 0, 1); --s-soft: cubic-bezier(0.22, 0.61, 0.36, 1); --s-spring: cubic-bezier(0.3, 1.25, 0.5, 1);
+  --s-ease: cubic-bezier(0.2, 0, 0, 1); --s-soft: cubic-bezier(0.22, 0.61, 0.36, 1); --s-even: cubic-bezier(0.35, 0, 0.35, 1); --s-spring: cubic-bezier(0.3, 1.25, 0.5, 1);
   --s-t-word: 0.65s; --s-t-in: 0.6s; --s-t-roll: 0.9s; --s-t-quick: 0.2s; --s-t-change: 0.35s; --s-t-move: 0.5s; --s-t-spring: 0.6s;
   --s-t-turn: 0.9s; --s-t-glare: 0.65s; --s-t-shine: 0.9s; --s-t-wipe: 0.9s; --s-t-ring: 0.4s; --s-t-steps: 4.4s; --s-t-fill: 0.5s; --s-t-film: 0.2s;   /* each for one thing, so none is taken for another of the same length: a button that waits, the light over a button, the light over the green words, the bill and the green lines, the ring of payments, the five steps and their bar, one shot of the film into the next (site.js reads it) */
   color-scheme: only light;   /* only: a phone's browser that darkens light pages leaves the Lime alone */
@@ -116,6 +116,12 @@ html:not(.js) .s-nav { --go: 0px; } html:not(.js) .s-nav__bar::before { opacity:
   .s-nav__bar { grid-template-columns: 1fr auto auto; column-gap: var(--space-300); } .s-nav__bar > a { grid-row: 1; } .s-nav__get { grid-column: 2; height: var(--space-1100); padding-inline: var(--space-700); }
   .js .s-nav:not(.is-cta) .s-nav__get { opacity: 0; visibility: hidden; transform: translateX(var(--space-600)); transition-delay: 0s, 0s, 0s, var(--s-t-quick); }
   .js .s-nav__menu { grid-area: 1 / 3; position: relative; display: block; width: var(--space-1200); height: var(--space-1200); margin-right: calc(-1 * var(--space-300)); padding: 0; border: 0; border-radius: var(--radius-full); background: none; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  /* its black comes and goes in the time its ends take, one the other way round (the owner's choice, 2026-12-31: before, it was there, or gone, in 0.2s, like a cut): coming, the ends come in and the logo goes to its place; going, they open again while
+     the black is still seen, so --s-even, which starts softly. Not for the way in: black that is hardly there and as wide as the screen, Safari (iOS 26) takes for the colour of the screen's top, and it cuts the page off under the clock */
+  .s-nav__bar::before { transition: opacity var(--s-t-move) var(--s-even), transform var(--s-t-move) var(--s-even); } .s-nav__logo, .s-nav__menu { transition: transform var(--s-t-move) var(--s-even); }
+  .s-nav.is-down .s-nav__bar::before { transition: opacity var(--s-t-move) var(--s-soft), transform var(--s-t-move) var(--s-ease); } .s-nav.is-down .s-nav__logo, .s-nav.is-down .s-nav__menu { transition: transform var(--s-t-move) var(--s-ease); }
+  .s-nav.is-down .s-nav__menu, .s-nav.is-open .s-nav__menu { transform: translateX(calc(-1 * var(--space-300))); }   /* the logo comes in from the left, the menu as far from the right */
+  .s-nav.is-open .s-nav__bar::before { transition-duration: var(--s-t-quick), var(--s-t-change); }   /* a tap on the menu: at once, with its panel */
   .s-nav__menu::before, .s-nav__menu::after { content: ''; position: absolute; top: calc(50% - 1px); left: calc(50% - 0.6875rem); width: 1.375rem; height: 2px; border-radius: var(--radius-full); background: currentColor; transition: transform var(--s-t-change) var(--s-ease); }
   .s-nav__menu::before { transform: translateY(-0.25rem); } .s-nav__menu::after { transform: translateY(0.25rem); }
   .is-open .s-nav__menu::before { transform: rotate(45deg); } .is-open .s-nav__menu::after { transform: rotate(-45deg); }
