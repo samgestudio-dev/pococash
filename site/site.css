@@ -87,7 +87,8 @@ a { color: inherit; }
 /* ------------------------------------------------------------------ the bar at the top. On the first view it lies open on the photo, as wide as the content. Scrolled, its two ends come in and a black pill
    carries it over the white parts (site.js: is-down). Its button is quiet while the page shows one of its own, Lime when it doesn't (is-cta): never two main buttons at once */
 .s-nav { --in: var(--space-500); --go: max(0px, calc((min(100vw - 2 * var(--s-x), var(--s-page)) + 2 * var(--in) - 58rem) / 2));   /* --go: how far the ends come in: the pill is 928 at most */
-  position: fixed; z-index: 10; inset: 0 0 auto; padding-top: max(var(--space-500), env(safe-area-inset-top)); pointer-events: none; }
+  /* its box starts where the bar does, never at the screen's edge, not with a padding either: Safari (iOS 26) looks for a fixed box there, seen or not, and paints the strip behind the clock in its colour, so a black band cut the page off (owner, 2026-12-31) */
+  position: fixed; z-index: 10; inset: max(var(--space-500), env(safe-area-inset-top)) 0 auto; pointer-events: none; }
 .s-nav__bar { position: relative; z-index: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; width: calc(100% - 2 * var(--s-x) + 2 * var(--in)); max-width: calc(var(--s-page) + 2 * var(--in)); height: var(--s-nav); margin-inline: auto; padding-inline: var(--in); color: var(--color-paper); }
 .s-nav__bar::before { content: ''; position: absolute; z-index: -1; inset: 0 var(--go); border-radius: var(--radius-full); background: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-whiteAlpha10), 0 var(--space-300) var(--space-900) var(--color-shadowAlpha16); opacity: 0; transform: scaleX(1.12); transition: opacity var(--s-t-quick) var(--s-soft), transform var(--s-t-move) var(--s-ease); }
 .s-nav__bar > * { pointer-events: auto; transition: transform var(--s-t-move) var(--s-ease); }
@@ -119,7 +120,7 @@ html:not(.js) .s-nav { --go: 0px; } html:not(.js) .s-nav__bar::before { opacity:
   .js .s-nav:not(.is-cta) .s-nav__get { opacity: 0; visibility: hidden; transition-delay: 0s, var(--s-t-quick); }
   .js .s-nav__menu { grid-area: 1 / 3; position: relative; display: block; width: var(--space-1200); height: var(--space-1200); margin-right: calc(-1 * var(--space-300)); padding: 0; border: 0; border-radius: var(--radius-full); background: none; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   /* its black comes and goes in the time its ends take, one the other way round (the owner's choice, 2026-12-31: before, it was there, or gone, in 0.2s, like a cut): coming, the ends come in and the logo goes to its place; going, they open again while
-     the black is still seen, so --s-even, which starts softly. Not for the way in: black that is hardly there and as wide as the screen, Safari (iOS 26) takes for the colour of the screen's top, and it cuts the page off under the clock */
+     the black is still seen, so --s-even, which starts softly */
   .s-nav__bar::before { transition: opacity var(--s-t-move) var(--s-even), transform var(--s-t-move) var(--s-even); } .s-nav__logo, .s-nav__menu { transition: transform var(--s-t-move) var(--s-even); }
   .s-nav.is-down .s-nav__bar::before { transition: opacity var(--s-t-move) var(--s-soft), transform var(--s-t-move) var(--s-ease); } .s-nav.is-down .s-nav__logo, .s-nav.is-down .s-nav__menu { transition: transform var(--s-t-move) var(--s-ease); }
   .s-nav.is-down .s-nav__menu, .s-nav.is-open .s-nav__menu { transform: translateX(calc(-1 * var(--space-300))); }   /* the logo comes in from the left, the menu as far from the right */
