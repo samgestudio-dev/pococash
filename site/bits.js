@@ -75,8 +75,11 @@
   B.drift = els => { if (!reduce) each(els, box => {
     const WAY = 180, rows = Array.from(box.querySelectorAll('ul')); let from = 0, way = 1, go = WAY;   /* px a row goes while it is scrolled past; less where all of it fits, so that no name leaves the screen */
     rows.forEach((ul, i) => { ul.parentNode.scrollLeft = WAY / 2 + (i % 2) * WAY / 2; });   /* on a narrow screen both rows start cut off on both sides: there is more */
-    follow(box, () => { const r = box.getBoundingClientRect(), free = r.width - Math.max(...rows.map(ul => ul.offsetWidth)); from = r.top + window.scrollY - innerHeight; way = r.height + innerHeight; go = free > 0 ? Math.min(WAY, free * 0.8) : WAY; },
-      y => { const x = (0.5 - clamp((y - from) / way)) * go; rows.forEach((ul, i) => { ul.style.transform = `translateX(${(i % 2 ? -x : x).toFixed(1)}px)`; }); });
+    /* own: the browser moves them (site.css: s-drift). On an iPhone or iPad that is smooth from Safari 26.4 on; in one before that they stay where they are, for there they would stutter */
+    const own = window.CSS && CSS.supports('animation-timeline: view()'), v = (/Version\/([\d.]+)/.exec(navigator.userAgent) || [])[1];
+    if (window.GestureEvent && navigator.maxTouchPoints > 1 && (!own || parseFloat(v) < 26.4)) { box.classList.add('is-still'); return; }
+    follow(box, () => { const r = box.getBoundingClientRect(), free = r.width - Math.max(...rows.map(ul => ul.offsetWidth)); from = r.top + window.scrollY - innerHeight; way = r.height + innerHeight; go = free > 0 ? Math.min(WAY, free * 0.8) : WAY; box.style.setProperty('--go', go.toFixed(1) + 'px'); },
+      y => { if (own) return; const x = (0.5 - clamp((y - from) / way)) * go; rows.forEach((ul, i) => { ul.style.transform = `translateX(${(i % 2 ? -x : x).toFixed(1)}px)`; }); });
   }); };
 
   B.say = els => each(els, el => {

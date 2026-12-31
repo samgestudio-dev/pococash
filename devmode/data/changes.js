@@ -33,6 +33,16 @@ window.DM_CHANGES = {
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   undone: { 28: [21, 22, 23, 24, 25, 26, 27], 68: [50], 81: [75] },
   items: [
+    { id: 88,
+      title: { zh: '官网：两排钱包和银行标志在 Safari 里滚动不再卡顿', en: 'Website: the two rows of wallets and banks scroll without a stutter in Safari' },
+      type: 'fix', areas: ['site'],
+      scope: ['site/site.css', 'site/bits.js'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-31：class="s-logos" 在 Safari 里卡顿，Chrome 不卡。原因（负责人在 iPhone 上的录屏逐帧量过）：快速滑动时 Safari 自己推动页面，每秒只告诉脚本约 10 次，所以标志停六七帧、再一次跳几十个像素；另外每帧都要重画全部标志和两边的渐隐蒙版。现在由浏览器自己把标志和滚动绑在一起，不再经过脚本；每排是一个只移动不重画的图层，两边的渐隐改成白色渐变盖在上面。样子和移动的距离不变。iPhone 和 iPad 上早于 26.4 的 Safari 做不到这样平稳，标志在那里不再左右移动，也就不会卡。', en: 'The owner, 2026-12-31: class="s-logos" stutters in Safari, not in Chrome. Why (measured frame by frame in the owner’s recording from an iPhone): in a quick swipe Safari moves the page by itself and tells the script only about ten times a second, so the rows stood still for six or seven frames and then jumped by dozens of pixels; and it drew every logo and the fading mask again each time. Now the browser itself ties the rows to the scroll, without the script; each row is a layer that is only moved, and the fade is a white gradient on top. The look and how far the rows go stay the same. Safari before 26.4 on an iPhone or iPad can’t do that smoothly: there the rows no longer go left and right, so nothing stutters.' },
+      verify: [
+        { zh: '在 iPhone 和 Mac 的 Safari 里来回滚过「Money in your e-wallet or bank」：两排标志平稳地左右移动，不跳不顿；屏幕左右两边仍然渐渐淡出；手机上仍可以用手指左右推', en: 'In Safari on an iPhone and a Mac, scroll back and forth past “Money in your e-wallet or bank”: the two rows go left and right evenly, without a jump; they still fade out at both edges of the screen; on a phone they can still be pushed with a finger' },
+        { zh: '电脑上把鼠标移到标志上：放大、阴影和盖住另一排都和以前一样', en: 'On a computer, the mouse over a logo: it grows, with its whole shadow, over the other row, as before' }],
+      related: [83] },
     { id: 87,
       title: { zh: 'Coins.ph 没有最低借款金额：删掉「₱50,000 及以上」的说明', en: 'Coins.ph has no smallest loan: the line “₱50,000 and up” is gone' },
       type: 'fix', areas: ['borrow', 'apply'],
