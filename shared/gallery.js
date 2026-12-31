@@ -8,7 +8,7 @@
   function noop() {}
   function pad(kids, bg) { return h('div', { style: { padding: '1rem', background: bg ? 'var(--bg-canvas)' : null, display: 'flex', flexDirection: 'column', gap: '0.75rem' } }, kids); }
   function reward(n, title, still, then) { return h('div', { style: { position: 'relative', height: 640, margin: '-1rem' } }, h(CS.StepReward, { step: n, of: 5, from: '₱' + ((n - 1) * 500).toLocaleString('en-US'), to: '₱' + (n * 500).toLocaleString('en-US'), add: '+₱500', title: title, note: 'Final amount after review', still: still, then: then })); }
-  var SENT = { title: 'Your application is in', note: 'We’ll let you know within 2 hours', button: 'Done' };
+  var SENT = { title: 'Your application is in', note: 'We’ll let you know in a few minutes', button: 'Done' };
   function onInk(kid) { return h('div', { style: { padding: 'var(--space-600)', background: 'var(--bg-brand-surface)' } }, kid); }   /* a plain icon on the brand top */
   function acct(kids) { return full(h('div', { style: { background: 'var(--bg-brand-surface)' } }, h(CS.BrandHeader, { appName: 'PocoCash', action: h(CS.ThemeToggle) }, kids))); }   /* on Account's brand top */
   function full(kids) { return h('div', { style: { margin: '-1rem' } }, kids); }

@@ -390,7 +390,7 @@ Typed into the demo today, but likely to change without an app release. Suggeste
 | Amount rules: min ₱500, step ₱100 (₱12,200 yes, ₱12,222 no; owner, 2026-12-23), the server checks it too and rounds max down to a step, default ₱10,000, chips ₱5,000 / ₱10,000 / ₱20,000, one loan at a time | `MIN`, `STEP`, `defaultAmount`, amount sheet, `MAX_LOANS` | C1 |
 | Temporary credit ₱10,000 until Nov 20; base amount ₱50,000 | `TEMP`, `TEMP_END`, `LIMIT` | C1 `tempCredit` |
 | Dates in state copy: reapply Dec 12, expired Nov 10 | home header | B1 |
-| Timing promises: "within 2 hours", "8 AM – 8 PM", cancel within 24 hours, 15:00 payment hold, QR expiry, OTP resend 0:59, lock 10:00 after 5 tries | home, borrow, cancel-loan, pay, otp | Server values (B2, G2, H3, A1, P1) |
+| Timing promises: "a few minutes" (the answer to an application), "within 2 hours" (the money of a loan), "8 AM – 8 PM", cancel within 24 hours, 15:00 payment hold, QR expiry, OTP resend 0:59, lock 10:00 after 5 tries | home, borrow, cancel-loan, pay, otp | Server values (B2, G2, H3, A1, P1) |
 | E-wallets (6, Coins.ph note) and banks (43) with logos | `WALLETS`, `BANKS`, `CS.logoFor` + bundled logos | F1 with `logoUrl` (keep bundled logos as a fallback) |
 | Payment methods, categories, "Recommended" badges, which are unavailable, "How to pay" steps, biller, merchant "Payso · CashSaya", payment number | `RAIL`, `METHODS`, `UNAVAILABLE`, pay screen | H2 / H3 |
 | Promo banner (placeholder 656×240 @2x) | home "For you" | P2 |

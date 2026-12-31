@@ -435,7 +435,7 @@ window.CS_I18N.add('tl', {
   "apply.weNeedYourCameraTake": "Kailangan namin ang camera mo para makunan ang ID mo at makapag-selfie. I-on ito sa Settings ng phone mo, tapos bumalik dito.",
   "apply.weReadTheseFromYour": "Nabasa namin ang mga ito sa ID mo. Ayusin kung may mali.",
   "apply.wellCompareYourFacePhoto": "Ikukumpara namin ang mukha mo sa photo sa ID mo para masiguradong ikaw ito.",
-  "apply.wellLetYouKnowWithin": "Sasabihan ka namin within 2 hours",
+  "apply.wellLetYouKnowWithin": "Sasabihan ka namin sa loob ng ilang minuto",
   "apply.wellOnlyContactThemIf": "Kokontakin lang namin sila kung hindi ka namin maabot.",
   "apply.wellSendVerificationCodeThis": "Magse-send kami ng verification code sa number na ito.",
   "apply.widowed": "Widowed",

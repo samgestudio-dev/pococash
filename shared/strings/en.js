@@ -434,7 +434,7 @@ window.CS_I18N.add('en', {
   "apply.weNeedYourCameraTake": "We need your camera to take photos of your ID and a selfie. Turn it on in your phone’s Settings, then come back.",
   "apply.weReadTheseFromYour": "We read these from your ID. Fix anything that’s wrong.",
   "apply.wellCompareYourFacePhoto": "We’ll compare your face with the photo on your ID to make sure it’s you.",
-  "apply.wellLetYouKnowWithin": "We’ll let you know within 2 hours",
+  "apply.wellLetYouKnowWithin": "We’ll let you know in a few minutes",
   "apply.wellOnlyContactThemIf": "We’ll only contact them if we can’t reach you.",
   "apply.wellSendVerificationCodeThis": "We’ll send a verification code to this number.",
   "apply.widowed": "Widowed",

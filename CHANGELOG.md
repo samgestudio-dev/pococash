@@ -10,6 +10,10 @@ Each entry links to the commit. Page specs are in Dev Mode (https://samge.studio
 How to add an entry: one line under today's date, `area: what changed (pages · components)`, commit id at the end; mark **Breaking** when
 it applies; when a `ready` page changes, also set it to `changed` in `devmode/data/status.js`.
 
+## 2026-12-31 · PocoCash
+
+- applying: the page after the last step says "We’ll let you know in a few minutes", as Home in review does; it said "within 2 hours" (step-reward · `CS.StepReward`) #86
+
 ## 2026-12-30 · PocoCash
 
 - home, borrow: the most to borrow is ₱50,000, it was ₱40,000 (`home`, `borrow`, `amount`; `CSD.LIMIT`). Change #85

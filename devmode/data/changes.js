@@ -33,6 +33,16 @@ window.DM_CHANGES = {
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   undone: { 28: [21, 22, 23, 24, 25, 26, 27], 68: [50], 81: [75] },
   items: [
+    { id: 86,
+      title: { zh: '提交申请后写「几分钟内」告诉结果（原来是 2 小时内）', en: 'After applying, the answer comes “in a few minutes” (it said within 2 hours)' },
+      type: 'fix', areas: ['apply'],
+      scope: ['shared/strings/en.js', 'shared/strings/tl.js', 'shared/gallery.js', 'API.md'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-31：审核时间是几分钟。提交后的完成页写 “within 2 hours”，审核中的首页写 “a few minutes”，两处不一致。借款到账的「2 小时内」是另一件事，不变。', en: 'The owner, 2026-12-31: an application is reviewed in a few minutes. The page after submitting said “within 2 hours”, Home in review “a few minutes”. “Within 2 hours” for the money of a loan is something else and stays.' },
+      verify: [
+        { zh: '填资第 5 步点 Submit application：圆环变成对勾后写 “Your application is in” · “We’ll let you know in a few minutes”；Taglish：“Sasabihan ka namin sa loob ng ilang minuto”', en: 'Step 5 of applying, Submit application: once the ring turns into the check it says “Your application is in” · “We’ll let you know in a few minutes”; Taglish: “Sasabihan ka namin sa loob ng ilang minuto”' },
+        { zh: '点 Done 回到首页：“This usually takes a few minutes”，说法一致', en: 'Done leads to Home: “This usually takes a few minutes”, the same promise' }],
+      pages: ['step-reward', 'kyc-account'], components: ['StepReward'], related: [] },
     { id: 85,
       title: { zh: '最高可借 ₱50,000（原来是 ₱40,000）', en: 'The most anyone can borrow is ₱50,000 (it was ₱40,000)' },
       type: 'improvement', areas: ['home', 'borrow'],

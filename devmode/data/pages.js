@@ -572,7 +572,7 @@ window.DM_PAGES = (function () {
       exits: ['"Submit application" (valid) → the ring and Your application is in → Done → Home (application in review)', 'Back arrow → Two trusted contacts', 'Bank name → Choose your bank sheet'],
       rules: [
         'A valid account is sent at once, with no confirmation (owner, 2026-12-22); only changing the account later asks (borrow-method).',
-        'After I8 succeeds the last ring closes ("All 5 steps done", ₱2,500, about 1.7 s) and turns into a check with "Your application is in" · "We’ll let you know within 2 hours"; it stays until Done (CS.StepReward then; owner, 2026-12-23). A tap before that goes to the check, never past it.',
+        'After I8 succeeds the last ring closes ("All 5 steps done", ₱2,500, about 1.7 s) and turns into a check with "Your application is in" · "We’ll let you know in a few minutes"; it stays until Done (CS.StepReward then; owner, 2026-12-23). A tap before that goes to the check, never past it.',
         'Moved here from borrowing (owner, 2026-12-22). The same form as Withdrawal method: E-wallet | Online bank, see borrow-method.',
         'Nav "Add your account", step bar "Step 5 of 5 · Withdrawal method".',
         'The account is saved for the loan: Borrow shows it under "Send money to" and can still change it.',
@@ -583,7 +583,7 @@ window.DM_PAGES = (function () {
       a11y: ['As Withdrawal method.'],
       boundary: ['Mock: APP.wait(1200) then APP.set({user: "review"}) — replace with F3 and I8.', 'Production-ready: APP.useMethodForm (shared with Withdrawal method), StepBar, BottomBar.'],
       accept: ['Step bar shows Step 5 of 5.', 'A bad number, no bank, or a short account number shows its error and Submit does not leave.', 'A valid account opens no sheet: Submit ends on Your application is in, and Done lands on Home in review; a double tap submits once.', 'The same account shows on Borrow later.', 'Light and Dark match.'],
-      questions: ['The submitted page promises "within 2 hours"; Home in review says "a few minutes". Which?', 'Coins.ph says "Supports loans of ₱50,000 and up", and ₱50,000 is the maximum: it can only take a loan of the full amount. Keep it?'] },
+      questions: ['Coins.ph says "Supports loans of ₱50,000 and up", and ₱50,000 is the maximum: it can only take a loan of the full amount. Keep it?'] },
 
     /* ——— Change phone number ——— */
     'phone-old': {
