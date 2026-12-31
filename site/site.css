@@ -114,7 +114,12 @@ html:not(.js) .s-nav { --go: 0px; } html:not(.js) .s-nav__bar::before { opacity:
 @media (max-width: 47.99rem) {   /* a phone: the links are in a panel under the bar (Card Nav). The button for the app comes in when the page's own is out of sight */
   .s-nav__links { display: none; }
   .s-nav__bar { grid-template-columns: 1fr auto auto; column-gap: var(--space-300); } .s-nav__bar > a { grid-row: 1; } .s-nav__get { grid-column: 2; height: var(--space-1100); padding-inline: var(--space-700); }
-  .js .s-nav:not(.is-cta) .s-nav__get { opacity: 0; visibility: hidden; transform: translateX(var(--space-600)); transition-delay: 0s, 0s, 0s, var(--s-t-quick); }
+  /* the button grows out of a drop beside the menu: it gets as high as the button, opens to the left, and its words come after it. Going is the same the other way round, as with the black (owner, 2026-12-31). */
+  .js .s-nav .s-nav__get { background: var(--bg-brand); color: var(--content-on-brand); clip-path: inset(0 round var(--radius-full)); transform-origin: calc(100% - var(--space-1100) / 2) 50%; transition: clip-path var(--s-t-move) var(--s-ease), transform var(--s-t-move) var(--s-ease), opacity var(--s-t-quick) var(--s-soft), visibility 0s; }
+  .s-nav.is-down .s-nav__get { transform: none; } .js .s-nav .s-nav__get:focus-visible { clip-path: none; }   /* or the ring round it would be cut off */
+  .js .s-nav:not(.is-cta) .s-nav__get { opacity: 0; visibility: hidden; clip-path: inset(0 0 0 calc(100% - var(--space-1100)) round var(--radius-full)); transform: scale(0.3); transition: clip-path var(--s-t-move) var(--s-even), transform var(--s-t-move) var(--s-even), opacity var(--s-t-quick) var(--s-soft) calc(var(--s-t-move) - var(--s-t-quick)), visibility 0s var(--s-t-move); }
+  .s-nav__get .s-btn__t { transition: opacity var(--s-t-change) var(--s-soft) calc(var(--s-t-move) - var(--s-t-change)), transform var(--s-t-move) var(--s-ease); }
+  .s-nav:not(.is-cta) .s-nav__get .s-btn__t { opacity: 0; transform: translateX(var(--space-700)); transition: opacity var(--s-t-quick) var(--s-soft), transform var(--s-t-move) var(--s-even); }
   .js .s-nav__menu { grid-area: 1 / 3; position: relative; display: block; width: var(--space-1200); height: var(--space-1200); margin-right: calc(-1 * var(--space-300)); padding: 0; border: 0; border-radius: var(--radius-full); background: none; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   /* its black comes and goes in the time its ends take, one the other way round (the owner's choice, 2026-12-31: before, it was there, or gone, in 0.2s, like a cut): coming, the ends come in and the logo goes to its place; going, they open again while
      the black is still seen, so --s-even, which starts softly. Not for the way in: black that is hardly there and as wide as the screen, Safari (iOS 26) takes for the colour of the screen's top, and it cuts the page off under the clock */
@@ -135,7 +140,7 @@ html:not(.js) .s-nav { --go: 0px; } html:not(.js) .s-nav__bar::before { opacity:
   .js .is-open .s-nav__links a { transform: none; opacity: 1; }
   .s-nav__dot, .s-nav__glow { display: none; }
 }
-@media (max-width: 22.49rem) { .s-nav.is-cta .s-nav__logo { width: 2.75rem; } .s-nav.is-cta .s-nav__logo img { max-width: none; clip-path: inset(0 78% 0 0); } }   /* narrower than 360: beside the button only the logo's p */
+@media (max-width: 22.49rem) { .s-nav__logo img { max-width: none; clip-path: inset(0); transition: clip-path var(--s-t-move) var(--s-even); } .s-nav.is-cta .s-nav__logo { width: 2.75rem; } .s-nav.is-cta .s-nav__logo img { clip-path: inset(0 78% 0 0); transition-timing-function: var(--s-ease); } }   /* narrower than 360: beside the button only the logo's p */
 
 /* ------------------------------------------------------------------ words and digits that move in (bits.js: split, digits) */
 .s-w { display: inline-block; overflow: hidden; vertical-align: top; padding: 0.1em 0.08em 0.2em; margin: -0.1em -0.08em -0.2em; }   /* the mask of one word: room for its tails */

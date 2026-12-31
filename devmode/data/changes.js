@@ -33,6 +33,16 @@ window.DM_CHANGES = {
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   undone: { 28: [21, 22, 23, 24, 25, 26, 27], 68: [50], 81: [75] },
   items: [
+    { id: 91,
+      title: { zh: '官网：手机导航栏的 “Get the app” 从一颗圆点展开，消失时收回圆点', en: 'Website: “Get the app” in the bar on a phone grows out of a drop, and goes back into it' },
+      type: 'improvement', areas: ['site'],
+      scope: ['site/site.css'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-31：Get the app 的出现和消失动画也需要重新设计，更精致。以前是 0.2 秒灰底淡入再变绿，同时整块平移。现在按钮从菜单旁边的一颗绿色圆点长出来，向左展开，文字跟在后面出现；消失是同样的动作倒着走，时间和黑底一样 0.5 秒。宽度不到 360 的手机上，logo 的文字和按钮同步收起、展开，不再突然消失。电脑上不变。', en: 'The owner, 2026-12-31: the way “Get the app” comes and goes needs a new design too, finer. It faded in on grey in 0.2 s, turned lime and slid as a block. Now it grows out of a lime drop beside the menu, opens to the left, and its words come after it; going is the same the other way round, in the 0.5 s the black takes. On phones narrower than 360 the name in the logo folds up and opens with it, instead of being gone at once. Nothing changes on a computer.' },
+      verify: [
+        { zh: '手机上往下滑到首屏的 “Get the app” 看不见：导航栏里的按钮从圆点向左展开，两端一直是圆的，文字随后出现；滑回去时收成圆点消失；中途来回滑也接得上', en: 'On a phone, scroll down until the “Get the app” of the first view is out of sight: the one in the bar opens to the left out of a drop, its ends round all the way, its words after it; scroll back and it closes into the drop; back and forth halfway it goes on from where it was' },
+        { zh: '340 宽的手机：按钮展开时 logo 的文字同时收起，只留 p；按钮收回时文字展开', en: 'A phone 340 wide: as the button opens, the name in the logo folds up and only the p stays; as it closes, the name opens again' }],
+      related: [83, 90] },
     { id: 90,
       title: { zh: '官网：手机顶部导航栏的黑底柔和地出现，消失是它的倒放，菜单按钮和 logo 对称移动', en: 'Website: the black of the bar on a phone comes softly and goes the same way back, the menu button moves like the logo' },
       type: 'improvement', areas: ['site'],
