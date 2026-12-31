@@ -33,6 +33,15 @@ window.DM_CHANGES = {
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   undone: { 28: [21, 22, 23, 24, 25, 26, 27], 68: [50], 81: [75] },
   items: [
+    { id: 89,
+      title: { zh: '官网：顶部 logo 的文字往下移，和图形居中对齐', en: 'Website: the name in the logo at the top goes down, to the middle of the symbol' },
+      type: 'fix', areas: ['site'],
+      scope: ['site/img/logo.svg', 'site/index.html', 'site/site.css'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-31：logo 的图和文字，文字需要往下去点，目前中心不对。原因：原文件里文字对着 p 的圆环居中，没有算上 p 往下伸的那一竖，所以文字比整个图形的中心高约 2.6 像素。现在文字的中心、图形的中心和导航栏的中心是同一条线。官网用自己的一份 logo 文件（img/logo.svg），App 里和 SEC 卡片上的 logo 没有动。', en: 'The owner, 2026-12-31: in the logo the text has to go down a little, its middle is wrong. Why: in the file the name stands on the middle of the p’s ring, without the foot of the p, so it was about 2.6 px higher than the middle of the whole symbol. Now the middle of the name, of the symbol and of the bar is one line. The website has a file of its own for it (img/logo.svg); the logo in the app and on the SEC card is as it was.' },
+      verify: [
+        { zh: '官网顶部（手机和电脑，滚动前和滚动后）：文字和左边的 p 图形上下居中，两者也在黑色导航栏的正中', en: 'The top of the website (phone and computer, before and after scrolling): the name is level with the middle of the p, and both stand in the middle of the black bar' }],
+      related: [83] },
     { id: 88,
       title: { zh: '官网：两排钱包和银行标志在 Safari 里滚动不再卡顿', en: 'Website: the two rows of wallets and banks scroll without a stutter in Safari' },
       type: 'fix', areas: ['site'],
