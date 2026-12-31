@@ -33,6 +33,16 @@ window.DM_CHANGES = {
     { id: 'devmode', name: { zh: 'Dev Mode', en: 'Dev Mode' } }],
   undone: { 28: [21, 22, 23, 24, 25, 26, 27], 68: [50], 81: [75] },
   items: [
+    { id: 87,
+      title: { zh: 'Coins.ph 没有最低借款金额：删掉「₱50,000 及以上」的说明', en: 'Coins.ph has no smallest loan: the line “₱50,000 and up” is gone' },
+      type: 'fix', areas: ['borrow', 'apply'],
+      scope: ['app/screens-borrow.js', 'shared/strings/en.js', 'shared/strings/tl.js', 'API.md'],
+      state: 'open',
+      why: { zh: '负责人 2026-12-31：Coins.ph 没有必须 ₱50,000 以上的规则。', en: 'The owner, 2026-12-31: Coins.ph has no rule that a loan must be ₱50,000 or more.' },
+      verify: [
+        { zh: '借款页 → Send money to，和填资第 5 步：Coins.ph 只有名字，和其他电子钱包一样高，能选、能保存', en: 'Borrow → Send money to, and step 5 of applying: Coins.ph is only its name, as high as the other e-wallets, and can be chosen and saved' }],
+      pages: ['borrow-method', 'kyc-account'], components: ['ListRow'],
+      api: { zh: 'F1 的 wallets 不再有 note 和 minAmount', en: 'F1: wallets have no note and no minAmount any more' }, related: [85] },
     { id: 86,
       title: { zh: '提交申请后写「几分钟内」告诉结果（原来是 2 小时内）', en: 'After applying, the answer comes “in a few minutes” (it said within 2 hours)' },
       type: 'fix', areas: ['apply'],
@@ -48,7 +58,7 @@ window.DM_CHANGES = {
       type: 'improvement', areas: ['home', 'borrow'],
       scope: ['app/data.js', 'shared/gallery.js', 'shared/strings/i18n.js', 'tools/strings.mjs', 'API.md', 'PRODUCT.md', 'docs/decisions/0015-one-loan-at-a-time.md'],
       state: 'open',
-      why: { zh: '负责人 2026-12-30：最高额度是 ₱50,000。金额只写在 app/data.js 一处，首页、借款页、修改金额的弹层都跟着它。Coins.ph 的说明是「支持 ₱50,000 及以上的贷款」，以前永远用不上，现在借满最高金额时用得上，要不要保留还是一个待定的问题。', en: 'The owner, 2026-12-30: the maximum is ₱50,000. The amount stands in one place, app/data.js; Home, Borrow and the sheet for the amount follow it. Coins.ph says it “supports loans of ₱50,000 and up”: that could never be used, now it can for a loan of the full amount; whether to keep it is still an open question.' },
+      why: { zh: '负责人 2026-12-30：最高额度是 ₱50,000。金额只写在 app/data.js 一处，首页、借款页、修改金额的弹层都跟着它。', en: 'The owner, 2026-12-30: the maximum is ₱50,000. The amount stands in one place, app/data.js; Home, Borrow and the sheet for the amount follow it.' },
       verify: [
         { zh: '首页（没有借款）：You can borrow up to ₱50,000 · Any amount from ₱500；没登录时：Borrow up to ₱50,000', en: 'Home (no loan): You can borrow up to ₱50,000 · Any amount from ₱500; logged out: Borrow up to ₱50,000' },
         { zh: '借款页：滑块右端是 ₱50,000，能拖到头；点铅笔，弹层写 Borrow ₱500 – ₱50,000，点 Max 填入 ₱50,000，输入 ₱60,000 会报错、Confirm 不能点', en: 'Borrow: the slider ends at ₱50,000 and goes all the way; the pencil opens the sheet with “Borrow ₱500 – ₱50,000”, Max fills in ₱50,000, and ₱60,000 shows an error with Confirm off' }],

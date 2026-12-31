@@ -583,7 +583,7 @@ window.DM_PAGES = (function () {
       a11y: ['As Withdrawal method.'],
       boundary: ['Mock: APP.wait(1200) then APP.set({user: "review"}) — replace with F3 and I8.', 'Production-ready: APP.useMethodForm (shared with Withdrawal method), StepBar, BottomBar.'],
       accept: ['Step bar shows Step 5 of 5.', 'A bad number, no bank, or a short account number shows its error and Submit does not leave.', 'A valid account opens no sheet: Submit ends on Your application is in, and Done lands on Home in review; a double tap submits once.', 'The same account shows on Borrow later.', 'Light and Dark match.'],
-      questions: ['Coins.ph says "Supports loans of ₱50,000 and up", and ₱50,000 is the maximum: it can only take a loan of the full amount. Keep it?'] },
+      questions: [] },
 
     /* ——— Change phone number ——— */
     'phone-old': {
@@ -772,7 +772,7 @@ window.DM_PAGES = (function () {
       exits: ['Save (valid) → "Is this account correct?" sheet → "Confirm" → selfie guide → face check passes → Your account is changed (method-done) → Done → the page it was opened from — fix: the loan is in review again with the new account: Home\'s top says "Loan in review" and "We’ll send it to <account>" (owner 2026-12-28)', '"Edit", the close button or a drag down → the form, as it was', 'Back arrow without saving', 'Bank name → Choose your bank sheet'],
       rules: [
         '"Where should we send your money?" · "Your loan will be sent to this account."; segmented E-wallet | Online bank (switching clears the errors).',
-        'E-wallet: Maya, GCash, Coins.ph ("Supports loans of ₱50,000 and up"), GrabPay, ShopeePay, Omnipay with radios; GCash and its number start selected. Field "Account number" (owner, 2026-12-22: the same label as for a bank, no +63), filled in with the person\'s own mobile number; takes 9… (10 digits) or 09… (11 digits); helper "Use the mobile number linked to your <wallet> account."',
+        'E-wallet: Maya, GCash, Coins.ph, GrabPay, ShopeePay, Omnipay with radios; GCash and its number start selected. Field "Account number" (owner, 2026-12-22: the same label as for a bank, no +63), filled in with the person\'s own mobile number; takes 9… (10 digits) or 09… (11 digits); helper "Use the mobile number linked to your <wallet> account."',
         'Online bank: Bank name (opens the list) and Account number (digits, 8–16: field list 028).',
         'A valid account is read back before it is saved (owner, 2026-12-22): a sheet with the logo, the name, E-wallet or Bank account, and the whole number in groups (CS.AccountCheck), never masked. Then a selfie with a liveness check (method-selfie-guide, method-selfie); the account is saved only once it passes. The same after a failed transfer (fix).',
         'Save checks the visible tab only. Errors: "Enter the mobile number of your <wallet> account, like 09171234567." · "Choose your bank." · the account number\'s own error (8–16 digits). They clear on change.'],
@@ -782,7 +782,7 @@ window.DM_PAGES = (function () {
       a11y: ['The segmented control is a tab list; wallets are a radio group.'],
       boundary: ['Mock: WALLETS / BANKS lists; Save writes APP.S.order.method (kept in sessionStorage for the demo, MOCK F3); APP._bank global.', 'Production-ready: Segmented (MaskTrack), ListRow, TextField.'],
       accept: ['Switching tabs clears errors.', 'A bad number, no bank, or a short account number each show their error; Save does not leave.', 'A valid Save opens the sheet with the same name and number; Edit keeps what was typed; Confirm opens the selfie guide; a passed check opens Your account is changed (normal / fix).', 'Fix: back on Home the failed transfer gives way to "Loan in review" with the new account.', 'Every state matches Dev Mode; Light and Dark match.'],
-      questions: ['One saved account or a list (API.md Q7)? Does Save change the default or only this loan?', 'Coins.ph says "loans of ₱50,000 and up", and ₱50,000 is the maximum: it can only take a loan of the full amount. Keep it?'] },
+      questions: ['One saved account or a list (API.md Q7)? Does Save change the default or only this loan?'] },
     'method-selfie-guide': {
       purpose: 'Changing the withdrawal account: why a selfie is needed, before the camera opens.',
       entry: ['Withdrawal method → Save → "Is this account correct?" → "Confirm"'],

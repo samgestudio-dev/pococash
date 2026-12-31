@@ -185,7 +185,6 @@
 "borrow.sendTo": {"kind": "text"},
 "borrow.settleEarlyWeWaive100": {"kind": "text"},
 "borrow.submittingYourLoanRequest": {"kind": "title"},
-"borrow.supportsLoansUp": {"kind": "text"},
 "borrow.tapChangeWhereWeSend": {"kind": "text"},
 "borrow.tapChooseEWalletBank": {"kind": "text"},
 "borrow.thisAccountCorrect": {"kind": "title"},

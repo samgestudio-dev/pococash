@@ -79,7 +79,7 @@ Flow: verify sheet → A1 (purpose borrow) → code sheet → E1. The "submittin
 
 | Id | Method + path | Accepts → returns (key fields) | Screens | When |
 |---|---|---|---|---|
-| F1 | `GET /withdrawal/channels` *public* | `{ wallets: [{ code, name, logoUrl, logoTile, logoDarkUrl, note: "Supports loans of ₱50,000 and up", minAmount }], banks: [{ code, name, logoUrl, logoTile, logoDarkUrl }] }` (demo: 6 wallets, 43 banks). `logoTile`: `own` = the logo brings its own ground, `plain` = it needs a tile; `logoDarkUrl` only when the logo is black or navy. Every new wallet or bank is fitted this way first (`LOGO_TILE` in shared/cs-ui/core.js) | borrow-method, banks sheet | Cache (with version) |
+| F1 | `GET /withdrawal/channels` *public* | `{ wallets: [{ code, name, logoUrl, logoTile, logoDarkUrl }], banks: [{ code, name, logoUrl, logoTile, logoDarkUrl }] }` (demo: 6 wallets, 43 banks). `logoTile`: `own` = the logo brings its own ground, `plain` = it needs a tile; `logoDarkUrl` only when the logo is black or navy. Every new wallet or bank is fitted this way first (`LOGO_TILE` in shared/cs-ui/core.js) | borrow-method, banks sheet | Cache (with version) |
 | F2 | `GET /withdrawal/accounts` | `[{ id, type: wallet\|bank, channelCode, name, numberMasked: "0917 ••• 4057", isDefault }]` | borrow ("Send money to"), borrow-method (prefill), borrow-submitting, borrow-done | Open |
 | F3 | `POST /withdrawal/accounts` | `{ type, channelCode, number }` → account. Errors per field (mobile 10 digits starting with 9; account 10–16 digits) | kyc-account (Submit application), borrow-method (Save → Confirm → face check passed) | Action |
 | F4 | `POST /loans/{id}/disbursement/retry` | `{ withdrawalAccountId }` → `{ state: review }` | borrow-method opened with `fix` (from the failed transfer on home and the account row; loan history when it is on) | Action, right after F3 |
@@ -391,7 +391,7 @@ Typed into the demo today, but likely to change without an app release. Suggeste
 | Temporary credit ₱10,000 until Nov 20; base amount ₱50,000 | `TEMP`, `TEMP_END`, `LIMIT` | C1 `tempCredit` |
 | Dates in state copy: reapply Dec 12, expired Nov 10 | home header | B1 |
 | Timing promises: "a few minutes" (the answer to an application), "within 2 hours" (the money of a loan), "8 AM – 8 PM", cancel within 24 hours, 15:00 payment hold, QR expiry, OTP resend 0:59, lock 10:00 after 5 tries | home, borrow, cancel-loan, pay, otp | Server values (B2, G2, H3, A1, P1) |
-| E-wallets (6, Coins.ph note) and banks (43) with logos | `WALLETS`, `BANKS`, `CS.logoFor` + bundled logos | F1 with `logoUrl` (keep bundled logos as a fallback) |
+| E-wallets (6) and banks (43) with logos | `WALLETS`, `BANKS`, `CS.logoFor` + bundled logos | F1 with `logoUrl` (keep bundled logos as a fallback) |
 | Payment methods, categories, "Recommended" badges, which are unavailable, "How to pay" steps, biller, merchant "Payso · CashSaya", payment number | `RAIL`, `METHODS`, `UNAVAILABLE`, pay screen | H2 / H3 |
 | Promo banner (placeholder 656×240 @2x) | home "For you" | P2 |
 | Option lists: marital status, gender, ID types; cancel and delete reasons | `LISTS`, `CANCEL`, `DELETE` | I1 (codes stored, labels shown) |

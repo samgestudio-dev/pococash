@@ -217,7 +217,6 @@ window.CS_I18N.add('en', {
   "borrow.sendTo": "Send to",
   "borrow.settleEarlyWeWaive100": "Settle early and we waive 100% of the final payment’s interest & fees.",
   "borrow.submittingYourLoanRequest": "Submitting your loan request…",
-  "borrow.supportsLoansUp": "Supports loans of {amount} and up",
   "borrow.tapChangeWhereWeSend": "Tap to change where we send your money",
   "borrow.tapChooseEWalletBank": "Tap to choose an e-wallet or bank",
   "borrow.thisAccountCorrect": "Is this account correct?",

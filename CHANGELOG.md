@@ -12,6 +12,7 @@ it applies; when a `ready` page changes, also set it to `changed` in `devmode/da
 
 ## 2026-12-31 · PocoCash
 
+- borrow, applying: Coins.ph has no smallest loan; the line "Supports loans of ₱50,000 and up" is gone, and `note` and `minAmount` with it from F1 (borrow-method, kyc-account) #87
 - applying: the page after the last step says "We’ll let you know in a few minutes", as Home in review does; it said "within 2 hours" (step-reward · `CS.StepReward`) #86
 
 ## 2026-12-30 · PocoCash

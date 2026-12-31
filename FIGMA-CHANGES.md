@@ -50,6 +50,8 @@ Each entry: date · Figma frame(s) or component (node ids) · what changed · wh
 
 ## Demo changes already made (waiting for the push)
 
+- **2026-12-31 · Coins.ph takes a loan of any amount** (owner: "coinsph没有必须50000以上的规则", change #87). Already in the demo. **Figma to change** (Withdrawal method, e-wallet, Light and Dark; 4 texts on “Full flow”): delete the line "Supports loans of ₱50,000 and up" under Coins.ph; its row is then as high as the others.
+
 - **2026-12-31 · The answer to an application comes in a few minutes** (owner: "审核时间是几分钟", change #86). Already in the demo. **Figma to change** (Light and Dark), if a frame says it: the page after the last step of applying, "We’ll let you know within 2 hours" → "We’ll let you know in a few minutes". "Within 2 hours" stays for the money of a loan.
 
 - **2026-12-30 · The most to borrow is ₱50,000** (owner: "最高额度50000，把40000的改掉", change #85; it was ₱40,000 from 2026-12-22 on). Already in the demo. **Nothing to change in Figma** (looked through “Full flow” and “Components” on 2026-12-30): its maximum was never changed to ₱40,000 and is ₱50,000 everywhere. The ₱40,000 still there are ₱50,000 less an open loan of ₱10,000, in old frames.

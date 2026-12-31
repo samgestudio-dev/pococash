@@ -126,9 +126,8 @@
 
   /* Withdrawal method (e-wallet 46:2409 · error 78:7194 · bank 46:2570 · bank list sheet 46:2648 · no results 78:7294) */
   /* every e-wallet and bank (owner, 2026-11-18: the full lists, Figma Borrow · method · wallet / Borrow · sheet · banks) */
-  // MOCK(F1): wallets (with notes) and banks come from F1 with logoUrl; the bundled logos stay as a fallback
-  var WALLETS;
-  tx.each(function () { WALLETS = [['Maya'], ['GCash'], ['Coins.ph', tx('borrow.supportsLoansUp', { amount: '₱50,000' })], ['GrabPay'], ['ShopeePay'], ['Omnipay']]; });
+  // MOCK(F1): wallets and banks come from F1 with logoUrl; the bundled logos stay as a fallback
+  var WALLETS = ['Maya', 'GCash', 'Coins.ph', 'GrabPay', 'ShopeePay', 'Omnipay'];
   var BANKS = ['AllBank', 'Asia United Bank', 'Bangko Mabuhay', 'Bank of Commerce', 'BDO Unibank', 'BPI', 'BPI BanKo', 'Cebuana Lhuillier Bank', 'Chinabank', 'Chinabank Savings', 'Chinatrust Bank', 'DCPAY Philippines', 'Dungganon Bank', 'EastWest Bank', 'EastWest Rural Bank', 'Equicom Savings Bank', 'GoTyme Bank', 'HSBC', 'ING Bank', 'ISLA Bank', 'Landbank', 'Malayan Bank', 'Maybank', 'Metrobank', 'Netbank', 'One Network Bank', 'OwnBank', 'Partner Rural Bank', 'PBCOM', 'Philippine Business Bank', 'Philippine Veterans Bank', 'Philtrust Bank', 'PNB', 'PNB Savings Bank', 'PSBank', 'Quezon Capital Rural Bank', 'RCBC', 'Security Bank', 'Sterling Bank', 'Sun Savings Bank', 'UnionBank', 'Wealth Bank', 'Yuanta Savings Bank'];
   /* the account form (e-wallet or bank), shared by applying's last step (kyc-account, screens-apply.js) and Withdrawal method, which changes it later
      (owner, 2026-12-22: the account is added while applying). m0 = the account it opens on, blank = start with no number.
@@ -148,7 +147,7 @@
     }
     var body = h('div', { ref: root, className: 'cs-stack cs-gap-800', style: { padding: 'var(--space-600) 0 var(--space-800)' } },
         h(CS.PageHead, { title: tx('borrow.whereShouldWeSendYour'), sub: tx('borrow.yourLoanWillBeSent'), gap: 600 }, h('div', null, h(CS.Segmented, { items: [tx('common.eWallet'), tx('borrow.onlineBank')], on: seg, onChange: function (i) { sg[1](i); err[1](false); } }))),
-        seg === 0 ? h('div', null, WALLETS.map(function (x) { return h(CS.ListRow, { key: x[0], icon: 'wallet', logo: CS.logoFor(x[0]), title: x[0], sub: x[1], trailing: 'radio', divider: true, on: wallet === x[0], onClick: function () { w[1](x[0]); } }); })) : null,
+        seg === 0 ? h('div', null, WALLETS.map(function (x) { return h(CS.ListRow, { key: x, icon: 'wallet', logo: CS.logoFor(x), title: x, trailing: 'radio', divider: true, on: wallet === x, onClick: function () { w[1](x); } }); })) : null,
         h('div', { className: 'cs-pad cs-stack cs-gap-600' }, seg === 0
           ? h(CS.TextField, { label: tx('common.accountNumber'), placeholder: tx('borrow.eG09171234567'), value: num, inputMode: 'numeric', onChange: function (x) { n[1](APP.mobile(x)); err[1](false); },
               error: err[0] && badNum, helper: err[0] && badNum ? tx('borrow.enterMobileNumberYourAccount', { wallet: wallet }) : tx('borrow.useMobileNumberLinkedYour', { wallet: wallet }) })

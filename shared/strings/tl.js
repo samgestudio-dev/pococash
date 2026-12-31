@@ -218,7 +218,6 @@ window.CS_I18N.add('tl', {
   "borrow.sendTo": "Ipapadala sa",
   "borrow.settleEarlyWeWaive100": "Magbayad nang maaga at 100% waived ang interest at fees ng final payment.",
   "borrow.submittingYourLoanRequest": "Sina-submit ang loan request mo…",
-  "borrow.supportsLoansUp": "Para sa loans na {amount} pataas",
   "borrow.tapChangeWhereWeSend": "I-tap para palitan kung saan ipapadala",
   "borrow.tapChooseEWalletBank": "I-tap para pumili ng e-wallet o bank",
   "borrow.thisAccountCorrect": "Tama ba ang account na ito?",
